@@ -94,6 +94,12 @@ immutable paths must retain their original bytes. A different object at
 an existing immutable path blocks promotion.
 
 Protected publication must compare the candidate with the current channel
-state and verify it through the Relavium client. Qualification covers
-roll-forward, missing assets, key rotation and recovery before stable
-activation.
+state and verify it through the Relavium client. After a partial upload,
+read the currently served immutable paths and both channel pointers before
+retrying. Match any uploaded assets to the candidate, retain any already
+advanced key set, and resume with the exact candidate or a reviewed forward
+correction. The last fully confirmed receipt records the prior baseline.
+The receiving origin supplies evidence of any incomplete promotion.
+
+Qualification covers roll-forward, missing assets, key rotation and
+recovery before stable activation.
