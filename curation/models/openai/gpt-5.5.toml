@@ -7,8 +7,13 @@ route = "responses"
 evidence_ref = "openai-pricing-developers-openai-com-00eaf917ab-2026-12-06"
 route = "responses"
 unit = "USD"
-scope = "OpenAI Responses, Standard processing, global API endpoint"
+scope = "OpenAI Responses, Standard processing, global API endpoint with session pricing"
 max_input_tokens = 272000
+observation_only = true
+notes = [
+  "OpenAI's GPT-5.5 model card describes the tier as applying to the full session. Confirm the session boundary and settlement before using this schedule.",
+  "Scope evidence is recorded in openai-gpt-5.5-model.",
+]
 rates = [
   { meter = "input_tokens", amount = "5.00", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "30.00", per = 1000000, quantity_unit = "tokens" },
@@ -19,8 +24,13 @@ rates = [
 evidence_ref = "openai-pricing-developers-openai-com-00eaf917ab-2026-12-06"
 route = "responses"
 unit = "USD"
-scope = "OpenAI Responses, Standard processing, global API endpoint"
+scope = "OpenAI Responses, Standard processing, global API endpoint with session pricing"
 min_input_tokens = 272001
+observation_only = true
+notes = [
+  "OpenAI's GPT-5.5 model card describes the higher tier as applying to the full session above 272,000 input tokens. Confirm the session boundary and settlement before using this schedule.",
+  "Scope evidence is recorded in openai-gpt-5.5-model.",
+]
 rates = [
   { meter = "input_tokens", amount = "10.00", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "45.00", per = 1000000, quantity_unit = "tokens" },

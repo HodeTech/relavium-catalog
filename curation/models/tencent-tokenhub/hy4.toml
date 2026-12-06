@@ -27,6 +27,7 @@ effective_until = "2026-12-31T16:00:00Z"
 observation_only = true
 notes = [
   "Provider states settlement at 50% of list between model release and the end of the published window. Amounts are exact products of the published list rate and 0.50. These identical numbers are also listed on the separately scoped batch page.",
+  "Tencent records the HY4 release date at https://cloud.tencent.com/document/product/1823/130675.",
 ]
 rates = [
   { meter = "input_tokens", amount = "3", per = 1000000, quantity_unit = "tokens" },

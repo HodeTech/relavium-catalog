@@ -22,7 +22,8 @@ rates = [
 evidence_ref = "deepinfra-pricing-deepinfra-com-81f4e9d6ee-2026-12-06"
 route = "default"
 unit = "USD"
-scope = "DeepInfra public serverless OpenAI-compatible chat; standard promotional"
+scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Standard"
+observation_only = true
 notes = [
   "The provider shows a 30% discount on these Standard rates.",
   "The public source does not give the promotion end date.",
@@ -38,7 +39,11 @@ rates = [
 evidence_ref = "deepinfra-pricing-deepinfra-com-81f4e9d6ee-2026-12-06"
 route = "default"
 unit = "USD"
-scope = "DeepInfra public serverless OpenAI-compatible chat; priority"
+scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Priority"
+observation_only = true
+notes = [
+  "The published Priority rates include the 30% promotion. The source gives no end date.",
+]
 rates = [
   { meter = "input_tokens", amount = "0.21", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.63", per = 1000000, quantity_unit = "tokens" },
@@ -49,7 +54,11 @@ rates = [
 evidence_ref = "deepinfra-pricing-deepinfra-com-81f4e9d6ee-2026-12-06"
 route = "default"
 unit = "USD"
-scope = "DeepInfra public serverless OpenAI-compatible chat; flex"
+scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Flex"
+observation_only = true
+notes = [
+  "The published Flex rates include the 30% promotion. The source gives no end date.",
+]
 rates = [
   { meter = "input_tokens", amount = "0.112", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.336", per = 1000000, quantity_unit = "tokens" },

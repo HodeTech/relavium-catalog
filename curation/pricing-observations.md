@@ -20,7 +20,7 @@ identifies each model or explicitly applies to its route.
 | `unit` | Published billing unit, such as USD or a provider-scoped credit. |
 | `starts_on`, `ends_on` | Optional calendar dates as published. The last date is inclusive. Use `notes` for a stated timezone or boundary condition. |
 | `effective_from`, `effective_until` | Optional exact published UTC bounds. The upper bound is exclusive. An evidence record whose effective and retrieval timestamps match uses the retrieval time as the earliest applicability verified in this catalog unless the source establishes that exact start. |
-| `min_input_tokens`, `max_input_tokens` | Optional inclusive limits of a source-backed request tier. Measure total input including cache reads and writes when the provider defines the threshold on total input. The selected tier applies to the full request in that case. |
+| `min_input_tokens`, `max_input_tokens` | Optional inclusive input-token limits of a source-backed tier. Use the provider's definition of input, including cache reads and writes when counted. Check the scope for a full-request or session-wide charge. |
 | `rates` | One or more rates with `meter`, decimal-string `amount`, positive integer `per`, `quantity_unit` and optional source-backed `condition`. |
 | `notes` | Optional limitations needed to interpret a rate, including discounts, unavailable counters or higher-cost routes. |
 | `observation_only` | Flags data reserved for inspection, such as a routed catalog quote or a currency outside the v1 billing contract. |
@@ -75,6 +75,12 @@ inference profile. Current observations use `us-west-2`. [OpenRouter pricing
 overrides](https://openrouter.ai/docs/guides/overview/models#pricing-overrides) ·
 [AWS cross-Region billing](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) ·
 [EVREN qualification](evren-qualification.md)
+
+The GPT-5.5 model card describes its long-context price at the session level.
+Both tiers remain observations until session-level settlement is qualified.
+DeepInfra's published promotional tariffs for DeepSeek V4.1 Flash, Kimi K3.1
+Pro and Qwen3.8 27B also remain observations pending an end date and settlement
+policy. [GPT-5.5 model card](https://developers.openai.com/api/docs/models/gpt-5.5)
 
 ### Unresolved tariff evidence
 
