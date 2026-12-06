@@ -9,8 +9,12 @@ export function modelKey(model) {
 const bounded = ["starts_on", "ends_on", "effective_from", "effective_until", "min_input_tokens", "max_input_tokens"];
 
 function pricePair(observation) {
-  const amounts = ["input_tokens", "output_tokens"].map(meter => observation.rates.find(rate =>
-    rate.meter === meter && rate.quantity_unit === "tokens" && rate.per === "1000000" && !rate.condition)?.amount);
+  const amounts = ["input_tokens", "output_tokens"].map(meter => {
+    const rates = observation.rates.filter(rate => rate.meter === meter);
+    const [rate] = rates;
+    return rates.length === 1 && rate.quantity_unit === "tokens" && rate.per === "1000000" && !rate.condition
+      ? rate.amount : undefined;
+  });
   return amounts.every(amount => amount !== undefined) ? amounts : null;
 }
 

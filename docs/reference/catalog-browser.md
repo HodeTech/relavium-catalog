@@ -9,8 +9,9 @@ price evidence links open only when selected.
 ## Run locally
 
 Use Python 3.11 or later. The output directory must be new and its parent
-must exist. Each build writes exactly `index.html`, `styles.css`,
-`app.js`, `catalog.js` and `catalog.json`.
+must exist. Each build writes `index.html` and four files in one
+content-versioned `assets/` subdirectory. The stylesheet, two modules and
+JSON share a directory so a cached page resolves the matching code and data.
 
 ```bash
 preview="$(mktemp -d)"
@@ -41,8 +42,9 @@ Summary and comparison amounts are in USD per million tokens. An exact
 input and output pair is included when every non-held USD observation
 that records input or output tokens has the same unconditioned pair
 using that denominator, and those observations have no explicit date
-or input-length bounds. Cache and reasoning meters appear in the
-tariff details. Tariff scope text still applies. The comparison displays neither credit
+or input-length bounds. Conditional input or output rates appear in the
+tariff details alongside cache and reasoning meters. Tariff scope text
+still applies. The comparison displays neither credit
 conversions nor estimated costs. Zero is an explicit amount. Missing
 rates and limits stay unknown.
 
@@ -56,11 +58,12 @@ for how source evidence and tariff conditions are recorded.
 ## Deploy the synthetic preview
 
 Build the demo from a reviewed commit into a fresh directory. Place
-only its five generated files under `catalog/` on the existing Pages
-fixture branch. Inspect the full candidate diff before pushing, retain
-the existing rehearsal files, then match the Pages deployment to the
-candidate commit. Check the browser at `/catalog/` and verify that the
-fixture artifact bytes are preserved.
+its generated files under `catalog/` on the existing Pages fixture
+branch, preserving the versioned asset path in the output. Retain the
+previous asset directories so cached pages can still load. Inspect the
+full candidate diff and retain the existing rehearsal files. Match the
+Pages deployment to the candidate commit, check the browser at
+`/catalog/` and verify that the fixture artifact bytes are preserved.
 
 The browser projection is an independent display format with a local
 schema marker. The [prepared publication contract](prepared-publication.md)

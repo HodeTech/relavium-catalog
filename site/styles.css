@@ -94,6 +94,7 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 .model-table td { padding-block: 10px; overflow-wrap: anywhere; }
 .model-table th:first-child, .model-table td:first-child { padding-left: 16px; }
 .column-sort { display: inline-flex; align-items: center; min-height: 42px; margin-inline: -5px; gap: .32rem; border: 0; background: transparent; font-weight: 700; padding-inline: 5px; }
+.mobile-column-label { display: none; }
 .sort-icon { color: #52715e; font-size: .83rem; }
 .select-head { text-align: right; }
 .model-cell { display: flex; align-items: center; gap: 10px; }
@@ -127,7 +128,9 @@ body:has(.compare-tray:not([hidden])) #results :is(a, button) { scroll-margin-bo
 .tray-selection { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .tray-count { color: #d4e6d9; font-size: .82rem; font-weight: 650; white-space: nowrap; }
 .tray-chips { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; }
-.tray-chip { max-width: 100%; padding: .2rem .53rem; min-height: 30px; border: 1px solid #779284; border-radius: 6px; background: #284b3b; color: #f2fff5; overflow-wrap: anywhere; font-size: .78rem; }
+.tray-chip { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; padding: .2rem .53rem; min-height: 30px; border: 1px solid #779284; border-radius: 6px; background: #284b3b; color: #f2fff5; overflow-wrap: anywhere; font-size: .78rem; }
+.tray-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tray-chip-remove { flex: none; }
 .tray-chip:hover { background: #436452; }
 .provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 12px; }
 .provider-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 15px; overflow-wrap: anywhere; }
@@ -155,7 +158,6 @@ dialog::backdrop { background: #122720a0; }
 .tariff summary { cursor: pointer; min-height: 39px; padding: .52rem .72rem; font-weight: 690; }
 .tariff summary .price-status { margin-left: .65rem; font-weight: 540; }
 .tariff-body { padding: .65rem .76rem .78rem; border-top: 1px solid var(--line); }
-.tariff-scope { font-size: .93rem; }
 .conditions { margin: .5rem 0; padding-left: 1.25rem; color: var(--muted); font-size: .87rem; }
 .rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .65rem; }
 .rates dd { font-size: .91rem; font-weight: 400; }
@@ -177,7 +179,7 @@ dialog::backdrop { background: #122720a0; }
   .filter { flex: 1; min-width: 0; }
   .filter select { max-width: none; }
   .model-table th, .model-table td { padding-inline: 8px; }
-  .model-table th:last-child { width: 8%; }
+  .model-table th:last-child { width: 65px; }
 }
 @media (max-width: 650px) {
   .shell { width: calc(100% - 28px); }
@@ -197,7 +199,8 @@ dialog::backdrop { background: #122720a0; }
   .model-table, .model-table tbody { display: block; }
   .model-table tbody { border: 0; }
   .model-table thead { clip-path: inset(50%); position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
-  .model-table thead button { visibility: hidden; }
+  .model-table thead button { display: none; }
+  .mobile-column-label { display: inline; }
   .model-table tr { display: grid; align-items: center; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px .45rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; padding: 10px 11px; position: relative; }
   .model-table td, .model-table td:first-child { padding: 0; }
   .model-table .model-col { grid-column: 1 / -1; padding-right: 41px; }
@@ -208,8 +211,8 @@ dialog::backdrop { background: #122720a0; }
   .model-table .select-col { position: absolute; inset: 9px 9px auto auto; }
   .select-model { width: 38px; min-height: 38px; }
   .tray-selection { flex-direction: column; align-items: flex-start; gap: .25rem; }
-  .tray-chips { flex-wrap: nowrap; max-width: 100%; overflow: auto; padding: 3px; }
-  .tray-chip { flex: none; max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tray-chips { flex-wrap: nowrap; width: 100%; padding: 3px; }
+  .tray-chip { flex: 0 1 auto; min-width: 27px; padding-inline: .22rem; gap: .2rem; white-space: nowrap; }
   .footer { flex-wrap: wrap; gap: .25rem; }
   .dialog-header, .dialog-content { padding-inline: 12px; }
 }

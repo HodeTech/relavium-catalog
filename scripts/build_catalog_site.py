@@ -2,14 +2,15 @@
 
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 from pathlib import Path
-import shutil
 import tempfile
+
 from catalog_prices import CatalogError, audit_source, positive, public_https, require, text
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ("index.html", "styles.css", "app.js", "catalog.js")
+ASSETS = ("styles.css", "app.js", "catalog.js")
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
 LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
 
@@ -34,7 +35,9 @@ def project_draft(source):
         routes = [{"id": "default", "protocol": entry.get("protocol")}, *entry.get("routes", [])]
         require(text(entry.get("name")) and all(text(route.get("protocol")) for route in routes),
                 provider, "Missing provider name or route protocol")
-        docs = entry.get("links", {}).get("docs")
+        links = entry.get("links", {})
+        require(isinstance(links, dict), f"providers/{provider}.toml", "Expected links to be a table")
+        docs = links.get("docs")
         providers.append({
             "id": entry["id"],
             "name": entry["name"],
@@ -43,9 +46,11 @@ def project_draft(source):
         })
     for path, provider, model, route, entry in model_records:
         require(text(entry.get("name")) and text(entry.get("kind")), path, "Missing model name or kind")
+        input_limits = entry.get("limits", {})
+        require(isinstance(input_limits, dict), path, "Expected limits to be a table")
         limits = {}
         for field in LIMIT_FIELDS:
-            value = entry.get("limits", {}).get(field)
+            value = input_limits.get(field)
             if value is not None:
                 require(positive(value), path, f"Invalid {field}")
                 limits[field] = str(value)
@@ -117,14 +122,23 @@ def build(output, source=None):
     if output.exists() or output.is_symlink():
         raise CatalogError("Catalog site: Choose a new output directory")
     data = project_demo() if source is None else project_draft(source)
+    projection = json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
+    payloads = {name: (ROOT / "site" / name).read_bytes() for name in ASSETS}
+    payloads["catalog.json"] = projection.encode("utf-8")
+    # Version the data and code as a unit for caches that outlive a deployment.
+    identity = hashlib.sha256()
+    for name, content in payloads.items():
+        identity.update(name.encode("ascii") + b"\0" + hashlib.sha256(content).digest())
+    version = identity.hexdigest()[:24]
+    index = (ROOT / "site" / "index.html").read_text(encoding="utf-8").replace("CATALOG_ASSET_VERSION", version)
     # Assemble the candidate on the target volume before making it visible.
     with tempfile.TemporaryDirectory(prefix=".catalog-site-", dir=output.parent) as temp:
         candidate = Path(temp) / "site"
-        candidate.mkdir()
-        for asset in ASSETS:
-            shutil.copyfile(ROOT / "site" / asset, candidate / asset)
-        (candidate / "catalog.json").write_text(
-            json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        assets = candidate / "assets" / version
+        assets.mkdir(parents=True)
+        for name, content in payloads.items():
+            (assets / name).write_bytes(content)
+        (candidate / "index.html").write_text(index, encoding="utf-8")
         candidate.rename(output)
     return data
 

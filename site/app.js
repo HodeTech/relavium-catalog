@@ -76,11 +76,14 @@ function focusControl(key) {
     node.dataset.restoreFocus === key && !node.disabled && !node.closest("[hidden], dialog:not([open])"));
 }
 
-function update(changes, { replace = false, focus, modal = false } = {}) {
+function update(changes, { replace = false, focus, modal = false, parentDialog } = {}) {
   state = { ...state, ...changes };
   const url = stateUrl(state, location.href);
   if (url.href !== location.href) {
-    const entry = { catalogModal: modal || (replace && Boolean(history.state?.catalogModal)) };
+    const entry = {
+      catalogModal: modal || (replace && Boolean(history.state?.catalogModal)),
+      parentDialog: parentDialog ?? (replace ? history.state?.parentDialog : undefined),
+    };
     history[replace ? "replaceState" : "pushState"](entry, "", url);
   }
   render();
@@ -131,7 +134,8 @@ function render() {
   else renderProviders();
   renderTray();
   if (control && !active.isConnected) {
-    (focusControl(control) ?? (control === "compare" ? tray.querySelector("button") : null) ?? search).focus();
+    const fromTray = control === "compare" || control.startsWith("remove:");
+    (focusControl(control) ?? (fromTray ? tray.querySelector("button") : null) ?? search).focus();
   }
   renderDialog();
 }
@@ -215,7 +219,7 @@ function modelTable(rows) {
     const direction = el("span", "sort-icon", active ? (key === "context" ? "↓" : "↑") : "↕");
     direction.setAttribute("aria-hidden", "true");
     button.append(direction);
-    cell.append(button);
+    cell.append(button, el("span", "mobile-column-label", heading));
     return cell;
   });
   const heading = el("tr", "", ...headers);
@@ -248,7 +252,10 @@ function renderModels() {
   if (!navigation.hidden) {
     const move = (label, target, disabled) => {
       const button = action(label, "button secondary", () => update({ page: target }, {
-        focus: () => results.focus(),
+        focus: () => {
+          results.scrollIntoView({ block: "start" });
+          results.focus({ preventScroll: true });
+        },
       }));
       button.disabled = disabled;
       button.dataset.restoreFocus = label;
@@ -288,7 +295,15 @@ function renderTray() {
   const chips = state.selected.map(key => {
     const model = data.models.get(key);
     const name = `${model.name} · ${data.providers.get(model.provider).name}`;
-    const chip = action(`${model.name} ×`, "tray-chip", () => update({ selected: state.selected.filter(value => value !== key) }));
+    const chip = action(el("span", "tray-chip-label", model.name), "tray-chip", () => {
+      const index = state.selected.indexOf(key);
+      const selected = state.selected.filter(value => value !== key);
+      const adjacent = selected[Math.min(index, selected.length - 1)];
+      update({ selected }, { focus: () => focusControl(`remove:${adjacent}`)?.focus() });
+    });
+    const remove = el("span", "tray-chip-remove", "×");
+    remove.setAttribute("aria-hidden", "true");
+    chip.append(remove);
     chip.title = name;
     chip.setAttribute("aria-label", `Remove ${name} from comparison`);
     chip.dataset.restoreFocus = `remove:${key}`;
@@ -324,7 +339,7 @@ function tariff(observation, index) {
     el("strong", "", `${rate.amount} ${observation.unit}`), ` / ${format(rate.per)} ${rate.quantity_unit.replaceAll("_", " ")}`,
     rate.condition ? el("span", "rate-condition", rate.condition) : "")));
   const qualifiers = conditions(observation);
-  const body = el("div", "tariff-body", el("p", "tariff-scope", observation.scope));
+  const body = el("div", "tariff-body");
   if (qualifiers.length) body.append(el("ul", "conditions", ...qualifiers.map(value => el("li", "", value))));
   body.append(el("dl", "rates", ...rates));
   for (const note of observation.notes ?? []) body.append(el("p", "tariff-note", note));
@@ -335,7 +350,8 @@ function tariff(observation, index) {
       source.method ? el("span", "", source.method === "synthetic" ? "Synthetic example" : source.method.replaceAll(/[-_]/gu, " ")) : "",
       ...metadata.map(value => el("span", "muted", value))));
   }
-  const label = el("summary", "", el("span", "", `Tariff ${index + 1} · ${observation.unit}`),
+  const label = el("summary", "", el("span", "", observation.scope),
+    el("span", "price-status", observation.unit),
     observation.observation_only ? el("span", "price-status", "Observation only") : "");
   detail.append(label, body);
   return detail;
@@ -386,9 +402,11 @@ function comparison() {
     format(model.limits.max_output_tokens), ...[0, 1].map(index =>
       model.price.pair ? exactUsd(model.price.pair[index]) : priceNames[model.price.status])];
   return [
-    el("p", "comparison-intro", "USD prices per million tokens appear when the recorded input and output rates agree across unbounded tariffs. Open a model for its complete tariff conditions and sources."),
+    el("p", "comparison-intro", "Prices use USD per million tokens. Open a model to see its sources and any prices that depend on dates, token limits or other tariff conditions."),
     el("div", "comparison-grid", ...selected.map(model => {
-      const open = action(model.name, "model-link", () => update({ comparing: false, model: model.key }, { modal: true }));
+      const open = action(model.name, "model-link", () => update({ comparing: false, model: model.key },
+        { modal: true, parentDialog: "compare" }));
+      open.dataset.restoreFocus = `dialog-model:${model.key}`;
       return el("article", "comparison-card", el("h3", "", open),
         el("dl", "", ...fields(model).map((value, index) => term(labels[index], value))));
     })),
@@ -421,14 +439,19 @@ function renderDialog() {
     }
     return;
   }
+  const previous = dialogKey;
   dialogKey = key;
   $("detail-announcement").textContent = "";
   $("detail-content").replaceChildren(...(comparing ? comparison() : showDetail(model)));
+  const returnToCompare = !comparing && history.state?.parentDialog === "compare";
+  $("close-detail").setAttribute("aria-label", returnToCompare ? "Back to comparison" : "Close dialog");
+  $("close-detail").textContent = returnToCompare ? "←" : "×";
   if (!dialog.open) {
     returnFocus = document.activeElement?.dataset.restoreFocus;
     dialog.showModal();
   }
-  $("detail-title").focus();
+  const choice = comparing && previous?.startsWith("model:") ? focusControl(`dialog-model:${previous.slice(6)}`) : null;
+  (choice ?? $("detail-title")).focus();
 }
 
 function closeDetail() {

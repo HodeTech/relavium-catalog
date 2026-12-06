@@ -1,10 +1,17 @@
 import json
 from pathlib import Path
+import re
+import shutil
 import tempfile
 import unittest
 
 from build_catalog_site import ASSETS, ROOT, build, price_for_browser
 from catalog_prices import CatalogError, audit
+
+
+def browser_assets(output):
+    [root] = (output / "assets").iterdir()
+    return root
 
 
 class CatalogSiteTests(unittest.TestCase):
@@ -21,8 +28,12 @@ class CatalogSiteTests(unittest.TestCase):
             first, second = (Path(parent) / name for name in ("first", "second"))
             demo = build(first)
             build(second)
-            self.assertEqual({p.name for p in first.iterdir()}, {*ASSETS, "catalog.json"})
-            for name in (*ASSETS, "catalog.json"):
+            assets = browser_assets(first)
+            self.assertRegex(assets.name, re.compile(r"^[0-9a-f]{24}$"))
+            expected = {Path("index.html"), *(Path("assets", assets.name, name) for name in (*ASSETS, "catalog.json"))}
+            self.assertEqual({p.relative_to(first) for p in first.rglob("*") if p.is_file()}, expected)
+            self.assertIn(f"./assets/{assets.name}/app.js", (first / "index.html").read_text())
+            for name in expected:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
             self.assertEqual(demo["mode"], "demo")
             self.assertTrue(all("sourceUrl" not in row for row in demo["sources"].values()))
@@ -36,7 +47,7 @@ class CatalogSiteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as parent:
             output = Path(parent) / "site"
             build(output, source)
-            data = json.loads((output / "catalog.json").read_text(encoding="utf-8"))
+            data = json.loads((browser_assets(output) / "catalog.json").read_text(encoding="utf-8"))
             self.assertEqual(data["mode"], "draft")
             self.assertEqual(len(data["providers"]), summary["providers"])
             self.assertEqual(len(data["models"]), summary["models"])
@@ -56,6 +67,18 @@ class CatalogSiteTests(unittest.TestCase):
             with self.assertRaises(CatalogError):
                 build(output, Path(parent) / "invalid-source")
             self.assertEqual(list(Path(parent).iterdir()), [])
+
+    def test_rejects_non_table_optional_metadata(self):
+        original = ROOT / "test" / "fixtures" / "example-catalog"
+        for filename, field in (("providers/example-ai.toml", "links"), ("models/example-ai/chat-v1.toml", "limits")):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as parent:
+                source, output = Path(parent) / "source", Path(parent) / "output"
+                shutil.copytree(original, source)
+                record = source / filename
+                record.write_text(f'{field} = ["invalid"]\n' + record.read_text(), encoding="utf-8")
+                with self.assertRaisesRegex(CatalogError, f"{filename}: Expected {field} to be a table"):
+                    build(output, source)
+                self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

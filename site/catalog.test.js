@@ -31,6 +31,7 @@ test("keeps scoped, bounded, incomplete and incompatible rates in details", () =
   const [input, output] = prices().rates;
   assert.equal(summarizePrice([{ ...prices(), rates: [input] }]).status, "scoped");
   assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, condition: "discount" }, output] }]).status, "scoped");
+  assert.equal(summarizePrice([{ ...prices(), rates: [input, output, { ...output, amount: "4", condition: "peak" }] }]).status, "scoped");
   assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, per: "1000" }, output] }]).status, "scoped");
   assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, quantity_unit: "characters" }, output] }]).status, "scoped");
   const cacheOnly = { ...prices(), rates: [{ ...input, meter: "cache_read_tokens" }] };
