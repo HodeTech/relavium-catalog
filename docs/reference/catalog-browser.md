@@ -27,7 +27,7 @@ origin and path.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains
-all source records in the browser display format. The public site uses
+all provider and model rows with their recorded tariffs. The public site uses
 the reviewed projection described below.
 
 ## Understand prices and identity
@@ -67,8 +67,8 @@ its source URL, method and observation time. The preview uses the
 public issue tracker for correction and removal requests. Include the
 provider, API model ID, route, affected fields and public evidence.
 
-The first release covers 19 providers, 107 routes and 194 observations
-across 98 models. EVREN prices retain their published credit units and
+The first release covers 107 model routes across 19 providers, with 194
+tariff observations on 98 routes. EVREN prices retain their published credit units and
 observation-only status. The Bedrock projection extracts selected
 dated, region-specific rates from the public AWS Price List and links
 back to the published sources. The DeepInfra model inventory uses
@@ -78,8 +78,8 @@ of the provider's automated copying and reuse terms. The Fireworks
 serverless route for `gpt-oss-120b` and NVIDIA's deprecated hosted
 `nvidia/nemotron-3-super-120b-a12b` route are outside the initial release.
 
-The preview is published for browsing. The project grants no
-third-party rights through this publication. Provider names identify
+The preview is published for browsing. Provider terms and third-party
+rights apply to downstream reuse. Provider names identify
 the sources and routes. The build contains editorially selected facts
 and source links. Vendor text, marks, bulk feeds, private contracts and
 account responses stay outside those assets. See [AWS Price List](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/price-changes.html)

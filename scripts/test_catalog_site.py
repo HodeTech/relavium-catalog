@@ -1,4 +1,5 @@
 import json
+from datetime import date, timedelta
 from pathlib import Path
 import re
 import shutil
@@ -99,7 +100,9 @@ class CatalogSiteTests(unittest.TestCase):
                                  for source in data["sources"].values()))
 
             changed = Path(parent) / "stale.toml"
-            altered = review.read_text(encoding="utf-8").replace('reviewed_on = "2026-12-06"', 'reviewed_on = "2026-12-07"')
+            reviewed = date.fromisoformat(data["reviewedOn"])
+            later = reviewed + timedelta(days=1)
+            altered = review.read_text(encoding="utf-8").replace(f'reviewed_on = "{reviewed}"', f'reviewed_on = "{later}"')
             changed.write_text(altered, encoding="utf-8")
             unpublished = Path(parent) / "unpublished"
             with self.assertRaisesRegex(CatalogError, "Projection changed"):

@@ -45,7 +45,7 @@ snapshots and reports price changes against the base commit with a read-only tok
 | Rehearse a promotion, resume a partial upload or investigate an incident | [Promote and recover a catalog](docs/runbooks/promote-and-recover-a-catalog.md) |
 | Test delivery of signed fixture files on GitHub Pages | [Rehearse static delivery](docs/runbooks/rehearse-pages-delivery.md) |
 
-The signed fixtures are synthetic. The curated provider and model records
-are drafts. Production publication requires the
+The signed fixtures are synthetic. The curated records are draft inputs to
+the signed feed. Production publication requires the
 Relavium-owned schema export, qualified source data, signer custody and
 operational acceptance. See the [integration prerequisites](docs/README.md#integration-prerequisites).
