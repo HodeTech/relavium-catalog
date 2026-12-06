@@ -1,0 +1,3 @@
+id = "example/chat-v1"
+name = "Example Chat"
+kind = "chat"

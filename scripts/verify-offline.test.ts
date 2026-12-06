@@ -1,0 +1,227 @@
+import assert from 'node:assert/strict';
+import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
+import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
+import { CatalogWireError, parseWireJson } from './wire-json.ts';
+
+const NOW = Date.parse('2026-12-06T12:00:00Z');
+const KEY_TYPE = 'application/vnd.relavium.catalog.keys.v1+json';
+const MANIFEST_TYPE = 'application/vnd.relavium.catalog.manifest.v1+json';
+const roots = Array.from({ length: 3 }, () => generateKeyPairSync('ed25519'));
+const publisher = generateKeyPairSync('ed25519');
+const replacement = generateKeyPairSync('ed25519');
+
+function hash(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+function encodedKey(key: KeyObject): string {
+  const encoded = key.export({ format: 'jwk' }).x;
+  assert.ok(encoded);
+  return encoded;
+}
+
+function envelope(type: string, contents: string, keys: readonly KeyObject[]) {
+  const payload = Buffer.from(contents);
+  const signingBytes = Buffer.concat([
+    Buffer.from(['DSSEv1', String(Buffer.byteLength(type)), type, String(payload.byteLength), ''].join(' ')),
+    payload,
+  ]);
+  return {
+    payloadType: type,
+    payload: payload.toString('base64url'),
+    signatures: keys.map((key) => ({ sig: sign(null, signingBytes, key).toString('base64url') })),
+  };
+}
+
+const rootPrivateKeys = roots.slice(0, 2).map((root) => root.privateKey);
+const policy: VerificationPolicy = {
+  channel: 'staging',
+  publicRoots: roots.map((root) => encodedKey(root.publicKey)),
+  clientVersion: '0.2.0',
+  now: NOW,
+};
+
+function keySet(
+  options: {
+    keySetVersion?: number;
+    previousKeySetSha256?: string;
+    channel?: Channel;
+    epoch?: number;
+    minSequence?: number;
+    keys?: readonly KeyObject[];
+    publishers?: ReturnType<typeof publisherRecord>[];
+  } = {},
+) {
+  return envelope(KEY_TYPE, JSON.stringify({
+    schemaVersion: 1,
+    channel: options.channel ?? 'staging',
+    keySetVersion: options.keySetVersion ?? 1,
+    previousKeySetSha256: options.previousKeySetSha256 ?? null,
+    epoch: options.epoch ?? 1,
+    minSequence: options.minSequence ?? 1,
+    maxSequenceJump: 4096,
+    issuedAt: '2026-12-05T00:00:00Z',
+    expiresAt: '2027-02-01T00:00:00Z',
+    publishers: options.publishers ?? [publisherRecord(publisher.publicKey, 'active')],
+  }), options.keys ?? rootPrivateKeys);
+}
+
+function publisherRecord(publicKey: KeyObject, status: 'active' | 'revoked') {
+  const encoded = encodedKey(publicKey);
+  return {
+    id: hash(Buffer.from(encoded, 'base64url')),
+    publicKey: encoded,
+    validFrom: '2026-12-05T00:00:00Z',
+    validUntil: '2027-02-01T00:00:00Z',
+    status,
+  };
+}
+
+function fixture(
+  options: {
+    sequence?: number;
+    epoch?: number;
+    keySetVersion?: number;
+    manifestSequence?: number;
+    minClientVersion?: string;
+    manifestExpires?: string;
+    keys?: readonly ReturnType<typeof keySet>[];
+    signer?: KeyObject;
+    modify?: (descriptor: BundleDescriptor) => BundleDescriptor;
+    compression?: 'none' | 'gzip';
+  } = {},
+) {
+  const sequence = options.sequence ?? 1;
+  const epoch = options.epoch ?? 1;
+  const payload = {
+    schemaVersion: 1,
+    channel: 'staging',
+    epoch,
+    sequence,
+    providers: [{ id: 'example-ai', name: 'Örnek AI' }],
+    prices: [],
+    evidence: [],
+    changes: [],
+  };
+  const result = buildBundle(Buffer.from(JSON.stringify(payload)), options.compression ?? 'gzip');
+  const manifest = envelope(MANIFEST_TYPE, JSON.stringify({
+    schemaVersion: 1,
+    channel: result.identity.channel,
+    epoch,
+    sequence: options.manifestSequence ?? sequence,
+    keySetVersion: options.keySetVersion ?? 1,
+    issuedAt: '2026-12-06T00:00:00Z',
+    expiresAt: options.manifestExpires ?? '2027-01-01T00:00:00Z',
+    minClientVersion: options.minClientVersion ?? '0.2.0',
+    bundle: options.modify?.(result.descriptor) ?? result.descriptor,
+    revocations: [],
+  }), [options.signer ?? publisher.privateKey]);
+
+  return {
+    schemaVersion: 1,
+    manifest,
+    keySets: options.keys ?? [keySet()],
+    bundle: result.bytes.toString('base64'),
+  };
+}
+
+function bytes(data: unknown): Buffer {
+  return Buffer.from(JSON.stringify(data));
+}
+
+function refusal(action: () => unknown, reason: string): void {
+  assert.throws(action, (error: unknown) => error instanceof CatalogWireError && error.message === reason);
+}
+
+test('authenticates DSSE bytes and verifies gzip and identity exchange bundles', () => {
+  for (const compression of ['gzip', 'none'] as const) {
+    const data = fixture({ compression });
+    const result = verifyOffline(bytes(data), policy);
+    assert.equal(result.channel, 'staging');
+    assert.equal(result.sequence, 1);
+    assert.equal(result.manifestSha256, hash(Buffer.from(data.manifest.payload, 'base64url')));
+  }
+});
+
+test('source key order and whitespace do not change the bundle bytes', () => {
+  const forward = '{"schemaVersion":1,"channel":"stable","epoch":1,"sequence":1,"providers":[{"id":"p","name":"P"}],"prices":[],"evidence":[],"changes":[]}';
+  const reverse = '{\n"changes":[],"evidence":[],"prices":[],"providers":[{"name":"P","id":"p"}],"sequence":1,"epoch":1,"channel":"stable","schemaVersion":1}';
+  assert.deepEqual(buildBundle(Buffer.from(forward), 'gzip'), buildBundle(Buffer.from(reverse), 'gzip'));
+});
+
+test('rejects aliased object keys, excessive depth and invalid UTF-8', () => {
+  refusal(() => parseWireJson(Buffer.from('{"name":1,"\\u006eame":2}'), 1000), 'Duplicate JSON key');
+  refusal(() => parseWireJson(Buffer.from('['.repeat(33) + ']'.repeat(33)), 1000), 'JSON nested too deeply');
+  refusal(() => parseWireJson(Uint8Array.of(0xc3, 0x28), 1000), 'Invalid JSON encoding');
+});
+
+test('rejects duplicated roots and signatures that count as only one signer', () => {
+  const signer = roots[0];
+  assert.ok(signer);
+  const repeated = fixture({ keys: [keySet({ keys: [signer.privateKey, signer.privateKey] })] });
+  refusal(() => verifyOffline(bytes(repeated), policy), 'Signature threshold not met');
+  refusal(() => verifyOffline(bytes(fixture()), { ...policy, publicRoots: Array<string>(3).fill(encodedKey(signer.publicKey)) }), 'Root pins must be distinct');
+});
+
+test('rejects wrong channels, payload types and tampered data', () => {
+  const data = fixture();
+  refusal(() => verifyOffline(bytes(data), { ...policy, channel: 'stable' }), 'Key set schema or channel mismatch');
+  refusal(() => verifyOffline(bytes({ ...data, manifest: { ...data.manifest, payloadType: KEY_TYPE } }), policy), 'Unexpected signed payload type');
+  const transfer = Buffer.from(data.bundle, 'base64');
+  assert.ok(transfer.length > 0);
+  transfer.writeUInt8(transfer.readUInt8(0) ^ 1, 0);
+  refusal(() => verifyOffline(bytes({ ...data, bundle: transfer.toString('base64') }), policy), 'Bundle transfer integrity failure');
+  const changed = Buffer.from(data.manifest.payload, 'base64url');
+  changed.writeUInt8(changed.readUInt8(0) ^ 1, 0);
+  refusal(() => verifyOffline(bytes({ ...data, manifest: { ...data.manifest, payload: changed.toString('base64') } }), policy), 'Signature threshold not met');
+});
+
+test('rejects incompatible clients, expiry and mismatching signed identities', () => {
+  refusal(() => verifyOffline(bytes(fixture()), { ...policy, clientVersion: '0.2.0-rc.1' }), 'Client upgrade required');
+  refusal(() => verifyOffline(bytes(fixture({ manifestExpires: '2026-12-06T12:00:00Z' })), policy), 'Manifest outside its validity interval');
+  refusal(() => verifyOffline(bytes(fixture({ manifestSequence: 2 })), policy), 'Bundle generation mismatch');
+  refusal(() => verifyOffline(bytes(fixture({ modify: (value) => ({ ...value, expandedBytes: 3 }) })), policy), 'Bundle decompression failed');
+});
+
+test('enforces sequence rollback, equivocation and jump limits against an admitted watermark', () => {
+  const admitted = bytes(fixture({ sequence: 2 }));
+  const known = verifyOffline(admitted, policy);
+  const guarded = { ...policy, known };
+  assert.deepEqual(verifyOffline(admitted, guarded), known);
+  refusal(() => verifyOffline(bytes(fixture()), guarded), 'Sequence rollback');
+  refusal(() => verifyOffline(bytes(fixture({ sequence: 2, compression: 'none' })), guarded), 'Manifest conflict');
+  refusal(() => verifyOffline(bytes(fixture({ sequence: 4100 })), guarded), 'Sequence jump exceeds its limit');
+});
+
+test('root-authorized rotation retains an earlier watermark and blocks a revoked signer', () => {
+  const first = keySet();
+  const initial = fixture({ sequence: 10, keys: [first] });
+  const known = verifyOffline(bytes(initial), policy);
+  const rotated = keySet({
+    keySetVersion: 2,
+    previousKeySetSha256: known.keySetSha256,
+    epoch: 2,
+    publishers: [publisherRecord(publisher.publicKey, 'revoked'), publisherRecord(replacement.publicKey, 'active')],
+  });
+  const updated = fixture({ epoch: 2, keySetVersion: 2, keys: [first, rotated], signer: replacement.privateKey });
+  const guarded = { ...policy, known };
+  assert.equal(verifyOffline(bytes(updated), guarded).epoch, 2);
+  refusal(() => verifyOffline(bytes(fixture({ keys: [first, rotated] })), guarded), 'Signature threshold not met');
+  const newer = verifyOffline(bytes(updated), guarded);
+  refusal(() => verifyOffline(bytes(initial), { ...policy, known: newer }), 'Key set rollback or conflict');
+});
+
+test('verifies the fixed independently signed exchange', async () => {
+  const path = new URL('../test/fixtures/signed-v1/', import.meta.url);
+  const pinBytes = await readFile(new URL('roots.json', path));
+  const pins = shape(parseWireJson(pinBytes, 65_536), ['channel', 'publicRoots']);
+  const roots: unknown = pins.publicRoots;
+  assert.ok(Array.isArray(roots) && roots.every((item: unknown): item is string => typeof item === 'string'));
+  const verified = verifyOffline(await readFile(new URL('offline.json', path)), { ...policy, publicRoots: roots });
+  assert.equal(verified.sequence, 1);
+  assert.equal(verified.epoch, 1);
+  assert.equal(verified.keySetVersion, 1);
+});

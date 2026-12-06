@@ -1,0 +1,247 @@
+import { gunzipSync } from 'node:zlib';
+import {
+  MAX_OFFLINE_BYTES,
+  MAX_TRANSFER_BYTES,
+  channel,
+  describeBundle,
+  digest,
+  inspectBundle,
+  jsonRecords,
+  positive,
+  sha256,
+  shape,
+  type Channel,
+  type GenerationIdentity,
+  type JsonRecord,
+} from './catalog-bundle.ts';
+import {
+  KEY_SET_TYPE,
+  MANIFEST_TYPE,
+  decodeEnvelope,
+  importPublicKey,
+  parseAuthenticatedPayload,
+  verifyThreshold,
+  type PublicKey,
+} from './catalog-signatures.ts';
+import { requireCompatibleClient } from './catalog-version.ts';
+import { CatalogWireError, decodeBase64, parseWireJson, wireCheck } from './wire-json.ts';
+
+const CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+export interface Watermark extends GenerationIdentity {
+  readonly manifestSha256: string;
+  readonly keySetVersion: number;
+  readonly keySetSha256: string;
+}
+
+export interface VerificationPolicy {
+  readonly channel: Channel;
+  readonly publicRoots: readonly string[];
+  readonly clientVersion: string;
+  readonly now: number;
+  readonly known?: Watermark;
+}
+
+interface Publisher extends PublicKey {
+  readonly validFrom: number;
+  readonly validUntil: number;
+  readonly status: 'active' | 'revoked';
+}
+
+interface KeySet {
+  readonly version: number;
+  readonly digest: string;
+  readonly previousDigest: string | null;
+  readonly epoch: number;
+  readonly minSequence: number;
+  readonly maxSequenceJump: number;
+  readonly issuedAt: number;
+  readonly expiresAt: number;
+  readonly publishers: ReadonlyMap<string, Publisher>;
+}
+
+function date(value: unknown): number {
+  wireCheck(typeof value === 'string' && value.endsWith('Z') && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/u.test(value), 'Invalid UTC time');
+  const time = Date.parse(value);
+  wireCheck(Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === value.slice(0, 19), 'Invalid UTC time');
+  return time;
+}
+
+function interval(from: unknown, to: unknown): { issuedAt: number; expiresAt: number } {
+  const issuedAt = date(from);
+  const expiresAt = date(to);
+  wireCheck(issuedAt < expiresAt, 'Invalid validity interval');
+  return { issuedAt, expiresAt };
+}
+
+function parseKeySet(
+  value: unknown,
+  roots: readonly PublicKey[],
+  policy: VerificationPolicy,
+): KeySet {
+  const envelope = decodeEnvelope(value, KEY_SET_TYPE);
+  verifyThreshold(envelope, roots, 2);
+  const row = shape(parseAuthenticatedPayload(envelope), [
+    'schemaVersion', 'channel', 'keySetVersion', 'previousKeySetSha256', 'epoch',
+    'minSequence', 'maxSequenceJump', 'issuedAt', 'expiresAt', 'publishers',
+  ]);
+  wireCheck(row.schemaVersion === 1 && row.channel === policy.channel, 'Key set schema or channel mismatch');
+  const time = interval(row.issuedAt, row.expiresAt);
+  wireCheck(time.issuedAt <= policy.now + CLOCK_SKEW_MS, 'Key set issued in the future');
+  const publishers = new Map<string, Publisher>();
+  for (const entry of jsonRecords(row.publishers, 64)) {
+    const item = shape(entry, ['id', 'publicKey', 'validFrom', 'validUntil', 'status']);
+    const key = importPublicKey(item.publicKey);
+    wireCheck(item.id === key.id && !publishers.has(key.id), 'Invalid or repeated publisher identity');
+    wireCheck(item.status === 'active' || item.status === 'revoked', 'Invalid publisher status');
+    const range = interval(item.validFrom, item.validUntil);
+    publishers.set(key.id, { ...key, validFrom: range.issuedAt, validUntil: range.expiresAt, status: item.status });
+  }
+
+  return {
+    version: positive(row.keySetVersion),
+    digest: sha256(envelope.bytes),
+    previousDigest: row.previousKeySetSha256 === null ? null : digest(row.previousKeySetSha256),
+    epoch: positive(row.epoch),
+    minSequence: positive(row.minSequence),
+    maxSequenceJump: positive(row.maxSequenceJump),
+    ...time,
+    publishers,
+  };
+}
+
+function readKeyChain(value: unknown, policy: VerificationPolicy): {
+  latest: KeySet;
+  all: ReadonlyMap<number, KeySet>;
+  revoked: ReadonlySet<string>;
+} {
+  wireCheck(policy.publicRoots.length === 3, 'Expected three trusted root pins');
+  const roots = policy.publicRoots.map(importPublicKey);
+  wireCheck(new Set(roots.map((root) => root.id)).size === 3, 'Root pins must be distinct');
+  const values = jsonRecords(value, 32);
+  const all = new Map<number, KeySet>();
+  const revoked = new Set<string>();
+  let latest: KeySet | undefined;
+
+  for (const member of values) {
+    const next = parseKeySet(member, roots, policy);
+    if (latest === undefined) {
+      wireCheck(next.version === 1 && next.previousDigest === null, 'Key chain does not begin at version 1');
+    } else {
+      wireCheck(
+        next.version === latest.version + 1 && next.previousDigest === latest.digest &&
+          next.issuedAt >= latest.issuedAt && next.epoch >= latest.epoch &&
+          (next.epoch > latest.epoch || next.minSequence >= latest.minSequence),
+        'Invalid key chain continuity',
+      );
+    }
+    for (const publisher of next.publishers.values()) {
+      wireCheck(publisher.status === 'revoked' || !revoked.has(publisher.id), 'Revoked publisher reauthorized');
+      if (publisher.status === 'revoked') revoked.add(publisher.id);
+    }
+    all.set(next.version, next);
+    latest = next;
+  }
+
+  wireCheck(latest !== undefined && latest.expiresAt > policy.now, 'Missing or expired latest key set');
+  const known = policy.known;
+  if (known !== undefined) {
+    wireCheck(known.channel === policy.channel, 'Watermark channel mismatch');
+    wireCheck(all.get(known.keySetVersion)?.digest === known.keySetSha256, 'Key set rollback or conflict');
+  }
+  return { latest, all, revoked };
+}
+
+function readManifest(
+  input: unknown,
+  keys: ReturnType<typeof readKeyChain>,
+  policy: VerificationPolicy,
+): { row: JsonRecord; identity: Watermark } {
+  const envelope = decodeEnvelope(input, MANIFEST_TYPE);
+  // Authenticate the original bytes before parsing. Then constrain the signer
+  // to the historical authorization named by those authenticated bytes.
+  const currentKeys = [...keys.latest.publishers.values()].filter(
+    (key) => key.status === 'active' && !keys.revoked.has(key.id) && policy.now < key.validUntil,
+  );
+  verifyThreshold(envelope, currentKeys, 1);
+  const row = shape(parseAuthenticatedPayload(envelope), [
+    'schemaVersion', 'channel', 'keySetVersion', 'epoch', 'sequence', 'issuedAt',
+    'expiresAt', 'minClientVersion', 'bundle', 'revocations',
+  ]);
+  const keySet = keys.all.get(positive(row.keySetVersion));
+  wireCheck(keySet !== undefined, 'Unknown manifest key set');
+  const time = interval(row.issuedAt, row.expiresAt);
+  const active = [...keySet.publishers.values()].filter((key) => {
+    const current = keys.latest.publishers.get(key.id);
+    return key.status === 'active' && current?.status === 'active' && !keys.revoked.has(key.id) &&
+      time.issuedAt >= key.validFrom && time.issuedAt < key.validUntil &&
+      time.issuedAt >= current.validFrom && time.issuedAt < current.validUntil && policy.now < current.validUntil;
+  });
+  verifyThreshold(envelope, active, 1);
+  wireCheck(row.schemaVersion === 1 && row.channel === policy.channel, 'Manifest schema or channel mismatch');
+  wireCheck(
+    time.issuedAt >= keySet.issuedAt && time.issuedAt < keySet.expiresAt &&
+      time.issuedAt <= policy.now + CLOCK_SKEW_MS && time.expiresAt > policy.now,
+    'Manifest outside its validity interval',
+  );
+  requireCompatibleClient(policy.clientVersion, row.minClientVersion);
+
+  const epoch = positive(row.epoch);
+  const sequence = positive(row.sequence);
+  const manifestSha256 = sha256(envelope.bytes);
+  wireCheck(epoch === keySet.epoch && epoch === keys.latest.epoch && sequence >= keys.latest.minSequence, 'Unauthorized generation');
+  const known = policy.known;
+  let baseline = keys.latest.minSequence - 1;
+  if (known !== undefined) {
+    wireCheck(epoch >= known.epoch, 'Epoch rollback');
+    if (known.epoch === epoch) {
+      wireCheck(sequence >= known.sequence, 'Sequence rollback');
+      wireCheck(sequence !== known.sequence || manifestSha256 === known.manifestSha256, 'Manifest conflict');
+      baseline = Math.max(baseline, known.sequence);
+    }
+  }
+  wireCheck(sequence - baseline <= keys.latest.maxSequenceJump, 'Sequence jump exceeds its limit');
+
+  for (const entry of jsonRecords(row.revocations, 25_000)) {
+    const revocation = shape(entry, ['kind', 'id', 'reason']);
+    wireCheck(
+      (revocation.kind === 'provider' || revocation.kind === 'route' || revocation.kind === 'model') &&
+        typeof revocation.id === 'string' && revocation.id.length > 0 && Buffer.byteLength(revocation.id) <= 1024 &&
+        (revocation.reason === 'security' || revocation.reason === 'integrity' || revocation.reason === 'safety'),
+      'Invalid catalog revocation',
+    );
+  }
+
+  return {
+    row,
+    identity: {
+      channel: policy.channel, epoch, sequence, manifestSha256,
+      keySetVersion: keys.latest.version, keySetSha256: keys.latest.digest,
+    },
+  };
+}
+
+/** Read and verify an offline exchange without changing trust, network, files or catalog state. */
+export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Watermark {
+  wireCheck(Number.isSafeInteger(policy.now), 'Invalid verification clock');
+  channel(policy.channel);
+  const exchange = shape(parseWireJson(bytes, MAX_OFFLINE_BYTES), ['schemaVersion', 'manifest', 'keySets', 'bundle']);
+  wireCheck(exchange.schemaVersion === 1, 'Unsupported offline schema');
+  const keys = readKeyChain(exchange.keySets, policy);
+  const { row, identity } = readManifest(exchange.manifest, keys, policy);
+  const descriptor = describeBundle(row.bundle);
+  const transfer = decodeBase64(exchange.bundle, MAX_TRANSFER_BYTES);
+  wireCheck(transfer.length === descriptor.bytes && sha256(transfer) === descriptor.sha256, 'Bundle transfer integrity failure');
+  let expanded: Buffer;
+  try {
+    expanded = descriptor.compression === 'gzip'
+      ? gunzipSync(transfer, { maxOutputLength: descriptor.expandedBytes })
+      : transfer;
+  } catch (cause) {
+    throw new CatalogWireError('Bundle decompression failed', { cause });
+  }
+  wireCheck(expanded.length === descriptor.expandedBytes, 'Bundle expanded length mismatch');
+  const bundle = inspectBundle(parseWireJson(expanded, descriptor.expandedBytes));
+  wireCheck(bundle.channel === identity.channel && bundle.epoch === identity.epoch && bundle.sequence === identity.sequence, 'Bundle generation mismatch');
+  return identity;
+}

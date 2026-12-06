@@ -1,0 +1,8 @@
+schema_version = 1
+id = "example-ai"
+name = "Example AI"
+protocol = "openai-chat"
+base_url = "https://api.example.com/v1"
+
+[auth]
+mode = "bearer"

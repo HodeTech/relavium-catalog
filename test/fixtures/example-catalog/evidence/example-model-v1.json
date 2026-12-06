@@ -1,0 +1,9 @@
+{
+  "id": "example-model-v1",
+  "provider": "example-ai",
+  "appliesTo": "example/chat-v1",
+  "sourceUrl": "https://example.com/catalog-fixture",
+  "retrievedAt": "2026-12-06T00:00:00Z",
+  "effectiveFrom": "2026-12-06T00:00:00Z",
+  "method": "approved_manual"
+}

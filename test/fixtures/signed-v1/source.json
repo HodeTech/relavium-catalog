@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "channel": "staging",
+  "epoch": 1,
+  "sequence": 1,
+  "providers": [
+    {
+      "id": "example-ai",
+      "name": "Örnek AI"
+    }
+  ],
+  "prices": [],
+  "evidence": [],
+  "changes": []
+}

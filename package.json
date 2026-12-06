@@ -1,0 +1,19 @@
+{
+  "name": "relavium-catalog",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.3",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "catalog:artifacts": "node --experimental-strip-types scripts/catalog-artifacts.ts",
+    "catalog:check-layout": "node --experimental-strip-types scripts/check-layout.ts",
+    "test": "node --experimental-strip-types --test scripts/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "typescript": "5.9.3"
+  }
+}
