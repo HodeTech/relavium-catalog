@@ -1,12 +1,33 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { integerMembers, parseWireJson, wireCheck } from './wire-json.ts';
+import { integerMembers, parseWireJson, wireCheck, type WireValueRules } from './wire-json.ts';
 
 export const MAX_ENVELOPE_BYTES = 64 * 1024;
 export const MAX_TRANSFER_BYTES = 8 * 1024 * 1024;
 export const MAX_EXPANDED_BYTES = 24 * 1024 * 1024;
 export const MAX_OFFLINE_BYTES = 16 * 1024 * 1024;
-export const BUNDLE_RULES = { members: integerMembers('schemaVersion', 'epoch', 'sequence') };
+const MAX_PROVIDERS = 512;
+const MAX_MODELS = 25_000;
+const MAX_FACTS = 100_000;
+const factsBudget = { maxItems: MAX_FACTS };
+const modelsBudget = { maxItems: MAX_MODELS };
+const record: WireValueRules = { kind: '{' };
+const factList: WireValueRules = { kind: '[', itemBudget: factsBudget, items: record };
+const BUNDLE_RULES: WireValueRules = {
+  kind: '{',
+  closed: true,
+  members: {
+    ...integerMembers('schemaVersion', 'epoch', 'sequence'),
+    channel: { kind: '"' },
+    providers: {
+      kind: '[', maxItems: MAX_PROVIDERS,
+      items: { kind: '{', members: { models: { kind: '[', itemBudget: modelsBudget, items: record } } },
+    },
+    prices: factList,
+    evidence: factList,
+    changes: { kind: '[', maxItems: MAX_FACTS, items: record },
+  },
+};
 
 export type Channel = 'stable' | 'staging';
 export type JsonRecord = Record<string, unknown>;
@@ -81,20 +102,15 @@ export function describeBundle(value: unknown): BundleDescriptor {
   };
 }
 
-/** Validate the common wire envelope rather than the future shared record schemas. */
-export function inspectBundle(value: unknown): GenerationIdentity {
+/** Read the shared wire structure. Record semantics are supplied by the versioned schema. */
+export function readBundle(bytes: Uint8Array, maxBytes: number): { value: JsonRecord; identity: GenerationIdentity } {
+  const value = parseWireJson(bytes, maxBytes, BUNDLE_RULES);
   const row = shape(value, ['schemaVersion', 'channel', 'epoch', 'sequence', 'providers', 'prices', 'evidence', 'changes']);
   wireCheck(row.schemaVersion === 1, 'Unsupported payload schema');
-  const prices = jsonRecords(row.prices, 100_000);
-  const evidence = jsonRecords(row.evidence, 100_000);
-  wireCheck(prices.length + evidence.length <= 100_000, 'Too many price and evidence records');
-  jsonRecords(row.changes, 100_000);
-  let models = 0;
-  for (const provider of jsonRecords(row.providers, 512)) {
-    if (provider.models !== undefined) models += jsonRecords(provider.models, 25_000).length;
-    wireCheck(models <= 25_000, 'Too many models');
-  }
-  return { channel: channel(row.channel), epoch: positive(row.epoch), sequence: positive(row.sequence) };
+  return {
+    value: row,
+    identity: { channel: channel(row.channel), epoch: positive(row.epoch), sequence: positive(row.sequence) },
+  };
 }
 
 function stableJson(value: unknown): string {
@@ -119,8 +135,7 @@ export function buildBundle(
   source: Uint8Array,
   compression: BundleDescriptor['compression'],
 ): { identity: GenerationIdentity; descriptor: BundleDescriptor; bytes: Buffer } {
-  const value = parseWireJson(source, MAX_EXPANDED_BYTES, BUNDLE_RULES);
-  const identity = inspectBundle(value);
+  const { value, identity } = readBundle(source, MAX_EXPANDED_BYTES);
   const canonical = Buffer.from(stableJson(value), 'utf8');
   wireCheck(canonical.length <= MAX_EXPANDED_BYTES, 'Expanded bundle too large');
   const bytes = compression === 'gzip' ? compressBundle(canonical) : canonical;

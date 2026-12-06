@@ -10,6 +10,7 @@ import {
   channel,
   shape,
 } from './catalog-bundle.ts';
+import { ENVELOPE_RULES } from './catalog-signatures.ts';
 import { KEY_SET_LIST_RULES, MAX_KEY_SETS, verifyOffline, type VerificationPolicy } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson, wireCheck } from './wire-json.ts';
 
@@ -102,7 +103,7 @@ async function run(args: readonly string[]): Promise<void> {
     const keySetListLimit = MAX_KEY_SETS * MAX_ENVELOPE_BYTES + MAX_ENVELOPE_BYTES;
     const exchange = Buffer.from(JSON.stringify({
       schemaVersion: 1,
-      manifest: parseWireJson(await boundedRead(manifest, MAX_ENVELOPE_BYTES), MAX_ENVELOPE_BYTES),
+      manifest: parseWireJson(await boundedRead(manifest, MAX_ENVELOPE_BYTES), MAX_ENVELOPE_BYTES, ENVELOPE_RULES),
       keySets: parseWireJson(await boundedRead(keySets, keySetListLimit), keySetListLimit, KEY_SET_LIST_RULES),
       bundle: (await boundedRead(bundle, MAX_TRANSFER_BYTES)).toString('base64'),
     }));

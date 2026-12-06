@@ -182,6 +182,31 @@ test('offline constituent ceilings use the exact envelope byte spans', () => {
   }
 });
 
+test('offline scanning rejects overlong lists and unexpected fields before decoding', () => {
+  const data = fixture();
+  const firstKeySet = data.keySets[0];
+  assert.ok(firstKeySet);
+  const keySets = [...Array<typeof firstKeySet>(32).fill(firstKeySet), null];
+  refusal(() => verifyOffline(bytes({ ...data, keySets }), policy), 'Invalid JSON record list length');
+  const signature = data.manifest.signatures[0];
+  assert.ok(signature);
+  const signatures = [...Array<typeof signature>(8).fill(signature), null];
+  refusal(() => verifyOffline(bytes({ ...data, manifest: { ...data.manifest, signatures } }), policy), 'Invalid JSON record list length');
+  refusal(() => verifyOffline(Buffer.from('{"bundle":['), policy), 'Unexpected JSON value type');
+  refusal(() => verifyOffline(Buffer.from('{"extra":['), policy), 'Unexpected JSON object fields');
+});
+
+test('bundle scanning enforces combined model and evidence budgets', () => {
+  const empty = { schemaVersion: 1, channel: 'staging', epoch: 1, sequence: 1,
+    providers: [], prices: [], evidence: [], changes: [] };
+  const fullModels = Array<object>(25_000).fill({});
+  const fullFacts = Array<object>(100_000).fill({});
+  refusal(() => buildBundle(bytes({ ...empty, providers: [{ models: fullModels }, { models: [{}] }] }), 'none'),
+    'Combined JSON record list limit exceeded');
+  refusal(() => buildBundle(bytes({ ...empty, prices: fullFacts, evidence: [{}] }), 'none'),
+    'Combined JSON record list limit exceeded');
+});
+
 test('rejects aliased object keys, excessive depth and invalid UTF-8', () => {
   refusal(() => parseWireJson(Buffer.from('{"name":1,"\\u006eame":2}'), 1000), 'Duplicate JSON key');
   refusal(() => parseWireJson(Buffer.from('['.repeat(33) + ']'.repeat(33)), 1000), 'JSON nested too deeply');

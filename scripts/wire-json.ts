@@ -6,9 +6,17 @@ export function wireCheck(condition: unknown, message: string): asserts conditio
   if (!condition) throw new CatalogWireError(message);
 }
 
+interface WireItemBudget {
+  readonly maxItems: number;
+}
+
 export interface WireValueRules {
   readonly maxBytes?: number;
+  readonly maxItems?: number;
+  readonly itemBudget?: WireItemBudget;
+  readonly kind?: '{' | '[' | '"';
   readonly integer?: true;
+  readonly closed?: true;
   readonly members?: Readonly<Record<string, WireValueRules>>;
   readonly items?: WireValueRules;
 }
@@ -32,26 +40,33 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number, rules?: WireV
   const textRun = /[^"\\\x00-\x1f]+/y;
   const escape = /\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})/y;
   let offset = 0;
+  let charLimit = source.length;
+  const counts = new Map<WireItemBudget, number>();
+
+  function advance(next: number): void {
+    wireCheck(next <= charLimit, 'Embedded JSON value too large');
+    offset = next;
+  }
 
   function consume(pattern: RegExp): string | undefined {
     pattern.lastIndex = offset;
     const match = pattern.exec(source);
     if (match === null) return undefined;
-    offset = pattern.lastIndex;
+    advance(pattern.lastIndex);
     return match[0];
   }
 
   function consumeChar(expected: string): boolean {
     consume(whitespace);
     if (source[offset] !== expected) return false;
-    offset += 1;
+    advance(offset + 1);
     return true;
   }
 
   function consumeString(): string | undefined {
     if (source[offset] !== '"') return undefined;
     const start = offset;
-    offset += 1;
+    advance(offset + 1);
     while (!consumeCharInString()) {
       if (consume(textRun) !== undefined) continue;
       wireCheck(consume(escape) !== undefined, 'Invalid JSON string');
@@ -61,13 +76,18 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number, rules?: WireV
 
   function consumeCharInString(): boolean {
     if (source[offset] !== '"') return false;
-    offset += 1;
+    advance(offset + 1);
     return true;
   }
 
   function value(depth: number, shape?: WireValueRules): void {
     consume(whitespace);
     const start = offset;
+    const enclosingLimit = charLimit;
+    if (shape?.maxBytes !== undefined) charLimit = Math.min(charLimit, start + shape.maxBytes);
+    if (shape?.kind !== undefined) {
+      wireCheck(source[offset] === shape.kind, 'Unexpected JSON value type');
+    }
     if (shape?.integer === true) {
       const atom = consume(literal);
       wireCheck(atom !== undefined && /^[1-9][0-9]*$/u.test(atom) && Number.isSafeInteger(Number(atom)), 'Invalid wire integer');
@@ -75,10 +95,8 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number, rules?: WireV
       scanValue(depth, shape);
     }
     if (shape?.maxBytes !== undefined) {
-      wireCheck(
-        offset - start <= shape.maxBytes && Buffer.byteLength(source.slice(start, offset)) <= shape.maxBytes,
-        'Embedded JSON value too large',
-      );
+      wireCheck(Buffer.byteLength(source.slice(start, offset)) <= shape.maxBytes, 'Embedded JSON value too large');
+      charLimit = enclosingLimit;
     }
   }
 
@@ -96,7 +114,9 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number, rules?: WireV
         keys.add(key);
         wireCheck(consumeChar(':'), 'Invalid JSON object value');
         const members = shape?.members;
-        value(depth + 1, members !== undefined && Object.hasOwn(members, key) ? members[key] : undefined);
+        const member = members !== undefined && Object.hasOwn(members, key) ? members[key] : undefined;
+        wireCheck(shape?.closed !== true || member !== undefined, 'Unexpected JSON object fields');
+        value(depth + 1, member);
       } while (consumeChar(','));
       wireCheck(consumeChar('}'), 'Invalid JSON object');
       return;
@@ -104,7 +124,16 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number, rules?: WireV
     if (consumeChar('[')) {
       wireCheck(depth < 32, 'JSON nested too deeply');
       if (consumeChar(']')) return;
+      let items = 0;
+      const budget = shape?.itemBudget;
       do {
+        items += 1;
+        wireCheck(shape?.maxItems === undefined || items <= shape.maxItems, 'Invalid JSON record list length');
+        if (budget !== undefined) {
+          const count = (counts.get(budget) ?? 0) + 1;
+          wireCheck(count <= budget.maxItems, 'Combined JSON record list limit exceeded');
+          counts.set(budget, count);
+        }
         value(depth + 1, shape?.items);
       } while (consumeChar(','));
       wireCheck(consumeChar(']'), 'Invalid JSON array');

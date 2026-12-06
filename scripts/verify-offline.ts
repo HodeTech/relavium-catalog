@@ -1,15 +1,13 @@
 import { gunzipSync } from 'node:zlib';
 import {
-  BUNDLE_RULES,
-  MAX_ENVELOPE_BYTES,
   MAX_OFFLINE_BYTES,
   MAX_TRANSFER_BYTES,
   channel,
   describeBundle,
   digest,
-  inspectBundle,
   jsonRecords,
   positive,
+  readBundle,
   sha256,
   shape,
   type Channel,
@@ -17,6 +15,7 @@ import {
   type JsonRecord,
 } from './catalog-bundle.ts';
 import {
+  ENVELOPE_RULES,
   KEY_SET_TYPE,
   MANIFEST_TYPE,
   decodeEnvelope,
@@ -26,20 +25,26 @@ import {
   type PublicKey,
 } from './catalog-signatures.ts';
 import { requireCompatibleClient } from './catalog-version.ts';
-import { CatalogWireError, decodeBase64, integerMembers, parseWireJson, wireCheck } from './wire-json.ts';
+import { CatalogWireError, decodeBase64, integerMembers, parseWireJson, wireCheck, type WireValueRules } from './wire-json.ts';
 
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
-const ENVELOPE_RULES = { maxBytes: MAX_ENVELOPE_BYTES };
 export const MAX_KEY_SETS = 32;
-export const KEY_SET_LIST_RULES = { items: ENVELOPE_RULES };
+export const KEY_SET_LIST_RULES: WireValueRules = { kind: '[', maxItems: MAX_KEY_SETS, items: ENVELOPE_RULES };
 const KEY_SET_RULES = { members: integerMembers('schemaVersion', 'keySetVersion', 'epoch', 'minSequence', 'maxSequenceJump') };
 const MANIFEST_RULES = { members: {
   ...integerMembers('schemaVersion', 'keySetVersion', 'epoch', 'sequence'),
   bundle: { members: integerMembers('bytes', 'expandedBytes', 'payloadSchemaVersion') },
 } };
-const EXCHANGE_RULES = { members: {
-  ...integerMembers('schemaVersion'), manifest: ENVELOPE_RULES, keySets: KEY_SET_LIST_RULES,
-} };
+const EXCHANGE_RULES: WireValueRules = {
+  kind: '{',
+  closed: true,
+  members: {
+    ...integerMembers('schemaVersion'),
+    manifest: ENVELOPE_RULES,
+    keySets: KEY_SET_LIST_RULES,
+    bundle: { kind: '"' },
+  },
+};
 
 export interface Watermark extends GenerationIdentity {
   readonly manifestSha256: string;
@@ -255,7 +260,7 @@ export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Wa
     throw new CatalogWireError('Bundle decompression failed', { cause });
   }
   wireCheck(expanded.length === descriptor.expandedBytes, 'Bundle expanded length mismatch');
-  const bundle = inspectBundle(parseWireJson(expanded, descriptor.expandedBytes, BUNDLE_RULES));
+  const { identity: bundle } = readBundle(expanded, descriptor.expandedBytes);
   wireCheck(bundle.channel === identity.channel && bundle.epoch === identity.epoch && bundle.sequence === identity.sequence, 'Bundle generation mismatch');
   return identity;
 }

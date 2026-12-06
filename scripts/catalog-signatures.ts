@@ -4,6 +4,20 @@ import { CatalogWireError, decodeBase64, parseWireJson, wireCheck, type WireValu
 
 export const KEY_SET_TYPE = 'application/vnd.relavium.catalog.keys.v1+json';
 export const MANIFEST_TYPE = 'application/vnd.relavium.catalog.manifest.v1+json';
+const MAX_SIGNATURES = 8;
+export const ENVELOPE_RULES: WireValueRules = {
+  kind: '{',
+  closed: true,
+  maxBytes: MAX_ENVELOPE_BYTES,
+  members: {
+    payloadType: { kind: '"' },
+    payload: { kind: '"' },
+    signatures: {
+      kind: '[', maxItems: MAX_SIGNATURES,
+      items: { kind: '{', closed: true, members: { keyid: { kind: '"' }, sig: { kind: '"' } } },
+    },
+  },
+};
 
 export interface PublicKey {
   readonly id: string;
@@ -35,7 +49,7 @@ export function decodeEnvelope(value: unknown, payloadType: string): {
   const row = shape(value, ['payloadType', 'payload', 'signatures']);
   wireCheck(row.payloadType === payloadType, 'Unexpected signed payload type');
   const bytes = decodeBase64(row.payload, MAX_ENVELOPE_BYTES);
-  wireCheck(Array.isArray(row.signatures) && row.signatures.length > 0 && row.signatures.length <= 8, 'Invalid signature count');
+  wireCheck(Array.isArray(row.signatures) && row.signatures.length > 0 && row.signatures.length <= MAX_SIGNATURES, 'Invalid signature count');
   const signatures = row.signatures.map((signature: unknown) => {
     const part = shape(signature, ['sig'], ['keyid']);
     if (Object.hasOwn(part, 'keyid')) digest(part.keyid);
