@@ -1,6 +1,6 @@
 import { createPublicKey, verify, type KeyObject } from 'node:crypto';
 import { MAX_ENVELOPE_BYTES, digest, sha256, shape } from './catalog-bundle.ts';
-import { CatalogWireError, decodeBase64, parseWireJson, wireCheck } from './wire-json.ts';
+import { CatalogWireError, decodeBase64, parseWireJson, wireCheck, type WireValueRules } from './wire-json.ts';
 
 export const KEY_SET_TYPE = 'application/vnd.relavium.catalog.keys.v1+json';
 export const MANIFEST_TYPE = 'application/vnd.relavium.catalog.manifest.v1+json';
@@ -70,6 +70,6 @@ export function verifyThreshold(
   throw new CatalogWireError('Signature threshold not met');
 }
 
-export function parseAuthenticatedPayload(envelope: ReturnType<typeof decodeEnvelope>): unknown {
-  return parseWireJson(envelope.bytes, MAX_ENVELOPE_BYTES);
+export function parseAuthenticatedPayload(envelope: ReturnType<typeof decodeEnvelope>, rules: WireValueRules): unknown {
+  return parseWireJson(envelope.bytes, MAX_ENVELOPE_BYTES, rules);
 }

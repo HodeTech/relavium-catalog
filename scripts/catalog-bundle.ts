@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { parseWireJson, wireCheck } from './wire-json.ts';
+import { integerMembers, parseWireJson, wireCheck } from './wire-json.ts';
 
 export const MAX_ENVELOPE_BYTES = 64 * 1024;
 export const MAX_TRANSFER_BYTES = 8 * 1024 * 1024;
 export const MAX_EXPANDED_BYTES = 24 * 1024 * 1024;
 export const MAX_OFFLINE_BYTES = 16 * 1024 * 1024;
+export const BUNDLE_RULES = { members: integerMembers('schemaVersion', 'epoch', 'sequence') };
 
 export type Channel = 'stable' | 'staging';
 export type JsonRecord = Record<string, unknown>;
@@ -105,16 +106,24 @@ function stableJson(value: unknown): string {
   return '{' + Object.keys(record).sort().map((key) => JSON.stringify(key) + ':' + stableJson(record[key])).join(',') + '}';
 }
 
+function compressBundle(source: Uint8Array): Buffer {
+  const gzip = gzipSync(source, { level: 9 });
+  // RFC 1952: clear the optional timestamp and record the producer OS as unknown.
+  gzip.writeUInt32LE(0, 4);
+  gzip.writeUInt8(255, 9);
+  return gzip;
+}
+
 /** Bundle a pre-normalized fixture. Array order is part of the publisher input. */
 export function buildBundle(
   source: Uint8Array,
   compression: BundleDescriptor['compression'],
 ): { identity: GenerationIdentity; descriptor: BundleDescriptor; bytes: Buffer } {
-  const value = parseWireJson(source, MAX_EXPANDED_BYTES);
+  const value = parseWireJson(source, MAX_EXPANDED_BYTES, BUNDLE_RULES);
   const identity = inspectBundle(value);
   const canonical = Buffer.from(stableJson(value), 'utf8');
   wireCheck(canonical.length <= MAX_EXPANDED_BYTES, 'Expanded bundle too large');
-  const bytes = compression === 'gzip' ? gzipSync(canonical, { level: 9 }) : canonical;
+  const bytes = compression === 'gzip' ? compressBundle(canonical) : canonical;
   wireCheck(bytes.length <= MAX_TRANSFER_BYTES, 'Transfer bundle too large');
   return {
     identity,

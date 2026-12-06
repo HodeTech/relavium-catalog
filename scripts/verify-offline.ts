@@ -1,5 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import {
+  BUNDLE_RULES,
+  MAX_ENVELOPE_BYTES,
   MAX_OFFLINE_BYTES,
   MAX_TRANSFER_BYTES,
   channel,
@@ -24,9 +26,20 @@ import {
   type PublicKey,
 } from './catalog-signatures.ts';
 import { requireCompatibleClient } from './catalog-version.ts';
-import { CatalogWireError, decodeBase64, parseWireJson, wireCheck } from './wire-json.ts';
+import { CatalogWireError, decodeBase64, integerMembers, parseWireJson, wireCheck } from './wire-json.ts';
 
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
+const ENVELOPE_RULES = { maxBytes: MAX_ENVELOPE_BYTES };
+export const MAX_KEY_SETS = 32;
+export const KEY_SET_LIST_RULES = { items: ENVELOPE_RULES };
+const KEY_SET_RULES = { members: integerMembers('schemaVersion', 'keySetVersion', 'epoch', 'minSequence', 'maxSequenceJump') };
+const MANIFEST_RULES = { members: {
+  ...integerMembers('schemaVersion', 'keySetVersion', 'epoch', 'sequence'),
+  bundle: { members: integerMembers('bytes', 'expandedBytes', 'payloadSchemaVersion') },
+} };
+const EXCHANGE_RULES = { members: {
+  ...integerMembers('schemaVersion'), manifest: ENVELOPE_RULES, keySets: KEY_SET_LIST_RULES,
+} };
 
 export interface Watermark extends GenerationIdentity {
   readonly manifestSha256: string;
@@ -81,7 +94,7 @@ function parseKeySet(
 ): KeySet {
   const envelope = decodeEnvelope(value, KEY_SET_TYPE);
   verifyThreshold(envelope, roots, 2);
-  const row = shape(parseAuthenticatedPayload(envelope), [
+  const row = shape(parseAuthenticatedPayload(envelope, KEY_SET_RULES), [
     'schemaVersion', 'channel', 'keySetVersion', 'previousKeySetSha256', 'epoch',
     'minSequence', 'maxSequenceJump', 'issuedAt', 'expiresAt', 'publishers',
   ]);
@@ -93,6 +106,7 @@ function parseKeySet(
     const item = shape(entry, ['id', 'publicKey', 'validFrom', 'validUntil', 'status']);
     const key = importPublicKey(item.publicKey);
     wireCheck(item.id === key.id && !publishers.has(key.id), 'Invalid or repeated publisher identity');
+    wireCheck(!roots.some((root) => root.id === key.id), 'Publisher must differ from pinned roots');
     wireCheck(item.status === 'active' || item.status === 'revoked', 'Invalid publisher status');
     const range = interval(item.validFrom, item.validUntil);
     publishers.set(key.id, { ...key, validFrom: range.issuedAt, validUntil: range.expiresAt, status: item.status });
@@ -118,7 +132,7 @@ function readKeyChain(value: unknown, policy: VerificationPolicy): {
   wireCheck(policy.publicRoots.length === 3, 'Expected three trusted root pins');
   const roots = policy.publicRoots.map(importPublicKey);
   wireCheck(new Set(roots.map((root) => root.id)).size === 3, 'Root pins must be distinct');
-  const values = jsonRecords(value, 32);
+  const values = jsonRecords(value, MAX_KEY_SETS);
   const all = new Map<number, KeySet>();
   const revoked = new Set<string>();
   let latest: KeySet | undefined;
@@ -164,7 +178,7 @@ function readManifest(
     (key) => key.status === 'active' && !keys.revoked.has(key.id) && policy.now < key.validUntil,
   );
   verifyThreshold(envelope, currentKeys, 1);
-  const row = shape(parseAuthenticatedPayload(envelope), [
+  const row = shape(parseAuthenticatedPayload(envelope, MANIFEST_RULES), [
     'schemaVersion', 'channel', 'keySetVersion', 'epoch', 'sequence', 'issuedAt',
     'expiresAt', 'minClientVersion', 'bundle', 'revocations',
   ]);
@@ -225,7 +239,7 @@ function readManifest(
 export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Watermark {
   wireCheck(Number.isSafeInteger(policy.now), 'Invalid verification clock');
   channel(policy.channel);
-  const exchange = shape(parseWireJson(bytes, MAX_OFFLINE_BYTES), ['schemaVersion', 'manifest', 'keySets', 'bundle']);
+  const exchange = shape(parseWireJson(bytes, MAX_OFFLINE_BYTES, EXCHANGE_RULES), ['schemaVersion', 'manifest', 'keySets', 'bundle']);
   wireCheck(exchange.schemaVersion === 1, 'Unsupported offline schema');
   const keys = readKeyChain(exchange.keySets, policy);
   const { row, identity } = readManifest(exchange.manifest, keys, policy);
@@ -241,7 +255,7 @@ export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Wa
     throw new CatalogWireError('Bundle decompression failed', { cause });
   }
   wireCheck(expanded.length === descriptor.expandedBytes, 'Bundle expanded length mismatch');
-  const bundle = inspectBundle(parseWireJson(expanded, descriptor.expandedBytes));
+  const bundle = inspectBundle(parseWireJson(expanded, descriptor.expandedBytes, BUNDLE_RULES));
   wireCheck(bundle.channel === identity.channel && bundle.epoch === identity.epoch && bundle.sequence === identity.sequence, 'Bundle generation mismatch');
   return identity;
 }

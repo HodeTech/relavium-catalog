@@ -40,11 +40,16 @@ integration. These tools exercise the wire envelope and generation checks.
     pnpm catalog:artifacts verify <offline.json> <root-pins.json> <client-version>
 
 The build command writes the immutable bytes and prints the manifest's
-bundle descriptor. Packing takes externally signed envelopes and verifies the
+bundle descriptor. For reproducible gzip publication, qualify and pin the
+Node and zlib producer together. The gzip golden detects compressor drift.
+Building and packing require an output filesystem supporting hard links for
+atomic, no-overwrite publication. Packing takes externally signed envelopes and verifies the
 complete exchange under separately supplied public pins before writing it.
 The verify command reports the generation and trust digests. Runtime storage
 and the live update client will own the durable watermark. Unit tests inject
 the clock and an admitted watermark to exercise revocation and rollback.
+This fixture path validates up to 32 key sets from version 1. Recovery from a
+newer trusted checkpoint belongs to client integration.
 
 The fixed staging fixture was generated with Python's Ed25519 library and
 an independent DSSE encoding. It contains only synthetic catalog data,

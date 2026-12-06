@@ -1,5 +1,6 @@
 import { constants } from 'node:fs';
-import { open, writeFile } from 'node:fs/promises';
+import { link, mkdtemp, open, rm } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import {
   MAX_ENVELOPE_BYTES,
   MAX_EXPANDED_BYTES,
@@ -9,7 +10,7 @@ import {
   channel,
   shape,
 } from './catalog-bundle.ts';
-import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
+import { KEY_SET_LIST_RULES, MAX_KEY_SETS, verifyOffline, type VerificationPolicy } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson, wireCheck } from './wire-json.ts';
 
 async function boundedRead(path: string, limit: number): Promise<Buffer> {
@@ -43,6 +44,30 @@ async function readPolicy(path: string, clientVersion: string): Promise<Verifica
   return { channel: channel(policy.channel), publicRoots: policy.publicRoots, clientVersion, now: Date.now() };
 }
 
+async function writeArtifact(output: string, bytes: Uint8Array): Promise<void> {
+  const staging = await mkdtemp(join(dirname(output), '.relavium-catalog-'));
+  const staged = join(staging, 'artifact');
+  try {
+    const handle = await open(staged, 'wx');
+    try {
+      await handle.writeFile(bytes);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    try {
+      await link(staged, output);
+    } catch (cause) {
+      if (cause instanceof Error && 'code' in cause && cause.code === 'EEXIST') {
+        throw new CatalogWireError('Output already exists. Choose a new output path.', { cause });
+      }
+      throw cause;
+    }
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+}
+
 async function run(args: readonly string[]): Promise<void> {
   const [command, ...operands] = args;
   if (command === 'build') {
@@ -53,7 +78,7 @@ async function run(args: readonly string[]): Promise<void> {
       'Usage: pnpm catalog:artifacts build <normalized.json> <output> <gzip|none>',
     );
     const bundle = buildBundle(await boundedRead(source, MAX_EXPANDED_BYTES), compression);
-    await writeFile(output, bundle.bytes, { flag: 'wx' });
+    await writeArtifact(output, bundle.bytes);
     process.stdout.write(JSON.stringify({ ...bundle.identity, bundle: bundle.descriptor }) + '\n');
     return;
   }
@@ -74,14 +99,15 @@ async function run(args: readonly string[]): Promise<void> {
         pins !== undefined && version !== undefined && output !== undefined,
       'Usage: pnpm catalog:artifacts pack <manifest.json> <key-sets.json> <bundle> <root-pins.json> <client-version> <output>',
     );
+    const keySetListLimit = MAX_KEY_SETS * MAX_ENVELOPE_BYTES + MAX_ENVELOPE_BYTES;
     const exchange = Buffer.from(JSON.stringify({
       schemaVersion: 1,
       manifest: parseWireJson(await boundedRead(manifest, MAX_ENVELOPE_BYTES), MAX_ENVELOPE_BYTES),
-      keySets: parseWireJson(await boundedRead(keySets, 32 * MAX_ENVELOPE_BYTES), 32 * MAX_ENVELOPE_BYTES),
+      keySets: parseWireJson(await boundedRead(keySets, keySetListLimit), keySetListLimit, KEY_SET_LIST_RULES),
       bundle: (await boundedRead(bundle, MAX_TRANSFER_BYTES)).toString('base64'),
     }));
     const identity = verifyOffline(exchange, await readPolicy(pins, version));
-    await writeFile(output, exchange, { flag: 'wx' });
+    await writeArtifact(output, exchange);
     process.stdout.write(JSON.stringify(identity) + '\n');
     return;
   }

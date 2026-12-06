@@ -6,8 +6,20 @@ export function wireCheck(condition: unknown, message: string): asserts conditio
   if (!condition) throw new CatalogWireError(message);
 }
 
+export interface WireValueRules {
+  readonly maxBytes?: number;
+  readonly integer?: true;
+  readonly members?: Readonly<Record<string, WireValueRules>>;
+  readonly items?: WireValueRules;
+}
+
+export function integerMembers(...fields: readonly string[]): Readonly<Record<string, WireValueRules>> {
+  const integer: WireValueRules = { integer: true };
+  return Object.fromEntries(fields.map((field) => [field, integer]));
+}
+
 /** Check depth and decoded member identity before native parsing materializes the value. */
-export function parseWireJson(bytes: Uint8Array, maxBytes: number): unknown {
+export function parseWireJson(bytes: Uint8Array, maxBytes: number, rules?: WireValueRules): unknown {
   wireCheck(bytes.length <= maxBytes, 'JSON too large');
   let source: string;
   try {
@@ -53,8 +65,24 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number): unknown {
     return true;
   }
 
-  function value(depth: number): void {
+  function value(depth: number, shape?: WireValueRules): void {
     consume(whitespace);
+    const start = offset;
+    if (shape?.integer === true) {
+      const atom = consume(literal);
+      wireCheck(atom !== undefined && /^[1-9][0-9]*$/u.test(atom) && Number.isSafeInteger(Number(atom)), 'Invalid wire integer');
+    } else {
+      scanValue(depth, shape);
+    }
+    if (shape?.maxBytes !== undefined) {
+      wireCheck(
+        offset - start <= shape.maxBytes && Buffer.byteLength(source.slice(start, offset)) <= shape.maxBytes,
+        'Embedded JSON value too large',
+      );
+    }
+  }
+
+  function scanValue(depth: number, shape?: WireValueRules): void {
     if (consumeChar('{')) {
       wireCheck(depth < 32, 'JSON nested too deeply');
       const keys = new Set<string>();
@@ -67,7 +95,8 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number): unknown {
         wireCheck(typeof key === 'string' && !keys.has(key), 'Duplicate JSON key');
         keys.add(key);
         wireCheck(consumeChar(':'), 'Invalid JSON object value');
-        value(depth + 1);
+        const members = shape?.members;
+        value(depth + 1, members !== undefined && Object.hasOwn(members, key) ? members[key] : undefined);
       } while (consumeChar(','));
       wireCheck(consumeChar('}'), 'Invalid JSON object');
       return;
@@ -76,7 +105,7 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number): unknown {
       wireCheck(depth < 32, 'JSON nested too deeply');
       if (consumeChar(']')) return;
       do {
-        value(depth + 1);
+        value(depth + 1, shape?.items);
       } while (consumeChar(','));
       wireCheck(consumeChar(']'), 'Invalid JSON array');
       return;
@@ -90,7 +119,7 @@ export function parseWireJson(bytes: Uint8Array, maxBytes: number): unknown {
     }
   }
 
-  value(0);
+  value(0, rules);
   consume(whitespace);
   wireCheck(offset === source.length, 'Trailing JSON data');
   const parsed: unknown = JSON.parse(source);

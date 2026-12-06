@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
+import { MAX_ENVELOPE_BYTES, buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
 import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson } from './wire-json.ts';
 
@@ -152,6 +152,36 @@ test('source key order and whitespace do not change the bundle bytes', () => {
   assert.deepEqual(buildBundle(Buffer.from(forward), 'gzip'), buildBundle(Buffer.from(reverse), 'gzip'));
 });
 
+test('the qualified gzip producer matches the transfer golden', async () => {
+  const source = await readFile(new URL('../test/fixtures/signed-v1/source.json', import.meta.url));
+  const gzip = buildBundle(source, 'gzip');
+  assert.equal(gzip.bytes.subarray(0, 10).toString('hex'), '1f8b08000000000002ff');
+  assert.equal(gzip.descriptor.sha256, '1714f7ea044a106325db2b73a36e423fc77a0f7ad8314067864fd118b39fbdcf');
+});
+
+test('build and signed verification require exact integer counter tokens', () => {
+  const numericText = '{"schemaVersion":1,"channel":"staging","epoch":1,"sequence":1.0000000000000001,"providers":[],"prices":[],"evidence":[],"changes":[]}';
+  refusal(() => buildBundle(Buffer.from(numericText), 'none'), 'Invalid wire integer');
+  const data = fixture();
+  const manifestText = Buffer.from(data.manifest.payload, 'base64url').toString('utf8');
+  const manifest = envelope(MANIFEST_TYPE, manifestText.replace('"sequence":1', '"sequence":1.0000000000000001'), [publisher.privateKey]);
+  refusal(() => verifyOffline(bytes({ ...data, manifest }), policy), 'Invalid wire integer');
+});
+
+test('offline constituent ceilings use the exact envelope byte spans', () => {
+  const data = fixture();
+  const exchange = bytes(data).toString('utf8');
+  const manifest = JSON.stringify(data.manifest);
+  const firstKeySet = JSON.stringify(data.keySets[0]);
+  for (const constituent of [manifest, firstKeySet]) {
+    const padding = ' '.repeat(MAX_ENVELOPE_BYTES - Buffer.byteLength(constituent));
+    const atLimit = constituent.replace('{', '{' + padding);
+    assert.equal(verifyOffline(Buffer.from(exchange.replace(constituent, atLimit)), policy).sequence, 1);
+    const aboveLimit = atLimit.replace('{', '{ ');
+    refusal(() => verifyOffline(Buffer.from(exchange.replace(constituent, aboveLimit)), policy), 'Embedded JSON value too large');
+  }
+});
+
 test('rejects aliased object keys, excessive depth and invalid UTF-8', () => {
   refusal(() => parseWireJson(Buffer.from('{"name":1,"\\u006eame":2}'), 1000), 'Duplicate JSON key');
   refusal(() => parseWireJson(Buffer.from('['.repeat(33) + ']'.repeat(33)), 1000), 'JSON nested too deeply');
@@ -164,6 +194,16 @@ test('rejects duplicated roots and signatures that count as only one signer', ()
   const repeated = fixture({ keys: [keySet({ keys: [signer.privateKey, signer.privateKey] })] });
   refusal(() => verifyOffline(bytes(repeated), policy), 'Signature threshold not met');
   refusal(() => verifyOffline(bytes(fixture()), { ...policy, publicRoots: Array<string>(3).fill(encodedKey(signer.publicKey)) }), 'Root pins must be distinct');
+});
+
+test('rejects a catalog feed signer reusing a pinned offline root', () => {
+  const root = roots[0];
+  assert.ok(root);
+  const data = fixture({
+    signer: root.privateKey,
+    keys: [keySet({ publishers: [publisherRecord(root.publicKey, 'active')] })],
+  });
+  refusal(() => verifyOffline(bytes(data), policy), 'Publisher must differ from pinned roots');
 });
 
 test('rejects wrong channels, payload types and tampered data', () => {
