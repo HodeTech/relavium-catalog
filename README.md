@@ -34,6 +34,7 @@ snapshots and reports price changes against the base commit with a read-only tok
 | I want to | Read |
 | --- | --- |
 | Find the right document or understand the current scope | [Documentation index](docs/README.md) |
+| Browse providers, model routes and price evidence | [Catalog browser](docs/reference/catalog-browser.md) |
 | Add a provider, model, rate or source observation | [Contribute catalog data](docs/runbooks/contribute-catalog-data.md) |
 | Look up commands, arguments, diagnostics and output | [Publisher CLI](docs/reference/publisher-cli.md) |
 | Consume the candidate directory or inspect `release.json` | [Prepared publication format](docs/reference/prepared-publication.md) |

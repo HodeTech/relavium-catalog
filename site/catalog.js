@@ -1,0 +1,136 @@
+const labels = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+export const number = new Intl.NumberFormat("en");
+export const pageSize = 24;
+
+export function modelKey(model) {
+  return `${model.provider}/${model.id}`;
+}
+
+const bounded = ["starts_on", "ends_on", "effective_from", "effective_until", "min_input_tokens", "max_input_tokens"];
+
+function pricePair(observation) {
+  const amounts = ["input_tokens", "output_tokens"].map(meter => observation.rates.find(rate =>
+    rate.meter === meter && rate.quantity_unit === "tokens" && rate.per === 1_000_000 && !rate.condition)?.amount);
+  return amounts.every(amount => amount !== undefined) ? amounts : null;
+}
+
+export function summarizePrice(prices) {
+  if (!prices.length) return { status: "missing", pair: null };
+  const usd = prices.filter(price => price.unit === "USD" && !price.observation_only);
+  if (!usd.length) return { status: "observed", pair: null };
+
+  // Exact decimal strings come normalized by the build. Keep a single pair
+  // only if every standard USD observation independently supports that pair.
+  const candidates = usd.map(price => bounded.some(field => price[field] !== undefined) ? null : pricePair(price));
+  const [first] = candidates;
+  if (!first || !candidates.every(pair => pair?.[0] === first[0] && pair?.[1] === first[1])) {
+    return { status: "scoped", pair: null };
+  }
+  return { status: "comparable", pair: first };
+}
+
+export function prepare(data) {
+  if (data?.schema !== 1 || !["draft", "demo"].includes(data.mode) ||
+      !Array.isArray(data.providers) || !Array.isArray(data.models) ||
+      !data.sources || typeof data.sources !== "object") {
+    throw new Error("Unsupported catalog data");
+  }
+  const providers = new Map(data.providers.map(provider => [provider.id, { ...provider, models: [] }]));
+  const models = new Map();
+  for (const row of data.models) {
+    const provider = providers.get(row.provider);
+    const key = modelKey(row);
+    if (!provider || models.has(key) || !provider.routes.some(route => route.id === row.route)) {
+      throw new Error("Incomplete catalog data");
+    }
+    const model = { ...row, key, price: summarizePrice(row.prices) };
+    model.search = [row.name, row.id, key, provider.name].join(" ").toLowerCase();
+    provider.models.push(model);
+    models.set(key, model);
+  }
+  return { ...data, providers, models };
+}
+
+export const priceNames = {
+  comparable: "Comparable USD",
+  scoped: "Scope varies",
+  observed: "Observation only",
+  missing: "No price recorded",
+};
+
+export const sorts = {
+  name: "Model name",
+  provider: "Provider name",
+  context: "Largest context",
+  input: "Lowest input price",
+  output: "Lowest output price",
+};
+
+export function readState(url) {
+  const { searchParams: params } = url;
+  const sort = params.get("sort");
+  return {
+    view: params.get("view") === "providers" ? "providers" : "models",
+    q: (params.get("q") ?? "").slice(0, 180),
+    provider: params.get("provider") ?? "",
+    price: Object.hasOwn(priceNames, params.get("price")) ? params.get("price") : "",
+    sort: Object.hasOwn(sorts, sort) ? sort : "name",
+    page: Math.max(1, Math.min(1_000_000, Number.parseInt(params.get("page"), 10) || 1)),
+    model: params.get("model") ?? "",
+    selected: [...new Set(params.getAll("compare"))].filter(Boolean).slice(0, 3),
+    comparing: params.get("compareOpen") === "1",
+  };
+}
+
+export function stateUrl(state, current) {
+  const url = new URL(current);
+  const params = new URLSearchParams();
+  if (state.view === "providers") params.set("view", "providers");
+  if (state.comparing) params.set("compareOpen", "1");
+  if (state.provider) params.set("provider", state.provider);
+  if (state.price) params.set("price", state.price);
+  if (state.q.trim()) params.set("q", state.q.trim());
+  if (state.sort !== "name") params.set("sort", state.sort);
+  if (state.page > 1) params.set("page", state.page);
+  if (state.model && !state.comparing) params.set("model", state.model);
+  for (const key of state.selected) params.append("compare", key);
+  url.search = params;
+  url.hash = "";
+  return url;
+}
+
+function numericSort(a, b, descending = false) {
+  if (a == null || b == null) return Number(a == null) - Number(b == null);
+  return descending ? b - a : a - b;
+}
+
+function decimalSort(a, b) {
+  if (a == null || b == null) return Number(a == null) - Number(b == null);
+  const [aw, af = ""] = a.split(".");
+  const [bw, bf = ""] = b.split(".");
+  if (aw.length !== bw.length) return aw.length - bw.length;
+  if (aw !== bw) return aw < bw ? -1 : 1;
+  const width = Math.max(af.length, bf.length);
+  const left = af.padEnd(width, "0");
+  const right = bf.padEnd(width, "0");
+  return left === right ? 0 : left < right ? -1 : 1;
+}
+
+export function matchModels(data, state) {
+  const tokens = state.q.trim().toLowerCase().split(/\s+/u).filter(Boolean);
+  const rows = [...data.models.values()].filter(model =>
+    (!state.provider || state.provider === model.provider) &&
+    (!state.price || state.price === model.price.status) &&
+    tokens.every(token => model.search.includes(token)));
+
+  return rows.sort((a, b) => {
+    let ordering = 0;
+    if (state.sort === "provider") ordering = labels.compare(data.providers.get(a.provider).name, data.providers.get(b.provider).name);
+    if (state.sort === "context") ordering = numericSort(a.limits.context_tokens, b.limits.context_tokens, true);
+    if (state.sort === "input" || state.sort === "output") {
+      const index = state.sort === "input" ? 0 : 1;
+      ordering = decimalSort(a.price.pair?.[index], b.price.pair?.[index]);
+    }
+    return ordering || labels.compare(a.name, b.name) || labels.compare(a.key, b.key);
+  });
+}

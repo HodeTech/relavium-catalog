@@ -41,7 +41,7 @@ jobs:
           CATALOG_PRICE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          python3 -B -m unittest discover -s scripts -p test_catalog_prices.py
+          python3 -B -m unittest discover -s scripts -p 'test_catalog_*.py'
           python3 -B scripts/catalog_prices.py test/fixtures/example-catalog > /dev/null
           if [[ -z "$CATALOG_PRICE_BASE" || "$CATALOG_PRICE_BASE" == "0000000000000000000000000000000000000000" ]]; then
             python3 -B scripts/catalog_prices.py curation
