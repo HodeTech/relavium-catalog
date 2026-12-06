@@ -1,0 +1,564 @@
+import { matchModels, number, pageSize, prepare, priceNames, readState, sorts, stateUrl } from "./catalog.js";
+
+const $ = id => document.getElementById(id);
+const search = $("search");
+const dialog = $("detail");
+const results = $("results");
+const tray = $("compare-tray");
+const format = value => value == null ? "Not recorded" : number.format(typeof value === "string" ? BigInt(value) : value);
+const meterNames = {
+  input_tokens: "Input",
+  output_tokens: "Output",
+  reasoning_tokens: "Reasoning",
+  cache_read_tokens: "Cache read",
+  cache_write_tokens: "Cache write",
+  cache_storage: "Cache storage",
+};
+let data;
+let state = readState(new URL(location.href));
+let returnFocus;
+let dialogKey;
+let closingSelection;
+
+function el(tag, className, ...children) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.append(...children);
+  return element;
+}
+
+function action(label, className, onClick) {
+  const button = el("button", className, label);
+  button.type = "button";
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function go(link, onClick) {
+  link.addEventListener("click", event => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    onClick();
+  });
+  return link;
+}
+
+function internal(label, className, changes, onClick = () => update(changes)) {
+  const link = el("a", className, label);
+  link.href = stateUrl({ ...state, ...changes }, location.href);
+  return go(link, onClick);
+}
+
+function external(value, label) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return "";
+    const link = el("a", "source-link", label, " ↗");
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.referrerPolicy = "no-referrer";
+    link.setAttribute("aria-label", `${label} (opens in a new tab)`);
+    return link;
+  } catch {
+    return "";
+  }
+}
+
+function announce(message) {
+  $(dialog.open ? "detail-announcement" : "announcement").textContent = message;
+}
+
+function focusControl(key) {
+  if (!key) return undefined;
+  return [...document.querySelectorAll("[data-restore-focus]")].find(node =>
+    node.dataset.restoreFocus === key && !node.disabled && !node.closest("[hidden], dialog:not([open])"));
+}
+
+function update(changes, { replace = false, focus, modal = false, parentDialog, openerFocus } = {}) {
+  state = { ...state, ...changes };
+  const url = stateUrl(state, location.href);
+  if (url.href !== location.href) {
+    const entry = {
+      catalogModal: modal || (replace && Boolean(history.state?.catalogModal)),
+      parentDialog: parentDialog ?? (replace ? history.state?.parentDialog : undefined),
+      openerFocus: openerFocus ?? (replace ? history.state?.openerFocus : undefined),
+    };
+    history[replace ? "replaceState" : "pushState"](entry, "", url);
+  }
+  render();
+  focus?.();
+}
+
+function configureOptions(select, first, entries) {
+  select.replaceChildren(new Option(first, ""), ...entries.map(([value, label]) => new Option(label, value)));
+}
+
+function setActive(tab, current) {
+  if (current) tab.setAttribute("aria-current", "page");
+  else tab.removeAttribute("aria-current");
+}
+
+function showModel(model) {
+  update({ model: model.key }, { modal: true, openerFocus: `model:${model.key}` });
+}
+
+function tabState(view) {
+  return { view, q: "", provider: "", price: "", sort: "name", page: 1, model: "", comparing: false };
+}
+
+function setProvider(provider) {
+  update({ view: "models", q: "", provider, sort: "name", price: "", page: 1, model: "", comparing: false },
+    { focus: () => search.focus() });
+}
+
+function render() {
+  const modelsView = state.view === "models";
+  for (const view of ["models", "providers"]) {
+    $(`${view}-tab`).href = stateUrl({ ...state, ...tabState(view) }, location.href);
+  }
+  setActive($("models-tab"), modelsView);
+  setActive($("providers-tab"), !modelsView);
+  if (search.value !== state.q) search.value = state.q;
+  search.placeholder = modelsView ? "Search models, IDs, or providers" : "Search providers";
+  $("search-label").textContent = modelsView ? "Search models" : "Search providers";
+  for (const field of ["provider", "price", "sort"]) {
+    $(field).value = state[field];
+    $(field).closest("label").hidden = !modelsView;
+  }
+  $("price-basis").hidden = !modelsView;
+  $("clear").hidden = !state.q && (!modelsView || (!state.provider && !state.price && state.sort === "name"));
+  const active = document.activeElement;
+  const control = active instanceof HTMLElement ? active.dataset.restoreFocus : null;
+  if (modelsView) renderModels();
+  else renderProviders();
+  renderTray();
+  if (control && !active.isConnected) {
+    const fromTray = control === "compare" || control.startsWith("remove:");
+    (focusControl(control) ?? (fromTray ? tray.querySelector("button") : null) ?? search).focus();
+  }
+  renderDialog();
+}
+
+function providerMark(provider) {
+  const initials = provider.name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/u);
+  const name = initials.length > 1 ? initials[0][0] + initials[1][0] : initials[0].slice(0, 2);
+  const color = Array.from(provider.id).reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 5;
+  const badge = el("span", `provider-mark tone-${color}`, name.toUpperCase());
+  badge.setAttribute("aria-hidden", "true");
+  return badge;
+}
+
+function td(label, child, className = "") {
+  const cell = el("td", className, child);
+  cell.dataset.label = label;
+  cell.setAttribute("role", "cell");
+  return cell;
+}
+
+function exactUsd(amount) {
+  return `$${amount}`;
+}
+
+function comparisonToggle(model, compact = false) {
+  const selected = state.selected.includes(model.key);
+  const full = !selected && state.selected.length >= 3;
+  const button = action(compact ? (selected ? "✓" : "+") : (selected ? "Remove from comparison" : "Add to comparison"),
+    compact ? "select-model" : "button secondary", () => {
+      if (full) {
+        announce("Comparison is full. Remove a model to add another.");
+        return;
+      }
+      const keys = selected ? state.selected.filter(key => key !== model.key) : [...state.selected, model.key];
+      update({ selected: keys }, { replace: dialog.open });
+      announce(`${model.name} ${selected ? "removed from" : "added to"} comparison. ${keys.length} of 3 selected.`);
+    });
+  button.dataset.restoreFocus = `toggle:${model.key}`;
+  if (compact) button.setAttribute("aria-label", `Compare ${model.name} from ${data.providers.get(model.provider).name}`);
+  if (compact) button.title = selected ? "Remove from comparison" : full ? "Comparison is full" : "Add to comparison";
+  button.setAttribute("aria-pressed", String(selected));
+  if (full) button.setAttribute("aria-disabled", "true");
+  return button;
+}
+
+function modelRow(model) {
+  const provider = data.providers.get(model.provider);
+  const link = internal(model.name, "model-link", { model: model.key }, () => showModel(model));
+  link.dataset.restoreFocus = `model:${model.key}`;
+  const id = el("code", "model-id", model.id);
+  const providerLink = internal(provider.name, "provider-link",
+    { view: "models", provider: provider.id, q: "", price: "", sort: "name", page: 1 }, () => setProvider(provider.id));
+  const modelCell = td("Model", el("div", "model-cell", providerMark(provider), el("div", "model-identity", link, id)), "model-col");
+  const providerCell = td("Provider", providerLink, "provider-col");
+  const contextCell = td("Context", model.limits.context_tokens ? format(model.limits.context_tokens) : el("span", "muted", "—"), "numeric context-col");
+  const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
+    : el("span", "price-status", priceNames[model.price.status]), "numeric input-col");
+  const outputCell = td("Output", model.price.pair ? exactUsd(model.price.pair[1]) : el("span", "muted", "—"), "numeric output-col");
+  const row = el("tr", "", modelCell, providerCell, contextCell, inputCell, outputCell,
+    td("Compare", comparisonToggle(model, true), "select-col"));
+  row.setAttribute("role", "row");
+  return row;
+}
+
+function modelTable(rows) {
+  const headers = [
+    ["Model", "name"], ["Provider", "provider"], ["Context", "context"],
+    ["Input", "input"], ["Output", "output"], ["Compare", null],
+  ].map(([heading, key]) => {
+    const cell = el("th", key ? "" : "select-head");
+    cell.scope = "col";
+    cell.setAttribute("role", "columnheader");
+    if (!key) {
+      cell.textContent = heading;
+      return cell;
+    }
+    const active = key === state.sort;
+    if (active) cell.setAttribute("aria-sort", key === "context" ? "descending" : "ascending");
+    const button = action(heading, "column-sort", () => update({ sort: key, page: 1 }));
+    button.dataset.restoreFocus = `sort:${key}`;
+    const direction = el("span", "sort-icon", active ? (key === "context" ? "↓" : "↑") : "↕");
+    direction.setAttribute("aria-hidden", "true");
+    button.append(direction);
+    cell.append(button, el("span", "mobile-column-label", heading));
+    return cell;
+  });
+  const heading = el("tr", "", ...headers);
+  const head = el("thead", "", heading);
+  const body = el("tbody", "", ...rows.map(modelRow));
+  const table = el("table", "model-table", el("caption", "visually-hidden",
+    "Model routes and comparable USD prices per million tokens"), head, body);
+  // Responsive cards change the table's display values. Keep the native
+  // table relationships available when browsers derive roles from layout.
+  heading.setAttribute("role", "row");
+  head.setAttribute("role", "rowgroup");
+  body.setAttribute("role", "rowgroup");
+  table.setAttribute("role", "table");
+  return el("div", "table-wrap", table);
+}
+
+function renderModels() {
+  const all = matchModels(data, state);
+  const pages = Math.max(1, Math.ceil(all.length / pageSize));
+  const page = Math.min(state.page, pages);
+  const offset = (page - 1) * pageSize;
+  const visible = all.slice(offset, offset + pageSize);
+  $("results-count").textContent = all.length > pageSize
+    ? `${number.format(offset + 1)}–${number.format(offset + visible.length)} of ${number.format(all.length)} models`
+    : `${format(all.length)} ${all.length === 1 ? "model" : "models"}`;
+  results.replaceChildren(all.length ? modelTable(visible) : empty("No matching models", "Try a different search or clear your filters."));
+  const navigation = $("pagination");
+  navigation.hidden = pages < 2;
+  navigation.replaceChildren();
+  if (!navigation.hidden) {
+    const move = (label, target, disabled) => {
+      const button = action(label, "button secondary", () => update({ page: target }, {
+        focus: () => {
+          results.scrollIntoView({ block: "start" });
+          results.focus({ preventScroll: true });
+        },
+      }));
+      button.disabled = disabled;
+      button.dataset.restoreFocus = label;
+      return button;
+    };
+    navigation.append(move("Previous", page - 1, page <= 1), el("span", "", `Page ${page} of ${pages}`),
+      move("Next", page + 1, page >= pages));
+  }
+}
+
+function empty(title, message) {
+  return el("div", "empty", el("h2", "", title), el("p", "", message));
+}
+
+function renderProviders() {
+  const query = state.q.trim().toLowerCase();
+  const providers = [...data.providers.values()].filter(provider =>
+    `${provider.name} ${provider.id}`.toLowerCase().includes(query))
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+  $("results-count").textContent = `${format(providers.length)} ${providers.length === 1 ? "provider" : "providers"}`;
+  $("pagination").hidden = true;
+  results.replaceChildren(providers.length ? el("div", "provider-grid", ...providers.map(provider => {
+    const link = internal(provider.name, "model-link", { view: "models", provider: provider.id, q: "", price: "",
+      sort: "name", page: 1 }, () => setProvider(provider.id));
+    const count = provider.models.length;
+    return el("article", "provider-card", el("div", "provider-card-title", providerMark(provider),
+      el("div", "", el("h2", "", link), el("p", "muted", provider.id))),
+    el("div", "provider-card-foot", el("span", "", `${format(count)} ${count === 1 ? "model" : "models"}`),
+      external(provider.docs, "Documentation")));
+  })) : empty("No matching providers", "Try a different provider name."));
+}
+
+function renderTray() {
+  tray.hidden = state.selected.length === 0;
+  tray.replaceChildren();
+  if (tray.hidden) return;
+  const chips = state.selected.map(key => {
+    const model = data.models.get(key);
+    const name = `${model.name} · ${data.providers.get(model.provider).name}`;
+    const chip = action(el("span", "tray-chip-label", model.name), "tray-chip", () => {
+      const index = state.selected.indexOf(key);
+      const selected = state.selected.filter(value => value !== key);
+      const adjacent = selected[Math.min(index, selected.length - 1)];
+      update({ selected }, { focus: () => focusControl(`remove:${adjacent}`)?.focus() });
+    });
+    const remove = el("span", "tray-chip-remove", "×");
+    remove.setAttribute("aria-hidden", "true");
+    chip.append(remove);
+    chip.title = name;
+    chip.setAttribute("aria-label", `Remove ${name} from comparison`);
+    chip.dataset.restoreFocus = `remove:${key}`;
+    return chip;
+  });
+  const compare = action("Compare models", "button primary", () =>
+    update({ comparing: true, model: "" }, { modal: true, openerFocus: "compare" }));
+  compare.disabled = state.selected.length < 2;
+  compare.dataset.restoreFocus = "compare";
+  tray.append(el("div", "tray-selection", el("span", "tray-count", `${state.selected.length} of 3 selected`),
+    el("div", "tray-chips", ...chips)), compare);
+}
+
+function term(label, value) {
+  return el("div", "term", el("dt", "", label), el("dd", "", value));
+}
+
+function conditions(observation) {
+  const result = [];
+  if (observation.min_input_tokens != null) result.push(`From ${format(observation.min_input_tokens)} input tokens`);
+  if (observation.max_input_tokens != null) result.push(`Up to ${format(observation.max_input_tokens)} input tokens`);
+  if (observation.starts_on) result.push(`Starts on ${observation.starts_on}`);
+  if (observation.ends_on) result.push(`Ends on ${observation.ends_on}`);
+  if (observation.effective_from) result.push(`Effective from ${observation.effective_from}`);
+  if (observation.effective_until) result.push(`Until ${observation.effective_until} (exclusive)`);
+  return result;
+}
+
+function tariff(observation, index) {
+  const source = Object.hasOwn(data.sources, observation.evidence_ref) ? data.sources[observation.evidence_ref] : null;
+  const detail = el("details", "tariff");
+  detail.open = index === 0;
+  const rates = observation.rates.map(rate => term(meterNames[rate.meter] ?? rate.meter, el("span", "",
+    el("strong", "", `${rate.amount} ${observation.unit}`), ` / ${format(rate.per)} ${rate.quantity_unit.replaceAll("_", " ")}`,
+    rate.condition ? el("span", "rate-condition", rate.condition) : "")));
+  const qualifiers = conditions(observation);
+  const body = el("div", "tariff-body");
+  if (qualifiers.length) body.append(el("ul", "conditions", ...qualifiers.map(value => el("li", "", value))));
+  body.append(el("dl", "rates", ...rates));
+  for (const note of observation.notes ?? []) body.append(el("p", "tariff-note", note));
+  if (source) {
+    const metadata = [source.retrievedAt && `Observed ${source.retrievedAt}`, source.effectiveFrom &&
+      source.effectiveFrom !== source.retrievedAt &&
+      `Source effective from ${source.effectiveFrom}`].filter(Boolean);
+    body.append(el("div", "source", external(source.sourceUrl, "Source evidence"),
+      source.method ? el("span", "", source.method === "synthetic" ? "Synthetic example" : source.method.replaceAll(/[-_]/gu, " ")) : "",
+      ...metadata.map(value => el("span", "muted", value))));
+  }
+  const label = el("summary", "", el("span", "", observation.scope),
+    el("span", "price-status", observation.unit),
+    observation.observation_only ? el("span", "price-status", "Observation only") : "");
+  detail.append(label, body);
+  return detail;
+}
+
+async function copy(value, label) {
+  try {
+    await navigator.clipboard.writeText(value);
+    announce(`${label} copied.`);
+  } catch {
+    const input = el("input", "manual-copy");
+    input.value = value;
+    input.readOnly = true;
+    input.setAttribute("aria-label", `Copy ${label.toLowerCase()} manually`);
+    $("detail-content").querySelector(".manual-copy")?.remove();
+    $("detail-content").prepend(input);
+    input.focus();
+    input.select();
+    announce(`Select and copy the ${label.toLowerCase()}.`);
+  }
+}
+
+function showDetail(model) {
+  const provider = data.providers.get(model.provider);
+  const route = provider.routes.find(item => item.id === model.route);
+  $("detail-kicker").textContent = provider.name;
+  $("detail-title").textContent = model.name;
+  const records = (model.modelSources ?? []).map(ref => data.sources[ref]).filter(Boolean);
+  const modelSources = records.map(record => el("li", "",
+    external(record.sourceUrl, new URL(record.sourceUrl).hostname),
+    record.retrievedAt ? el("span", "muted", ` · Observed ${record.retrievedAt.slice(0, 10)}`) : ""));
+  return [
+    el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
+      action("Copy ID", "button secondary", () => copy(model.id, "Model ID"))),
+    el("dl", "facts", term("Provider route", route.id), term("API protocol", route.protocol),
+      term("Context window", format(model.limits.context_tokens)), term("Maximum output", format(model.limits.max_output_tokens))),
+    el("div", "detail-actions", comparisonToggle(model),
+      action("Copy link", "button secondary", () => copy(stateUrl({ ...state, view: "models", q: "", provider: "", price: "",
+        sort: "name", page: 1, comparing: false, model: model.key, selected: [] }, location.href).href, "Model link")),
+      external(provider.docs, "Provider documentation")),
+    ...(modelSources.length ? [el("section", "detail-sources", el("h3", "", "Model sources"),
+      el("ul", "", ...modelSources))] : []),
+    el("section", "detail-prices", el("h3", "", "Prices and evidence"),
+      model.pricingIncomplete ? el("p", "muted", "Some tariff evidence is pending publication review.") : "",
+      ...(model.prices.length ? model.prices.map(tariff) : model.pricingIncomplete ? [] :
+        [el("p", "muted", "No price has been recorded for this route.")])),
+  ];
+}
+
+function comparison() {
+  const selected = state.selected.map(key => data.models.get(key));
+  $("detail-kicker").textContent = "Model routes";
+  $("detail-title").textContent = "Compare models";
+  const labels = ["Provider", "Route", "Context window", "Maximum output", "Input / 1M tokens", "Output / 1M tokens"];
+  const fields = model => [data.providers.get(model.provider).name, model.route, format(model.limits.context_tokens),
+    format(model.limits.max_output_tokens), ...[0, 1].map(index =>
+      model.price.pair ? exactUsd(model.price.pair[index]) : priceNames[model.price.status])];
+  return [
+    el("p", "comparison-intro", "Prices use USD per million tokens. Open a model to see its sources and any prices that depend on dates, token limits or other tariff conditions."),
+    el("div", "comparison-grid", ...selected.map(model => {
+      const open = action(model.name, "model-link", () => update({ comparing: false, model: model.key },
+        { modal: true, parentDialog: "compare" }));
+      open.dataset.restoreFocus = `dialog-model:${model.key}`;
+      return el("article", "comparison-card", el("h3", "", open),
+        el("dl", "", ...fields(model).map((value, index) => term(labels[index], value))));
+    })),
+    el("div", "detail-actions", action("Copy comparison link", "button secondary", () => copy(stateUrl({
+      ...state, view: "models", q: "", provider: "", price: "", sort: "name", page: 1, model: "",
+    }, location.href).href, "Comparison link"))),
+  ];
+}
+
+function renderDialog() {
+  const model = data.models.get(state.model);
+  const comparing = state.comparing && state.selected.length >= 2;
+  if (!model && !comparing) {
+    if (dialog.open) {
+      dialog.close();
+      $("detail-announcement").textContent = "";
+      (focusControl(returnFocus) ?? search).focus();
+    }
+    dialogKey = undefined;
+    return;
+  }
+  const key = comparing ? `compare:${state.selected.join("|")}` : `model:${model.key}`;
+  if (dialogKey === key) {
+    if (!comparing) {
+      const current = $("detail-content").querySelector('[data-restore-focus]');
+      const replacement = comparisonToggle(model);
+      const focused = document.activeElement === current;
+      current?.replaceWith(replacement);
+      if (focused) replacement.focus();
+    }
+    return;
+  }
+  const previous = dialogKey;
+  dialogKey = key;
+  $("detail-announcement").textContent = "";
+  $("detail-content").replaceChildren(...(comparing ? comparison() : showDetail(model)));
+  const returnToCompare = !comparing && history.state?.parentDialog === "compare";
+  $("close-detail").setAttribute("aria-label", returnToCompare ? "Back to comparison" : "Close dialog");
+  $("close-detail").textContent = returnToCompare ? "←" : "×";
+  if (!dialog.open) {
+    returnFocus = history.state?.openerFocus ?? document.activeElement?.dataset.restoreFocus;
+    dialog.showModal();
+  }
+  const choice = comparing && previous?.startsWith("model:") ? focusControl(`dialog-model:${previous.slice(6)}`) : null;
+  (choice ?? $("detail-title")).focus();
+}
+
+function closeDetail() {
+  if (history.state?.catalogModal) {
+    if (closingSelection) return;
+    closingSelection = state.selected;
+    history.back();
+  } else {
+    update({ model: "", comparing: false }, { replace: true });
+  }
+}
+
+function sanitizeState() {
+  if (state.provider && !data.providers.has(state.provider)) state.provider = "";
+  state.selected = state.selected.filter(key => data.models.has(key));
+  if (state.model && !data.models.has(state.model)) {
+    state.model = "";
+    announce("This model route is missing from the catalog.");
+  }
+  if (state.comparing && state.selected.length < 2) {
+    state.comparing = false;
+    announce("Select at least two available models to compare.");
+  }
+}
+
+function installHandlers() {
+  for (const view of ["models", "providers"]) {
+    go($(`${view}-tab`), () => update(tabState(view)));
+  }
+  $("filters").addEventListener("submit", event => event.preventDefault());
+  search.addEventListener("input", () => update({ q: search.value, page: 1 }, { replace: true }));
+  for (const filter of ["provider", "price", "sort"]) {
+    $(filter).addEventListener("change", event => update({ [filter]: event.target.value, page: 1 }));
+  }
+  $("clear").addEventListener("click", () =>
+    update({ q: "", provider: "", price: "", sort: "name", page: 1 }, { focus: () => search.focus() }));
+  document.addEventListener("keydown", event => {
+    const typing = event.target instanceof HTMLElement &&
+      (event.target.matches("input, select, textarea") || event.target.isContentEditable);
+    if (!dialog.open && (event.key === "/" && !typing || event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey))) {
+      event.preventDefault();
+      search.focus();
+      search.select();
+    }
+  });
+  window.addEventListener("popstate", () => {
+    state = readState(new URL(location.href));
+    sanitizeState();
+    if (closingSelection) {
+      const selected = closingSelection;
+      closingSelection = undefined;
+      update({ selected, comparing: state.comparing && selected.length >= 2 }, { replace: true });
+    } else {
+      render();
+    }
+  });
+  $("close-detail").addEventListener("click", closeDetail);
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeDetail();
+  });
+}
+
+async function load() {
+  try {
+    const response = await fetch(new URL("./catalog.json", import.meta.url), { redirect: "error" });
+    if (!response.ok) throw new Error("Catalog data unavailable");
+    data = prepare(await response.json());
+    sanitizeState();
+    const labels = { demo: "Synthetic demo", draft: "Draft catalog", public: "Public preview" };
+    $("dataset").textContent = labels[data.mode];
+    $("dataset").hidden = false;
+    if (data.mode === "public") {
+      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access varies by provider.`;
+      $("public-notice").hidden = false;
+      $("corrections").hidden = false;
+    }
+    $("stats").replaceChildren(...[
+      [data.models.size, "model routes"],
+      [data.providers.size, "providers"],
+      [[...data.models.values()].filter(model => model.prices.length).length, "with price evidence"],
+    ].map(([count, label]) => el("div", "hero-stat", el("strong", "", format(count)), el("span", "", label))));
+    $("stats").hidden = false;
+    configureOptions($("provider"), "All providers", [...data.providers.values()]
+      .sort((a, b) => a.name.localeCompare(b.name, "en"))
+      .map(provider => [provider.id, provider.name]));
+    configureOptions($("price"), "All price records", Object.entries(priceNames));
+    $("sort").replaceChildren(...Object.entries(sorts).map(([value, label]) => new Option(label, value)));
+    installHandlers();
+    render();
+    $("filters").hidden = false;
+    $("result-bar").hidden = false;
+    $("loading").hidden = true;
+  } catch {
+    $("loading").replaceChildren("The catalog could not load. ", action("Reload page", "text-button", () => location.reload()));
+  }
+}
+
+void load();
