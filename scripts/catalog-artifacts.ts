@@ -68,24 +68,20 @@ async function run(args: readonly string[]): Promise<void> {
     process.stdout.write(JSON.stringify(identity) + '\n');
     return;
   }
-  if (command === 'prepare') {
-    const [input, pins, version, parent] = operands;
+  if (command === 'prepare' || command === 'check-publication') {
+    const [input, pins, version, directory, option, previous] = operands;
+    const destination = command === 'prepare' ? 'output-directory' : 'candidate-directory';
     wireCheck(
-      operands.length === 4 && input !== undefined && pins !== undefined && version !== undefined && parent !== undefined,
-      'Usage: pnpm catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory>',
+      input !== undefined && pins !== undefined && version !== undefined && directory !== undefined &&
+        (operands.length === 4 || (operands.length === 6 && option === '--against' && previous !== undefined)),
+      `Usage: pnpm catalog:artifacts ${command} <offline.json> <root-pins.json> <client-version> <${destination}> [--against <published-candidate>]`,
     );
-    const candidate = await preparePublication(await boundedRead(input, MAX_OFFLINE_BYTES), await readPolicy(pins, version), parent);
-    process.stdout.write(JSON.stringify(candidate) + '\n');
-    return;
-  }
-  if (command === 'check-publication') {
-    const [input, pins, version, directory] = operands;
-    wireCheck(
-      operands.length === 4 && input !== undefined && pins !== undefined && version !== undefined && directory !== undefined,
-      'Usage: pnpm catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory>',
-    );
-    const receipt = await checkPublication(await boundedRead(input, MAX_OFFLINE_BYTES), await readPolicy(pins, version), directory);
-    process.stdout.write(JSON.stringify(receipt) + '\n');
+    const bytes = await boundedRead(input, MAX_OFFLINE_BYTES);
+    const policy = await readPolicy(pins, version);
+    const result = command === 'prepare'
+      ? await preparePublication(bytes, policy, directory, previous)
+      : await checkPublication(bytes, policy, directory, previous);
+    process.stdout.write(JSON.stringify(result) + '\n');
     return;
   }
   throw new CatalogWireError('Usage: pnpm catalog:artifacts <build|pack|verify|prepare|check-publication> …');

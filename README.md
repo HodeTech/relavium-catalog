@@ -59,11 +59,13 @@ fixed clock in the test suite.
 ## Prepare a static publication candidate
 
 Use a signed exchange and the channel's separately trusted public roots.
-Pass an existing local output directory. The command creates a unique
+Pass an existing operator-controlled local directory on a filesystem with
+hard-link support. Keep the candidate and its parent under that same
+control until consumption. The command creates a unique
 candidate subdirectory and reports its path as `directory` in JSON.
 
-    pnpm catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory>
-    pnpm catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory>
+    pnpm --silent catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory> [--against <published-candidate>]
+    pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory> [--against <published-candidate>]
 
 `release.json` is written last and records the verified generation and the
 path, SHA-256, byte count, content type and cache policy for every asset.
@@ -71,6 +73,13 @@ path, SHA-256, byte count, content type and cache policy for every asset.
 every prepared file against it. Use only files listed in the verified receipt.
 Candidates and receipts are local. An operator can regenerate a candidate
 from the same signed exchange to obtain identical receipt and asset bytes.
+For an existing channel, pass the securely retained candidate corresponding
+to the last confirmed publication with `--against`. Both commands use its
+receipt as the trusted channel baseline for rollback, equivocation and
+sequence bounds. They compare the historical key-set assets and any reused
+snapshot path byte for byte. Carry forward the exact previously published
+envelopes when assembling a new exchange. A channel's first publication
+uses the root-authorized bootstrap bounds.
 
 | Order | Candidate directory | Publication action |
 | --- | --- | --- |

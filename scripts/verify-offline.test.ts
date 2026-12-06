@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { MAX_ENVELOPE_BYTES, buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
 import { checkPublication, preparePublication } from './catalog-publication.ts';
 import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
@@ -310,6 +313,65 @@ test('prepares exact gzip bytes and every immutable key set after rotation', asy
   assert.deepEqual(await readFile(join(directory, 'keys-pointer/v1/staging/keys/latest.json')),
     await readFile(join(directory, 'immutable/v1/staging/keys/2.json')));
   assert.equal((await checkPublication(input, guarded, directory)).generation.keySetVersion, 2);
+});
+
+test('a rotation preserves previously published immutable envelope bytes', async (context) => {
+  const root = await mkdtemp(join(tmpdir(), 'catalog-key-history-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const first = keySet();
+  const baseline = await preparePublication(bytes(fixture({ keys: [first] })), policy, root);
+  const rotated = keySet({ keySetVersion: 2, previousKeySetSha256: baseline.receipt.generation.keySetSha256 });
+  const original = bytes(fixture({ sequence: 2, keySetVersion: 2, keys: [first, rotated] }));
+  const rewrapped = bytes(fixture({ sequence: 2, keySetVersion: 2, keys: [
+    { ...first, signatures: [...first.signatures].reverse() }, rotated,
+  ] }));
+  assert.deepEqual(verifyOffline(rewrapped, policy), verifyOffline(original, policy));
+  await assert.rejects(preparePublication(rewrapped, policy, root, baseline.directory), /Previous immutable asset.*\/1\.json/u);
+  assert.equal((await readdir(root)).length, 1);
+  const updated = await preparePublication(original, policy, root, baseline.directory);
+  assert.equal((await checkPublication(original, policy, updated.directory, baseline.directory)).generation.keySetVersion, 2);
+});
+
+test('CLI accepts cumulative progress with a confirmed candidate and detects a missing asset', async (context) => {
+  const root = await mkdtemp(join(tmpdir(), 'catalog-publication-cli-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const keys = [keySet()];
+  const previous = join(root, 'previous.json');
+  const input = join(root, 'input.json');
+  const pins = join(root, 'pins.json');
+  await writeFile(previous, bytes(fixture({ sequence: 4096, keys })));
+  await writeFile(input, bytes(fixture({ sequence: 4097, keys })));
+  await writeFile(pins, bytes({ channel: policy.channel, publicRoots: policy.publicRoots }));
+
+  const cli = fileURLToPath(new URL('catalog-artifacts.ts', import.meta.url));
+  const fixedClock = 'data:text/javascript,' + encodeURIComponent(`Date.now = () => ${NOW}`);
+  const run = promisify(execFile);
+  function invoke(command: string, file: string, output: string, baseline?: string) {
+    const flags = baseline === undefined ? [] : ['--against', baseline];
+    return run(process.execPath, [
+      '--experimental-strip-types', '--import', fixedClock, cli, command, file, pins, policy.clientVersion, output, ...flags,
+    ], { timeout: 10_000 });
+  }
+  function candidate(stdout: string): string {
+    const result = shape(parseWireJson(Buffer.from(stdout), MAX_ENVELOPE_BYTES), ['directory', 'receipt']);
+    assert.ok(typeof result.directory === 'string');
+    return result.directory;
+  }
+  const baseline = candidate((await invoke('prepare', previous, root)).stdout);
+  await assert.rejects(invoke('prepare', input, root), /Sequence jump exceeds its limit/u);
+  const next = candidate((await invoke('prepare', input, root, baseline)).stdout);
+  assert.equal((await invoke('check-publication', input, next, baseline)).stdout,
+    await readFile(join(next, 'release.json'), 'utf8'));
+  await assert.rejects(invoke('prepare', previous, root, next), /Sequence rollback/u);
+
+  const immutableObjects = join(next, 'immutable/v1/objects');
+  const [filename] = await readdir(immutableObjects);
+  assert.ok(filename);
+  await rm(join(immutableObjects, filename));
+  await assert.rejects(invoke('check-publication', input, next, baseline), (error: unknown) => {
+    return error instanceof Error && 'stdout' in error && error.stdout === '' &&
+      'stderr' in error && typeof error.stderr === 'string' && error.stderr.includes('immutable/v1/objects/');
+  });
 });
 
 test('verifies the fixed independently signed exchange', async () => {

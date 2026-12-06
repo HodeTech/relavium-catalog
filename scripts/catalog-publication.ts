@@ -1,9 +1,9 @@
 import { lstat, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { encodeCatalogJson, sha256 } from './catalog-bundle.ts';
+import { MAX_ENVELOPE_BYTES, channel, digest, encodeCatalogJson, positive, sha256, shape } from './catalog-bundle.ts';
 import { boundedRead, writeArtifact } from './catalog-files.ts';
-import { readVerifiedExchange, type VerificationPolicy, type Watermark } from './verify-offline.ts';
-import { wireCheck } from './wire-json.ts';
+import { MAX_KEY_SETS, readVerifiedExchange, type VerificationPolicy, type Watermark } from './verify-offline.ts';
+import { CatalogWireError, integerMembers, parseWireJson, wireCheck } from './wire-json.ts';
 
 type Phase = 'immutable' | 'keys-pointer' | 'manifest-pointer';
 type ContentType = 'application/json' | 'application/gzip';
@@ -34,8 +34,75 @@ interface Receipt {
   }[];
 }
 
-function planPublication(input: Uint8Array, policy: VerificationPolicy): { steps: readonly Step[]; receipt: Receipt } {
-  const { identity, manifest, keySets, descriptor, transfer } = readVerifiedExchange(input, policy);
+async function candidateRoot(directory: string): Promise<string> {
+  const root = resolve(directory);
+  const metadata = await lstat(root).catch(() => undefined);
+  wireCheck(metadata?.isDirectory(), 'The candidate path must be a directory');
+  return root;
+}
+
+async function readCandidateFile(root: string, path: string, limit: number): Promise<Buffer> {
+  let parent = root;
+  for (const part of path.split('/').slice(0, -1)) {
+    parent = join(parent, part);
+    wireCheck((await lstat(parent)).isDirectory(), 'A candidate path must use ordinary directories');
+  }
+  const file = join(root, path);
+  const metadata = await lstat(file);
+  wireCheck(metadata.isFile(), 'A candidate asset must be a regular file');
+  return boundedRead(file, limit, metadata);
+}
+
+async function checkAsset(root: string, path: string, expected: Buffer, diagnostic: string): Promise<void> {
+  let actual: Buffer;
+  try {
+    actual = await readCandidateFile(root, path, expected.length);
+  } catch (cause) {
+    throw new CatalogWireError(diagnostic, { cause });
+  }
+  wireCheck(expected.equals(actual), diagnostic);
+}
+
+async function readBaseline(directory: string): Promise<{ root: string; generation: Watermark }> {
+  const root = await candidateRoot(directory);
+  const data = await readCandidateFile(root, 'release.json', MAX_ENVELOPE_BYTES);
+  const receipt = shape(parseWireJson(data, MAX_ENVELOPE_BYTES, {
+    members: {
+      ...integerMembers('schemaVersion'),
+      generation: { members: integerMembers('epoch', 'sequence', 'keySetVersion') },
+    },
+  }), ['schemaVersion', 'generation', 'steps']);
+  wireCheck(receipt.schemaVersion === 1 && Array.isArray(receipt.steps), 'Invalid previous publication receipt');
+  const identity = shape(receipt.generation, ['channel', 'epoch', 'sequence', 'manifestSha256', 'keySetVersion', 'keySetSha256']);
+  return {
+    root,
+    generation: {
+      channel: channel(identity.channel),
+      epoch: positive(identity.epoch),
+      sequence: positive(identity.sequence),
+      manifestSha256: digest(identity.manifestSha256),
+      keySetVersion: positive(identity.keySetVersion, MAX_KEY_SETS),
+      keySetSha256: digest(identity.keySetSha256),
+    },
+  };
+}
+
+function sameGeneration(left: Watermark, right: Watermark): boolean {
+  return left.channel === right.channel && left.epoch === right.epoch && left.sequence === right.sequence &&
+    left.manifestSha256 === right.manifestSha256 && left.keySetVersion === right.keySetVersion &&
+    left.keySetSha256 === right.keySetSha256;
+}
+
+async function planPublication(
+  input: Uint8Array,
+  policy: VerificationPolicy,
+  previousDirectory?: string,
+): Promise<{ steps: readonly Step[]; receipt: Receipt }> {
+  const baseline = previousDirectory === undefined ? undefined : await readBaseline(previousDirectory);
+  wireCheck(baseline === undefined || policy.known === undefined || sameGeneration(policy.known, baseline.generation),
+    'Conflicting previous publication state');
+  const admittedPolicy = baseline === undefined ? policy : { ...policy, known: baseline.generation };
+  const { identity, manifest, keySets, descriptor, transfer } = readVerifiedExchange(input, admittedPolicy);
   const { channel, epoch, sequence } = identity;
   const publicKeysPath = `v1/${channel}/keys`;
   const keyAssets = keySets.map(({ version, envelope }): Asset => ({
@@ -47,6 +114,19 @@ function planPublication(input: Uint8Array, policy: VerificationPolicy): { steps
   wireCheck(latestKeys !== undefined, 'Missing verified key set');
   const manifestBytes = encodeCatalogJson(manifest);
   const compressed = descriptor.compression === 'gzip';
+  const snapshot: Asset = {
+    path: `v1/snapshots/${channel}/${epoch}/${sequence}/manifest.json`,
+    contentType: 'application/json',
+    bytes: manifestBytes,
+  };
+  if (baseline !== undefined) {
+    const existing = keyAssets.slice(0, baseline.generation.keySetVersion);
+    if (epoch === baseline.generation.epoch && sequence === baseline.generation.sequence) existing.push(snapshot);
+    for (const asset of existing) {
+      await checkAsset(baseline.root, `immutable/${asset.path}`, asset.bytes,
+        `Previous immutable asset is missing or differs at ${asset.path}`);
+    }
+  }
   const steps: readonly Step[] = [
     {
       directory: 'immutable',
@@ -57,7 +137,7 @@ function planPublication(input: Uint8Array, policy: VerificationPolicy): { steps
           bytes: transfer,
         },
         ...keyAssets,
-        { path: `v1/snapshots/${channel}/${epoch}/${sequence}/manifest.json`, contentType: 'application/json', bytes: manifestBytes },
+        snapshot,
       ],
     },
     { directory: 'keys-pointer', assets: [{ ...latestKeys, path: `${publicKeysPath}/latest.json` }] },
@@ -87,8 +167,9 @@ export async function preparePublication(
   input: Uint8Array,
   policy: VerificationPolicy,
   parent: string,
+  previousDirectory?: string,
 ): Promise<{ directory: string; receipt: Receipt }> {
-  const { steps, receipt } = planPublication(input, policy);
+  const { steps, receipt } = await planPublication(input, policy, previousDirectory);
   const { channel, epoch, sequence } = receipt.generation;
   const directory = await mkdtemp(join(resolve(parent), `release-${channel}-${epoch}-${sequence}-`));
   try {
@@ -112,24 +193,12 @@ export async function checkPublication(
   input: Uint8Array,
   policy: VerificationPolicy,
   directory: string,
+  previousDirectory?: string,
 ): Promise<Receipt> {
-  const { steps, receipt } = planPublication(input, policy);
-  const root = resolve(directory);
-  const rootMetadata = await lstat(root).catch(() => undefined);
-  wireCheck(rootMetadata?.isDirectory(), 'The candidate path must be a directory');
-  async function check(path: string, expected: Buffer): Promise<void> {
-    const diagnostic = `Staged publication is missing or differs at ${path}`;
-    let parent = root;
-    for (const part of path.split('/').slice(0, -1)) {
-      parent = join(parent, part);
-      const metadata = await lstat(parent).catch(() => undefined);
-      wireCheck(metadata?.isDirectory(), diagnostic);
-    }
-    const file = join(root, path);
-    const metadata = await lstat(file).catch(() => undefined);
-    wireCheck(metadata?.isFile(), diagnostic);
-    const actual = await boundedRead(file, expected.length).catch(() => undefined);
-    wireCheck(actual !== undefined && expected.equals(actual), diagnostic);
+  const { steps, receipt } = await planPublication(input, policy, previousDirectory);
+  const root = await candidateRoot(directory);
+  function check(path: string, expected: Buffer): Promise<void> {
+    return checkAsset(root, path, expected, `Staged publication is missing or differs at ${path}`);
   }
   await check('release.json', receiptBytes(receipt));
   for (const step of steps) {
