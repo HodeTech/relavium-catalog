@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from build_catalog_site import ASSETS, ROOT, allowed_documentation, build, price_for_browser
+from build_catalog_site import ASSETS, OPENAI_MARK, ROOT, allowed_documentation, build, price_for_browser
 from catalog_prices import CatalogError, audit
 
 
@@ -96,7 +96,12 @@ class CatalogSiteTests(unittest.TestCase):
             output = Path(parent) / "public"
             data = build(output, source, public_review=review)
             self.assertEqual(data["mode"], "public")
+            self.assertEqual((browser_assets(output) / OPENAI_MARK).read_bytes(), (ROOT / "site" / OPENAI_MARK).read_bytes())
             self.assertTrue(all(model["provider"] != "openrouter" for model in data["models"]))
+            self.assertTrue(all(model["developer"] for model in data["models"]))
+            hosted = next(model for model in data["models"] if model["provider"] == "amazon-bedrock"
+                          and model["id"] == "us.anthropic.claude-opus-5-5")
+            self.assertEqual(hosted["developer"], "Anthropic")
             for model in data["models"]:
                 self.assertTrue(set(model["modelSources"]) <= data["sources"].keys())
                 self.assertTrue(model["modelSources"])

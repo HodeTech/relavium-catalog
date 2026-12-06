@@ -111,3 +111,14 @@ test("highlights values only when at least two exact values differ", () => {
   assert.deepEqual(comparisonLeaders(["1", "0", "0.0"], false), [1, 2]);
   assert.deepEqual(comparisonLeaders(["9007199254740992", "9007199254740993"], true), [1]);
 });
+
+test("finds hosted models by the model developer without changing provider identity", () => {
+  const data = prepare({
+    schema: 1, mode: "public", sources: {},
+    providers: [{ id: "host", name: "Hosting Service", routes: [{ id: "default" }] }],
+    models: [{ provider: "host", id: "chat", name: "Chat", developer: "Research Lab",
+      route: "default", limits: {}, prices: [] }],
+  });
+  const state = readState(new URL("https://example.com/?q=research+lab"));
+  assert.deepEqual(matchModels(data, state).map(model => [model.provider, model.developer]), [["host", "Research Lab"]]);
+});

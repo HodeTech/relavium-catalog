@@ -1,9 +1,10 @@
 # First editorial browser release. See docs/reference/catalog-browser.md.
 reviewed_on = "2026-12-06"
 review_owner = "Relavium Catalog maintainers"
-projection_sha256 = "58ba6b49716aabd9a2c42a2fc6b679b8ef22dec46969fab32f80a3d4c398368f"
+projection_sha256 = "ec31cefc5acdf1ac43b82846fe7170318278a6a87b45ded0657bb01ee3b0c6fa"
 
 [providers.alibaba]
+model_developer = "Alibaba Cloud"
 documentation = ["www.alibabacloud.com"]
 
 [providers.amazon-bedrock]
@@ -13,13 +14,52 @@ public_feeds = [
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
 ]
 
+[providers.amazon-bedrock.models_by_developer]
+"Alibaba Cloud" = ["qwen.qwen3-coder-480b-a35b-v1:0", "qwen.qwen3-coder-next"]
+"Amazon" = ["global.amazon.ergo-1.0"]
+"Anthropic" = [
+  "us.anthropic.claude-fable-5-2",
+  "us.anthropic.claude-haiku-5-5",
+  "us.anthropic.claude-opus-5-5",
+  "us.anthropic.claude-sonnet-5-5",
+]
+"DeepSeek" = ["deepseek.v3.2"]
+"Google" = ["google.gemma-4-26b-a4b", "google.gemma-4-31b"]
+"MiniMax" = ["minimax.minimax-m2.5"]
+"Mistral AI" = ["mistral.devstral-2-123b", "mistral.mistral-large-3-675b-instruct"]
+"Moonshot AI" = ["us.moonshotai.kimi-k3.1", "us.moonshotai.kimi-k3"]
+"NVIDIA" = ["nvidia.nemotron-super-3-120b"]
+"OpenAI" = [
+  "openai.gpt-oss-120b-1:0",
+  "openai.gpt-oss-20b-1:0",
+  "us.openai.gpt-5.6-terra",
+  "us.openai.gpt-6-astra",
+  "us.openai.gpt-6-luna",
+  "us.openai.gpt-6-sol",
+  "us.openai.gpt-6.1-sol",
+]
+"xAI" = ["us.xai.grok-4.7"]
+"Z.ai" = ["us.zai.glm-5.3", "us.zai.glm-5.4"]
+
 [providers.anthropic]
+model_developer = "Anthropic"
 documentation = ["platform.claude.com"]
 
 [providers.deepinfra]
 documentation = ["deepinfra.com"]
 
+[providers.deepinfra.models_by_developer]
+"Alibaba Cloud" = ["Qwen/Qwen3.8-27B"]
+"DeepSeek" = ["deepseek-ai/DeepSeek-V4-Pro", "deepseek-ai/DeepSeek-V4.1-Flash"]
+"Google" = ["google/gemma-4-31B-it"]
+"MiniMax" = ["MiniMaxAI/MiniMax-M3"]
+"Moonshot AI" = ["moonshotai/Kimi-K3.1-Pro"]
+"NVIDIA" = ["nvidia/NVIDIA-Nemotron-3-Super-120B-A12B", "nvidia/NVIDIA-Nemotron-3.5-Super-VL"]
+"OpenAI" = ["openai/gpt-oss-120b"]
+"Z.ai" = ["zai-org/GLM-5.3-Flash"]
+
 [providers.deepseek]
+model_developer = "DeepSeek"
 documentation = ["api-docs.deepseek.com"]
 
 [providers.evren]
@@ -27,43 +67,73 @@ documentation = ["evren.ssyz.org.tr"]
 public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats"]
 inventory = "evren-public-model-inventory"
 
+[providers.evren.models_by_developer]
+"Alibaba Cloud" = ["qwen3-vl-30b", "qwen3.8-flash-next"]
+"DeepSeek" = ["deepseek-v4.1-flash"]
+"Google" = ["gemma-4-31b"]
+"Z.ai" = ["glm-5.3"]
+
 [providers.fireworks-ai]
 documentation = ["docs.fireworks.ai", "fireworks.ai"]
 excluded_models = ["accounts/fireworks/models/gpt-oss-120b"]
 
+[providers.fireworks-ai.models_by_developer]
+"DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash"]
+"Moonshot AI" = ["accounts/fireworks/models/kimi-k3p1-pro"]
+"Z.ai" = ["accounts/fireworks/models/glm-5p3"]
+
 [providers.gemini]
+model_developer = "Google"
 documentation = ["aistudio.google.com"]
 
 [providers.meta]
+model_developer = "Meta"
 documentation = ["dev.meta.ai"]
 
 [providers.minimax]
+model_developer = "MiniMax"
 documentation = ["platform.minimax.io"]
 
 [providers.moonshotai]
+model_developer = "Moonshot AI"
 documentation = ["platform.kimi.ai"]
 
 [providers.nvidia]
+model_developer = "NVIDIA"
 documentation = ["build.nvidia.com", "docs.api.nvidia.com"]
 excluded_models = ["nvidia/nemotron-3-super-120b-a12b"]
 
 [providers.openai]
+model_developer = "OpenAI"
 documentation = ["developers.openai.com"]
 
 [providers.subq]
+model_developer = "SubQ"
 documentation = ["docs.subq.ai"]
 
 [providers.tencent-tokenhub]
+model_developer = "Tencent"
 documentation = ["cloud.tencent.com"]
 
 [providers.togetherai]
 documentation = ["docs.together.ai"]
 
+[providers.togetherai.models_by_developer]
+"Alibaba Cloud" = ["Qwen/Qwen3.8-Flash", "Qwen/Qwen4-Max"]
+"DeepSeek" = ["deepseek-ai/DeepSeek-V4.1-Flash"]
+"MiniMax" = ["MiniMaxAI/MiniMax-M3.1-Flash"]
+"Moonshot AI" = ["moonshotai/Kimi-K3.1-Pro", "moonshotai/Kimi-K3"]
+"NVIDIA" = ["nvidia/NVIDIA-Nemotron-3.5-Super-VL"]
+"Z.ai" = ["zai-org/GLM-5.3-Flash", "zai-org/GLM-5.3"]
+
 [providers.xai]
+model_developer = "xAI"
 documentation = ["docs.grok.com"]
 
 [providers.xiaomi]
+model_developer = "Xiaomi"
 documentation = ["mimo.mi.com"]
 
 [providers.zai]
+model_developer = "Z.ai"
 documentation = ["docs.z.ai"]

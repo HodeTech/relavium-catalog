@@ -12,6 +12,7 @@ Use Python 3.11 or later. The output directory must be new and its parent
 must exist. Each build writes `index.html` and four files in one
 content-versioned `assets/` subdirectory. The stylesheet, two modules and
 JSON share a directory so a cached page resolves the matching code and data.
+Builds that include the direct OpenAI API also contain its small brand asset.
 
 ```bash
 preview="$(mktemp -d)"
@@ -20,14 +21,14 @@ python3 -m http.server 8896 --bind 127.0.0.1 --directory "$preview"
 ```
 
 Open `http://127.0.0.1:8896/catalog/`. Use `/` or Ctrl/Command+K to
-focus search. Search matches model names, IDs and providers. Select a
+focus search. Search matches model names, IDs, developers and providers. Select a
 table heading twice to reverse its sort, or use the sort controls on
 narrow screens. The footer offers 10, 25, 50 and 100 rows per page.
 Sort direction, page size and page position are carried in the URL.
 
 Select up to three routes for comparison. The comparison aligns context,
 output capacity, comparable tariffs, protocol and route name. It
-highlights a largest context or lowest comparable tariff when at least
+highlights a largest exact context or lowest comparable tariff when at least
 two exact values differ. Open a model from comparison to check its
 evidence and tariff conditions. You can remove routes in either the
 selection tray or comparison. Model details and comparisons have
@@ -44,6 +45,14 @@ A model is identified by its provider and exact API model ID. A route
 identifies the protocol under that provider. Similar names, and the
 same model available from more than one provider, remain separate
 entries.
+
+The [public review record](../../curation/browser-publication.toml) names
+the developer for each model, using exact IDs for providers that host
+other developers' models. The provider column identifies the serving
+service. Developer names are shown in model details and comparisons as
+well as the table. The direct OpenAI API uses the unmodified Blossom
+from OpenAI's official logo package with attribution. Other brands use
+text while their asset permissions are reviewed. [OpenAI brand usage](https://openai.com/brand/#usage-terms)
 
 ## Context and output capacity
 
@@ -64,7 +73,7 @@ The 2026-12-06 context review covers all 107 public routes. It records
 Relavium runtime obtains capacity from the resolved provider. Its
 automatic compaction uses the provider's context limit, measured input
 size and the reserved output budget. The website projection serves
-model discovery and source inspection. [Context compaction decision](https://github.com/HodeTech/Relavium/blob/development/docs/decisions/0062-context-compaction-and-cli-history-commands.md#5-automatic-compaction--real-usage-trigger-guarded-cost-accounted)
+model discovery and source inspection. [Runtime compaction and request limits](https://github.com/HodeTech/Relavium/blob/development/packages/core/src/engine/agent-session.ts)
 
 ## Tariff comparison
 
@@ -112,7 +121,7 @@ serverless route for `gpt-oss-120b` and NVIDIA's deprecated hosted
 The preview is published for browsing. Provider terms and third-party
 rights apply to downstream reuse. Provider names identify
 the sources and routes. The build contains editorially selected facts
-and source links. Vendor text, marks, bulk feeds, private contracts and
+and source links. Vendor text, bulk feeds, private contracts and
 account responses stay outside those assets. See [AWS Price List](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/price-changes.html)
 and [OpenRouter terms](https://openrouter.ai/terms).
 

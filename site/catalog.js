@@ -51,7 +51,7 @@ export function prepare(data) {
     }
     const price = row.pricingIncomplete ? { status: "incomplete", pair: null } : summarizePrice(row.prices);
     const model = { ...row, key, price };
-    model.search = [row.name, row.id, key, provider.name].join(" ").toLowerCase();
+    model.search = [row.name, row.id, key, row.developer, provider.name].join(" ").toLowerCase();
     provider.models.push(model);
     models.set(key, model);
   }

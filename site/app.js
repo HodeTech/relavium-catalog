@@ -128,7 +128,7 @@ function render() {
   setActive($("models-tab"), modelsView);
   setActive($("providers-tab"), !modelsView);
   if (search.value !== state.q) search.value = state.q;
-  search.placeholder = modelsView ? "Search models, IDs, or providers" : "Search providers";
+  search.placeholder = modelsView ? "Search models, providers, or developers" : "Search providers";
   $("search-label").textContent = modelsView ? "Search models" : "Search providers";
   for (const field of ["provider", "price", "sort"]) {
     $(field).value = state[field];
@@ -152,13 +152,16 @@ function render() {
   renderDialog();
 }
 
-function providerMark(provider) {
-  const initials = provider.name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/u);
-  const name = initials.length > 1 ? initials[0][0] + initials[1][0] : initials[0].slice(0, 2);
-  const color = Array.from(provider.id).reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 5;
-  const badge = el("span", `provider-mark tone-${color}`, name.toUpperCase());
-  badge.setAttribute("aria-hidden", "true");
-  return badge;
+function providerMark(provider, className) {
+  if (provider.id !== "openai" || provider.name !== "OpenAI") return "";
+  const mark = el("img", className);
+  mark.src = new URL("./openai-blossom.svg", import.meta.url).href;
+  mark.alt = "";
+  mark.width = 34;
+  mark.height = 34;
+  mark.loading = "lazy";
+  mark.decoding = "async";
+  return mark;
 }
 
 function td(label, child, className = "") {
@@ -210,8 +213,11 @@ function modelRow(model) {
   const id = el("code", "model-id", model.id);
   const providerLink = internal(provider.name, "provider-link",
     { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
-  const modelCell = td("Model", el("div", "model-cell", providerMark(provider), el("div", "model-identity", link, id)), "model-col");
-  const providerCell = td("Provider", providerLink, "provider-col");
+  const creator = model.developer ? el("span", "model-developer", model.developer) : "";
+  const modelMark = model.developer === provider.name ? providerMark(provider, "model-mark") : "";
+  const modelCell = td("Model", el("div", "model-cell", modelMark,
+    el("div", "model-identity", link, el("div", "model-metadata", id, creator))), "model-col");
+  const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider, "service-mark"), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
     : el("span", "price-status", priceNames[model.price.status]), "numeric input-col");
@@ -301,7 +307,7 @@ function renderProviders() {
   results.replaceChildren(providers.length ? el("div", "provider-grid", ...providers.map(provider => {
     const link = internal(provider.name, "model-link", { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
     const count = provider.models.length;
-    return el("article", "provider-card", el("div", "provider-card-title", providerMark(provider),
+    return el("article", "provider-card", el("div", "provider-card-title", providerMark(provider, "directory-mark"),
       el("div", "", el("h2", "", link), el("p", "muted", provider.id))),
     el("div", "provider-card-foot", el("span", "", `${format(count)} ${count === 1 ? "model" : "models"}`),
       external(provider.docs, "Documentation")));
@@ -417,7 +423,8 @@ function showDetail(model) {
   return [
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
       action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
-    el("dl", "facts", term("Provider route", route.id), term("API protocol", route.protocol),
+    el("dl", "facts", model.developer ? term("Model developer", model.developer) : "",
+      term("Provider route", route.id), term("API protocol", route.protocol),
       term("Context window", contextValue(model)), term("Maximum output", format(model.limits.max_output_tokens))),
     ...(model.limits.context_label ? [el("p", "limit-sources muted", "The provider reports a rounded context limit.")] : []),
     ...(limitReferences.size ? [el("p", "limit-sources", ...[...limitReferences].map(ref =>
@@ -465,17 +472,19 @@ function comparison() {
   const priceValue = index => model => model.price.pair ? exactUsd(model.price.pair[index]) :
     el("span", "muted", priceNames[model.price.status]);
   const fields = [
-    { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens, leader: "Largest shown" },
+    ...(selected.some(model => model.developer) ? [{ label: "Model developer", value: model => model.developer ?? "Unknown" }] : []),
+    { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens,
+      leader: "Largest exact", descending: true },
     { label: "Maximum output", value: model => format(model.limits.max_output_tokens) },
     { label: "Input / 1M tokens", value: priceValue(0), amount: model => model.price.pair?.[0], leader: "Lowest shown" },
     { label: "Output / 1M tokens", value: priceValue(1), amount: model => model.price.pair?.[1], leader: "Lowest shown" },
     { label: "Provider route", value: model => model.route },
     { label: "Protocol", value: model => data.providers.get(model.provider).routes.find(route => route.id === model.route).protocol },
   ];
-  const rows = fields.map(({ label, value, amount, leader }) => {
+  const rows = fields.map(({ label, value, amount, leader, descending = false }) => {
     const rowHeading = el("th", "comparison-key", label);
     rowHeading.scope = "row";
-    const leaders = amount ? comparisonLeaders(selected.map(amount), leader === "Largest shown") : [];
+    const leaders = amount ? comparisonLeaders(selected.map(amount), descending) : [];
     const cells = selected.map((model, index) => el("td", leaders.includes(index) ? "comparison-leader" : "",
       value(model), leaders.includes(index) ? el("span", "leader-label", leader) : ""));
     return el("tr", "", rowHeading, ...cells);
@@ -537,7 +546,9 @@ function renderDialog() {
   dialogKey = key;
   dialog.classList.toggle("comparison-dialog", comparing);
   $("detail-announcement").textContent = "";
-  $("detail-content").replaceChildren(...(comparing ? comparison() : showDetail(model)));
+  const content = $("detail-content");
+  content.replaceChildren(...(comparing ? comparison() : showDetail(model)));
+  if (!comparing || !previous?.startsWith("compare:")) content.scrollTop = 0;
   const returnToCompare = !comparing && history.state?.parentDialog === "compare";
   $("close-detail").setAttribute("aria-label", returnToCompare ? "Back to comparison" : "Close dialog");
   $("close-detail").textContent = returnToCompare ? "←" : "×";
@@ -626,6 +637,7 @@ async function load() {
     const labels = { demo: "Synthetic demo", draft: "Draft catalog", public: "Public preview" };
     $("dataset").textContent = labels[data.mode];
     $("dataset").hidden = false;
+    $("mark-attribution").hidden = data.providers.get("openai")?.name !== "OpenAI";
     if (data.mode === "public") {
       $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access varies by provider.`;
       $("public-notice").hidden = false;

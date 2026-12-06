@@ -14,6 +14,7 @@ from catalog_prices import CatalogError, audit_source, positive, public_https, r
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js")
+OPENAI_MARK = "openai-blossom.svg"
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
 LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
 CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
@@ -55,8 +56,18 @@ def project_source(source, review=None):
     sources_used = set()
     policies = review["providers"] if review is not None else None
     model_sources = defaultdict(list)
+    developers = {}
     if policies is not None:
         require(policies and policies.keys() <= provider_records.keys(), "Browser source review", "Unknown provider")
+        exact_models = {(provider, model) for _path, provider, model, _route, _entry in model_records}
+        for provider, policy in policies.items():
+            for developer, model_ids in policy.get("models_by_developer", {}).items():
+                require(text(developer) and isinstance(model_ids, list), provider, "Invalid model developer group")
+                for model in model_ids:
+                    key = (provider, model)
+                    require(text(model) and key in exact_models and key not in developers,
+                            provider, "Unknown or duplicate model developer assignment")
+                    developers[key] = developer
         for key, record in evidence.items():
             policy = policies.get(record["provider"])
             if policy is not None and allowed_evidence(record, policy):
@@ -123,6 +134,9 @@ def project_source(source, review=None):
             "prices": model_prices,
         }
         if policies is not None:
+            developer = developers.get((provider, model), policy.get("model_developer"))
+            require(text(developer), path, "A public model requires a developer attribution")
+            row["developer"] = developer
             row["modelSources"] = sorted(set(model_refs))
             row["prices"] = [price for price in model_prices if allowed_evidence(evidence[price["evidence_ref"]], policy)]
             if len(row["prices"]) != len(model_prices):
@@ -209,6 +223,8 @@ def build(output, source=None, *, public_review=None):
         require(digest == review["projection_sha256"], "Browser source review",
                 f"Projection changed; review the public facts before recording their digest ({digest})")
     payloads = {name: (ROOT / "site" / name).read_bytes() for name in ASSETS}
+    if any(row["id"] == "openai" and row["name"] == "OpenAI" for row in data["providers"]):
+        payloads[OPENAI_MARK] = (ROOT / "site" / OPENAI_MARK).read_bytes()
     payloads["catalog.json"] = projection
     # Version the data and code as a unit for caches that outlive a deployment.
     identity = hashlib.sha256()
