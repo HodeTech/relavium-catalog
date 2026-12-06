@@ -2,6 +2,10 @@ id = "accounts/fireworks/models/kimi-k3p1-pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
 
+[limits]
+context_label = "1040K"
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-kimi-k3p1-pro-model"
+
 [[price_observations]]
 evidence_ref = "fireworks-ai-pricing-fireworks-ai-f139fa6f18-2026-12-06"
 route = "default"

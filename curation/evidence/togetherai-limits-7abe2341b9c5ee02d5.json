@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-limits-7abe2341b9c5ee02d5",
+  "provider": "togetherai",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

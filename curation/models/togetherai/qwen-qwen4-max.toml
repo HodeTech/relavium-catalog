@@ -2,6 +2,10 @@ id = "Qwen/Qwen4-Max"
 name = "Qwen4 Max"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "togetherai-limits-0a54c4b462658905c5"
+
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
 route = "default"

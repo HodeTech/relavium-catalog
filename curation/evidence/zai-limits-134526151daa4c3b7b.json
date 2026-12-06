@@ -1,0 +1,9 @@
+{
+  "id": "zai-limits-134526151daa4c3b7b",
+  "provider": "zai",
+  "appliesTo": "glm-5.3-flash",
+  "sourceUrl": "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

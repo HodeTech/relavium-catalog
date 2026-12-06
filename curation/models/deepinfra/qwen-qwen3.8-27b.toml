@@ -2,6 +2,10 @@ id = "Qwen/Qwen3.8-27B"
 name = "Qwen3.8 27B"
 kind = "chat"
 
+[limits]
+context_tokens = 262144
+context_evidence_ref = "deepinfra-limits-25ce01978850f2134b"
+
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
 route = "default"

@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-75ba9c05fb271a0fd5",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.zai.glm-5.3",
+  "sourceUrl": "https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-card-zai-glm-5-3.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

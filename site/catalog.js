@@ -1,6 +1,7 @@
 const labels = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 export const number = new Intl.NumberFormat("en");
-export const pageSize = 24;
+export const pageSizes = [10, 25, 50, 100];
+const defaultPageSize = 25;
 
 export function modelKey(model) {
   return `${model.provider}/${model.id}`;
@@ -68,20 +69,27 @@ export const priceNames = {
 export const sorts = {
   name: "Model name",
   provider: "Provider name",
-  context: "Largest context",
-  input: "Lowest input price",
-  output: "Lowest output price",
+  context: "Context window",
+  input: "Input price",
+  output: "Output price",
 };
+
+export const defaultOrder = sort => sort === "context" ? "desc" : "asc";
 
 export function readState(url) {
   const { searchParams: params } = url;
-  const sort = params.get("sort");
+  const key = params.get("sort");
+  const sort = Object.hasOwn(sorts, key) ? key : "name";
+  const order = params.get("order");
+  const pageSize = pageSizes.find(size => String(size) === params.get("rows")) ?? defaultPageSize;
   return {
     view: params.get("view") === "providers" ? "providers" : "models",
     q: (params.get("q") ?? "").slice(0, 180),
     provider: params.get("provider") ?? "",
     price: Object.hasOwn(priceNames, params.get("price")) ? params.get("price") : "",
-    sort: Object.hasOwn(sorts, sort) ? sort : "name",
+    sort,
+    order: order === "asc" || order === "desc" ? order : defaultOrder(sort),
+    pageSize,
     page: Math.max(1, Math.min(1_000_000, Number.parseInt(params.get("page"), 10) || 1)),
     model: params.get("model") ?? "",
     selected: [...new Set(params.getAll("compare"))].filter(Boolean).slice(0, 3),
@@ -98,6 +106,8 @@ export function stateUrl(state, current) {
   if (state.price) params.set("price", state.price);
   if (state.q.trim()) params.set("q", state.q.trim());
   if (state.sort !== "name") params.set("sort", state.sort);
+  if (state.order !== defaultOrder(state.sort)) params.set("order", state.order);
+  if (state.pageSize !== defaultPageSize) params.set("rows", String(state.pageSize));
   if (state.page > 1) params.set("page", state.page);
   if (state.model && !state.comparing) params.set("model", state.model);
   for (const key of state.selected) params.append("compare", key);
@@ -119,6 +129,14 @@ function decimalSort(a, b, descending = false) {
   return left === right ? 0 : left < right ? -1 : 1;
 }
 
+export function comparisonLeaders(values, descending) {
+  const known = values.filter(value => value != null);
+  if (known.length < 2) return [];
+  const ordered = known.sort((a, b) => decimalSort(a, b, descending));
+  if (decimalSort(ordered[0], ordered.at(-1)) === 0) return [];
+  return values.flatMap((value, index) => value != null && decimalSort(value, ordered[0]) === 0 ? [index] : []);
+}
+
 export function matchModels(data, state) {
   const tokens = state.q.trim().toLowerCase().split(/\s+/u).filter(Boolean);
   const rows = [...data.models.values()].filter(model =>
@@ -126,13 +144,20 @@ export function matchModels(data, state) {
     (!state.price || state.price === model.price.status) &&
     tokens.every(token => model.search.includes(token)));
 
+  const descending = (state.order ?? defaultOrder(state.sort)) === "desc";
+  const direction = descending ? -1 : 1;
   return rows.sort((a, b) => {
     let ordering = 0;
-    if (state.sort === "provider") ordering = labels.compare(data.providers.get(a.provider).name, data.providers.get(b.provider).name);
-    if (state.sort === "context") ordering = decimalSort(a.limits.context_tokens, b.limits.context_tokens, true);
+    if (state.sort === "name") ordering = direction * labels.compare(a.name, b.name);
+    if (state.sort === "provider") ordering = direction * labels.compare(data.providers.get(a.provider).name, data.providers.get(b.provider).name);
+    if (state.sort === "context") {
+      ordering = decimalSort(a.limits.context_tokens, b.limits.context_tokens, descending) ||
+        (!a.limits.context_tokens && !b.limits.context_tokens
+          ? Number(!a.limits.context_label) - Number(!b.limits.context_label) : 0);
+    }
     if (state.sort === "input" || state.sort === "output") {
       const index = state.sort === "input" ? 0 : 1;
-      ordering = decimalSort(a.price.pair?.[index], b.price.pair?.[index]);
+      ordering = decimalSort(a.price.pair?.[index], b.price.pair?.[index], descending);
     }
     return ordering || labels.compare(a.name, b.name) || labels.compare(a.key, b.key);
   });

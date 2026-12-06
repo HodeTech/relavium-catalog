@@ -2,6 +2,10 @@ id = "deepseek.v3.2"
 name = "DeepSeek V3.2"
 kind = "chat"
 
+[limits]
+context_tokens = 164000
+context_evidence_ref = "amazon-bedrock-limits-6c819f337f78e0ae51"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
 route = "default"

@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-limits-0a54c4b462658905c5",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen4-Max",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

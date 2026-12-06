@@ -2,6 +2,10 @@ id = "zai-org/GLM-5.3-Flash"
 name = "GLM-5.3-Flash"
 kind = "chat"
 
+[limits]
+context_tokens = 1048575
+context_evidence_ref = "togetherai-limits-14c0d3c963d2485c1f"
+
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
 route = "default"

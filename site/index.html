@@ -22,8 +22,8 @@
     <section class="hero">
       <div class="shell hero-inner">
         <div class="hero-content">
-          <h1>Find the right model.</h1>
-          <p>Search providers, compare token prices, and see the evidence behind each route.</p>
+          <h1>Model catalog</h1>
+          <p>Explore model limits, providers and route-specific prices.</p>
           <div class="hero-stats" id="stats" hidden aria-label="Catalog inventory"></div>
         </div>
         <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
@@ -44,7 +44,13 @@
         </label>
         <label class="filter"><span class="visually-hidden">Provider</span><select id="provider"></select></label>
         <label class="filter"><span class="visually-hidden">Price availability</span><select id="price"></select></label>
-        <label class="filter"><span class="visually-hidden">Sort models</span><select id="sort"></select></label>
+        <div class="sort-controls">
+          <label class="filter"><span class="visually-hidden">Sort models by</span><select id="sort"></select></label>
+          <label class="filter"><span class="visually-hidden">Sort direction</span><select id="sort-order">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select></label>
+        </div>
       </form>
       <p id="loading" class="notice" role="status">Loading the catalog…</p>
       <div class="result-bar" id="result-bar" hidden>
@@ -53,7 +59,10 @@
         <button type="button" id="clear" class="text-button" hidden>Clear filters</button>
       </div>
       <div id="results" tabindex="-1" role="region" aria-label="Catalog results"></div>
-      <nav id="pagination" class="pagination" aria-label="Model results pages" hidden></nav>
+      <div class="table-footer" id="table-footer" hidden>
+        <label class="page-size">Rows per page <select id="page-size"></select></label>
+        <nav id="pagination" class="pagination" aria-label="Model results pages"></nav>
+      </div>
       <aside class="compare-tray" id="compare-tray" aria-label="Selected models" hidden></aside>
     </div>
   </main>

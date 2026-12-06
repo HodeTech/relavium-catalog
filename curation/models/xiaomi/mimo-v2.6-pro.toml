@@ -2,6 +2,12 @@ id = "mimo-v2.6-pro"
 name = "MiMo V2.6 Pro"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "xiaomi-limits-356e883f429a95c5e1"
+max_output_tokens = 131072
+output_evidence_ref = "xiaomi-mimo-v2.6-pro-model"
+
 [[price_observations]]
 evidence_ref = "xiaomi-pricing-mimo-mi-com-8ee301f0fe-2026-12-06"
 route = "default"

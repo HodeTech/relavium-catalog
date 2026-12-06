@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchModels, prepare, readState, stateUrl, summarizePrice } from "./catalog.js";
+import { comparisonLeaders, matchModels, prepare, readState, stateUrl, summarizePrice } from "./catalog.js";
 
 function prices(input = "0", output = "2") {
   return {
@@ -74,4 +74,40 @@ test("public models with held price sources cannot expose a comparable tariff", 
       prices: [prices()], pricingIncomplete: true }],
   };
   assert.deepEqual(prepare(source).models.get("lab/model").price, { status: "incomplete", pair: null });
+});
+
+test("toggles exact sort order without promoting shorthand or unknown context", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const models = [
+    ["small", { context_tokens: "10" }, [prices("2", "1")]],
+    ["large", { context_tokens: "100" }, [prices("0", "8")]],
+    ["published", { context_label: "1M" }, []],
+    ["unknown", {}, []],
+  ].map(([id, limits, modelPrices]) => ({ provider: "lab", id, name: id, route: "default", limits, prices: modelPrices }));
+  const data = prepare({ schema: 1, mode: "draft", providers, models, sources: {} });
+  for (const [query, expected] of [
+    ["sort=context", ["large", "small", "published", "unknown"]],
+    ["sort=context&order=asc", ["small", "large", "published", "unknown"]],
+    ["sort=input", ["large", "small", "published", "unknown"]],
+    ["sort=input&order=desc", ["small", "large", "published", "unknown"]],
+    ["sort=output&order=desc", ["large", "small", "published", "unknown"]],
+    ["order=desc", ["unknown", "small", "published", "large"]],
+  ]) {
+    const state = readState(new URL(`https://example.com/?${query}`));
+    assert.deepEqual(matchModels(data, state).map(row => row.id), expected, query);
+  }
+});
+
+test("shares page size and sort direction, and bounds unrecognized page sizes", () => {
+  const url = new URL("https://example.com/?sort=context&order=asc&rows=50&page=2");
+  assert.equal(stateUrl(readState(url), url).search, url.search);
+  assert.equal(readState(new URL("?rows=9999", url)).pageSize, 25);
+  assert.equal(readState(new URL("?order=sideways", url)).order, "asc");
+});
+
+test("highlights values only when at least two exact values differ", () => {
+  assert.deepEqual(comparisonLeaders(["1", undefined, "1.000"], false), []);
+  assert.deepEqual(comparisonLeaders([undefined, "1"], false), []);
+  assert.deepEqual(comparisonLeaders(["1", "0", "0.0"], false), [1, 2]);
+  assert.deepEqual(comparisonLeaders(["9007199254740992", "9007199254740993"], true), [1]);
 });

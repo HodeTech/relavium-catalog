@@ -3,6 +3,10 @@ name = "Claude Sonnet 5.5"
 kind = "chat"
 route = "messages"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "amazon-bedrock-us.anthropic.claude-sonnet-5-5-model"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-d67e4fefb0-2026-12-06"
 route = "messages"

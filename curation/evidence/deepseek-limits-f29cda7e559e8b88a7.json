@@ -1,0 +1,9 @@
+{
+  "id": "deepseek-limits-f29cda7e559e8b88a7",
+  "provider": "deepseek",
+  "appliesTo": "deepseek-flash",
+  "sourceUrl": "https://api-docs.deepseek.com/api/list-models/",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

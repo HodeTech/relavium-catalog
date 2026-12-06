@@ -2,6 +2,10 @@ id = "nvidia/NVIDIA-Nemotron-3.5-Super-VL"
 name = "Nemotron 3.5 Super VL"
 kind = "chat"
 
+[limits]
+context_tokens = 262144
+context_evidence_ref = "togetherai-limits-7abe2341b9c5ee02d5"
+
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
 route = "default"

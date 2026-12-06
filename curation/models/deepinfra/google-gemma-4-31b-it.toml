@@ -2,6 +2,10 @@ id = "google/gemma-4-31B-it"
 name = "Gemma 4 31B"
 kind = "chat"
 
+[limits]
+context_tokens = 262144
+context_evidence_ref = "deepinfra-google-gemma-4-31b-it-public-model"
+
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
 route = "default"

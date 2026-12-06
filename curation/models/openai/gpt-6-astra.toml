@@ -3,6 +3,12 @@ name = "GPT-6 Astra"
 kind = "chat"
 route = "responses"
 
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "openai-gpt-6-astra-model"
+max_output_tokens = 128000
+output_evidence_ref = "openai-gpt-6-astra-model"
+
 [[price_observations]]
 evidence_ref = "openai-pricing-developers-openai-com-00eaf917ab-2026-12-06"
 route = "responses"

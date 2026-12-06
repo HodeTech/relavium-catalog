@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-limits-093b56fe3cae9329f7",
+  "provider": "togetherai",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

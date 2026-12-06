@@ -1,0 +1,9 @@
+{
+  "id": "meta-limits-ad9f1bdbbb51a32891",
+  "provider": "meta",
+  "appliesTo": "muse-wonder-1.0",
+  "sourceUrl": "https://dev.meta.ai/docs/coding-agents",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

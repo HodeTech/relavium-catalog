@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-limits-3e089cdbe82b7cbf84",
+  "provider": "deepinfra",
+  "appliesTo": "MiniMaxAI/MiniMax-M3",
+  "sourceUrl": "https://deepinfra.com/MiniMaxAI/MiniMax-M3",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

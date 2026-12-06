@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-6c819f337f78e0ae51",
+  "provider": "amazon-bedrock",
+  "appliesTo": "deepseek.v3.2",
+  "sourceUrl": "https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

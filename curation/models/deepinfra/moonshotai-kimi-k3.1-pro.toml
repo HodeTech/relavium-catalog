@@ -2,6 +2,12 @@ id = "moonshotai/Kimi-K3.1-Pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "deepinfra-limits-e35e268b1c213d5e84"
+max_output_tokens = 943718
+output_evidence_ref = "deepinfra-limits-e35e268b1c213d5e84"
+
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
 route = "default"

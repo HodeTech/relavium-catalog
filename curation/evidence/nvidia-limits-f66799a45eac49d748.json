@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-limits-f66799a45eac49d748",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-ultra-550b-a55b",
+  "sourceUrl": "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b-infer",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

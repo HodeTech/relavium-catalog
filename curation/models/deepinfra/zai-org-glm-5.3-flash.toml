@@ -2,6 +2,10 @@ id = "zai-org/GLM-5.3-Flash"
 name = "GLM-5.3-Flash"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "deepinfra-limits-16b8f522dada4d9846"
+
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
 route = "default"

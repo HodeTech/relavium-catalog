@@ -2,6 +2,10 @@ id = "mistral.devstral-2-123b"
 name = "Devstral 2 123B"
 kind = "chat"
 
+[limits]
+context_tokens = 256000
+context_evidence_ref = "amazon-bedrock-limits-3140d3ceacab398be7"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
 route = "default"

@@ -2,6 +2,10 @@ id = "subq-savant-1.4"
 name = "SubQ Savant 1.4"
 kind = "chat"
 
+[limits]
+context_tokens = 4000000
+context_evidence_ref = "subq-limits-757773e815c0b0155a"
+
 [[price_observations]]
 evidence_ref = "subq-pricing-docs-subq-ai-7eb9df5112-2026-12-06"
 route = "default"

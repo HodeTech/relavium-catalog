@@ -1,0 +1,9 @@
+{
+  "id": "alibaba-limits-c8096911b0d318b7cd",
+  "provider": "alibaba",
+  "appliesTo": "qwen3.8-flash",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

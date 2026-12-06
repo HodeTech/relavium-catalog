@@ -20,10 +20,18 @@ python3 -m http.server 8896 --bind 127.0.0.1 --directory "$preview"
 ```
 
 Open `http://127.0.0.1:8896/catalog/`. Use `/` or Ctrl/Command+K to
-focus search. Search matches model names, IDs and providers. Select up
-to three routes for comparison. Model details and comparisons have
-copyable links. A link resolves against the catalog served by that
-origin and path.
+focus search. Search matches model names, IDs and providers. Select a
+table heading twice to reverse its sort, or use the sort controls on
+narrow screens. The footer offers 10, 25, 50 and 100 rows per page.
+Sort direction, page size and page position are carried in the URL.
+
+Select up to three routes for comparison. The comparison aligns context,
+output capacity, comparable tariffs, protocol and route name. It
+highlights a largest context or lowest comparable tariff when at least
+two exact values differ. Open a model from comparison to check its
+evidence and tariff conditions. You can remove routes in either the
+selection tray or comparison. Model details and comparisons have
+copyable links that resolve against the catalog at that origin and path.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains
@@ -36,6 +44,25 @@ A model is identified by its provider and exact API model ID. A route
 identifies the protocol under that provider. Similar names, and the
 same model available from more than one provider, remain separate
 entries.
+
+## Context and output capacity
+
+The context window describes the named provider route. Give its source
+priority over bounds published for the underlying checkpoint or another
+host. A leading `~` marks the provider's published shorthand when its
+exact usable capacity is unclear. Context sorting groups exact numbers
+first, then shorthand, then unknown values in both directions. A fixed
+maximum output is recorded only when separately supported by the source.
+For limits with dedicated evidence, the model detail links to it.
+
+The 2026-12-06 context review covers all 107 public routes. It records
+98 exact context windows and nine reported shorthand values. The
+Relavium runtime obtains capacity from the resolved provider. Its
+automatic compaction threshold uses the provider's context limit and
+measured input usage. The website projection serves model discovery and
+source inspection. [Context compaction decision](https://github.com/HodeTech/Relavium/blob/development/docs/decisions/0062-context-compaction-and-cli-history-commands.md#5-automatic-compaction--real-usage-trigger-guarded-cost-accounted)
+
+## Tariff comparison
 
 Summary and comparison amounts are in USD per million tokens. An exact
 input and output pair is included when every non-held USD observation

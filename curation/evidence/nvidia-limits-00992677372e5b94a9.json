@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-limits-00992677372e5b94a9",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-ultra-550b-a55b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/modelcard",
+  "retrievedAt": "2026-12-06T16:08:27Z",
+  "effectiveFrom": "2026-12-06T16:08:27Z",
+  "method": "published_documentation"
+}

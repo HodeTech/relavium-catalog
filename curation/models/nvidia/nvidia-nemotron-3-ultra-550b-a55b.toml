@@ -1,3 +1,9 @@
 id = "nvidia/nemotron-3-ultra-550b-a55b"
 name = "Nemotron 3 Ultra 550B A55B"
 kind = "chat"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "nvidia-limits-00992677372e5b94a9"
+max_output_tokens = 32768
+output_evidence_ref = "nvidia-limits-f66799a45eac49d748"

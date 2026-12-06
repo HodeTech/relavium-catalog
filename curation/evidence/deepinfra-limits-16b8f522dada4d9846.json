@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-limits-16b8f522dada4d9846",
+  "provider": "deepinfra",
+  "appliesTo": "zai-org/GLM-5.3-Flash",
+  "sourceUrl": "https://deepinfra.com/zai-org/GLM-5.3-Flash",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "zai-limits-f79080e38e1c13828a",
+  "provider": "zai",
+  "appliesTo": "glm-5.3",
+  "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.3",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

@@ -2,6 +2,10 @@ id = "moonshotai/Kimi-K3"
 name = "Kimi K3"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "togetherai-limits-f4dee696797ef50687"
+
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
 route = "default"

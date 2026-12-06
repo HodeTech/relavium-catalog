@@ -2,6 +2,10 @@ id = "claude-fable-5"
 name = "Claude Fable 5"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "anthropic-limits-b24b618b776eb33062"
+
 [[price_observations]]
 evidence_ref = "anthropic-pricing-platform-claude-com-db9898c694-2026-12-06"
 route = "default"

@@ -2,6 +2,10 @@ id = "us.moonshotai.kimi-k3.1"
 name = "Kimi K3.1 Pro Highspeed"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "amazon-bedrock-limits-9b130b696101fef968"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-c443eee18d-2026-12-06"
 route = "default"

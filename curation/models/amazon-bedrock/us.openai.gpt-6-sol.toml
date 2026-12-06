@@ -3,6 +3,12 @@ name = "GPT-6 Sol"
 kind = "chat"
 route = "responses"
 
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
+max_output_tokens = 128000
+output_evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-c4b117187f-2026-12-06"
 route = "responses"

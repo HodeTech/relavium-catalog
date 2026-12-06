@@ -2,6 +2,10 @@ id = "Qwen/Qwen3.8-Flash"
 name = "Qwen3.8 Flash"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "togetherai-limits-534a3af41ef89f4aac"
+
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
 route = "default"

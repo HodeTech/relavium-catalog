@@ -60,7 +60,8 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(data["providers"]), summary["providers"])
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
-            self.assertEqual(set(data["sources"]), set(evidence))
+            limit_refs = {ref for model in data["models"] for ref in model.get("limitSources", {}).values()}
+            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs)
             for provider in data["providers"]:
                 self.assertEqual(set(provider), {"id", "name", "docs", "routes"})
                 self.assertTrue(all(set(route) == {"id", "protocol"} for route in provider["routes"]))
@@ -99,6 +100,11 @@ class CatalogSiteTests(unittest.TestCase):
             for model in data["models"]:
                 self.assertTrue(set(model["modelSources"]) <= data["sources"].keys())
                 self.assertTrue(model["modelSources"])
+                self.assertTrue({"context_tokens", "context_label"} & model["limits"].keys())
+                self.assertTrue(set(model.get("limitSources", {}).values()) <= data["sources"].keys())
+                if "context_label" in model["limits"]:
+                    self.assertNotIn("context_tokens", model["limits"])
+                    self.assertIn("context", model["limitSources"])
                 if model["provider"] == "evren":
                     self.assertTrue(model["prices"])
                     self.assertTrue(all(price["observation_only"] and price["unit"] == "evren:CR"

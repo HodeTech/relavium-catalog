@@ -2,6 +2,10 @@ id = "minimax.minimax-m2.5"
 name = "MiniMax M2.5"
 kind = "chat"
 
+[limits]
+context_tokens = 196000
+context_evidence_ref = "amazon-bedrock-limits-59f289e6eb5bc16368"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
 route = "default"

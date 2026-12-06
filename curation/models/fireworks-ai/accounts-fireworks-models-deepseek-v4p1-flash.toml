@@ -2,6 +2,10 @@ id = "accounts/fireworks/models/deepseek-v4p1-flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
 
+[limits]
+context_label = "1040K"
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-model"
+
 [[price_observations]]
 evidence_ref = "fireworks-ai-pricing-fireworks-ai-210a26cb87-2026-12-06"
 route = "default"

@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-3140d3ceacab398be7",
+  "provider": "amazon-bedrock",
+  "appliesTo": "mistral.devstral-2-123b",
+  "sourceUrl": "https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-card-mistral-ai-devstral-2-123b.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

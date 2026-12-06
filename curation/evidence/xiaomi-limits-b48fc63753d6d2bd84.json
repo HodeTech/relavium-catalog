@@ -1,0 +1,9 @@
+{
+  "id": "xiaomi-limits-b48fc63753d6d2bd84",
+  "provider": "xiaomi",
+  "appliesTo": "mimo-v2.6-flash",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/integration/codex-configuration",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

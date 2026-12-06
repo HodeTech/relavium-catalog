@@ -2,6 +2,12 @@ id = "deepseek-v4-pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "deepseek-limits-8584d3b6ce0e68c860"
+max_output_tokens = 393216
+output_evidence_ref = "deepseek-limits-8584d3b6ce0e68c860"
+
 [[price_observations]]
 evidence_ref = "deepseek-pricing-api-docs-deepseek-com-280758cc57-2026-12-06"
 route = "default"

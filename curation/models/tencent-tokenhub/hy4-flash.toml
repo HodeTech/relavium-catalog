@@ -2,6 +2,10 @@ id = "hy4-flash"
 name = "Hunyuan HY4 Flash"
 kind = "chat"
 
+[limits]
+context_label = "1024K"
+context_evidence_ref = "tencent-tokenhub-limits-a78a97d31a52bf1755"
+
 [[price_observations]]
 evidence_ref = "tencent-tokenhub-pricing-cloud-tencent-com-d446572298-2026-12-06"
 route = "default"

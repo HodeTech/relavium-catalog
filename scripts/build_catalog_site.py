@@ -5,6 +5,7 @@ from collections import defaultdict
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 import tomllib
 from urllib.parse import urlsplit
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js")
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
 LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
+CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
 
 
 def price_for_browser(observation):
@@ -44,8 +46,7 @@ def allowed_evidence(record, policy):
 
 
 def project_source(source, review=None):
-    _summary, groups, evidence, provider_records, model_records = audit_source(
-        source, include_all_evidence=review is not None)
+    _summary, groups, evidence, provider_records, model_records = audit_source(source, include_all_evidence=True)
     prices = defaultdict(list)
     for (provider, model, _route, _scope, _unit), observations in groups.items():
         prices[provider, model].extend(price_for_browser(row) for row in observations)
@@ -95,6 +96,22 @@ def project_source(source, review=None):
             if value is not None:
                 require(positive(value), path, f"Invalid {field}")
                 limits[field] = str(value)
+        shorthand = input_limits.get("context_label")
+        if shorthand is not None:
+            require(isinstance(shorthand, str) and CONTEXT_LABEL.fullmatch(shorthand)
+                    and "context_tokens" not in limits, path, "Invalid or conflicting context shorthand")
+            limits["context_label"] = shorthand
+        limit_sources = {}
+        for field, fields in (("context", ("context_tokens", "context_label")), ("output", ("max_output_tokens",))):
+            ref = input_limits.get(f"{field}_evidence_ref")
+            if ref is None:
+                continue
+            record = evidence.get(ref) if text(ref) else None
+            require(record and (record["provider"], record["appliesTo"]) == (provider, model)
+                    and any(field in limits for field in fields), path, f"Invalid {field} limit evidence")
+            if policies is not None:
+                require(allowed_evidence(record, policy), path, f"Unreviewed {field} limit evidence")
+            limit_sources[field] = ref
         model_prices = prices[provider, model]
         row = {
             "provider": provider,
@@ -111,6 +128,9 @@ def project_source(source, review=None):
             if len(row["prices"]) != len(model_prices):
                 row["pricingIncomplete"] = True
             sources_used.update(row["modelSources"])
+        if limit_sources:
+            row["limitSources"] = limit_sources
+            sources_used.update(limit_sources.values())
         sources_used.update(price["evidence_ref"] for price in row["prices"])
         models.append(row)
 

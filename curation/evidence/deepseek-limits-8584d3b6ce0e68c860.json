@@ -1,0 +1,9 @@
+{
+  "id": "deepseek-limits-8584d3b6ce0e68c860",
+  "provider": "deepseek",
+  "appliesTo": "deepseek-v4-pro",
+  "sourceUrl": "https://api-docs.deepseek.com/api/list-models/",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

@@ -2,6 +2,12 @@ id = "kimi-k3"
 name = "Kimi K3"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "moonshotai-limits-c1615faf78e8e57329"
+max_output_tokens = 1048576
+output_evidence_ref = "moonshotai-kimi-k3-model"
+
 [[price_observations]]
 evidence_ref = "moonshotai-pricing-platform-kimi-ai-87b22fdbd4-2026-12-06"
 route = "default"

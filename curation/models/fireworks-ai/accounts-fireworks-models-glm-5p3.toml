@@ -2,6 +2,10 @@ id = "accounts/fireworks/models/glm-5p3"
 name = "GLM-5.3"
 kind = "chat"
 
+[limits]
+context_label = "1040K"
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-model"
+
 [[price_observations]]
 evidence_ref = "fireworks-ai-pricing-fireworks-ai-3672ec624b-2026-12-06"
 route = "default"

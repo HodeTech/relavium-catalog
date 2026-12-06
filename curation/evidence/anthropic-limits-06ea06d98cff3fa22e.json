@@ -1,0 +1,9 @@
+{
+  "id": "anthropic-limits-06ea06d98cff3fa22e",
+  "provider": "anthropic",
+  "appliesTo": "claude-opus-5-5",
+  "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

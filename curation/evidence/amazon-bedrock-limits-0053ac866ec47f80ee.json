@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-0053ac866ec47f80ee",
+  "provider": "amazon-bedrock",
+  "appliesTo": "openai.gpt-oss-120b-1:0",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-openai.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

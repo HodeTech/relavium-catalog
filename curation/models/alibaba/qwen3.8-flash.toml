@@ -1,3 +1,9 @@
 id = "qwen3.8-flash"
 name = "Qwen3.8 Flash"
 kind = "chat"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "alibaba-limits-c8096911b0d318b7cd"
+max_output_tokens = 131072
+output_evidence_ref = "alibaba-limits-c8096911b0d318b7cd"

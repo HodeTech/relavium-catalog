@@ -2,6 +2,10 @@ id = "us.zai.glm-5.4"
 name = "GLM-5.4"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "amazon-bedrock-limits-bd56b33fe43198e468"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-fd0ef137a4-2026-12-06"
 route = "default"

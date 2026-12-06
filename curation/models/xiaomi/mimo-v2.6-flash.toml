@@ -2,6 +2,12 @@ id = "mimo-v2.6-flash"
 name = "MiMo V2.6 Flash"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "xiaomi-limits-b48fc63753d6d2bd84"
+max_output_tokens = 131072
+output_evidence_ref = "xiaomi-mimo-v2.6-flash-model"
+
 [[price_observations]]
 evidence_ref = "xiaomi-pricing-mimo-mi-com-b3268d0e6d-2026-12-06"
 route = "default"

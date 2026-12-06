@@ -2,6 +2,10 @@ id = "deepseek-ai/DeepSeek-V4.1-Flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-public-model"
+
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
 route = "default"

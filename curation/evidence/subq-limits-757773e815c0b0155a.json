@@ -1,0 +1,9 @@
+{
+  "id": "subq-limits-757773e815c0b0155a",
+  "provider": "subq",
+  "appliesTo": "subq-savant-1.4",
+  "sourceUrl": "https://docs.subq.ai/cookbook/coding-agents/",
+  "retrievedAt": "2026-12-06T16:09:03Z",
+  "effectiveFrom": "2026-12-06T16:09:03Z",
+  "method": "published_documentation"
+}

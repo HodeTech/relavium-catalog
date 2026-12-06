@@ -1,0 +1,9 @@
+{
+  "id": "tencent-tokenhub-limits-a78a97d31a52bf1755",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "hy4-flash",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/132252",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

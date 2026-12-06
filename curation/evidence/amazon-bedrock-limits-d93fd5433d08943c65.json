@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-d93fd5433d08943c65",
+  "provider": "amazon-bedrock",
+  "appliesTo": "google.gemma-4-31b",
+  "sourceUrl": "https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-card-google-gemma-4-31b.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

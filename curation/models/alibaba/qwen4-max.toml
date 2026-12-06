@@ -1,3 +1,7 @@
 id = "qwen4-max"
 name = "Qwen4 Max"
 kind = "chat"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "alibaba-limits-1bdebe5449c0b828ef"

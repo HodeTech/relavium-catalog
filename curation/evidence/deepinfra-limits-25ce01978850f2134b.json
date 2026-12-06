@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-limits-25ce01978850f2134b",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen3.8-27B",
+  "sourceUrl": "https://deepinfra.com/Qwen/Qwen3.8-27B",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

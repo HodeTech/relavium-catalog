@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-limits-b597279f6939ec2ad9",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/modelcard",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

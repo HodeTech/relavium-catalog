@@ -2,6 +2,12 @@ id = "mimo-v2.6-pro-ultraspeed"
 name = "MiMo V2.6 Pro Ultraspeed"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "xiaomi-limits-23836b9a8429f6919c"
+max_output_tokens = 131072
+output_evidence_ref = "xiaomi-mimo-v2.6-pro-ultraspeed-model"
+
 [[price_observations]]
 evidence_ref = "xiaomi-pricing-mimo-mi-com-894d077dc3-2026-12-06"
 route = "default"

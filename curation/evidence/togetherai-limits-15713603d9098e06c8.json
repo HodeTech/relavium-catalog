@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-limits-15713603d9098e06c8",
+  "provider": "togetherai",
+  "appliesTo": "MiniMaxAI/MiniMax-M3.1-Flash",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

@@ -2,6 +2,12 @@ id = "deepseek-flash"
 name = "DeepSeek Flash"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "deepseek-limits-f29cda7e559e8b88a7"
+max_output_tokens = 393216
+output_evidence_ref = "deepseek-limits-f29cda7e559e8b88a7"
+
 [[price_observations]]
 evidence_ref = "deepseek-pricing-api-docs-deepseek-com-280758cc57-2026-12-06"
 route = "default"

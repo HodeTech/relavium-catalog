@@ -2,6 +2,10 @@ id = "us.moonshotai.kimi-k3"
 name = "Kimi K3"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "amazon-bedrock-limits-27e655c461540e24e4"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-ee029c43f2-2026-12-06"
 route = "default"

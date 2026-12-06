@@ -2,6 +2,10 @@ id = "us.xai.grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
 
+[limits]
+context_tokens = 524288
+context_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-bf4cff8592-2026-12-06"
 route = "default"

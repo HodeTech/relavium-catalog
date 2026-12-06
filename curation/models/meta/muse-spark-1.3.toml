@@ -2,6 +2,12 @@ id = "muse-spark-1.3"
 name = "Muse Spark 1.3"
 kind = "chat"
 
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "meta-limits-61bf4f1111cfad0bb7"
+max_output_tokens = 131072
+output_evidence_ref = "meta-limits-61bf4f1111cfad0bb7"
+
 [[price_observations]]
 evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"
 route = "default"

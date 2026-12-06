@@ -2,6 +2,12 @@ id = "glm-5.4"
 name = "GLM-5.4"
 kind = "chat"
 
+[limits]
+context_label = "1M"
+context_evidence_ref = "zai-limits-7ae0a94e8bb1372be3"
+max_output_tokens = 131072
+output_evidence_ref = "zai-glm-5.4-model"
+
 [[price_observations]]
 evidence_ref = "zai-pricing-docs-z-ai-667e800254-2026-12-06"
 route = "default"

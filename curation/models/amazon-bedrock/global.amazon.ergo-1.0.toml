@@ -2,6 +2,12 @@ id = "global.amazon.ergo-1.0"
 name = "Amazon Ergo 1.0 (Global)"
 kind = "chat"
 
+[limits]
+context_tokens = 1048568
+context_evidence_ref = "amazon-bedrock-global.amazon.ergo-1.0-model"
+max_output_tokens = 131072
+output_evidence_ref = "amazon-bedrock-global.amazon.ergo-1.0-model"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-f192ce03f7-2026-12-06"
 route = "default"

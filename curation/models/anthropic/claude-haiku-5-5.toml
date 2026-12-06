@@ -2,6 +2,10 @@ id = "claude-haiku-5-5"
 name = "Claude Haiku 5.5"
 kind = "chat"
 
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "anthropic-limits-0b43530ff88e01d893"
+
 [[price_observations]]
 evidence_ref = "anthropic-pricing-platform-claude-com-db9898c694-2026-12-06"
 route = "default"

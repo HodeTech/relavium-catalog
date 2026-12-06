@@ -1,3 +1,9 @@
 id = "nvidia/nemotron-3.5-lightning-30b-a3b"
 name = "Nemotron 3.5 Lightning 30B A3B"
 kind = "chat"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "nvidia-limits-b597279f6939ec2ad9"
+max_output_tokens = 32768
+output_evidence_ref = "nvidia-nvidia-nemotron-3.5-lightning-30b-a3b-model"

@@ -2,6 +2,10 @@ id = "openai.gpt-oss-20b-1:0"
 name = "gpt-oss-20b"
 kind = "chat"
 
+[limits]
+context_tokens = 128000
+context_evidence_ref = "amazon-bedrock-limits-a617ac2d29afb99457"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
 route = "default"

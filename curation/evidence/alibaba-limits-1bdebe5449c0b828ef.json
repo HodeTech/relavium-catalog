@@ -1,0 +1,9 @@
+{
+  "id": "alibaba-limits-1bdebe5449c0b828ef",
+  "provider": "alibaba",
+  "appliesTo": "qwen4-max",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+  "retrievedAt": "2026-12-06T16:09:03Z",
+  "effectiveFrom": "2026-12-06T16:09:03Z",
+  "method": "published_documentation"
+}

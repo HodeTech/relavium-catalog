@@ -1,0 +1,9 @@
+{
+  "id": "moonshotai-limits-c1615faf78e8e57329",
+  "provider": "moonshotai",
+  "appliesTo": "kimi-k3",
+  "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

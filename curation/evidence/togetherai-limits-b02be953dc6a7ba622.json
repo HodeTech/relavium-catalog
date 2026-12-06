@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-limits-b02be953dc6a7ba622",
+  "provider": "togetherai",
+  "appliesTo": "zai-org/GLM-5.3",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

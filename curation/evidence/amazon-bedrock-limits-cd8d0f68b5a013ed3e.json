@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-cd8d0f68b5a013ed3e",
+  "provider": "amazon-bedrock",
+  "appliesTo": "nvidia.nemotron-super-3-120b",
+  "sourceUrl": "https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-card-nvidia-nemotron-super-3-120b.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

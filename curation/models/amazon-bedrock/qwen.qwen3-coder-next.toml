@@ -3,6 +3,10 @@ name = "Qwen3 Coder Next"
 kind = "chat"
 route = "mantle-chat"
 
+[limits]
+context_tokens = 256000
+context_evidence_ref = "amazon-bedrock-limits-435cfcbb02f1aefa42"
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
 route = "mantle-chat"

@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-limits-27e655c461540e24e4",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.moonshotai.kimi-k3",
+  "sourceUrl": "https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.html",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

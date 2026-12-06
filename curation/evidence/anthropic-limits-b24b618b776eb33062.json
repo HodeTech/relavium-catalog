@@ -1,0 +1,9 @@
+{
+  "id": "anthropic-limits-b24b618b776eb33062",
+  "provider": "anthropic",
+  "appliesTo": "claude-fable-5",
+  "sourceUrl": "https://platform.claude.com/docs/en/models/overview#all-models",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}

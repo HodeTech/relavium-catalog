@@ -1,0 +1,9 @@
+{
+  "id": "alibaba-limits-492a718930a18bcb43",
+  "provider": "alibaba",
+  "appliesTo": "qwen3.8-max",
+  "sourceUrl": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen3-8-max",
+  "retrievedAt": "2026-12-06T16:08:01Z",
+  "effectiveFrom": "2026-12-06T16:08:01Z",
+  "method": "published_documentation"
+}
