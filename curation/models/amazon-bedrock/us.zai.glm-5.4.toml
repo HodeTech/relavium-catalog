@@ -18,7 +18,7 @@ rates = [
 ]
 
 [[price_observations]]
-evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-fd0ef137a4-2026-12-06"
+evidence_ref = "amazon-bedrock-pricing-aws-amazon-com-0013b624b6-2026-12-06"
 route = "default"
 unit = "USD"
 scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Priority on-demand"
@@ -30,7 +30,7 @@ rates = [
 ]
 
 [[price_observations]]
-evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-fd0ef137a4-2026-12-06"
+evidence_ref = "amazon-bedrock-pricing-aws-amazon-com-0013b624b6-2026-12-06"
 route = "default"
 unit = "USD"
 scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Flex on-demand"

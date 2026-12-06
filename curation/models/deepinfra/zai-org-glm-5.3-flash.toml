@@ -9,7 +9,7 @@ unit = "USD"
 scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
 notes = [
   "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
-  "Use the model page for optional tier availability. It displays neither Priority nor Flex, although the inventory carries multipliers for both.",
+  "Priority and Flex have no published multipliers for this model in the reviewed inventory.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },

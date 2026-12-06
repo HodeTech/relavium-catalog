@@ -12,6 +12,7 @@ route = "default"
 unit = "evren:CR"
 scope = "Public EVREN chat native credit tariff, outside peak"
 effective_from = "2026-12-01T21:30:06.818794Z"
+observation_only = true
 notes = [
   "Anonymous public inventory observation for the exact API model ID. Peak prices shown are the base credit rates multiplied by the published peak multiplier. The inventory leaves account charge settlement and approval unverified.",
   "Peak is Monday to Friday 09:00–18:00 Europe/Istanbul, excluding 2027-01-01.",
@@ -31,6 +32,7 @@ route = "default"
 unit = "evren:CR"
 scope = "Public EVREN chat native credit tariff, peak"
 effective_from = "2026-12-01T21:30:06.818794Z"
+observation_only = true
 notes = [
   "Anonymous public inventory observation for the exact API model ID. Peak prices shown are the base credit rates multiplied by the published peak multiplier. The inventory leaves account charge settlement and approval unverified.",
   "Peak is Monday to Friday 09:00–18:00 Europe/Istanbul, excluding 2027-01-01.",

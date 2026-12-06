@@ -4,7 +4,7 @@ kind = "chat"
 route = "responses"
 
 [[price_observations]]
-evidence_ref = "openai-pricing-developers-openai-com-464ae8acf8-2026-12-06"
+evidence_ref = "openai-pricing-developers-openai-com-00eaf917ab-2026-12-06"
 route = "responses"
 unit = "USD"
 scope = "OpenAI Responses, Standard processing, global API endpoint"
@@ -18,7 +18,7 @@ rates = [
 ]
 
 [[price_observations]]
-evidence_ref = "openai-pricing-developers-openai-com-464ae8acf8-2026-12-06"
+evidence_ref = "openai-pricing-developers-openai-com-00eaf917ab-2026-12-06"
 route = "responses"
 unit = "USD"
 scope = "OpenAI Responses, Standard processing, global API endpoint"

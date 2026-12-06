@@ -20,7 +20,7 @@ identifies each model or explicitly applies to its route.
 | `unit` | Published billing unit, such as USD or a provider-scoped credit. |
 | `starts_on`, `ends_on` | Optional calendar dates as published. The last date is inclusive. Use `notes` for a stated timezone or boundary condition. |
 | `effective_from`, `effective_until` | Optional exact published UTC bounds. The upper bound is exclusive. An evidence record whose effective and retrieval timestamps match uses the retrieval time as the earliest applicability verified in this catalog unless the source establishes that exact start. |
-| `min_input_tokens`, `max_input_tokens` | Optional inclusive limits of a source-backed request tier. |
+| `min_input_tokens`, `max_input_tokens` | Optional inclusive limits of a source-backed request tier. Measure total input including cache reads and writes when the provider defines the threshold on total input. The selected tier applies to the full request in that case. |
 | `rates` | One or more rates with `meter`, decimal-string `amount`, positive integer `per`, `quantity_unit` and optional source-backed `condition`. |
 | `notes` | Optional limitations needed to interpret a rate, including discounts, unavailable counters or higher-cost routes. |
 | `observation_only` | Flags data reserved for inspection, such as a routed catalog quote or a currency outside the v1 billing contract. |
@@ -61,14 +61,16 @@ multiple processing modes, context bounds or dated promotions.
 | Z.AI | 4 | 4 | 0 |
 | **Total** | **145** | **137** | **8** |
 
-OpenRouter's 36 model-list observations use `observation_only = true`.
+The 44 model-list observations across 36 OpenRouter models use
+`observation_only = true`.
 They can vary with upstream endpoint selection. An exact route tariff still
 requires evidence for the upstream deployment. Tencent's Singapore
 China-account route uses published CNY values. Xiaomi's account-region tariffs
 keep their original currencies. CNY observations remain outside v1 billing
-admission. EVREN prices stay in `evren:CR`. Its peak hours, holiday exclusion,
-and separately advertised reasoning rate require usage mapping before budget
-enforcement. Bedrock scopes each price to the calling Region and the named
+admission. EVREN prices stay in `evren:CR` and use `observation_only = true`
+until its reported meters and settlement are qualified. The peak hours,
+holiday exclusion and separately advertised reasoning rate are part of that
+qualification. Bedrock scopes each price to the calling Region and the named
 inference profile. Current observations use `us-west-2`. [OpenRouter pricing
 overrides](https://openrouter.ai/docs/guides/overview/models#pricing-overrides) ·
 [AWS cross-Region billing](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) ·
@@ -80,4 +82,5 @@ overrides](https://openrouter.ai/docs/guides/overview/models#pricing-overrides) 
 | --- | --- |
 | Alibaba Singapore Token Plan · `qwen3.8-flash`, `qwen3.8-max`, `qwen4-max` | The public plan documentation describes credits, quotas and usage factors. An exact model-and-meter credit schedule for this endpoint is still needed. [Token Plan usage quota](https://www.alibabacloud.com/help/en/model-studio/token-plan-usage-quota) |
 | Fireworks AI · `accounts/fireworks/models/gpt-oss-120b` | The exact model page marks serverless unsupported while the public pricing table still includes this model. Confirm the shared serverless route with Fireworks before assigning a rate. [Model page](https://fireworks.ai/models/fireworks/gpt-oss-120b) · [Pricing](https://fireworks.ai/pricing) |
-| NVIDIA hosted NIM · `nvidia/nemotron-3-super-120b-a12b`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3.5-super-vl-120b-a12b` | The hosted prototype API uses developer credits. It needs a public or separately approved model-specific consumption rate and settlement evidence for this route. [NVIDIA NIM FAQ](https://docs.api.nvidia.com/nim/docs/faq) |
+| NVIDIA hosted NIM · `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3.5-super-vl-120b-a12b` | The exact model cards advertise free prototype access on the catalog endpoint. They provide no model-specific rates or settled billing terms for general use. [Ultra](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b) · [Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) · [Super VL](https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b) |
+| NVIDIA hosted NIM · `nvidia/nemotron-3-super-120b-a12b` | NVIDIA marks the hosted free endpoint deprecated. Partner and self-hosted offerings need their own route and price evidence. [Nemotron 3 Super](https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b) |
