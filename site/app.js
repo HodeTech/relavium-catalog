@@ -233,7 +233,8 @@ function modelRow(model) {
   const providerLink = internal(provider.name, "provider-link",
     { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
   const creator = model.developer ? el("span", "model-developer", model.developer) : "";
-  const modelCell = td("Model", el("div", "model-cell", brandFrame(developerBrands.get(model.developer)),
+  const modelMark = model.developer ? brandFrame(developerBrands.get(model.developer)) : "";
+  const modelCell = td("Model", el("div", "model-cell", modelMark,
     el("div", "model-identity", link, el("div", "model-metadata", id, creator))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
