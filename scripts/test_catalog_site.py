@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from build_catalog_site import ASSETS, ROOT, build, price_for_browser
+from build_catalog_site import ASSETS, ROOT, allowed_documentation, build, price_for_browser
 from catalog_prices import CatalogError, audit
 
 
@@ -16,6 +16,13 @@ def browser_assets(output):
 
 
 class CatalogSiteTests(unittest.TestCase):
+    def test_public_documentation_matches_exact_reviewed_hosts_without_queries(self):
+        policy = {"documentation": ["docs.example.com"]}
+        self.assertTrue(allowed_documentation("https://docs.example.com/pricing#reserved", policy))
+        for url in ("https://example.com/pricing", "https://docs.example.com/pricing?account=1",
+                    "http://docs.example.com/pricing", "https://docs.example.com:8443/pricing"):
+            self.assertFalse(allowed_documentation(url, policy))
+
     def test_preserves_integer_quantities_beyond_javascript_safe_range(self):
         amount = 9007199254740993
         source = {"min_input_tokens": amount, "rates": [{"per": amount}]}

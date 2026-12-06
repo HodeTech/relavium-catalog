@@ -30,12 +30,17 @@ def json_bytes(data):
     return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
 
 
+def allowed_documentation(value, policy):
+    if not public_https(value):
+        return False
+    url = urlsplit(value)
+    return url.hostname in policy["documentation"] and not url.query and url.port is None
+
+
 def allowed_evidence(record, policy):
     if record["method"] == "provider_api":
         return record["sourceUrl"] in policy.get("public_feeds", [])
-    url = urlsplit(record["sourceUrl"])
-    return (record["method"] == "published_documentation"
-            and url.hostname in policy["documentation"] and not url.query and url.port is None)
+    return record["method"] == "published_documentation" and allowed_documentation(record["sourceUrl"], policy)
 
 
 def project_source(source, review=None):
@@ -56,16 +61,19 @@ def project_source(source, review=None):
             if policy is not None and allowed_evidence(record, policy):
                 model_sources[record["provider"], record["appliesTo"]].append(key)
     for provider, entry in provider_records.items():
+        if policies is not None and provider not in policies:
+            continue
         routes = [{"id": "default", "protocol": entry.get("protocol")}, *entry.get("routes", [])]
         require(text(entry.get("name")) and all(text(route.get("protocol")) for route in routes),
                 provider, "Missing provider name or route protocol")
         links = entry.get("links", {})
         require(isinstance(links, dict), f"providers/{provider}.toml", "Expected links to be a table")
         docs = links.get("docs")
+        approved_url = public_https(docs) if policies is None else allowed_documentation(docs, policies[provider])
         providers.append({
             "id": entry["id"],
             "name": entry["name"],
-            "docs": docs if public_https(docs) else None,
+            "docs": docs if approved_url else None,
             "routes": [{"id": route["id"], "protocol": route["protocol"]} for route in routes],
         })
     for path, provider, model, route, entry in model_records:
