@@ -229,7 +229,10 @@ def audit(root):
         require(source.get("id") == path.stem and isinstance(routes, list) and
                 all(isinstance(route, dict) and text(route.get("id")) for route in routes),
                 path.relative_to(root), "Invalid provider ID or routes")
-        providers[path.stem] = {"default", *(route["id"] for route in routes)}
+        names = {route["id"] for route in routes}
+        require(len(names) == len(routes) and "default" not in names, path.relative_to(root),
+                "Duplicate route ID or explicit use of the implicit default route")
+        providers[path.stem] = {"default", *names}
     known_models = {provider: set() for provider in providers}
     files = []
     for directory in sorted(directories(root, "models").iterdir()):
@@ -296,9 +299,14 @@ def main():
         summary, current, evidence = audit(args.source)
         result = {"summary": summary}
         if args.against:
-            _, before, previous_evidence = audit(args.against)
-            result["changes"] = compare(before, current)
-            result["evidenceChanges"] = compare_evidence(previous_evidence, evidence)
+            try:
+                _, before, previous_evidence = audit(args.against)
+            except CatalogError as error:
+                result["baseline"] = {"status": "invalid", "detail": str(error)}
+            else:
+                result["baseline"] = {"status": "valid"}
+                result["changes"] = compare(before, current)
+                result["evidenceChanges"] = compare_evidence(previous_evidence, evidence)
         print(json.dumps(result, indent=2))
     except CatalogError as error:
         print(error, file=sys.stderr)

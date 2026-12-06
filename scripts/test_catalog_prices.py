@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -106,6 +108,27 @@ class CatalogPriceTests(unittest.TestCase):
                 source["sourceUrl"] = value
                 self.source.write_text(json.dumps(source))
                 with self.assertRaisesRegex(CatalogError, "public HTTPS source URL"):
+                    audit(self.root)
+
+    def test_invalid_baseline_is_reported_separately_from_current_validation(self):
+        self.write_prices(OBSERVATION)
+        with TemporaryDirectory() as invalid:
+            completed = subprocess.run([
+                sys.executable, "-B", str(Path(__file__).with_name("catalog_prices.py")),
+                str(self.root), "--against", invalid,
+            ], check=True, capture_output=True, text=True)
+        result = json.loads(completed.stdout)
+        self.assertEqual(result["summary"]["observations"], 1)
+        self.assertEqual(result["baseline"]["status"], "invalid")
+        self.assertNotIn("changes", result)
+
+    def test_rejects_duplicate_and_reserved_provider_route_ids(self):
+        self.write_prices(OBSERVATION)
+        provider = self.root / "providers" / "example-ai.toml"
+        for named in ('[[routes]]\nid = "default"', '[[routes]]\nid = "alt"\n[[routes]]\nid = "alt"'):
+            with self.subTest(named):
+                provider.write_text('id = "example-ai"\n' + named)
+                with self.assertRaisesRegex(CatalogError, "Duplicate route ID or explicit use"):
                     audit(self.root)
 
     def test_adjacent_utc_intervals_and_separate_meter_conditions_pass(self):

@@ -40,7 +40,7 @@ python3 -B scripts/catalog_prices.py curation
 python3 -B scripts/catalog_prices.py curation --against /path/to/previous/curation
 ```
 
-The audit checks exact provider and model IDs, named routes, evidence links,
+The audit checks exact provider and model IDs, unique named routes, evidence links,
 UTC dates, rates, and conflicting intervals for a shared meter in the same
 route, unit, scope and condition. It compares date-only bounds with date-only
 bounds and exact UTC bounds with exact UTC bounds. A possible conflict between
@@ -54,8 +54,10 @@ provider, model, route, scope and unit. It shows added and removed records,
 effective bounds, changed amounts, and changes to inspection-only status.
 Referenced evidence changes appear separately, even with identical amounts.
 CI compares pull requests with their base commit and development pushes with
-their prior commit. The report supports price review before the versioned
-publisher applies the runtime billing contract.
+their prior commit. If an older tree fails today's audit, the report shows an
+invalid baseline and the reason so a repair can still pass current-source
+validation. Review that repair using the Git diff. The report supports price
+review before the versioned publisher applies the runtime billing contract.
 
 ## Coverage on 2026-12-06
 
