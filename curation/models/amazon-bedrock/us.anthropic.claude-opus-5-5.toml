@@ -1,0 +1,4 @@
+id = "us.anthropic.claude-opus-5-5"
+name = "Claude Opus 5.5"
+kind = "chat"
+route = "messages"

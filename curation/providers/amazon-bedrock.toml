@@ -12,3 +12,47 @@ docs = "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-comp
 
 [discovery]
 enabled = false
+
+[[routes]]
+id = "messages"
+protocol = "anthropic-messages"
+base_url = "https://bedrock-runtime.us-west-2.amazonaws.com/anthropic/v1"
+
+[routes.auth]
+mode = "x-api-key"
+
+[routes.discovery]
+enabled = false
+
+[[routes]]
+id = "responses"
+protocol = "openai-responses"
+base_url = "https://bedrock-runtime.us-west-2.amazonaws.com/openai/v1"
+
+[routes.auth]
+mode = "bearer"
+
+[routes.discovery]
+enabled = false
+
+[[routes]]
+id = "mantle-openai-chat"
+protocol = "openai-chat"
+base_url = "https://bedrock-mantle.us-west-2.api.aws/openai/v1"
+
+[routes.auth]
+mode = "bearer"
+
+[routes.discovery]
+enabled = false
+
+[[routes]]
+id = "mantle-chat"
+protocol = "openai-chat"
+base_url = "https://bedrock-mantle.us-west-2.api.aws/v1"
+
+[routes.auth]
+mode = "bearer"
+
+[routes.discovery]
+enabled = false

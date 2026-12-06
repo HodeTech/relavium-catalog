@@ -49,6 +49,21 @@ Use the exported shared schema for the complete set of production fields.
 5. Explain the affected clients and the expected change. Include a redacted
    conformance result when a route, protocol or capability changes.
 
+## Audit a serving platform
+
+Check the platform's own inventory against its protocol, endpoint and
+region documentation. Confirm the callable API ID for the specific route.
+Model cards can list several IDs for one model, such as an in-Region ID
+and regional or global inference profiles. Check lifecycle and account
+eligibility separately from a public listing. Stage each model with
+evidence for the API and deployment it will use.
+
+Use named routes when an endpoint, API path or authentication mode changes.
+Keep project- or resource-specific deployments in operator-bound
+configuration. Document a platform capability that needs a new protocol
+for subsequent qualification. The [Bedrock coverage audit](../../curation/model-coverage.md#amazon-bedrock)
+shows how these checks apply to a multi-model platform.
+
 ## Review the change
 
 | Change | Include in review |

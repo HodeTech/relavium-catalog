@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-nvidia-nemotron-3.5-lightning-30b-a3b-model",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "sourceUrl": "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-5-lightning-30b-a3b-infer",
+  "retrievedAt": "2026-12-06T10:45:44Z",
+  "effectiveFrom": "2026-12-06T10:45:44Z",
+  "method": "published_documentation"
+}

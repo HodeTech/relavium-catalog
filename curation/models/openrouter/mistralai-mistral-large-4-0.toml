@@ -1,0 +1,3 @@
+id = "mistralai/mistral-large-4-0"
+name = "Mistral Large 4"
+kind = "chat"

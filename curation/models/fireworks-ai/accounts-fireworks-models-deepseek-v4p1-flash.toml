@@ -1,0 +1,3 @@
+id = "accounts/fireworks/models/deepseek-v4p1-flash"
+name = "DeepSeek V4.1 Flash"
+kind = "chat"

@@ -1,0 +1,3 @@
+id = "openai/gpt-oss-120b"
+name = "gpt-oss-120b"
+kind = "chat"

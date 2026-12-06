@@ -1,0 +1,3 @@
+id = "deepseek-ai/DeepSeek-V4.1-Flash"
+name = "DeepSeek V4.1 Flash"
+kind = "chat"

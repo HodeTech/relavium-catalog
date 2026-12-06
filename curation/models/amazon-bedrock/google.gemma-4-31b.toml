@@ -1,0 +1,4 @@
+id = "google.gemma-4-31b"
+name = "Gemma 4 31B"
+kind = "chat"
+route = "mantle-openai-chat"

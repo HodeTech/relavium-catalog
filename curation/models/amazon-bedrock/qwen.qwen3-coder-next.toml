@@ -1,0 +1,4 @@
+id = "qwen.qwen3-coder-next"
+name = "Qwen3 Coder Next"
+kind = "chat"
+route = "mantle-chat"

@@ -24,6 +24,44 @@ a distinct qualification path for new modalities and a lifecycle record
 for a previously admitted ID. For example, Google marks Gemini 4 Argon
 deprecated and documents automatic routing to Carbon. [Gemini 4 Argon lifecycle](https://aistudio.google.com/docs/models/gemini-4-argon)
 
+## Amazon Bedrock
+
+The first batch used Amazon Ergo as the initial model on the Oregon
+Bedrock Runtime Chat Completions route. The audit expanded that route and
+added separate protocol and endpoint routes under the existing
+[`amazon-bedrock` definition](providers/amazon-bedrock.toml). The
+[Bedrock model records](models/amazon-bedrock) use the exact AWS IDs.
+Admission requires the model's API, endpoint, source Region, inference
+profile and credential mode to agree. Review the AWS
+[API compatibility matrix](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html),
+[endpoint availability](https://docs.aws.amazon.com/bedrock/latest/userguide/models-endpoint-availability.html)
+and the individual model cards in the evidence records.
+
+| Draft route | Protocol and model coverage | Connection and qualification |
+| --- | --- | --- |
+| `default` | Runtime Chat Completions at `/openai/v1`. Ergo, gpt-oss, Grok, Kimi, GLM, Nemotron, MiniMax, Qwen3 Coder 480B, DeepSeek V3.2 and Mistral models. | Bearer Bedrock API key. Preserve Ergo's global profile and use the documented US profile or in-Region ID for each new model. [Chat Completions API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html) |
+| `messages` | Runtime Anthropic Messages at `/anthropic/v1`. Fable 5.2 and Claude Opus, Sonnet and Haiku 5.5. | A Bedrock API key in the `x-api-key` header and the Anthropic API version header. Each model uses its US geographic inference profile. Confirm Claude account access. [Messages API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html) |
+| `responses` | Runtime OpenAI Responses at `/openai/v1`. GPT‑6.1 Sol, GPT‑6 Astra, Sol and Luna, and GPT‑5.6 Terra. | Bearer Bedrock API key and US geographic inference profiles. Qualify stateless requests with `store: false`, tool continuation and final usage. AWS enables response storage by default. [Responses API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html) |
+| `mantle-openai-chat` | Mantle Chat Completions at `/openai/v1`. Gemma 4 31B and 26B-A4B use this prefix in Oregon. | Bearer Bedrock API key and the Mantle service origin. Review project access, quotas and retention on the selected endpoint. [Gemma 4 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-31b.html) |
+| `mantle-chat` | Mantle Chat Completions at `/v1`. Qwen3 Coder Next uses Mantle in Oregon. | Bearer Bedrock API key. The Oregon Runtime endpoint lacks this model. Qualify the Mantle base path and service permissions. [Qwen3 Coder Next model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-next.html) |
+
+The draft uses static model records on all Bedrock routes. Runtime's
+OpenAI-compatible API lacks `GET /models`. AWS model listing and inference
+profile checks use separate control-plane operations. Verify account
+entitlements, IAM permissions, active lifecycle, and the permitted serving
+geography. The Oregon source endpoint and the inference profile determine
+different parts of where a request goes. Verify both before granting
+dispatch. [Cross-Region inference](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) ·
+[Model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)
+
+AWS documents Nova 2 Lite and Meta Llama 4 Maverick on Runtime via Invoke
+and Converse. Those native operations need their own protocol and
+authentication qualification. The catalog has OpenRouter draft routes for
+[Nova 2 Lite](models/openrouter/amazon-nova-2-lite-v1.toml) and
+[Llama 4 Maverick](models/openrouter/meta-llama-llama-4-maverick.toml).
+[Nova 2 Lite model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html) ·
+[Llama 4 Maverick model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-4-maverick-17b-instruct.html)
+
 ## Other model operators and serving platforms
 
 The table lists representative coverage. A provider link opens its
@@ -31,21 +69,28 @@ connection definition and a serving-platform link opens its model drafts.
 
 | Family | Official model operator route | Hosted alternatives staged |
 | --- | --- | --- |
-| Grok | [xAI](providers/xai.toml) · Grok 4.7 | [OpenRouter](models/openrouter/x-ai-grok-4.7.toml) |
-| Kimi | [Moonshot AI](providers/moonshotai.toml) · K3.1 Pro, K3 | [OpenRouter](models/openrouter/moonshotai-kimi-k3.1-pro.toml), [Together AI](models/togetherai/moonshotai-kimi-k3.1-pro.toml), [DeepInfra](models/deepinfra/moonshotai-kimi-k3.1-pro.toml) |
-| GLM | [Z.AI](providers/zai.toml) · 5.3, Flash, FlashX | [OpenRouter](models/openrouter/z-ai-glm-5.3.toml), [Together AI](models/togetherai/zai-org-glm-5.3.toml), [Fireworks AI](models/fireworks-ai/accounts-fireworks-models-glm-5p3.toml), [DeepInfra](models/deepinfra/zai-org-glm-5.3-flash.toml) |
+| Grok | [xAI](providers/xai.toml) · Grok 4.7 | [OpenRouter](models/openrouter/x-ai-grok-4.7.toml), [Amazon Bedrock](models/amazon-bedrock/us.xai.grok-4.7.toml) |
+| Kimi | [Moonshot AI](providers/moonshotai.toml) · K3.1 Pro, K3 | [OpenRouter](models/openrouter/moonshotai-kimi-k3.1-pro.toml), [Together AI](models/togetherai/moonshotai-kimi-k3.1-pro.toml), [DeepInfra](models/deepinfra/moonshotai-kimi-k3.1-pro.toml), [Fireworks AI](models/fireworks-ai/accounts-fireworks-models-kimi-k3p1-pro.toml), [Amazon Bedrock](models/amazon-bedrock/us.moonshotai.kimi-k3.1.toml) |
+| GLM | [Z.AI](providers/zai.toml) · 5.4, 5.3, Flash, FlashX | [OpenRouter](models/openrouter/z-ai-glm-5.3.toml), [Together AI](models/togetherai/zai-org-glm-5.3.toml), [Fireworks AI](models/fireworks-ai/accounts-fireworks-models-glm-5p3.toml), [DeepInfra](models/deepinfra/zai-org-glm-5.3-flash.toml), [Amazon Bedrock](models/amazon-bedrock/us.zai.glm-5.4.toml) |
 | SubQ | [SubQ](providers/subq.toml) · Savant 1.4 preview | Direct route in this batch |
 | Meta Muse and Llama | [Meta Model API](providers/meta.toml) · Muse Wonder, Spark and Ember | OpenRouter [Muse](models/openrouter/meta-muse-wonder.toml) and [Llama 4 Maverick](models/openrouter/meta-llama-llama-4-maverick.toml) |
-| MiniMax | [MiniMax](providers/minimax.toml) · M4, M3.1 Flash, M3 | [OpenRouter](models/openrouter/minimax-minimax-m4.toml), [Together AI](models/togetherai/minimaxai-minimax-m3.1-flash.toml) |
-| Amazon | [Amazon Bedrock](providers/amazon-bedrock.toml) · Ergo 1.0 global inference profile | OpenRouter [Ergo 1.0](models/openrouter/amazon-ergo-1.0.toml) and [Nova 2 Lite](models/openrouter/amazon-nova-2-lite-v1.toml) |
-| NVIDIA Nemotron | [NVIDIA NIM](providers/nvidia.toml) · 3 Ultra, 3 Super, 3.5 Super VL | [OpenRouter](models/openrouter/nvidia-nemotron-3.5-super-vl.toml), [Together AI](models/togetherai/nvidia-nvidia-nemotron-3.5-super-vl.toml) |
+| MiniMax | [MiniMax](providers/minimax.toml) · M4, M3.1 Flash, M3 | [OpenRouter](models/openrouter/minimax-minimax-m4.toml), [Together AI](models/togetherai/minimaxai-minimax-m3.1-flash.toml), [DeepInfra](models/deepinfra/minimaxai-minimax-m3.toml), [Amazon Bedrock](models/amazon-bedrock/minimax.minimax-m2.5.toml) |
+| Amazon | [Amazon Bedrock](#amazon-bedrock) · Ergo 1.0 global inference profile | OpenRouter [Ergo 1.0](models/openrouter/amazon-ergo-1.0.toml) and [Nova 2 Lite](models/openrouter/amazon-nova-2-lite-v1.toml) |
+| NVIDIA Nemotron | [NVIDIA NIM](providers/nvidia.toml) · 3 Ultra, 3 Super, 3.5 Super VL and Lightning | [OpenRouter](models/openrouter/nvidia-nemotron-3.5-super-vl.toml), [Together AI](models/togetherai/nvidia-nvidia-nemotron-3.5-super-vl.toml), [DeepInfra](models/deepinfra/nvidia-nvidia-nemotron-3.5-super-vl.toml), [Amazon Bedrock](models/amazon-bedrock/nvidia.nemotron-super-3-120b.toml) |
 | Tencent Hunyuan | [Tencent Cloud TokenHub Singapore](providers/tencent-tokenhub.toml) · HY4, HY4 Flash | [OpenRouter](models/openrouter/tencent-hy4.toml) |
 | Xiaomi MiMo | [Xiaomi](providers/xiaomi.toml) · V2.6 Pro, Flash and Pro Ultraspeed | [OpenRouter](models/openrouter/xiaomi-mimo-v2.6-pro.toml) |
-| Alibaba Qwen | [Model Studio Singapore Token Plan](providers/alibaba.toml) · Qwen4 Max, Qwen3.8 Max and Flash | [OpenRouter](models/openrouter/qwen-qwen4-max.toml), [Together AI](models/togetherai/qwen-qwen4-max.toml), [DeepInfra](models/deepinfra/qwen-qwen3.8-27b.toml) |
+| Alibaba Qwen | [Model Studio Singapore Token Plan](providers/alibaba.toml) · Qwen4 Max, Qwen3.8 Max and Flash | [OpenRouter](models/openrouter/qwen-qwen4-max.toml), [Together AI](models/togetherai/qwen-qwen4-max.toml), [DeepInfra](models/deepinfra/qwen-qwen3.8-27b.toml), [Amazon Bedrock](models/amazon-bedrock/qwen.qwen3-coder-next.toml) |
 
-OpenRouter's [public model inventory](https://openrouter.ai/api/v1/models)
-was read without credentials. Together AI, Fireworks AI and DeepInfra
-records use their own published inventory or API examples. Keep each
+The audit also added current Claude, GPT and Gemini models and selected
+Gemma, DeepSeek, Mistral, Qwen and Nemotron models on
+[OpenRouter](models/openrouter). DeepSeek V4.1 Flash was corroborated on
+[Together AI](models/togetherai/deepseek-ai-deepseek-v4.1-flash.toml),
+[Fireworks AI](models/fireworks-ai/accounts-fireworks-models-deepseek-v4p1-flash.toml)
+and [DeepInfra](models/deepinfra/deepseek-ai-deepseek-v4.1-flash.toml).
+The [OpenRouter inventory](https://openrouter.ai/api/v1/models) and
+[DeepInfra inventory](https://api.deepinfra.com/models/list) were read
+without credentials. Together AI and Fireworks AI entries use their own
+published serverless inventories and per-model IDs. Keep each
 provider/model pair intact. For example, Anthropic names Fable
 `claude-fable-5-2` and OpenRouter names it `anthropic/claude-fable-5.2`.
 The serving endpoint, key, account eligibility, capabilities, billing and
@@ -60,9 +105,9 @@ deployment still require separate verification.
 | OpenAI, xAI and Meta | Qualify Responses separately per provider, including stateless requests, tool continuation, event ordering and terminal usage. Retain OpenAI's existing default profile. Meta advertises Muse Wonder in preview. Confirm account eligibility and geographic availability. [xAI API](https://docs.grok.com/developers/rest-api-reference/inference) · [Meta API](https://dev.meta.ai/docs/overview) |
 | Anthropic, MiniMax and Z.AI | Verify mandatory thinking, provider-specific effort settings, and stream and usage mapping. MiniMax uses the Messages route with a bearer key. Fable 5.2, MiniMax M4/M3.1 Flash and GLM-5.3 have documented restrictions on disabling thinking. [Fable](https://platform.claude.com/docs/en/models/fable-5-2/overview) · [MiniMax](https://platform.minimax.io/docs/api-reference/text-anthropic-api) · [GLM-5.3](https://docs.z.ai/guides/llm/glm-5.3) |
 | SubQ | Qualify Savant 1.4 as a preview with a versioned ID. Chat fixes temperature at 1 and reasoning is mandatory. Snap 1.3 uses the Decisions API, which needs task-specific qualification. [SubQ models](https://docs.subq.ai/using-the-api/models/) |
-| Amazon | Bind the Bearer API key and Ergo inference profile to the reviewed Bedrock Runtime endpoint in Oregon. Confirm IAM permissions and permitted serving regions for the global profile. Nova 2 Lite's own model card lists Invoke and Converse on Bedrock Runtime. Its draft here uses OpenRouter's chat route. [Ergo coding routes](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html) · [Nova 2 Lite APIs](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html) |
 | Alibaba and Tencent | The Alibaba draft targets a Singapore Token Plan key and endpoint. Qualify pay-as-you-go workspaces and other regions with their own endpoints and keys. Tencent targets the global-access Singapore site. Its key is site-specific. Check account access, approved serving geography and product terms. [Alibaba guide](https://www.alibabacloud.com/help/en/model-studio/qwen-code) · [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130079) |
 | NVIDIA NIM | Qualify the hosted developer endpoint for rate limits, transient unavailability and tool and reasoning behavior. Keep deployment-specific quotas and pricing scoped to the selected route. [Hosted API considerations](https://docs.nvidia.com/aiq-blueprint/2.2.0-rc1/customization/swapping-models.html#nvidia-hosted-api-considerations) |
+| Deployment-bound platforms | Microsoft Foundry needs the actual resource URL and deployment name. Google Cloud partner routes need a real project, location and credential, with publisher-specific operations for Claude and other models. Record these as operator-bound configurations during qualification. [Microsoft Foundry endpoints](https://learn.microsoft.com/en-us/azure/ai-foundry/model-inference/concepts/endpoints) · [Google Cloud partner-model endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models) |
 | Hosted platforms | Confirm the enabled upstreams, route-specific tools and parameters, privacy and fallback policy, and which endpoint supplied the result. Hosted alternatives are independently selected provider/model pairs. Require separate approval and meter evidence before a route may participate in workflow fallback. [Provider resolution](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/provider-and-model-resolution.md) |
 
 The batch records source metadata and numerically precise limits where

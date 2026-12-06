@@ -1,0 +1,9 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-kimi-k3p1-pro-model",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/kimi-k3p1-pro",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/kimi-k3p1-pro",
+  "retrievedAt": "2026-12-06T10:45:44Z",
+  "effectiveFrom": "2026-12-06T10:45:44Z",
+  "method": "published_documentation"
+}

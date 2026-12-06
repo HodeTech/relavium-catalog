@@ -1,0 +1,9 @@
+{
+  "id": "openrouter-google-gemini-4-hydrogen-model",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-4-hydrogen",
+  "sourceUrl": "https://openrouter.ai/api/v1/models",
+  "retrievedAt": "2026-12-06T10:45:44Z",
+  "effectiveFrom": "2026-12-06T10:45:44Z",
+  "method": "provider_api"
+}

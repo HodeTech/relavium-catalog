@@ -1,0 +1,3 @@
+id = "google/gemini-4-neon"
+name = "Gemini 4 Neon"
+kind = "chat"

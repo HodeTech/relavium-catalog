@@ -1,0 +1,4 @@
+id = "us.openai.gpt-6-luna"
+name = "GPT-6 Luna"
+kind = "chat"
+route = "responses"

@@ -1,0 +1,9 @@
+{
+  "id": "amazon-bedrock-google.gemma-4-26b-a4b-model",
+  "provider": "amazon-bedrock",
+  "appliesTo": "google.gemma-4-26b-a4b",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-26b-a4b.html",
+  "retrievedAt": "2026-12-06T10:45:44Z",
+  "effectiveFrom": "2026-12-06T10:45:44Z",
+  "method": "published_documentation"
+}

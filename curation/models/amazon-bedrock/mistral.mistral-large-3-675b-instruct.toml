@@ -1,0 +1,3 @@
+id = "mistral.mistral-large-3-675b-instruct"
+name = "Mistral Large 3"
+kind = "chat"

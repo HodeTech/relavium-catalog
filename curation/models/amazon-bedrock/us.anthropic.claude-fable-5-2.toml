@@ -1,0 +1,4 @@
+id = "us.anthropic.claude-fable-5-2"
+name = "Claude Fable 5.2"
+kind = "chat"
+route = "messages"

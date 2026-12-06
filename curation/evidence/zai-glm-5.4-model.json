@@ -1,0 +1,9 @@
+{
+  "id": "zai-glm-5.4-model",
+  "provider": "zai",
+  "appliesTo": "glm-5.4",
+  "sourceUrl": "https://docs.z.ai/api-reference/llm/chat-completion",
+  "retrievedAt": "2026-12-06T10:45:44Z",
+  "effectiveFrom": "2026-12-06T10:45:44Z",
+  "method": "published_documentation"
+}
