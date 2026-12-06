@@ -3,8 +3,8 @@ name = "Qwen3 Coder 480B A35B Instruct"
 kind = "chat"
 
 [limits]
-context_tokens = 256000
-context_evidence_ref = "amazon-bedrock-limits-5f45cc535c341d48b0"
+context_label = "256K"
+context_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

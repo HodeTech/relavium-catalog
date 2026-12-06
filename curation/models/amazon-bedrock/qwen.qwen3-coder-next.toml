@@ -4,8 +4,8 @@ kind = "chat"
 route = "mantle-chat"
 
 [limits]
-context_tokens = 256000
-context_evidence_ref = "amazon-bedrock-limits-435cfcbb02f1aefa42"
+context_label = "256K"
+context_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

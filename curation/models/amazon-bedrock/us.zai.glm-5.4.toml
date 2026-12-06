@@ -3,7 +3,7 @@ name = "GLM-5.4"
 kind = "chat"
 
 [limits]
-context_tokens = 1000000
+context_label = "1M"
 context_evidence_ref = "amazon-bedrock-limits-bd56b33fe43198e468"
 
 [[price_observations]]

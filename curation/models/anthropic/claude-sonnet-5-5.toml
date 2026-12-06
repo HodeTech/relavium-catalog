@@ -3,7 +3,7 @@ name = "Claude Sonnet 5.5"
 kind = "chat"
 
 [limits]
-context_tokens = 1000000
+context_label = "1M"
 context_evidence_ref = "anthropic-limits-b752b7d694de8a9cd0"
 
 [[price_observations]]

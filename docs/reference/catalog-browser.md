@@ -54,13 +54,17 @@ exact usable capacity is unclear. Context sorting groups exact numbers
 first, then shorthand, then unknown values in both directions. A fixed
 maximum output is recorded only when separately supported by the source.
 For limits with dedicated evidence, the model detail links to it.
+NVIDIA Build route cards supply exact values through their
+`specifications.contextLength` metadata. Fireworks details describe
+usable context in shorthand when the serverless listing gives a
+different nominal window.
 
 The 2026-12-06 context review covers all 107 public routes. It records
-98 exact context windows and nine reported shorthand values. The
+72 exact context windows and 35 reported shorthand values. The
 Relavium runtime obtains capacity from the resolved provider. Its
-automatic compaction threshold uses the provider's context limit and
-measured input usage. The website projection serves model discovery and
-source inspection. [Context compaction decision](https://github.com/HodeTech/Relavium/blob/development/docs/decisions/0062-context-compaction-and-cli-history-commands.md#5-automatic-compaction--real-usage-trigger-guarded-cost-accounted)
+automatic compaction uses the provider's context limit, measured input
+size and the reserved output budget. The website projection serves
+model discovery and source inspection. [Context compaction decision](https://github.com/HodeTech/Relavium/blob/development/docs/decisions/0062-context-compaction-and-cli-history-commands.md#5-automatic-compaction--real-usage-trigger-guarded-cost-accounted)
 
 ## Tariff comparison
 

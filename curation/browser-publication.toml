@@ -1,10 +1,10 @@
 # First editorial browser release. See docs/reference/catalog-browser.md.
 reviewed_on = "2026-12-06"
 review_owner = "Relavium Catalog maintainers"
-projection_sha256 = "db030e11deac7b4ea24108536d7fc2a39c2d3155b0df3f098146381d010230e7"
+projection_sha256 = "58ba6b49716aabd9a2c42a2fc6b679b8ef22dec46969fab32f80a3d4c398368f"
 
 [providers.alibaba]
-documentation = ["www.alibabacloud.com", "docs.modelstudio.console.alibabacloud.com"]
+documentation = ["www.alibabacloud.com"]
 
 [providers.amazon-bedrock]
 documentation = ["aws.amazon.com", "docs.aws.amazon.com"]

@@ -111,6 +111,7 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 .tone-4 { background: #e3eff2; color: #365764; }
 .provider-link { color: #425b69; font-size: .92rem; }
 .numeric { font-variant-numeric: tabular-nums; }
+.context-shorthand { text-decoration: none; }
 .price-status { border: 1px solid #dce6eb; border-radius: 5px; padding: .13rem .36rem; background: #eef4f7; color: #425b69; font-size: .75rem; line-height: 1.45; display: inline-block; }
 .select-col { text-align: right; }
 .select-model { width: 35px; min-height: 35px; border: 1px solid #c9d7df; background: #fcfdfe; border-radius: 8px; color: #43677a; font-size: 1.2rem; line-height: 1; }
@@ -130,7 +131,6 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 html:has(.compare-tray:not([hidden])) { scroll-padding-bottom: 130px; }
 body:has(.compare-tray:not([hidden])) #results :is(a, button) { scroll-margin-bottom: 110px; }
 .compare-tray :focus-visible { outline-color: #b6dbe4; }
-.tray-selection { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .tray-actions { flex: none; display: flex; align-items: center; gap: .65rem; }
 .tray-actions .text-button { color: #e5f0f2; }
 .tray-count { color: #d1e1e8; font-size: .82rem; font-weight: 650; white-space: nowrap; }
@@ -232,19 +232,24 @@ dialog::backdrop { background: #253c4aa0; }
   .model-table .input-col::before, .model-table .output-col::before { content: attr(data-label) " / 1M"; }
   .model-table .select-col { position: absolute; inset: 9px 9px auto auto; }
   .select-model { width: 38px; min-height: 38px; }
-  .tray-selection { flex-direction: column; align-items: flex-start; gap: .25rem; }
-  .tray-actions { flex-direction: column-reverse; align-items: end; gap: .3rem; }
-  .tray-chips { flex-wrap: nowrap; width: 100%; padding: 3px; }
-  .tray-chip { flex: 0 1 auto; min-width: 27px; padding-inline: .22rem; gap: .2rem; white-space: nowrap; }
+  .compare-tray { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .tray-actions { justify-content: flex-end; gap: .55rem; }
+  .tray-actions .text-button { min-height: 30px; }
+  .tray-count { margin-right: auto; white-space: normal; }
+  .tray-chips { flex-wrap: nowrap; width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: thin; }
+  .tray-chip { flex: 0 0 auto; max-width: 77%; padding-inline: .44rem; gap: .3rem; }
   .footer { flex-wrap: wrap; gap: .25rem; }
   .dialog-header, .dialog-content { padding-inline: 12px; }
   .comparison-matrix th, .comparison-matrix td { padding: .48rem .43rem; }
   .comparison-scroll[data-count="3"] .comparison-matrix { min-width: 26rem; }
+}
+@media (max-width: 441px) {
   .compare-scroll-hint { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
 }
 @media (max-width: 380px) {
   .filters { gap: 6px; }
   .compare-tray { align-items: flex-start; padding-inline: .55rem; }
+  .tray-actions { gap: .35rem; }
   .comparison-key { width: 5.3rem; }
   .pagination { gap: .4rem; }
 }

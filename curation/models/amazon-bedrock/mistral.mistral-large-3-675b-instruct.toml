@@ -3,8 +3,8 @@ name = "Mistral Large 3"
 kind = "chat"
 
 [limits]
-context_tokens = 256000
-context_evidence_ref = "amazon-bedrock-limits-6db2848eeac0ac2743"
+context_label = "256K"
+context_evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

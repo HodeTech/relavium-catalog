@@ -3,7 +3,7 @@ name = "Kimi K3"
 kind = "chat"
 
 [limits]
-context_tokens = 1000000
+context_label = "1M"
 context_evidence_ref = "amazon-bedrock-limits-27e655c461540e24e4"
 
 [[price_observations]]

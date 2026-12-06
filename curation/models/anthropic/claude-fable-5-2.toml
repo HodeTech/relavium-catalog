@@ -3,7 +3,7 @@ name = "Claude Fable 5.2"
 kind = "chat"
 
 [limits]
-context_tokens = 1000000
+context_label = "1M"
 context_evidence_ref = "anthropic-limits-d4a7a495ba4071122e"
 
 [[price_observations]]

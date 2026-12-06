@@ -115,6 +115,11 @@ function setProvider(provider) {
     { focus: () => search.focus() });
 }
 
+function focusResults() {
+  results.scrollIntoView({ block: "start" });
+  results.focus({ preventScroll: true });
+}
+
 function render() {
   const modelsView = state.view === "models";
   for (const view of ["models", "providers"]) {
@@ -170,7 +175,7 @@ function exactUsd(amount) {
 function contextValue(model) {
   if (model.limits.context_tokens) return format(model.limits.context_tokens);
   if (model.limits.context_label) {
-    const label = el("span", "muted", `~${model.limits.context_label}`);
+    const label = el("abbr", "context-shorthand muted", `~${model.limits.context_label}`);
     label.title = "Provider-reported shorthand; exact token count is unverified";
     return label;
   }
@@ -272,12 +277,7 @@ function renderModels() {
   navigation.replaceChildren();
   if (!navigation.hidden) {
     const move = (label, target, disabled) => {
-      const button = action(label, "button secondary", () => update({ page: target }, {
-        focus: () => {
-          results.scrollIntoView({ block: "start" });
-          results.focus({ preventScroll: true });
-        },
-      }));
+      const button = action(label, "button secondary", () => update({ page: target }, { focus: focusResults }));
       button.disabled = disabled;
       button.dataset.restoreFocus = label;
       return button;
@@ -338,8 +338,10 @@ function renderTray() {
   clear.setAttribute("aria-label", "Clear comparison selection");
   clear.dataset.restoreFocus = "clear-compare";
   const status = state.selected.length === 1 ? "Select one more model" : `${state.selected.length} of 3 selected`;
-  tray.append(el("div", "tray-selection", el("span", "tray-count", status), el("div", "tray-chips", ...chips)),
-    el("div", "tray-actions", clear, compare));
+  const choices = el("div", "tray-chips", ...chips);
+  choices.setAttribute("aria-label", "Selected model routes");
+  choices.setAttribute("role", "group");
+  tray.append(choices, el("div", "tray-actions", el("span", "tray-count", status), clear, compare));
 }
 
 function term(label, value) {
@@ -417,6 +419,7 @@ function showDetail(model) {
       action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
     el("dl", "facts", term("Provider route", route.id), term("API protocol", route.protocol),
       term("Context window", contextValue(model)), term("Maximum output", format(model.limits.max_output_tokens))),
+    ...(model.limits.context_label ? [el("p", "limit-sources muted", "The provider reports a rounded context limit.")] : []),
     ...(limitReferences.size ? [el("p", "limit-sources", ...[...limitReferences].map(ref =>
       external(data.sources[ref]?.sourceUrl, ref === model.limitSources.context ?
         (ref === model.limitSources.output ? "Token limits source" : "Context source") : "Maximum output source")))] : []),
@@ -486,6 +489,16 @@ function comparison() {
     scroll.tabIndex = 0;
     scroll.setAttribute("role", "region");
     scroll.setAttribute("aria-label", "Comparison columns");
+    scroll.addEventListener("focusin", event => {
+      const column = event.target.closest(".comparison-model");
+      if (!column || scroll.scrollWidth <= scroll.clientWidth) return;
+      const regionLeft = scroll.getBoundingClientRect().left + scroll.clientLeft;
+      const visibleLeft = regionLeft + first.offsetWidth;
+      const visibleRight = regionLeft + scroll.clientWidth;
+      const box = column.getBoundingClientRect();
+      if (box.left < visibleLeft) scroll.scrollLeft += Math.floor(box.left - visibleLeft);
+      else if (box.right > visibleRight) scroll.scrollLeft += Math.ceil(box.right - visibleRight);
+    });
   }
   return [
     el("p", "comparison-intro", "Prices are in USD. Open a model to see tariff conditions and sources."),
@@ -573,7 +586,8 @@ function installHandlers() {
     update({ sort, order: defaultOrder(sort), page: 1 });
   });
   $("sort-order").addEventListener("change", event => update({ order: event.target.value, page: 1 }));
-  $("page-size").addEventListener("change", event => update({ pageSize: Number(event.target.value), page: 1 }));
+  $("page-size").addEventListener("change", event =>
+    update({ pageSize: Number(event.target.value), page: 1 }, { focus: focusResults }));
   $("clear").addEventListener("click", () =>
     update({ ...tabState(state.view) }, { focus: () => search.focus() }));
   document.addEventListener("keydown", event => {

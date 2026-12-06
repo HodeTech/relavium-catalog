@@ -4,7 +4,7 @@ kind = "chat"
 route = "responses"
 
 [limits]
-context_tokens = 1000000
+context_label = "1M"
 context_evidence_ref = "amazon-bedrock-limits-4cfca46c63d4c81e11"
 max_output_tokens = 131072
 output_evidence_ref = "amazon-bedrock-us.openai.gpt-6.1-sol-model"

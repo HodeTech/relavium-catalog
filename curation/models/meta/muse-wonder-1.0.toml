@@ -5,8 +5,6 @@ kind = "chat"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "meta-limits-ad9f1bdbbb51a32891"
-max_output_tokens = 131072
-output_evidence_ref = "meta-limits-ad9f1bdbbb51a32891"
 
 [[price_observations]]
 evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"

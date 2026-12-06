@@ -3,7 +3,7 @@ name = "Claude Opus 5.5"
 kind = "chat"
 
 [limits]
-context_tokens = 1000000
+context_label = "1M"
 context_evidence_ref = "anthropic-limits-de1e4eb2dffb71853c"
 max_output_tokens = 128000
 output_evidence_ref = "anthropic-limits-06ea06d98cff3fa22e"

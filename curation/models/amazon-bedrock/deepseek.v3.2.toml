@@ -3,8 +3,8 @@ name = "DeepSeek V3.2"
 kind = "chat"
 
 [limits]
-context_tokens = 164000
-context_evidence_ref = "amazon-bedrock-limits-6c819f337f78e0ae51"
+context_label = "164K"
+context_evidence_ref = "amazon-bedrock-deepseek.v3.2-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
