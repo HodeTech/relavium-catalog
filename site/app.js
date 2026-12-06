@@ -76,13 +76,14 @@ function focusControl(key) {
     node.dataset.restoreFocus === key && !node.disabled && !node.closest("[hidden], dialog:not([open])"));
 }
 
-function update(changes, { replace = false, focus, modal = false, parentDialog } = {}) {
+function update(changes, { replace = false, focus, modal = false, parentDialog, openerFocus } = {}) {
   state = { ...state, ...changes };
   const url = stateUrl(state, location.href);
   if (url.href !== location.href) {
     const entry = {
       catalogModal: modal || (replace && Boolean(history.state?.catalogModal)),
       parentDialog: parentDialog ?? (replace ? history.state?.parentDialog : undefined),
+      openerFocus: openerFocus ?? (replace ? history.state?.openerFocus : undefined),
     };
     history[replace ? "replaceState" : "pushState"](entry, "", url);
   }
@@ -100,7 +101,7 @@ function setActive(tab, current) {
 }
 
 function showModel(model) {
-  update({ model: model.key }, { modal: true });
+  update({ model: model.key }, { modal: true, openerFocus: `model:${model.key}` });
 }
 
 function tabState(view) {
@@ -309,7 +310,8 @@ function renderTray() {
     chip.dataset.restoreFocus = `remove:${key}`;
     return chip;
   });
-  const compare = action("Compare models", "button primary", () => update({ comparing: true, model: "" }, { modal: true }));
+  const compare = action("Compare models", "button primary", () =>
+    update({ comparing: true, model: "" }, { modal: true, openerFocus: "compare" }));
   compare.disabled = state.selected.length < 2;
   compare.dataset.restoreFocus = "compare";
   tray.append(el("div", "tray-selection", el("span", "tray-count", `${state.selected.length} of 3 selected`),
@@ -447,7 +449,7 @@ function renderDialog() {
   $("close-detail").setAttribute("aria-label", returnToCompare ? "Back to comparison" : "Close dialog");
   $("close-detail").textContent = returnToCompare ? "←" : "×";
   if (!dialog.open) {
-    returnFocus = document.activeElement?.dataset.restoreFocus;
+    returnFocus = history.state?.openerFocus ?? document.activeElement?.dataset.restoreFocus;
     dialog.showModal();
   }
   const choice = comparing && previous?.startsWith("model:") ? focusControl(`dialog-model:${previous.slice(6)}`) : null;
