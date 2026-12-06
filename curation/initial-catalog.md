@@ -25,6 +25,27 @@ See [direct and hosted model coverage](model-coverage.md) for the expanded
 set and the [provider intake queue](../docs/runbooks/provider-intake-queue.md)
 for the qualification backlog.
 
+## First source review
+
+The 2026-12-06 review matched all 16 shortlist entries to their model IDs,
+route templates and linked tariff evidence. The 11 models across the four
+built-in providers have public USD tariff observations. All five EVREN models
+have native CR observations marked for inspection while account settlement
+remains open.
+
+| Provider | Tariff evidence | Qualification still needed |
+| --- | --- | --- |
+| OpenAI | [Official pricing schedule](evidence/openai-pricing-developers-openai-com-00eaf917ab-2026-12-06.json) | Verify the named Responses route and its context and cache-write counters. |
+| Anthropic | [Official pricing schedule](evidence/anthropic-pricing-platform-claude-com-db9898c694-2026-12-06.json) | Verify cache retention meters and the Haiku long-context threshold on the approved route. |
+| Gemini | [Carbon](evidence/gemini-pricing-aistudio-google-com-865c344c4c-2026-12-06.json), [Neon](evidence/gemini-pricing-aistudio-google-com-93965bc4d3-2026-12-06.json), [Hydrogen](evidence/gemini-pricing-aistudio-google-com-5f77295502-2026-12-06.json) | Verify usage and implicit cache counters for the paid Developer API. |
+| DeepSeek | [Official pricing schedule](evidence/deepseek-pricing-api-docs-deepseek-com-280758cc57-2026-12-06.json) | Verify cache-meter settlement and weekday peak rates with holiday coverage. |
+| EVREN | [Public credit tariff](evidence/evren-pricing-api-ssyz-org-tr-4d73067b5f-2026-12-06.json) | Verify account terms, billable quantities, credit deductions and unknown outcomes. |
+
+The public sources and attribution links are inventoried. Before release, the
+catalog maintainer records the redistribution decision, attribution wording
+and responsible reviewer for each source. The [broader price review](pricing-observations.md#unresolved-tariff-evidence)
+tracks eight open tariffs for models outside this initial shortlist.
+
 ## Qualification details
 
 - **Built-in identity.** Preserve the existing adapter and credential custody

@@ -171,3 +171,33 @@ cache qualification follow the product acceptance runbook.
 ```bash
 pnpm exec node --experimental-strip-types --test scripts/build-rotation-fixture.test.ts
 ```
+
+## Hosted rotation results — 2026-12-06
+
+The [public rotation subtree](https://hodetech.github.io/relavium-catalog/rotation-fixture/)
+was deployed in four snapshots from fixture builder commit `e236c1c`.
+The original Pages branch snapshot was `3ca0b25`. Its eight files had identical
+Git blobs in all four deployments. The live original manifest still matched
+its original bytes after the rotation.
+
+| Snapshot | Pages deployment | HTTPS readback (UTC) | Verified key version / sequence |
+| --- | --- | --- | --- |
+| Baseline | [`0ed3022`](https://github.com/HodeTech/relavium-catalog/actions/runs/47663914885) | 14:57:50 | 1 / 1 |
+| Immutable files | [`7e1b87b`](https://github.com/HodeTech/relavium-catalog/actions/runs/47663961664) | 14:58:20 | 1 / 1 |
+| Keys pointer | [`9d4ea9e`](https://github.com/HodeTech/relavium-catalog/actions/runs/47664009944) | 14:58:45 | 2 / 1 |
+| Manifest pointer | [`b4084e1`](https://github.com/HodeTech/relavium-catalog/actions/runs/47664049235) | 14:59:15 | 2 / 2 |
+
+Each expected HTTPS response matched the local snapshot byte for byte. The
+signed gzip object arrived as `application/gzip` with identity content
+encoding. Public requests for fixture roots, offline exchanges and the receipt
+returned `404`. Both pointer validators returned `304` during each probe.
+The artifact verifier authenticated the four downloaded views in order against
+the previous watermark. After installing that last watermark in the verifier
+test policy, the older manifest with current keys failed sequence rollback
+validation.
+
+All live reads in this rehearsal used one network. The ordinary reads showed
+the expected views. Pages still returned `Cache-Control: max-age=600` for
+mutable and immutable paths alike, so the result confirms staged transport
+and signature behavior. Production cache control and recovery in an
+installed Relavium client remain separate acceptance gates.
