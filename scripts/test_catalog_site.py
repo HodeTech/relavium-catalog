@@ -43,6 +43,7 @@ class CatalogSiteTests(unittest.TestCase):
                         for name in (*ASSETS, "catalog.json"))}
             self.assertEqual({p.relative_to(first) for p in first.rglob("*") if p.is_file()}, expected)
             self.assertIn(f"./assets/{assets.name}/app.js", (first / "index.html").read_text())
+            self.assertIn(f"./assets/{assets.name}/favicon.png", (first / "index.html").read_text())
             for name in expected:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
             self.assertEqual(demo["mode"], "demo")
@@ -103,7 +104,7 @@ class CatalogSiteTests(unittest.TestCase):
             declaration = next(line for line in (assets / "app.js").read_text().splitlines()
                                if line.startswith("const brandMarks = "))
             marks = json.loads(declaration.removeprefix("const brandMarks = ").removesuffix(";"))
-            names = {p.name for p in assets.iterdir() if p.suffix in {".svg", ".png"}}
+            names = {p.name for p in assets.iterdir() if p.name not in ASSETS and p.suffix in {".svg", ".png"}}
             self.assertEqual(names, {mark["file"] for mark in marks})
             self.assertEqual(names, {mark.name for mark in (ROOT / "site" / "marks").iterdir()
                                      if mark.suffix in {".svg", ".png"}})

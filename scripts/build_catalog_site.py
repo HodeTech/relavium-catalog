@@ -14,7 +14,7 @@ from xml.etree import ElementTree
 from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ("styles.css", "app.js", "catalog.js")
+ASSETS = ("styles.css", "app.js", "catalog.js", "favicon.png")
 BRAND_MARKS_DECLARATION = b"const brandMarks = [];"
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 SVG_TAGS = {"svg", "g", "defs", "clipPath", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"}
