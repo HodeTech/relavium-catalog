@@ -47,6 +47,7 @@ def read_mark(path, digest):
     require(hashlib.sha256(raw).hexdigest() == digest, path.name, "Image differs from the reviewed bytes")
     if path.suffix == ".png":
         require(raw.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), path.name, "Invalid PNG signature")
+        require(raw.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"), path.name, "Missing PNG end chunk")
         return raw
     try:
         document = raw.decode("utf-8")

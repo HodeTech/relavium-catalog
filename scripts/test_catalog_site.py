@@ -158,6 +158,8 @@ class CatalogSiteTests(unittest.TestCase):
             digest = hashlib.sha256((ROOT / "site" / "marks" / "tencent-blue.png").read_bytes()).hexdigest()
             with self.assertRaisesRegex(CatalogError, "Image differs from the reviewed bytes"):
                 read_mark(raster, digest)
+            with self.assertRaisesRegex(CatalogError, "Missing PNG end chunk"):
+                read_mark(raster, hashlib.sha256(raster.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":
