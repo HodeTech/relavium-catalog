@@ -105,9 +105,8 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 .model-metadata { display: flex; align-items: baseline; flex-wrap: wrap; gap: .18rem .5rem; margin-top: .18rem; }
 .model-id { color: var(--muted); font-size: .77rem; line-height: 1.32; overflow-wrap: anywhere; }
 .model-developer { padding: .02rem .36rem; border-radius: 4px; background: #eaf1f5; color: #425b69; font-size: .73rem; line-height: 1.4; }
-.provider-cell { display: flex; align-items: center; }
-.model-mark, .service-mark, .directory-mark { flex: none; display: block; width: 34px; height: 34px; object-fit: contain; }
-.directory-mark { width: 42px; height: 42px; }
+.provider-cell { display: flex; align-items: center; gap: .5rem; }
+.model-mark, .service-mark, .directory-mark { flex: none; display: block; object-fit: contain; }
 .provider-link { color: #425b69; font-size: .92rem; }
 .numeric { font-variant-numeric: tabular-nums; }
 .context-shorthand { text-decoration: none; }

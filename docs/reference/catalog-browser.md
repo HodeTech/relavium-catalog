@@ -9,10 +9,9 @@ price evidence links open only when selected.
 ## Run locally
 
 Use Python 3.11 or later. The output directory must be new and its parent
-must exist. Each build writes `index.html` and four files in one
-content-versioned `assets/` subdirectory. The stylesheet, two modules and
-JSON share a directory so a cached page resolves the matching code and data.
-Builds that include the direct OpenAI API also contain its small brand asset.
+must exist. Each build writes `index.html` and a content-versioned
+`assets/` subdirectory. The stylesheet, modules, JSON and included
+brand assets share a directory so a cached page resolves matching files.
 
 ```bash
 preview="$(mktemp -d)"
@@ -50,9 +49,28 @@ The [public review record](../../curation/browser-publication.toml) names
 the developer for each model, using exact IDs for providers that host
 other developers' models. The provider column identifies the serving
 service. Developer names are shown in model details and comparisons as
-well as the table. The direct OpenAI API uses the unmodified Blossom
-from OpenAI's official logo package with attribution. Other brands use
-text while their asset permissions are reviewed. [OpenAI brand usage](https://openai.com/brand/#usage-terms)
+well as the table. The [brand registry](../../site/brand-marks.toml)
+records each asset's original download and usage terms. The browser
+uses the original artwork for these informational references. The
+Tencent PNG is proportionally resized for the catalog.
+
+| Brand | Where the browser shows the mark | Source |
+| --- | --- | --- |
+| OpenAI | Direct OpenAI model and provider entries | [Brand usage](https://openai.com/brand/#usage-terms) |
+| DeepInfra | DeepInfra provider entries | [Media kit and logo guidelines](https://deepinfra.com/media-center) |
+| SpaceX Super Intelligence | Grok API provider entries and xAI model-developer entries | [Brand guidelines](https://spacexsi.com/legal/brand-guidelines) |
+| Tencent | Tencent Cloud TokenHub provider entries and Tencent model-developer entries | [Editorial logo library](https://www.tencent.net.cn/newsroom/media-resources/logos/) |
+
+Images are served from the catalog's own origin. Each row displays the
+developer or provider name independently of its image. Other brands
+use their names while asset permissions are reviewed. For example,
+AWS, Anthropic, Meta and NVIDIA define distinct trademark and logo
+usage conditions. The EVREN public mark's source is in the
+[EVREN qualification record](../../curation/evren-qualification.md).
+[AWS](https://aws.amazon.com/trademark-guidelines/) ·
+[Anthropic](https://assets.claude.com/f7874b435aabdaee5f836e888b4439b9b56a934b.pdf) ·
+[Meta](https://www.meta.com/en-gb/brand/resources/meta/company-brand/) ·
+[NVIDIA](https://www.nvidia.com/en-eu/about-nvidia/legal-info/logo-brand-usage/)
 
 ## Context and output capacity
 

@@ -1,0 +1,45 @@
+# Official assets displayed as identifiers, with their original artwork.
+# Provider IDs bind service marks. Model marks use the declared developer.
+[[marks]]
+file = "openai-blossom.svg"
+owner = "OpenAI"
+provider = "openai"
+provider_name = "OpenAI"
+developer = "OpenAI"
+direct_only = true
+width = 34
+height = 34
+guidelines = "https://openai.com/brand/#usage-terms"
+source = "https://cdn.openai.com/brand/openai-logos.zip"
+
+[[marks]]
+file = "deepinfra-vertical.svg"
+owner = "DeepInfra"
+provider = "deepinfra"
+provider_name = "DeepInfra"
+width = 45
+height = 32
+guidelines = "https://deepinfra.com/media-center/DeepInfra%20Brand%20Guidelines.pdf"
+source = "https://deepinfra.com/media-center/DeepInfra%20Logo%20Pack.zip"
+
+[[marks]]
+file = "spacexsi-symbol.svg"
+owner = "SpaceX Super Intelligence"
+provider = "xai"
+provider_name = "xAI (Grok API)"
+developer = "xAI"
+width = 39
+height = 15
+guidelines = "https://spacexsi.com/legal/brand-guidelines"
+source = "https://spacexsi.com/images/brand/spacex-logos-svg.zip"
+
+[[marks]]
+file = "tencent-blue.png"
+owner = "Tencent"
+provider = "tencent-tokenhub"
+provider_name = "Tencent Cloud TokenHub (Singapore)"
+developer = "Tencent"
+width = 74
+height = 30
+guidelines = "https://www.tencent.net.cn/newsroom/media-resources/logos/"
+source = "https://www.tencent.net.cn/wp-content/uploads/2022/12/03_Tencent_English-logo.png"

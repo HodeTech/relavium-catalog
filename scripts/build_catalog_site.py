@@ -9,12 +9,20 @@ import re
 import tempfile
 import tomllib
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js")
-OPENAI_MARK = "openai-blossom.svg"
+BRAND_MODULE = "brand-marks.js"
+SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
+SVG_TAGS = {"svg", "g", "defs", "clipPath", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"}
+SVG_ATTRIBUTES = {
+    "id", "viewBox", "width", "height", "d", "points", "transform", "clip-path",
+    "fill", "fill-rule", "clip-rule", "stroke", "stroke-width", "stroke-linecap",
+    "stroke-linejoin", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2",
+}
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
 LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
 CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
@@ -31,6 +39,54 @@ def price_for_browser(observation):
 
 def json_bytes(data):
     return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def read_mark(path):
+    require(path.is_file() and not path.is_symlink(), path.name, "Expected an ordinary image file")
+    raw = path.read_bytes()
+    if path.suffix == ".png":
+        require(raw.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), path.name, "Invalid PNG signature")
+        return raw
+    try:
+        document = raw.decode("utf-8")
+        require(not any(marker in document for marker in ("<!", "<?", "\0")),
+                path.name, "Expected a static SVG without declarations")
+        root = ElementTree.fromstring(document)
+    except (UnicodeError, ElementTree.ParseError) as error:
+        raise CatalogError(f"{path.name}: Invalid SVG") from error
+    require(root.tag == SVG_NAMESPACE + "svg", path.name, "Expected an SVG document")
+    for element in root.iter():
+        require(element.tag.startswith(SVG_NAMESPACE) and element.tag.removeprefix(SVG_NAMESPACE) in SVG_TAGS
+                and element.attrib.keys() <= SVG_ATTRIBUTES, path.name, "Unexpected SVG element or attribute")
+        for value in element.attrib.values():
+            if "url" in value.lower():
+                require(re.fullmatch(r"url\(#[\w-]+\)", value), path.name, "Expected a local SVG fragment")
+    return raw
+
+
+def brand_assets(data):
+    site = ROOT / "site"
+    registry = read_record(site, site / "brand-marks.toml", tomllib.loads)
+    providers = {provider["id"]: provider["name"] for provider in data["providers"]}
+    developers = {model.get("developer") for model in data["models"]}
+    payloads, marks, filenames = {}, [], set()
+    for mark in registry["marks"]:
+        name = mark["file"]
+        require(text(name) and re.fullmatch(r"[a-z0-9-]+\.(?:svg|png)", name) and name not in filenames,
+                "Browser brand marks", "Invalid or duplicate mark filename")
+        filenames.add(name)
+        require(all(text(mark[key]) for key in ("owner", "provider", "provider_name")) and
+                all(public_https(mark[key]) for key in ("guidelines", "source")) and
+                all(positive(mark[key]) for key in ("width", "height")),
+                name, "Invalid brand attribution or size")
+        provider_matches = providers.get(mark["provider"]) == mark["provider_name"]
+        developer = mark.get("developer")
+        use_in_hosted_rows = developer and developer in developers and not mark.get("direct_only", False)
+        if provider_matches or use_in_hosted_rows:
+            payloads[name] = read_mark(site / "marks" / name)
+            marks.append(mark)
+    payloads[BRAND_MODULE] = b"export default " + json_bytes(marks).rstrip() + b";\n"
+    return payloads
 
 
 def allowed_documentation(value, policy):
@@ -223,8 +279,7 @@ def build(output, source=None, *, public_review=None):
         require(digest == review["projection_sha256"], "Browser source review",
                 f"Projection changed; review the public facts before recording their digest ({digest})")
     payloads = {name: (ROOT / "site" / name).read_bytes() for name in ASSETS}
-    if any(row["id"] == "openai" and row["name"] == "OpenAI" for row in data["providers"]):
-        payloads[OPENAI_MARK] = (ROOT / "site" / OPENAI_MARK).read_bytes()
+    payloads.update(brand_assets(data))
     payloads["catalog.json"] = projection
     # Version the data and code as a unit for caches that outlive a deployment.
     identity = hashlib.sha256()

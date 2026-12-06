@@ -1,6 +1,7 @@
 import {
   comparisonLeaders, defaultOrder, matchModels, number, pageSizes, prepare, priceNames, readState, sorts, stateUrl,
 } from "./catalog.js";
+import brandMarks from "./brand-marks.js";
 
 const $ = id => document.getElementById(id);
 const search = $("search");
@@ -152,16 +153,22 @@ function render() {
   renderDialog();
 }
 
-function providerMark(provider, className) {
-  if (provider.id !== "openai" || provider.name !== "OpenAI") return "";
+function brandImage(brand, className) {
+  if (!brand) return "";
   const mark = el("img", className);
-  mark.src = new URL("./openai-blossom.svg", import.meta.url).href;
+  mark.src = new URL(brand.file, import.meta.url).href;
   mark.alt = "";
-  mark.width = 34;
-  mark.height = 34;
+  mark.width = brand.width;
+  mark.height = brand.height;
   mark.loading = "lazy";
   mark.decoding = "async";
+  mark.addEventListener("error", () => mark.remove(), { once: true });
   return mark;
+}
+
+function providerMark(provider, className) {
+  return brandImage(brandMarks.find(brand =>
+    brand.provider === provider.id && brand.provider_name === provider.name), className);
 }
 
 function td(label, child, className = "") {
@@ -214,7 +221,10 @@ function modelRow(model) {
   const providerLink = internal(provider.name, "provider-link",
     { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
   const creator = model.developer ? el("span", "model-developer", model.developer) : "";
-  const modelMark = model.developer === provider.name ? providerMark(provider, "model-mark") : "";
+  const author = model.developer && brandMarks.find(brand =>
+    brand.developer === model.developer &&
+    (!brand.direct_only || (brand.provider === provider.id && brand.provider_name === provider.name)));
+  const modelMark = brandImage(author, "model-mark");
   const modelCell = td("Model", el("div", "model-cell", modelMark,
     el("div", "model-identity", link, el("div", "model-metadata", id, creator))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider, "service-mark"), providerLink), "provider-col");
@@ -637,7 +647,13 @@ async function load() {
     const labels = { demo: "Synthetic demo", draft: "Draft catalog", public: "Public preview" };
     $("dataset").textContent = labels[data.mode];
     $("dataset").hidden = false;
-    $("mark-attribution").hidden = data.providers.get("openai")?.name !== "OpenAI";
+    if (brandMarks.length) {
+      const attribution = $("mark-attribution");
+      const links = brandMarks.map(brand => external(brand.guidelines, brand.owner));
+      attribution.replaceChildren("Brand assets belong to ", ...links.flatMap((link, index) =>
+        index === 0 ? [link] : [index === links.length - 1 ? " and " : ", ", link]), ".");
+      attribution.hidden = false;
+    }
     if (data.mode === "public") {
       $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access varies by provider.`;
       $("public-notice").hidden = false;

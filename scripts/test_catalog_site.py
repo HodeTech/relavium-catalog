@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from build_catalog_site import ASSETS, OPENAI_MARK, ROOT, allowed_documentation, build, price_for_browser
+from build_catalog_site import ASSETS, BRAND_MODULE, ROOT, allowed_documentation, build, price_for_browser, read_mark
 from catalog_prices import CatalogError, audit
 
 
@@ -38,12 +38,14 @@ class CatalogSiteTests(unittest.TestCase):
             build(second)
             assets = browser_assets(first)
             self.assertRegex(assets.name, re.compile(r"^[0-9a-f]{24}$"))
-            expected = {Path("index.html"), *(Path("assets", assets.name, name) for name in (*ASSETS, "catalog.json"))}
+            expected = {Path("index.html"), *(Path("assets", assets.name, name)
+                        for name in (*ASSETS, BRAND_MODULE, "catalog.json"))}
             self.assertEqual({p.relative_to(first) for p in first.rglob("*") if p.is_file()}, expected)
             self.assertIn(f"./assets/{assets.name}/app.js", (first / "index.html").read_text())
             for name in expected:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
             self.assertEqual(demo["mode"], "demo")
+            self.assertEqual((assets / BRAND_MODULE).read_text(), "export default [];\n")
             self.assertTrue(all("sourceUrl" not in row for row in demo["sources"].values()))
             self.assertTrue(all(row["method"] == "synthetic" for row in demo["sources"].values()))
             with self.assertRaisesRegex(CatalogError, "new output directory"):
@@ -96,7 +98,12 @@ class CatalogSiteTests(unittest.TestCase):
             output = Path(parent) / "public"
             data = build(output, source, public_review=review)
             self.assertEqual(data["mode"], "public")
-            self.assertEqual((browser_assets(output) / OPENAI_MARK).read_bytes(), (ROOT / "site" / OPENAI_MARK).read_bytes())
+            assets = browser_assets(output)
+            names = {"openai-blossom.svg", "deepinfra-vertical.svg", "spacexsi-symbol.svg", "tencent-blue.png"}
+            self.assertEqual({p.name for p in assets.iterdir() if p.suffix in {".svg", ".png"}}, names)
+            for name in names:
+                self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
+                self.assertIn(name, (assets / BRAND_MODULE).read_text())
             self.assertTrue(all(model["provider"] != "openrouter" for model in data["models"]))
             self.assertTrue(all(model["developer"] for model in data["models"]))
             hosted = next(model for model in data["models"] if model["provider"] == "amazon-bedrock"
@@ -126,6 +133,21 @@ class CatalogSiteTests(unittest.TestCase):
             with self.assertRaisesRegex(CatalogError, "Projection changed"):
                 build(unpublished, source, public_review=changed)
             self.assertFalse(unpublished.exists())
+
+    def test_marks_reject_active_elements_and_remote_references(self):
+        with tempfile.TemporaryDirectory() as parent:
+            path = Path(parent) / "mark.svg"
+            for payload in ("<script/>", '<?xml-stylesheet href="https://example.com/style.css"?>',
+                            '<path onclick="alert(1)"/>',
+                            '<path fill="url(https://example.com/pattern.svg)"/>'):
+                with self.subTest(payload=payload):
+                    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{payload}</svg>')
+                    with self.assertRaises(CatalogError):
+                        read_mark(path)
+            raster = path.with_suffix(".png")
+            raster.write_text("<svg/>")
+            with self.assertRaisesRegex(CatalogError, "Invalid PNG signature"):
+                read_mark(raster)
 
 
 if __name__ == "__main__":
