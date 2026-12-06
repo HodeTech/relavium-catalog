@@ -15,7 +15,7 @@ from catalog_prices import CatalogError, audit_source, positive, public_https, r
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js")
-BRAND_MODULE = "brand-marks.js"
+BRAND_MARKS_DECLARATION = b"const brandMarks = [];"
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 SVG_TAGS = {"svg", "g", "defs", "clipPath", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"}
 SVG_ATTRIBUTES = {
@@ -93,8 +93,7 @@ def brand_assets(data):
         if provider_matches or use_in_hosted_rows:
             payloads[name] = read_mark(site / "marks" / name, mark["sha256"])
             marks.append({key: value for key, value in mark.items() if key not in {"source", "sha256"}})
-    payloads[BRAND_MODULE] = b"export default " + json_bytes(marks).rstrip() + b";\n"
-    return payloads
+    return payloads, marks
 
 
 def allowed_documentation(value, policy):
@@ -287,7 +286,11 @@ def build(output, source=None, *, public_review=None):
         require(digest == review["projection_sha256"], "Browser source review",
                 f"Projection changed; review the public facts before recording their digest ({digest})")
     payloads = {name: (ROOT / "site" / name).read_bytes() for name in ASSETS}
-    payloads.update(brand_assets(data))
+    images, marks = brand_assets(data)
+    app = payloads["app.js"]
+    require(app.count(BRAND_MARKS_DECLARATION) == 1, "Browser app", "Expected one brand mark declaration")
+    payloads["app.js"] = app.replace(BRAND_MARKS_DECLARATION, b"const brandMarks = " + json_bytes(marks).rstrip() + b";")
+    payloads.update(images)
     payloads["catalog.json"] = projection
     # Version the data and code as a unit for caches that outlive a deployment.
     identity = hashlib.sha256()

@@ -63,7 +63,9 @@ proportionally resized for the catalog.
 | Tencent | Tencent model-developer entries | [Editorial logo library](https://www.tencent.net.cn/newsroom/media-resources/logos/) and [wordmark sizing](https://www.tencent.net.cn/wp-content/uploads/2022/12/Tencent_Visual-Identity-Guideline_200323_compressed.pdf#page=11) |
 | Together AI | Together AI provider entries | [Newsroom media kit](https://www.together.ai/press) |
 
-Images are served from the catalog's own origin. Each row displays the
+Images are served from the catalog's own origin. The existing app asset
+carries the brand registry so rendering requires no extra metadata request.
+Each row displays the
 developer or provider name independently of its image. The
 catalog displays the Tencent Cloud TokenHub service name alongside
 its provider details. Tencent Cloud uses its own visual identity.

@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 
-from build_catalog_site import ASSETS, BRAND_MODULE, ROOT, allowed_documentation, build, price_for_browser, read_mark
+from build_catalog_site import ASSETS, BRAND_MARKS_DECLARATION, ROOT, allowed_documentation, build, price_for_browser, read_mark
 from catalog_prices import CatalogError, audit
 
 
@@ -40,13 +40,13 @@ class CatalogSiteTests(unittest.TestCase):
             assets = browser_assets(first)
             self.assertRegex(assets.name, re.compile(r"^[0-9a-f]{24}$"))
             expected = {Path("index.html"), *(Path("assets", assets.name, name)
-                        for name in (*ASSETS, BRAND_MODULE, "catalog.json"))}
+                        for name in (*ASSETS, "catalog.json"))}
             self.assertEqual({p.relative_to(first) for p in first.rglob("*") if p.is_file()}, expected)
             self.assertIn(f"./assets/{assets.name}/app.js", (first / "index.html").read_text())
             for name in expected:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
             self.assertEqual(demo["mode"], "demo")
-            self.assertEqual((assets / BRAND_MODULE).read_text(), "export default [];\n")
+            self.assertIn(BRAND_MARKS_DECLARATION, (assets / "app.js").read_bytes())
             self.assertTrue(all("sourceUrl" not in row for row in demo["sources"].values()))
             self.assertTrue(all(row["method"] == "synthetic" for row in demo["sources"].values()))
             with self.assertRaisesRegex(CatalogError, "new output directory"):
@@ -103,7 +103,9 @@ class CatalogSiteTests(unittest.TestCase):
             names = {"openai-blossom.svg", "deepinfra-vertical.svg", "spacexsi-symbol.svg",
                      "tencent-blue.png", "together-symbol.png"}
             self.assertEqual({p.name for p in assets.iterdir() if p.suffix in {".svg", ".png"}}, names)
-            marks = json.loads((assets / BRAND_MODULE).read_text().removeprefix("export default ").removesuffix(";\n"))
+            declaration = next(line for line in (assets / "app.js").read_text().splitlines()
+                               if line.startswith("const brandMarks = "))
+            marks = json.loads(declaration.removeprefix("const brandMarks = ").removesuffix(";"))
             tencent = next(mark for mark in marks if mark["owner"] == "Tencent")
             self.assertEqual(tencent["developer"], "Tencent")
             self.assertNotIn("provider", tencent)

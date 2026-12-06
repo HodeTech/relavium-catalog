@@ -1,7 +1,7 @@
 import {
   comparisonLeaders, defaultOrder, matchModels, number, pageSizes, prepare, priceNames, readState, sorts, stateUrl,
 } from "./catalog.js";
-import brandMarks from "./brand-marks.js";
+const brandMarks = [];
 
 const $ = id => document.getElementById(id);
 const search = $("search");
