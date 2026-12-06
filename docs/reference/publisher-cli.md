@@ -8,6 +8,7 @@ and typecheck commands are for interactive development and CI logs.
 
 ```text
 pnpm --silent catalog:check-layout <source-directory>
+pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none>
 pnpm --silent catalog:artifacts pack <manifest.json> <key-sets.json> <bundle> <root-pins.json> <client-version> <output>
 pnpm --silent catalog:artifacts verify <offline.json> <root-pins.json> <client-version>
@@ -17,7 +18,8 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 
 | Command | Action | Successful stdout |
 | --- | --- | --- |
-| `catalog:check-layout` | Walks the expected source directories and inventories regular files with portable names. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
+| `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
+| `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
 | `build` | Validates the wire structure of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence` and `bundle`. |
 | `pack` | Parses externally signed envelopes, joins them with the transfer bytes and verifies the resulting exchange before writing it. | Verified [generation identity](prepared-publication.md#generation-identity). |
 | `verify` | Checks a complete offline exchange under the supplied public roots and current clock. | Verified generation identity. |
@@ -45,7 +47,7 @@ two boundaries independently.
 
 Obtain public roots through trusted channel configuration. The
 [fixture roots](../../test/fixtures/signed-v1/roots.json) belong to the synthetic
-fixture. Authentication uses the current wall clock for these CLI commands.
+fixture. The `catalog:artifacts` verification commands use the current wall clock.
 The unit tests inject a known clock for reproducible fixture verification.
 Consult the [signed wire contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#wire-payloads-and-bounds)
 for fields, byte ceilings, timestamp rules and signature thresholds.
