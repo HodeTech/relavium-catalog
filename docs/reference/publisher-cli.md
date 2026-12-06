@@ -93,6 +93,7 @@ unexpected filesystem errors.
 | Diagnostic | What to check |
 | --- | --- |
 | `unknown-provider` | Match the name of the model directory to a provider filename. |
+| `provider-without-models` | Add a model record under `models/<provider-id>/` or move the provider back to the intake queue. |
 | `not-a-directory`, `unreadable-directory` or `invalid-entry` | Check the source root, file kind and portable filename rules in the [contribution runbook](../runbooks/contribute-catalog-data.md#source-layout). |
 | `Signature threshold not met` or channel mismatch | Check the independently supplied pins, signed channel, key chain and signer authorization. |
 | `Client upgrade required` | Compare the inspected client's version to the signed minimum. |

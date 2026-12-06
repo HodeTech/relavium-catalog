@@ -28,6 +28,10 @@ test('returns paths in stable order when files were created out of order', async
   t.after(cleanup);
   await writeFile(join(root, 'providers', 'zeta.toml'), '');
   await writeFile(join(root, 'providers', 'alpha.toml'), '');
+  await mkdir(join(root, 'models', 'zeta'));
+  await mkdir(join(root, 'models', 'alpha'));
+  await writeFile(join(root, 'models', 'zeta', 'chat.toml'), '');
+  await writeFile(join(root, 'models', 'alpha', 'chat.toml'), '');
   await writeFile(join(root, 'models', 'example-ai', 'zeta.toml'), '');
   await writeFile(join(root, 'models', 'example-ai', 'alpha.toml'), '');
 
@@ -38,10 +42,23 @@ test('returns paths in stable order when files were created out of order', async
     'providers/zeta.toml',
   ]);
   assert.deepEqual(models, [
+    'models/alpha/chat.toml',
     'models/example-ai/alpha.toml',
     'models/example-ai/chat-v1.toml',
     'models/example-ai/zeta.toml',
+    'models/zeta/chat.toml',
   ]);
+});
+
+test('rejects a provider with a missing or empty model directory', async (t) => {
+  const { root, cleanup } = await copyFixture();
+  t.after(cleanup);
+  await writeFile(join(root, 'providers', 'pending.toml'), '');
+  const missingModels = (error: unknown) => error instanceof CatalogLayoutError &&
+    error.code === 'provider-without-models' && error.location === 'providers/pending.toml';
+  await assert.rejects(inventoryCatalogSources(root), missingModels);
+  await mkdir(join(root, 'models', 'pending'));
+  await assert.rejects(inventoryCatalogSources(root), missingModels);
 });
 
 test('rejects a model directory without a matching provider definition', async (t) => {

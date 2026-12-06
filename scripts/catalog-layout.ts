@@ -2,13 +2,14 @@ import type { Dirent } from 'node:fs';
 import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-type LayoutIssue = 'not-a-directory' | 'unreadable-directory' | 'invalid-entry' | 'unknown-provider';
+type LayoutIssue = 'not-a-directory' | 'unreadable-directory' | 'invalid-entry' | 'unknown-provider' | 'provider-without-models';
 
 const ISSUE_TEXT: Readonly<Record<LayoutIssue, string>> = {
   'not-a-directory': 'Expected a regular directory',
   'unreadable-directory': 'Could not read the directory',
   'invalid-entry': 'Expected a regular entry with a portable catalog filename',
   'unknown-provider': 'Model directory has no matching provider definition',
+  'provider-without-models': 'Keep the provider in the intake queue until it has at least one model record',
 };
 
 export class CatalogLayoutError extends Error {
@@ -86,7 +87,12 @@ export async function inventoryCatalogSources(root: string): Promise<CatalogInve
     if (!providerIds.has(directory.name)) {
       throw new CatalogLayoutError('unknown-provider', path);
     }
-    models.push(...(await listRecords(root, path, '.toml', FILE_ID)));
+    const records = await listRecords(root, path, '.toml', FILE_ID);
+    if (records.length > 0) providerIds.delete(directory.name);
+    models.push(...records);
+  }
+  for (const provider of providerIds) {
+    throw new CatalogLayoutError('provider-without-models', `providers/${provider}.toml`);
   }
 
   const evidence = await listRecords(root, 'evidence', '.json', FILE_ID);

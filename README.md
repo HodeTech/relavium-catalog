@@ -31,7 +31,9 @@ exchange and prepare its publication candidate.
 | Look up commands, arguments, diagnostics and output | [Publisher CLI](docs/reference/publisher-cli.md) |
 | Consume the candidate directory or inspect `release.json` | [Prepared publication format](docs/reference/prepared-publication.md) |
 | Rehearse a promotion, resume a partial upload or investigate an incident | [Promote and recover a catalog](docs/runbooks/promote-and-recover-a-catalog.md) |
+| Test delivery of signed fixture files on GitHub Pages | [Rehearse static delivery](docs/runbooks/rehearse-pages-delivery.md) |
 
-The tracked catalog data is synthetic. Production publication requires the
+The signed fixtures are synthetic. The curated provider and model records
+are drafts. Production publication requires the
 Relavium-owned schema export, qualified source data, signer custody and
 operational acceptance. See the [integration prerequisites](docs/README.md#integration-prerequisites).
