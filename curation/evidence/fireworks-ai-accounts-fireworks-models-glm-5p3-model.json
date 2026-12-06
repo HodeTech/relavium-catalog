@@ -1,0 +1,9 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-glm-5p3-model",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/glm-5p3",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/glm-5p3",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

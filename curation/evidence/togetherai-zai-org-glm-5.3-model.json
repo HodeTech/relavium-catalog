@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-zai-org-glm-5.3-model",
+  "provider": "togetherai",
+  "appliesTo": "zai-org/GLM-5.3",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

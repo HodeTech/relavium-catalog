@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-nvidia-nemotron-3-super-120b-a12b-model",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-super-120b-a12b",
+  "sourceUrl": "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-super-120b-a12b-infer",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

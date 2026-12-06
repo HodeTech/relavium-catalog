@@ -1,0 +1,9 @@
+{
+  "id": "openai-gpt-5.6-terra-model",
+  "provider": "openai",
+  "appliesTo": "gpt-5.6-terra",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

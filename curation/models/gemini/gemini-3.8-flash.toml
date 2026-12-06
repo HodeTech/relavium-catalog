@@ -1,0 +1,7 @@
+id = "gemini-3.8-flash"
+name = "Gemini 3.8 Flash"
+kind = "chat"
+
+[limits]
+context_tokens = 1048576
+max_output_tokens = 65536

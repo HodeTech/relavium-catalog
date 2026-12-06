@@ -1,0 +1,11 @@
+schema_version = 1
+id = "meta"
+name = "Meta Model API"
+protocol = "openai-responses"
+base_url = "https://api.meta.ai/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://dev.meta.ai/docs/overview"

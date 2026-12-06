@@ -1,0 +1,11 @@
+schema_version = 1
+id = "xiaomi"
+name = "Xiaomi MiMo"
+protocol = "openai-chat"
+base_url = "https://api.xiaomimimo.com/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://mimo.mi.com/docs/en-US/api/chat/openai-api-post"

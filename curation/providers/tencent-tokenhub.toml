@@ -1,0 +1,11 @@
+schema_version = 1
+id = "tencent-tokenhub"
+name = "Tencent Cloud TokenHub (Singapore)"
+protocol = "openai-chat"
+base_url = "https://tokenhub-intl.tencentmaas.com/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://cloud.tencent.com/document/product/1823/130079"

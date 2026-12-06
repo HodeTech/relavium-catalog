@@ -7,19 +7,18 @@ route. Keep these inputs outside signed releases until they pass those gates.
 
 - [Initial catalog shortlist](initial-catalog.md) selects five providers and
   records their first model drafts and source evidence.
+- [Direct and hosted model coverage](model-coverage.md) maps the current
+  expansion to its serving platforms and records account and route requirements.
 - [Provider intake queue](../docs/runbooks/provider-intake-queue.md) tracks the
   initial set of candidates and points to each provider's official material.
 - [EVREN qualification notes](evren-qualification.md) record the evidence and
   remaining questions for the EVREN source draft.
 
-The [provider records](providers) and [evidence records](evidence) also
-hold ten documented chat-route drafts for subsequent review. These capture public base URLs and
-API key formats. The authority to discover models or dispatch a request
-requires route qualification, and rate admission requires separate dated
-evidence. The observation time in a route evidence record identifies when
-its interface was reviewed. For example, the Together AI draft points to
-standard serverless inference, and region-specific endpoints need separate
-route and billing checks.
+The [provider records](providers), [model records](models) and
+[evidence records](evidence) capture public base URLs, authentication modes and
+exact model IDs. Discovery and dispatch require route qualification. Price
+admission requires separate dated evidence. The observation time in an evidence
+record identifies when its public source was reviewed.
 
 Inventory the source proposals with
 `pnpm --silent catalog:check-layout curation`. This checks their on-disk

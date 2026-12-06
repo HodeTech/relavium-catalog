@@ -1,0 +1,9 @@
+{
+  "id": "openrouter-xiaomi-mimo-v2.6-pro-model",
+  "provider": "openrouter",
+  "appliesTo": "xiaomi/mimo-v2.6-pro",
+  "sourceUrl": "https://openrouter.ai/api/v1/models",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "provider_api"
+}

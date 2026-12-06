@@ -1,0 +1,3 @@
+id = "qwen/qwen3.8-flash"
+name = "Qwen3.8 Flash"
+kind = "chat"

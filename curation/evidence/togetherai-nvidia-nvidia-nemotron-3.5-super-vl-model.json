@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-nvidia-nvidia-nemotron-3.5-super-vl-model",
+  "provider": "togetherai",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-06T10:35:31Z",
+  "effectiveFrom": "2026-12-06T10:35:31Z",
+  "method": "published_documentation"
+}

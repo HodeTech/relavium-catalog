@@ -1,0 +1,4 @@
+id = "gpt-6-sol"
+name = "GPT-6 Sol"
+kind = "chat"
+route = "responses"

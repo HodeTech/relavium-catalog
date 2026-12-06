@@ -2,7 +2,7 @@
 
 > Initial queue recorded on 2026-12-06.
 
-This queue records 50 candidates for source, route, account and billing review.
+This queue records 52 candidates for source, route, account and billing review.
 The [initial catalog shortlist](../../curation/initial-catalog.md) covers
 EVREN and the four existing Relavium provider IDs. Subsequent review batches
 broaden model operators, hosts and account-specific deployments. The group
@@ -16,10 +16,11 @@ credential mode, account discovery, limits, prices, provenance and the shared
 schema. Follow the [contribution runbook](contribute-catalog-data.md) and the
 [Relavium release gates](https://github.com/HodeTech/Relavium/blob/development/docs/roadmap/phases/mvp-9.md#decisions-and-release-gates).
 
-The [curation tree](../../curation/README.md) contains the EVREN proposal and
-initial generic chat-route proposals whose public base URL and auth examples
-have been checked. The built-in rows retain their existing identities and
-await parity checks against the exported schema.
+The [curation tree](../../curation/README.md) contains the EVREN proposal,
+documented route drafts and candidate model records. See
+[direct and hosted model coverage](../../curation/model-coverage.md) for the
+expanded source set and its qualification tasks. The built-in rows retain
+their existing identities and await parity checks against the exported schema.
 
 ## Initial catalog shortlist
 
@@ -62,6 +63,8 @@ product reached.
 | `moonshotai` | Moonshot AI | Model operator | [Official documentation](https://platform.kimi.ai/docs/api/chat) |
 | `zai` | Z.AI | Model operator | [Official documentation](https://docs.z.ai/api-reference/llm/chat-completion) |
 | `minimax` | MiniMax | Model operator | [Official documentation](https://platform.minimax.io/docs/guides/quickstart) |
+| `meta` | Meta Model API | Model operator | [Official documentation](https://dev.meta.ai/docs/overview) |
+| `subq` | SubQ | Savant preview route | [Official documentation](https://docs.subq.ai/using-the-api/models/) |
 | `stepfun-ai` | StepFun Global | Model operator | [Official documentation](https://platform.stepfun.ai/docs/en/overview/concept) |
 | `xiaomi` | Xiaomi MiMo | Model operator | [Official documentation](https://platform.xiaomimimo.com/#/docs) |
 | `cohere` | Cohere | Model operator | [Official documentation](https://docs.cohere.com/docs/compatibility-api) |

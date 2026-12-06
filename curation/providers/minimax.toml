@@ -1,0 +1,11 @@
+schema_version = 1
+id = "minimax"
+name = "MiniMax"
+protocol = "anthropic-messages"
+base_url = "https://api.minimax.io/anthropic/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://platform.minimax.io/docs/api-reference/text-anthropic-api"

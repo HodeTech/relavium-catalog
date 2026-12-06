@@ -1,0 +1,9 @@
+{
+  "id": "xai-grok-4.7-model",
+  "provider": "xai",
+  "appliesTo": "grok-4.7",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.7",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

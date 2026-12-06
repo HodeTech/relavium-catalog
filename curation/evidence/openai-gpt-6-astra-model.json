@@ -1,0 +1,9 @@
+{
+  "id": "openai-gpt-6-astra-model",
+  "provider": "openai",
+  "appliesTo": "gpt-6-astra",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

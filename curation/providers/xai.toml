@@ -1,0 +1,11 @@
+schema_version = 1
+id = "xai"
+name = "xAI (Grok API)"
+protocol = "openai-responses"
+base_url = "https://api.x.ai/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.grok.com/developers/rest-api-reference/inference"

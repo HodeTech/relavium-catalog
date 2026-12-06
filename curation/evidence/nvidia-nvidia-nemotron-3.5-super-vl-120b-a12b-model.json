@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-nvidia-nemotron-3.5-super-vl-120b-a12b-model",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

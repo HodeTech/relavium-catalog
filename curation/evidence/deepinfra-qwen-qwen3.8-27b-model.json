@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-qwen-qwen3.8-27b-model",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen3.8-27B",
+  "sourceUrl": "https://deepinfra.com/blog/qwen3-8-27b",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

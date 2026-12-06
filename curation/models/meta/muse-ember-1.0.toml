@@ -1,0 +1,7 @@
+id = "muse-ember-1.0"
+name = "Muse Ember 1.0"
+kind = "chat"
+
+[limits]
+context_tokens = 1048576
+max_output_tokens = 524288

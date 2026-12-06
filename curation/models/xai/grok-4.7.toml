@@ -1,0 +1,6 @@
+id = "grok-4.7"
+name = "Grok 4.7"
+kind = "chat"
+
+[limits]
+context_tokens = 500000

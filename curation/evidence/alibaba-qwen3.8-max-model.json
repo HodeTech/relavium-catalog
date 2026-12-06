@@ -1,0 +1,9 @@
+{
+  "id": "alibaba-qwen3.8-max-model",
+  "provider": "alibaba",
+  "appliesTo": "qwen3.8-max",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen-code",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

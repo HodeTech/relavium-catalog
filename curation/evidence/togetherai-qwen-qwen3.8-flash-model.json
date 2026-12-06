@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-qwen-qwen3.8-flash-model",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen3.8-Flash",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

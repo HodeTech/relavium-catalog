@@ -1,0 +1,14 @@
+schema_version = 1
+id = "amazon-bedrock"
+name = "Amazon Bedrock (US West Oregon)"
+protocol = "openai-chat"
+base_url = "https://bedrock-runtime.us-west-2.amazonaws.com/openai/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html"
+
+[discovery]
+enabled = false

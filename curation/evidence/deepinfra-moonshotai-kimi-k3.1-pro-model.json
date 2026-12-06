@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-moonshotai-kimi-k3.1-pro-model",
+  "provider": "deepinfra",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://deepinfra.com/blog/kimi-k3-1-pro-model-overview",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

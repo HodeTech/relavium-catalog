@@ -1,0 +1,11 @@
+schema_version = 1
+id = "nvidia"
+name = "NVIDIA NIM"
+protocol = "openai-chat"
+base_url = "https://integrate.api.nvidia.com/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.api.nvidia.com/nim/reference/llm-apis"

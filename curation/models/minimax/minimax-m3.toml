@@ -1,0 +1,6 @@
+id = "MiniMax-M3"
+name = "MiniMax M3"
+kind = "chat"
+
+[limits]
+context_tokens = 1000000

@@ -1,0 +1,9 @@
+{
+  "id": "xiaomi-mimo-v2.6-pro-ultraspeed-model",
+  "provider": "xiaomi",
+  "appliesTo": "mimo-v2.6-pro-ultraspeed",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/api/chat/openai-api-post",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

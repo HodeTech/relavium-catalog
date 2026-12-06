@@ -1,0 +1,9 @@
+{
+  "id": "tencent-tokenhub-hy4-model",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "hy4",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/130079",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

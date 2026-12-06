@@ -1,0 +1,9 @@
+{
+  "id": "openrouter-openai-gpt-6.1-terra-model",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6.1-terra",
+  "sourceUrl": "https://openrouter.ai/api/v1/models",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "provider_api"
+}

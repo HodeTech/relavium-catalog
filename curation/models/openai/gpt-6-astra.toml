@@ -1,0 +1,4 @@
+id = "gpt-6-astra"
+name = "GPT-6 Astra"
+kind = "chat"
+route = "responses"

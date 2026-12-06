@@ -1,0 +1,3 @@
+id = "claude-fable-5"
+name = "Claude Fable 5"
+kind = "chat"

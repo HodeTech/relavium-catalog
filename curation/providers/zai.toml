@@ -1,0 +1,11 @@
+schema_version = 1
+id = "zai"
+name = "Z.AI"
+protocol = "openai-chat"
+base_url = "https://api.z.ai/api/paas/v4"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.z.ai/api-reference/llm/chat-completion"

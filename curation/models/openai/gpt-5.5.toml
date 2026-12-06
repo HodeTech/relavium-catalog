@@ -1,0 +1,4 @@
+id = "gpt-5.5"
+name = "GPT-5.5"
+kind = "chat"
+route = "responses"

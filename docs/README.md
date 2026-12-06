@@ -17,7 +17,7 @@
 | Offline artifacts | Builds from pre-normalized v1 JSON. Packs externally signed envelopes and validates offline exchanges using separately provided public roots. |
 | Static candidate preparation | Stages the bundle, key sets, immutable snapshot and ordered pointers. Rechecks every expected file and can compare against a trusted prior candidate. |
 | Semantics and distribution | Source normalization against the shared schema, live origin deployment and Relavium client integration are pending. |
-| Provider curation | The [initial catalog shortlist](../curation/initial-catalog.md) covers five providers and 16 model drafts. A wider queue holds subsequent candidates. |
+| Provider curation | The [first batch](../curation/initial-catalog.md) prioritizes the built-in IDs and EVREN. [Direct and hosted model coverage](../curation/model-coverage.md) lists the expanded draft set and its qualification requirements. |
 
 ## Integration prerequisites
 

@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-qwen-qwen4-max-model",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen4-Max",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-06T10:33:19Z",
+  "effectiveFrom": "2026-12-06T10:33:19Z",
+  "method": "published_documentation"
+}

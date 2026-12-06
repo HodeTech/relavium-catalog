@@ -20,16 +20,17 @@ credit qualification case. [2026 Developer Survey model use](https://survey.stac
 | [DeepSeek](providers/deepseek.toml) | [DeepSeek Flash](models/deepseek/deepseek-flash.toml), [DeepSeek V4 Pro](models/deepseek/deepseek-v4-pro.toml) | [Flash](evidence/deepseek-flash-model.json), [V4 Pro](evidence/deepseek-v4-pro-model.json) |
 | [EVREN](providers/evren.toml) | Five direct chat or vision-chat models | [Model inventory and account verification](evren-qualification.md) |
 
-These 16 entries use the provider's exact public API identifiers. The
-[provider intake queue](../docs/runbooks/provider-intake-queue.md) remains the
-review backlog for subsequent additions.
+These 16 first-batch entries use the provider's exact public API identifiers.
+See [direct and hosted model coverage](model-coverage.md) for the expanded
+set and the [provider intake queue](../docs/runbooks/provider-intake-queue.md)
+for the qualification backlog.
 
 ## Qualification details
 
 - **Built-in identity.** Preserve the existing adapter and credential custody
   under each built-in ID. These are catalog metadata drafts for those IDs.
   Admit catalog data only through the Relavium-owned versioned schema.
-- **OpenAI routes.** The preserved default is Chat Completions. The three new
+- **OpenAI routes.** The preserved default is Chat Completions. The three first-batch
   model drafts name the Responses route to qualify workflow tool behavior
   on that route. Luna limits Chat Completions function calling to reasoning
   disabled. Astra and Sol have a distinct documented input cap of 922,000
