@@ -51,7 +51,7 @@
         <p id="price-basis">Input and output in USD per 1M tokens</p>
         <button type="button" id="clear" class="text-button" hidden>Clear filters</button>
       </div>
-      <div id="results"></div>
+      <div id="results" tabindex="-1" role="region" aria-label="Catalog results"></div>
       <nav id="pagination" class="pagination" aria-label="Model results pages" hidden></nav>
       <aside class="compare-tray" id="compare-tray" aria-label="Selected models" hidden></aside>
     </div>
@@ -66,6 +66,7 @@
       <button type="button" class="icon-button" id="close-detail" aria-label="Close dialog">×</button>
     </div>
     <div class="dialog-content" id="detail-content"></div>
+    <p class="visually-hidden" role="status" id="detail-announcement"></p>
   </dialog>
   <p class="visually-hidden" role="status" id="announcement"></p>
   <noscript><p class="shell notice">Enable JavaScript to browse catalog records.</p></noscript>

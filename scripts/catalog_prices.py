@@ -220,9 +220,10 @@ def check_scope(rows, where):
         raise CatalogError(f"{where}: Conflicting price intervals for the same meter and condition")
 
 
-def audit(root):
+def audit_source(root):
     require(root.is_dir() and not root.is_symlink(), "source root", "Expected an ordinary directory")
     providers = {}
+    provider_records = {}
     for path in sorted(directories(root, "providers").glob("*.toml")):
         source = read_record(root, path, tomllib.loads)
         routes = source.get("routes", [])
@@ -233,6 +234,7 @@ def audit(root):
         require(len(names) == len(routes) and "default" not in names, path.relative_to(root),
                 "Duplicate route ID or explicit use of the implicit default route")
         providers[path.stem] = {"default", *names}
+        provider_records[path.stem] = source
     known_models = {provider: set() for provider in providers}
     files = []
     for directory in sorted(directories(root, "models").iterdir()):
@@ -269,7 +271,12 @@ def audit(root):
         "observationOnly": sum(row.get("observation_only", False) for rows in groups.values() for row in rows),
     }
     referenced = {row["evidence_ref"] for rows in groups.values() for row in rows}
-    return summary, groups, {ref: evidence[ref] for ref in referenced}
+    return summary, groups, {ref: evidence[ref] for ref in referenced}, provider_records, files
+
+
+def audit(root):
+    summary, groups, evidence, _providers, _models = audit_source(root)
+    return summary, groups, evidence
 
 
 def compare(before, after):

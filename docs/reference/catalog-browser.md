@@ -39,9 +39,10 @@ entries.
 
 Summary and comparison amounts are in USD per million tokens. An exact
 input and output pair is included when every non-held USD observation
-has the same unconditioned pair using that denominator, and those
-observations have no explicit date or input-length bounds. Tariff
-scope text still applies. The comparison displays neither credit
+that records input or output tokens has the same unconditioned pair
+using that denominator, and those observations have no explicit date
+or input-length bounds. Cache and reasoning meters appear in the
+tariff details. Tariff scope text still applies. The comparison displays neither credit
 conversions nor estimated costs. Zero is an explicit amount. Missing
 rates and limits stay unknown.
 

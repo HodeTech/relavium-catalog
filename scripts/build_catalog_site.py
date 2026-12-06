@@ -6,58 +6,61 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
-import tomllib
-
-from catalog_prices import CatalogError, audit, public_https, read_record
+from catalog_prices import CatalogError, audit_source, positive, public_https, require, text
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("index.html", "styles.css", "app.js", "catalog.js")
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
 LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
-MAX_SAFE_INTEGER = 9_007_199_254_740_991
+
+
+def price_for_browser(observation):
+    price = {**observation}
+    for field in ("min_input_tokens", "max_input_tokens"):
+        if field in price:
+            price[field] = str(price[field])
+    price["rates"] = [{**rate, "per": str(rate["per"])} for rate in price["rates"]]
+    return price
 
 
 def project_draft(source):
-    summary, groups, evidence = audit(source)
+    _summary, groups, evidence, provider_records, model_records = audit_source(source)
     prices = defaultdict(list)
     for (provider, model, _route, _scope, _unit), observations in groups.items():
-        prices[provider, model].extend(observations)
+        prices[provider, model].extend(price_for_browser(row) for row in observations)
 
     providers, models = [], []
-    for path in sorted((source / "providers").glob("*.toml")):
-        entry = read_record(source, path, tomllib.loads)
+    for provider, entry in provider_records.items():
+        routes = [{"id": "default", "protocol": entry.get("protocol")}, *entry.get("routes", [])]
+        require(text(entry.get("name")) and all(text(route.get("protocol")) for route in routes),
+                provider, "Missing provider name or route protocol")
         docs = entry.get("links", {}).get("docs")
         providers.append({
             "id": entry["id"],
             "name": entry["name"],
             "docs": docs if public_https(docs) else None,
-            "routes": [
-                {"id": "default", "protocol": entry["protocol"]},
-                *({"id": route["id"], "protocol": route["protocol"]} for route in entry.get("routes", [])),
-            ],
+            "routes": [{"id": route["id"], "protocol": route["protocol"]} for route in routes],
         })
-    for path in sorted((source / "models").glob("*/*.toml")):
-        entry = read_record(source, path, tomllib.loads)
-        provider = path.parent.name
+    for path, provider, model, route, entry in model_records:
+        require(text(entry.get("name")) and text(entry.get("kind")), path, "Missing model name or kind")
         limits = {}
         for field in LIMIT_FIELDS:
             value = entry.get("limits", {}).get(field)
-            if type(value) is int and 0 < value <= MAX_SAFE_INTEGER:
-                limits[field] = value
+            if value is not None:
+                require(positive(value), path, f"Invalid {field}")
+                limits[field] = str(value)
         models.append({
             "provider": provider,
-            "id": entry["id"],
+            "id": model,
             "name": entry["name"],
             "kind": entry["kind"],
-            "route": entry.get("route", "default"),
+            "route": route,
             "limits": limits,
-            "prices": prices[provider, entry["id"]],
+            "prices": prices[provider, model],
         })
 
-    if (len(providers), len(models)) != (summary["providers"], summary["models"]):
-        raise CatalogError("Catalog site: Source records changed during the build")
-    sources = {key: {field: row[field] for field in SOURCE_FIELDS if field in row}
-               for key, row in evidence.items()}
+    sources = {key: {field: evidence[key][field] for field in SOURCE_FIELDS if field in evidence[key]}
+               for key in sorted(evidence)}
     return {"schema": 1, "mode": "draft", "providers": providers, "models": models, "sources": sources}
 
 
@@ -103,8 +106,8 @@ def project_demo():
             if model == "atlas-1":
                 observation["scope"] = "Example realtime tariff, prompts up to 256,000 tokens"
                 observation["max_input_tokens"] = 256000
-            prices.append(observation)
-        limits = {"context_tokens": context, "max_output_tokens": output} if context is not None else {}
+            prices.append(price_for_browser(observation))
+        limits = {"context_tokens": str(context), "max_output_tokens": str(output)} if context is not None else {}
         models.append({"provider": provider, "id": model, "name": name, "kind": "chat",
                        "route": "default", "limits": limits, "prices": prices})
     return {"schema": 1, "mode": "demo", "providers": providers, "models": models, "sources": sources}

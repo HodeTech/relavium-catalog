@@ -7,8 +7,8 @@ function prices(input = "0", output = "2") {
     unit: "USD",
     scope: "Realtime",
     rates: [
-      { meter: "input_tokens", amount: input, per: 1_000_000, quantity_unit: "tokens" },
-      { meter: "output_tokens", amount: output, per: 1_000_000, quantity_unit: "tokens" },
+      { meter: "input_tokens", amount: input, per: "1000000", quantity_unit: "tokens" },
+      { meter: "output_tokens", amount: output, per: "1000000", quantity_unit: "tokens" },
     ],
   };
 }
@@ -31,8 +31,11 @@ test("keeps scoped, bounded, incomplete and incompatible rates in details", () =
   const [input, output] = prices().rates;
   assert.equal(summarizePrice([{ ...prices(), rates: [input] }]).status, "scoped");
   assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, condition: "discount" }, output] }]).status, "scoped");
-  assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, per: 1000 }, output] }]).status, "scoped");
+  assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, per: "1000" }, output] }]).status, "scoped");
   assert.equal(summarizePrice([{ ...prices(), rates: [{ ...input, quantity_unit: "characters" }, output] }]).status, "scoped");
+  const cacheOnly = { ...prices(), rates: [{ ...input, meter: "cache_read_tokens" }] };
+  assert.equal(summarizePrice([cacheOnly]).status, "scoped");
+  assert.deepEqual(summarizePrice([prices(), cacheOnly]).pair, ["0", "2"]);
 });
 
 test("preserves provider-qualified IDs containing slashes and literal URL delimiters", () => {

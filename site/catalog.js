@@ -10,7 +10,7 @@ const bounded = ["starts_on", "ends_on", "effective_from", "effective_until", "m
 
 function pricePair(observation) {
   const amounts = ["input_tokens", "output_tokens"].map(meter => observation.rates.find(rate =>
-    rate.meter === meter && rate.quantity_unit === "tokens" && rate.per === 1_000_000 && !rate.condition)?.amount);
+    rate.meter === meter && rate.quantity_unit === "tokens" && rate.per === "1000000" && !rate.condition)?.amount);
   return amounts.every(amount => amount !== undefined) ? amounts : null;
 }
 
@@ -19,9 +19,10 @@ export function summarizePrice(prices) {
   const usd = prices.filter(price => price.unit === "USD" && !price.observation_only);
   if (!usd.length) return { status: "observed", pair: null };
 
-  // Exact decimal strings come normalized by the build. Keep a single pair
-  // only if every standard USD observation independently supports that pair.
-  const candidates = usd.map(price => bounded.some(field => price[field] !== undefined) ? null : pricePair(price));
+  // Cache and reasoning meters have their own details. An observation
+  // that specifies either text meter must independently support the pair.
+  const textRates = usd.filter(price => price.rates.some(rate => ["input_tokens", "output_tokens"].includes(rate.meter)));
+  const candidates = textRates.map(price => bounded.some(field => price[field] !== undefined) ? null : pricePair(price));
   const [first] = candidates;
   if (!first || !candidates.every(pair => pair?.[0] === first[0] && pair?.[1] === first[1])) {
     return { status: "scoped", pair: null };
@@ -99,13 +100,9 @@ export function stateUrl(state, current) {
   return url;
 }
 
-function numericSort(a, b, descending = false) {
+function decimalSort(a, b, descending = false) {
   if (a == null || b == null) return Number(a == null) - Number(b == null);
-  return descending ? b - a : a - b;
-}
-
-function decimalSort(a, b) {
-  if (a == null || b == null) return Number(a == null) - Number(b == null);
+  if (descending) return decimalSort(b, a);
   const [aw, af = ""] = a.split(".");
   const [bw, bf = ""] = b.split(".");
   if (aw.length !== bw.length) return aw.length - bw.length;
@@ -126,7 +123,7 @@ export function matchModels(data, state) {
   return rows.sort((a, b) => {
     let ordering = 0;
     if (state.sort === "provider") ordering = labels.compare(data.providers.get(a.provider).name, data.providers.get(b.provider).name);
-    if (state.sort === "context") ordering = numericSort(a.limits.context_tokens, b.limits.context_tokens, true);
+    if (state.sort === "context") ordering = decimalSort(a.limits.context_tokens, b.limits.context_tokens, true);
     if (state.sort === "input" || state.sort === "output") {
       const index = state.sort === "input" ? 0 : 1;
       ordering = decimalSort(a.price.pair?.[index], b.price.pair?.[index]);

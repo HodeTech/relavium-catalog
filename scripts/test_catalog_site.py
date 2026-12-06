@@ -3,11 +3,19 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from build_catalog_site import ASSETS, ROOT, build
+from build_catalog_site import ASSETS, ROOT, build, price_for_browser
 from catalog_prices import CatalogError, audit
 
 
 class CatalogSiteTests(unittest.TestCase):
+    def test_preserves_integer_quantities_beyond_javascript_safe_range(self):
+        amount = 9007199254740993
+        source = {"min_input_tokens": amount, "rates": [{"per": amount}]}
+        projected = price_for_browser(source)
+        self.assertEqual(projected["min_input_tokens"], "9007199254740993")
+        self.assertEqual(projected["rates"][0]["per"], "9007199254740993")
+        self.assertEqual(source["rates"][0]["per"], amount)
+
     def test_synthetic_build_contains_only_expected_files_and_synthetic_data(self):
         with tempfile.TemporaryDirectory() as parent:
             first, second = (Path(parent) / name for name in ("first", "second"))

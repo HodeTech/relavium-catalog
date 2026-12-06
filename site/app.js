@@ -5,7 +5,7 @@ const search = $("search");
 const dialog = $("detail");
 const results = $("results");
 const tray = $("compare-tray");
-const format = value => value == null ? "Not recorded" : number.format(value);
+const format = value => value == null ? "Not recorded" : number.format(typeof value === "string" ? BigInt(value) : value);
 const meterNames = {
   input_tokens: "Input",
   output_tokens: "Output",
@@ -67,7 +67,13 @@ function external(value, label) {
 }
 
 function announce(message) {
-  $("announcement").textContent = message;
+  $(dialog.open ? "detail-announcement" : "announcement").textContent = message;
+}
+
+function focusControl(key) {
+  if (!key) return undefined;
+  return [...document.querySelectorAll("[data-restore-focus]")].find(node =>
+    node.dataset.restoreFocus === key && !node.disabled && !node.closest("[hidden], dialog:not([open])"));
 }
 
 function update(changes, { replace = false, focus, modal = false } = {}) {
@@ -94,6 +100,10 @@ function showModel(model) {
   update({ model: model.key }, { modal: true });
 }
 
+function tabState(view) {
+  return { view, q: "", provider: "", price: "", sort: "name", page: 1, model: "", comparing: false };
+}
+
 function setProvider(provider) {
   update({ view: "models", q: "", provider, sort: "name", price: "", page: 1, model: "", comparing: false },
     { focus: () => search.focus() });
@@ -101,6 +111,9 @@ function setProvider(provider) {
 
 function render() {
   const modelsView = state.view === "models";
+  for (const view of ["models", "providers"]) {
+    $(`${view}-tab`).href = stateUrl({ ...state, ...tabState(view) }, location.href);
+  }
   setActive($("models-tab"), modelsView);
   setActive($("providers-tab"), !modelsView);
   if (search.value !== state.q) search.value = state.q;
@@ -118,9 +131,7 @@ function render() {
   else renderProviders();
   renderTray();
   if (control && !active.isConnected) {
-    const controls = [...document.querySelectorAll("[data-restore-focus]")];
-    const equivalent = controls.find(node => node.dataset.restoreFocus === control);
-    (equivalent ?? (control === "compare" ? tray.querySelector("button") : null) ?? search).focus();
+    (focusControl(control) ?? (control === "compare" ? tray.querySelector("button") : null) ?? search).focus();
   }
   renderDialog();
 }
@@ -137,6 +148,7 @@ function providerMark(provider) {
 function td(label, child, className = "") {
   const cell = el("td", className, child);
   cell.dataset.label = label;
+  cell.setAttribute("role", "cell");
   return cell;
 }
 
@@ -159,6 +171,7 @@ function comparisonToggle(model, compact = false) {
     });
   button.dataset.restoreFocus = `toggle:${model.key}`;
   if (compact) button.setAttribute("aria-label", `Compare ${model.name} from ${data.providers.get(model.provider).name}`);
+  if (compact) button.title = selected ? "Remove from comparison" : full ? "Comparison is full" : "Add to comparison";
   button.setAttribute("aria-pressed", String(selected));
   if (full) button.setAttribute("aria-disabled", "true");
   return button;
@@ -177,8 +190,10 @@ function modelRow(model) {
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
     : el("span", "price-status", priceNames[model.price.status]), "numeric input-col");
   const outputCell = td("Output", model.price.pair ? exactUsd(model.price.pair[1]) : el("span", "muted", "—"), "numeric output-col");
-  return el("tr", "", modelCell, providerCell, contextCell, inputCell, outputCell,
+  const row = el("tr", "", modelCell, providerCell, contextCell, inputCell, outputCell,
     td("Compare", comparisonToggle(model, true), "select-col"));
+  row.setAttribute("role", "row");
+  return row;
 }
 
 function modelTable(rows) {
@@ -188,8 +203,9 @@ function modelTable(rows) {
   ].map(([heading, key]) => {
     const cell = el("th", key ? "" : "select-head");
     cell.scope = "col";
+    cell.setAttribute("role", "columnheader");
     if (!key) {
-      cell.append(el("span", "visually-hidden", heading));
+      cell.textContent = heading;
       return cell;
     }
     const active = key === state.sort;
@@ -202,9 +218,17 @@ function modelTable(rows) {
     cell.append(button);
     return cell;
   });
+  const heading = el("tr", "", ...headers);
+  const head = el("thead", "", heading);
+  const body = el("tbody", "", ...rows.map(modelRow));
   const table = el("table", "model-table", el("caption", "visually-hidden",
-    "Model routes and comparable USD prices per million tokens"), el("thead", "", el("tr", "", ...headers)),
-  el("tbody", "", ...rows.map(modelRow)));
+    "Model routes and comparable USD prices per million tokens"), head, body);
+  // Responsive cards change the table's display values. Keep the native
+  // table relationships available when browsers derive roles from layout.
+  heading.setAttribute("role", "row");
+  head.setAttribute("role", "rowgroup");
+  body.setAttribute("role", "rowgroup");
+  table.setAttribute("role", "table");
   return el("div", "table-wrap", table);
 }
 
@@ -224,9 +248,7 @@ function renderModels() {
   if (!navigation.hidden) {
     const move = (label, target, disabled) => {
       const button = action(label, "button secondary", () => update({ page: target }, {
-        focus: () => {
-          if (results.getBoundingClientRect().top < 0) results.scrollIntoView({ block: "start" });
-        },
+        focus: () => results.focus(),
       }));
       button.disabled = disabled;
       button.dataset.restoreFocus = label;
@@ -310,7 +332,7 @@ function tariff(observation, index) {
     const metadata = [source.retrievedAt && `Observed ${source.retrievedAt}`, source.effectiveFrom &&
       `Source effective from ${source.effectiveFrom}`].filter(Boolean);
     body.append(el("div", "source", external(source.sourceUrl, "Source evidence"),
-      source.method === "synthetic" ? el("span", "", "Synthetic example") : "",
+      source.method ? el("span", "", source.method === "synthetic" ? "Synthetic example" : source.method.replaceAll(/[-_]/gu, " ")) : "",
       ...metadata.map(value => el("span", "muted", value))));
   }
   const label = el("summary", "", el("span", "", `Tariff ${index + 1} · ${observation.unit}`),
@@ -330,8 +352,8 @@ async function copy(value, label) {
     input.setAttribute("aria-label", `Copy ${label.toLowerCase()} manually`);
     $("detail-content").querySelector(".manual-copy")?.remove();
     $("detail-content").prepend(input);
-    input.select();
     input.focus();
+    input.select();
     announce(`Select and copy the ${label.toLowerCase()}.`);
   }
 }
@@ -366,7 +388,7 @@ function comparison() {
   return [
     el("p", "comparison-intro", "USD prices per million tokens appear when the recorded input and output rates agree across unbounded tariffs. Open a model for its complete tariff conditions and sources."),
     el("div", "comparison-grid", ...selected.map(model => {
-      const open = action(model.name, "model-link", () => update({ comparing: false, model: model.key }, { replace: true }));
+      const open = action(model.name, "model-link", () => update({ comparing: false, model: model.key }, { modal: true }));
       return el("article", "comparison-card", el("h3", "", open),
         el("dl", "", ...fields(model).map((value, index) => term(labels[index], value))));
     })),
@@ -382,7 +404,8 @@ function renderDialog() {
   if (!model && !comparing) {
     if (dialog.open) {
       dialog.close();
-      (returnFocus?.isConnected ? returnFocus : search).focus();
+      $("detail-announcement").textContent = "";
+      (focusControl(returnFocus) ?? search).focus();
     }
     dialogKey = undefined;
     return;
@@ -399,9 +422,10 @@ function renderDialog() {
     return;
   }
   dialogKey = key;
+  $("detail-announcement").textContent = "";
   $("detail-content").replaceChildren(...(comparing ? comparison() : showDetail(model)));
   if (!dialog.open) {
-    returnFocus = document.activeElement;
+    returnFocus = document.activeElement?.dataset.restoreFocus;
     dialog.showModal();
   }
   $("detail-title").focus();
@@ -432,7 +456,7 @@ function sanitizeState() {
 
 function installHandlers() {
   for (const view of ["models", "providers"]) {
-    go($(`${view}-tab`), () => update({ view, q: "", provider: "", price: "", sort: "name", page: 1 }));
+    go($(`${view}-tab`), () => update(tabState(view)));
   }
   $("filters").addEventListener("submit", event => event.preventDefault());
   search.addEventListener("input", () => update({ q: search.value, page: 1 }, { replace: true }));
@@ -456,7 +480,7 @@ function installHandlers() {
     if (closingSelection) {
       const selected = closingSelection;
       closingSelection = undefined;
-      update({ selected }, { replace: true });
+      update({ selected, comparing: state.comparing && selected.length >= 2 }, { replace: true });
     } else {
       render();
     }
