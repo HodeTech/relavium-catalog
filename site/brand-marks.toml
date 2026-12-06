@@ -1,28 +1,208 @@
-# Official assets displayed as identifiers, with their original artwork.
-# Provider ID and name bind service marks. Model marks use the declared developer.
+# Publicly available first-party artwork for catalog identity labels.
+# Provider entries bind the exact catalog ID and service name.
+# Developer entries use the exact reviewed model developer.
+
+[[marks]]
+file = "alibaba-cloud.png"
+owner = "Alibaba Cloud"
+developer = "Alibaba Cloud"
+reference = "https://www.alibabacloud.com/"
+source = "https://img.alicdn.com/tfs/TB1ugg7M9zqK1RjSZPxXXc4tVXa-32-32.png"
+sha256 = "8c48d7a8bea9ba2b13734166259712dbaccf4ca633223bbc03619921f2f2c405"
+
+[[marks]]
+file = "alibaba-model-studio.png"
+owner = "Alibaba Cloud Model Studio"
+provider = "alibaba"
+provider_name = "Alibaba Cloud Model Studio (Singapore Token Plan)"
+reference = "https://www.alibabacloud.com/product/modelstudio"
+source = "https://img.alicdn.com/imgextra/i1/O1CN01Es0c28049TL083Vo_!!6000000002263-2-tps-64-64.png"
+sha256 = "9e20727fd7f2a713560c8b4eed774a9ef3548067962f5deafebe632b6b2bf40d"
+
+[[marks]]
+file = "amazon.png"
+owner = "Amazon"
+developer = "Amazon"
+reference = "https://www.aboutamazon.com/"
+source = "https://www.aboutamazon.com/_next/static/media/apple-touch-icon.706b1b87.png"
+sha256 = "00c8a4879ed16e239c4c04138394224530da8e00ac7c4021b0825391e0f6514f"
+
+[[marks]]
+file = "amazon-bedrock.png"
+owner = "AWS"
+provider = "amazon-bedrock"
+provider_name = "Amazon Bedrock (US West Oregon)"
+reference = "https://aws.amazon.com/architecture/icons/"
+source = "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip"
+source_member = "Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Bedrock_64.svg"
+sha256 = "4ab7f5fae57cd6e47f04303fcaeabfa51f27579eeb1a916dd7ce44bd83a13c1b"
+
+[[marks]]
+file = "anthropic.png"
+owner = "Anthropic"
+provider = "anthropic"
+provider_name = "Anthropic"
+developer = "Anthropic"
+reference = "https://www.anthropic.com/press-kit"
+source = "https://assets.claude.com/ae59ca4ca194dac9c9dc3bc78c5829468cb0e8af.zip"
+source_member = "Anthropic media resources/Anthropic logos/Anthropic logos/2 Anthropic symbol/SVG/Anthropic symbol - Slate.svg"
+sha256 = "89a4658c242274df48b6a67d69dfa3b3732e7eae6f3fbe21ecab7a17c82a4d6b"
+
+[[marks]]
+file = "deepinfra.png"
+owner = "DeepInfra"
+provider = "deepinfra"
+provider_name = "DeepInfra"
+reference = "https://deepinfra.com/media-center"
+source = "https://deepinfra.com/fav-192.png"
+sha256 = "92ea0665ee046c921c0812702b5ec92c61fbf3c0df9168804ac6af02e4914339"
+
+[[marks]]
+file = "deepseek.png"
+owner = "DeepSeek"
+provider = "deepseek"
+provider_name = "DeepSeek"
+developer = "DeepSeek"
+reference = "https://api-docs.deepseek.com/"
+source = "https://raw.githubusercontent.com/deepseek-ai/awesome-deepseek-integration/main/docs/_logo%20svg/ICON.svg"
+sha256 = "a0dd3960f7c053ce2fca016c9da020029a8195fd658506405db99c3db1a02a6c"
+
+[[marks]]
+file = "evren.png"
+owner = "EVREN"
+provider = "evren"
+provider_name = "EVREN"
+reference = "https://evren.ssyz.org.tr/llm/models"
+source = "https://evren.ssyz.org.tr/evren-mark.png"
+sha256 = "5e7c012436ad715ecd593d856cc013fc0038414a17c8cf267d5e20b57301810b"
+
+[[marks]]
+file = "fireworks-ai.png"
+owner = "Fireworks AI"
+provider = "fireworks-ai"
+provider_name = "Fireworks AI"
+reference = "https://fireworks.ai/"
+source = "https://fireworks.ai/icon1.png?b09f78588ed6cb1d"
+sha256 = "24414455fe3e8a428f7b7c306f5287ded7b7953219a261cfa1df08c0fa2c2215"
+
+[[marks]]
+file = "gemini.png"
+owner = "Google Gemini"
+provider = "gemini"
+provider_name = "Google Gemini API"
+reference = "https://gemini.google.com/"
+source = "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png"
+sha256 = "defda8bd0c453a7c27e003ceba88dd97feb254a7b02cb1925527b8f153389ab4"
+
+[[marks]]
+file = "google.png"
+owner = "Google"
+developer = "Google"
+reference = "https://about.google/products/"
+source = "https://www.gstatic.com/marketing-cms/assets/images/4d/ec/8e911638411fbbe504374a60e5de/googleg-gradient-192px.svg"
+sha256 = "535d1f99e320f0c350a1cf17069269ee4dd156561bd0f699ee7e2885f15635c8"
+
+[[marks]]
+file = "meta.png"
+owner = "Meta"
+provider = "meta"
+provider_name = "Meta Model API"
+developer = "Meta"
+reference = "https://www.meta.com/brand/resources/meta/company-brand/"
+source = "https://static.xx.fbcdn.net/rsrc.php/yf/r/-7pQO6hUGK_.svg"
+sha256 = "b53e19680902b5038204a1cb37c2754ad3e0f8cd2ea33e19c12286538a714394"
+
+[[marks]]
+file = "minimax.png"
+owner = "MiniMax"
+provider = "minimax"
+provider_name = "MiniMax"
+developer = "MiniMax"
+reference = "https://platform.minimax.io/docs/guides/models-intro"
+source = "https://platform.minimax.io/docs/mintlify-assets/_mintlify/favicons/minimax-cac98058/-WSO_KEoennf5XoM/_generated/favicon/android-chrome-192x192.png"
+sha256 = "3ad71c61f5aa509070b70b625a08d3bd3621ad62044f77d1691663c15adb8531"
+
+[[marks]]
+file = "mistral-ai.png"
+owner = "Mistral AI"
+developer = "Mistral AI"
+reference = "https://mistral.ai/brand/"
+source = "https://mistral.ai/cms-media/api/documents/file/Mistral-Icon-Gradient-RGB.png"
+sha256 = "c1d01f75e36b0adc8ef2b7335aab5be89c39c9c9386d5b11ce64a025574e8f4a"
+
+[[marks]]
+file = "kimi.png"
+owner = "Moonshot AI (Kimi)"
+provider = "moonshotai"
+provider_name = "Moonshot AI (Kimi API)"
+reference = "https://www.kimi.com/"
+source = "https://www.kimi.com/pwa-192.png"
+sha256 = "2c67f1094914dcc2d4c48eefcfd6122c7711aa18c9bbdd44b1a1071a4d43098b"
+
+[[marks]]
+file = "moonshot.png"
+owner = "Moonshot AI"
+developer = "Moonshot AI"
+reference = "https://www.moonshot.cn/"
+source = "https://statics.kimi.ai/moonshot-ai/favicon.ico"
+sha256 = "cbf33ea915c6787d61cacbe346098f57455a4cd501a6e580d183a0d621e2455a"
+
+[[marks]]
+file = "nvidia.png"
+owner = "NVIDIA"
+provider = "nvidia"
+provider_name = "NVIDIA NIM"
+developer = "NVIDIA"
+reference = "https://build.nvidia.com/"
+source = "https://build.nvidia.com/favicon.ico?favicon.40e0a499ra0f3.ico"
+sha256 = "02aebc7fa342b45303f3a188420fe9c25ebec7124dd6dd302f1e06df9f31489c"
+
 [[marks]]
 file = "openai-blossom.svg"
 owner = "OpenAI"
 provider = "openai"
 provider_name = "OpenAI"
 developer = "OpenAI"
-direct_only = true
-width = 34
-height = 34
-guidelines = "https://openai.com/brand/#usage-terms"
+reference = "https://openai.com/brand/#usage-terms"
 source = "https://cdn.openai.com/brand/openai-logos.zip"
 sha256 = "75c1e9fffa5e8c437bec1d67197a73992bca45d166c6ff23215185dea8fae92a"
 
 [[marks]]
-file = "deepinfra-vertical.svg"
-owner = "DeepInfra"
-provider = "deepinfra"
-provider_name = "DeepInfra"
-width = 45
-height = 32
-guidelines = "https://deepinfra.com/media-center/DeepInfra%20Brand%20Guidelines.pdf"
-source = "https://deepinfra.com/media-center/DeepInfra%20Logo%20Pack.zip"
-sha256 = "b7395379e6c4e55df2d9410a4fcee21965846dfae99d4249a17f6db2cb9b9567"
+file = "subq.png"
+owner = "SubQ"
+provider = "subq"
+provider_name = "SubQ"
+developer = "SubQ"
+reference = "https://subq.ai/"
+source = "https://subq.ai/site/brand/symbol-color.svg"
+sha256 = "b76eb4427109f465f08de8a0643f9e810bf86067e113dcf98009f9f9752bbbe7"
+
+[[marks]]
+file = "tencent.png"
+owner = "Tencent"
+developer = "Tencent"
+reference = "https://www.tencent.net.cn/newsroom/media-resources/logos/"
+source = "https://www.tencent.net.cn/wp-content/uploads/2022/12/04_Tencent_Graphics.png"
+sha256 = "e2a45b55445cb4a9f4cee319fd14835104114e41ff4fe6e7a6000ed9f02a8562"
+
+[[marks]]
+file = "tencent-cloud.png"
+owner = "Tencent Cloud"
+provider = "tencent-tokenhub"
+provider_name = "Tencent Cloud TokenHub (Singapore)"
+reference = "https://cloud.tencent.com/"
+source = "https://cloudcache.tencent-cloud.com/qcloud/favicon.ico?t=201902181234"
+sha256 = "5fd576ec40a7682780b2ef3b83f51cf2de41b960cc351c9a40edf951c8a797dd"
+
+[[marks]]
+file = "together-symbol.png"
+owner = "Together AI"
+provider = "togetherai"
+provider_name = "Together AI"
+reference = "https://www.together.ai/press"
+source = "https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip"
+source_member = "Together AI Logo Suite/PNG/Color+Black/TogetherAI_Logo_021026_Logo.png"
+sha256 = "56188e91ec2a11866a500707004a63c8ececd9ec2af247a797858a1750aca798"
 
 [[marks]]
 file = "spacexsi-symbol.svg"
@@ -30,30 +210,34 @@ owner = "SpaceX Super Intelligence"
 provider = "xai"
 provider_name = "xAI (Grok API)"
 developer = "xAI"
-width = 39
-height = 15
-guidelines = "https://spacexsi.com/legal/brand-guidelines"
+reference = "https://spacexsi.com/brand"
 source = "https://spacexsi.com/images/brand/spacex-logos-svg.zip"
+source_member = "spacex-symbol-black.svg"
 sha256 = "5d32e3a526fba070e9aacb7aa70dc33ba5f93772d64f47a7759c395255fe38b5"
 
 [[marks]]
-file = "tencent-blue.png"
-owner = "Tencent"
-developer = "Tencent"
-wordmark = true
-width = 142
-height = 58
-guidelines = "https://www.tencent.net.cn/newsroom/media-resources/logos/"
-source = "https://www.tencent.net.cn/wp-content/uploads/2022/12/03_Tencent_English-logo.png"
-sha256 = "fa035c3b8561e7d0cd88efe5d89c26c49743e58d764f1de0dd92e059de7df0aa"
+file = "xiaomi.png"
+owner = "Xiaomi"
+developer = "Xiaomi"
+reference = "https://www.mi.com/global/"
+source = "https://i02.appmifile.com/i18n/scm/favicon.png"
+sha256 = "5f6897dd681b17c16f7f69804f07fcdca0ed63eb4737e17c883ef9d2dc23a60a"
 
 [[marks]]
-file = "together-symbol.png"
-owner = "Together AI"
-provider = "togetherai"
-provider_name = "Together AI"
-width = 29
-height = 27
-guidelines = "https://www.together.ai/press"
-source = "https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip"
-sha256 = "56188e91ec2a11866a500707004a63c8ececd9ec2af247a797858a1750aca798"
+file = "xiaomi-mimo.png"
+owner = "Xiaomi MiMo"
+provider = "xiaomi"
+provider_name = "Xiaomi MiMo"
+reference = "https://mimo.mi.com/"
+source = "https://mimo.mi.com/favicon.png"
+sha256 = "4e1bbe09d2df994409e0887bc2da4d34082a95bfa2bef40f8fd6e27c371ceeff"
+
+[[marks]]
+file = "zai.png"
+owner = "Z.AI"
+provider = "zai"
+provider_name = "Z.AI"
+developer = "Z.ai"
+reference = "https://chat.z.ai/"
+source = "https://z-cdn.chatglm.cn/z-ai/static/logo.svg"
+sha256 = "e8a9bd0e83f120f6d7c39302e3cf1c25a46fea5bebfa72443c63a30b9e795b49"

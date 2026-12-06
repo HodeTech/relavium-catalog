@@ -72,6 +72,7 @@ def brand_assets(data):
     providers = {provider["id"]: provider["name"] for provider in data["providers"]}
     developers = {model.get("developer") for model in data["models"]}
     payloads, marks, filenames = {}, [], set()
+    seen_providers, seen_developers = set(), set()
     for mark in registry["marks"]:
         name = mark["file"]
         require(text(name) and re.fullmatch(r"[a-z0-9-]+\.(?:svg|png)", name) and name not in filenames,
@@ -82,17 +83,22 @@ def brand_assets(data):
         developer = mark.get("developer")
         require((provider is None and provider_name is None) or (text(provider) and text(provider_name)),
                 name, "Expected a provider ID and name together")
+        require(developer is None or text(developer), name, "Expected a model developer name")
         require(text(provider) or text(developer), name, "Expected a provider or model developer")
         require(text(mark["owner"]) and
-                all(public_https(mark[key]) for key in ("guidelines", "source")) and
-                all(positive(mark[key]) for key in ("width", "height")) and
-                all(type(mark.get(key, False)) is bool for key in ("direct_only", "wordmark")),
-                name, "Invalid brand attribution or size")
+                all(public_https(mark[key]) for key in ("reference", "source")),
+                name, "Invalid brand attribution")
+        if provider is not None:
+            require(provider not in seen_providers, name, "Duplicate provider brand mark")
+            seen_providers.add(provider)
+        if developer is not None:
+            require(developer not in seen_developers, name, "Duplicate model developer brand mark")
+            seen_developers.add(developer)
         provider_matches = provider is not None and providers.get(provider) == provider_name
-        use_in_hosted_rows = text(developer) and developer in developers and not mark.get("direct_only", False)
-        if provider_matches or use_in_hosted_rows:
+        if provider_matches or (developer is not None and developer in developers):
             payloads[name] = read_mark(site / "marks" / name, mark["sha256"])
-            marks.append({key: value for key, value in mark.items() if key not in {"source", "sha256"}})
+            marks.append({key: mark[key] for key in ("file", "owner", "reference", "provider", "provider_name", "developer")
+                          if key in mark})
     return payloads, marks
 
 

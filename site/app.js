@@ -2,6 +2,8 @@ import {
   comparisonLeaders, defaultOrder, matchModels, number, pageSizes, prepare, priceNames, readState, sorts, stateUrl,
 } from "./catalog.js";
 const brandMarks = [];
+const providerBrands = new Map(brandMarks.filter(mark => mark.provider).map(mark => [mark.provider, mark]));
+const developerBrands = new Map(brandMarks.filter(mark => mark.developer).map(mark => [mark.developer, mark]));
 
 const $ = id => document.getElementById(id);
 const search = $("search");
@@ -153,22 +155,32 @@ function render() {
   renderDialog();
 }
 
-function brandImage(brand, className) {
-  if (!brand) return "";
-  const mark = el("img", className);
-  mark.src = new URL(brand.file, import.meta.url).href;
+function brandFrame(brand) {
+  if (!brandMarks.length) return "";
+  const frame = el("span", "brand-frame");
+  frame.setAttribute("aria-hidden", "true");
+  if (!brand) {
+    frame.classList.add("brand-frame-empty");
+    return frame;
+  }
+  const mark = el("img");
   mark.alt = "";
-  mark.width = brand.width;
-  mark.height = brand.height;
+  mark.width = 26;
+  mark.height = 26;
   mark.loading = "lazy";
   mark.decoding = "async";
-  mark.addEventListener("error", () => mark.remove(), { once: true });
-  return mark;
+  mark.addEventListener("error", () => {
+    frame.classList.add("brand-frame-empty");
+    mark.remove();
+  }, { once: true });
+  mark.src = new URL(brand.file, import.meta.url).href;
+  frame.append(mark);
+  return frame;
 }
 
-function providerMark(provider, className) {
-  return brandImage(brandMarks.find(brand =>
-    brand.provider === provider.id && brand.provider_name === provider.name), className);
+function providerMark(provider) {
+  const brand = providerBrands.get(provider.id);
+  return brandFrame(brand?.provider_name === provider.name ? brand : null);
 }
 
 function td(label, child, className = "") {
@@ -221,13 +233,9 @@ function modelRow(model) {
   const providerLink = internal(provider.name, "provider-link",
     { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
   const creator = model.developer ? el("span", "model-developer", model.developer) : "";
-  const author = model.developer && brandMarks.find(brand =>
-    brand.developer === model.developer &&
-    (!brand.direct_only || (brand.provider === provider.id && brand.provider_name === provider.name)));
-  const modelMark = brandImage(author, author?.wordmark ? "model-mark model-wordmark" : "model-mark");
-  const modelCell = td("Model", el("div", "model-cell", modelMark,
+  const modelCell = td("Model", el("div", "model-cell", brandFrame(developerBrands.get(model.developer)),
     el("div", "model-identity", link, el("div", "model-metadata", id, creator))), "model-col");
-  const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider, "service-mark"), providerLink), "provider-col");
+  const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
     : el("span", "price-status", priceNames[model.price.status]), "numeric input-col");
@@ -317,7 +325,7 @@ function renderProviders() {
   results.replaceChildren(providers.length ? el("div", "provider-grid", ...providers.map(provider => {
     const link = internal(provider.name, "model-link", { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
     const count = provider.models.length;
-    return el("article", "provider-card", el("div", "provider-card-title", providerMark(provider, "directory-mark"),
+    return el("article", "provider-card", el("div", "provider-card-title", providerMark(provider),
       el("div", "", el("h2", "", link), el("p", "muted", provider.id))),
     el("div", "provider-card-foot", el("span", "", `${format(count)} ${count === 1 ? "model" : "models"}`),
       external(provider.docs, "Documentation")));
@@ -649,9 +657,9 @@ async function load() {
     $("dataset").hidden = false;
     if (brandMarks.length) {
       const attribution = $("mark-attribution");
-      const links = brandMarks.map(brand => external(brand.guidelines, brand.owner));
-      attribution.replaceChildren("Brand assets belong to ", ...links.flatMap((link, index) =>
-        index === 0 ? [link] : [index === links.length - 1 ? " and " : ", ", link]), ".");
+      const links = new Map(brandMarks.map(brand => [brand.owner, brand.reference]));
+      $("mark-sources").replaceChildren(...[...links].sort(([a], [b]) => a.localeCompare(b, "en"))
+        .map(([owner, url]) => el("li", "", external(url, owner))));
       attribution.hidden = false;
     }
     if (data.mode === "public") {

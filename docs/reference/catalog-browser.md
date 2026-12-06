@@ -50,40 +50,25 @@ the developer for each model, using exact IDs for providers that host
 other developers' models. The provider column identifies the serving
 service. Developer names are shown in model details and comparisons as
 well as the table. The [brand registry](../../site/brand-marks.toml)
-records each asset's original download, usage terms and checked-in
-SHA-256 digest. The browser uses the original artwork for these
-informational references. The Tencent and Together AI PNGs are
-proportionally resized for the catalog.
+maps provider marks by exact provider ID and display name, and
+developer marks by the reviewed developer name. A hosted model keeps its
+developer's mark. Distinct serving brands use their own identity, as
+with Tencent and Tencent Cloud TokenHub, Google and Gemini, and Amazon
+and Bedrock. EVREN uses the mark in its [qualification record](../../curation/evren-qualification.md).
 
-| Brand | Where the browser shows the mark | Source |
-| --- | --- | --- |
-| OpenAI | Direct OpenAI model and provider entries | [Brand usage](https://openai.com/brand/#usage-terms) |
-| DeepInfra | DeepInfra provider entries | [Media kit and logo guidelines](https://deepinfra.com/media-center) |
-| SpaceX Super Intelligence | Grok API provider entries and xAI model-developer entries | [Brand guidelines](https://spacexsi.com/legal/brand-guidelines) |
-| Tencent | Tencent model-developer entries | [Editorial logo library](https://www.tencent.net.cn/newsroom/media-resources/logos/) and [wordmark sizing](https://www.tencent.net.cn/wp-content/uploads/2022/12/Tencent_Visual-Identity-Guideline_200323_compressed.pdf#page=11) |
-| Together AI | Together AI provider entries | [Newsroom media kit](https://www.together.ai/press) |
+The model table and provider directory share a 36 × 36 CSS-pixel frame.
+Each image fits proportionally within a 26 × 26 canvas. Tencent uses
+the compact symbol its [visual guide describes for small surfaces](https://www.tencent.net.cn/wp-content/uploads/2022/12/Tencent_Visual-Identity-Guideline_200323_compressed.pdf#page=17).
+Names remain available as text and an unavailable image keeps its
+allocated space. The public build test checks coverage for every
+published provider and model developer.
 
-Images are served from the catalog's own origin. The existing app asset
-carries the brand registry so rendering requires no extra metadata request.
-Each row displays the
-developer or provider name independently of its image. The
-catalog displays the Tencent Cloud TokenHub service name alongside
-its provider details. Tencent Cloud uses its own visual identity.
-[Tencent Cloud brand design](https://cloud.tencent.cn/developer/article/1154340)
-
-Some providers publish artwork with separate rules for its reuse.
-Use these official references when evaluating later additions.
-
-| Brand | Source and scope |
-| --- | --- |
-| AWS | [Trademark guidelines](https://aws.amazon.com/trademark-guidelines/) direct independent factual references to plain text. |
-| Anthropic | [Brand guidelines](https://assets.claude.com/f7874b435aabdaee5f836e888b4439b9b56a934b.pdf) describe how to request approval. |
-| DeepSeek | [Integration artwork guidelines](https://github.com/deepseek-ai/awesome-deepseek-integration/blob/main/docs/_logo%20svg/guidelines.md) cover descriptive use by integrators and reserve intellectual property rights under the [terms of use](https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html). |
-| EVREN | The [qualification record](../../curation/evren-qualification.md) links to the public mark. The review did not locate published reuse terms. |
-| Kimi | The [brand book](https://www.kimi.ai/resources/kimi-brand) provides an asset permission contact. |
-| Meta | The [brand resource center](https://www.meta.com/en-gb/brand/resources/meta/company-brand/) requires approval. |
-| Mistral AI | [Brand downloads](https://mistral.ai/brand/) address partners and collaborators. |
-| NVIDIA | [Logo guidelines](https://www.nvidia.com/en-eu/about-nvidia/legal-info/logo-brand-usage/) require authorization. |
+The registry records the first-party reference, original download,
+archive entry when applicable, and checked-in SHA-256 for each mark.
+PNG renditions of icons preserve the original colors and proportions.
+The build embeds the registry in the app module and serves the images
+from the catalog's own origin. The footer links to the sources.
+Artwork belongs to its respective owners.
 
 ## Context and output capacity
 
