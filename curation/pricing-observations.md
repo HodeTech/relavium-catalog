@@ -31,6 +31,30 @@ must establish their compatibility with the [billing contract](https://github.co
 before admitting them to the signed `prices[]` payload. A missing meter stays
 unknown. A stated zero applies only to the source's explicit billing scope.
 
+## Check and review changes
+
+Run the source audit with Python 3.11 or newer.
+
+```bash
+python3 -B scripts/catalog_prices.py curation
+python3 -B scripts/catalog_prices.py curation --against /path/to/previous/curation
+```
+
+The audit checks exact provider and model IDs, named routes, evidence links,
+UTC dates, rates, and conflicting intervals for a shared meter in the same
+route, unit, scope and condition. It compares date-only bounds with date-only
+bounds and exact UTC bounds with exact UTC bounds. Conditions expressed in
+notes, observations marked inspection-only, and tariff scopes that use both
+date and instant precision still need human interpretation. Non-USD source
+observations currently require the inspection-only flag.
+
+With `--against`, the report includes before and after source records per
+provider, model, route, scope and unit. It shows added and removed records,
+effective bounds, changed amounts, and changes to inspection-only status.
+CI compares pull requests with their base commit and development pushes with
+their prior commit. The report supports price review before the versioned
+publisher applies the runtime billing contract.
+
 ## Coverage on 2026-12-06
 
 The review found 248 tariff observations across 137 of the 145 exact

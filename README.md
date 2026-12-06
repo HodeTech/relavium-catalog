@@ -8,7 +8,8 @@ the publisher and Relavium client fit together.
 
 ## Start locally
 
-Use Node.js 22.13.0 or newer and pnpm 9.12.3. The first dependency install may
+Use Node.js 22.13.0 or newer and pnpm 9.12.3. Price source checks use Python 3.11
+or newer with its standard library. The first dependency install may
 use the package registry. The checks and fixture tools run locally.
 
 ```bash
@@ -17,6 +18,7 @@ pnpm typecheck
 pnpm test
 pnpm --silent catalog:check-layout test/fixtures/example-catalog
 pnpm --silent catalog:check-layout curation
+python3 -B scripts/catalog_prices.py curation
 ```
 
 The layout check prints a JSON inventory of the supplied source tree. Follow the
@@ -25,7 +27,7 @@ exchange and prepare its publication candidate.
 
 [Catalog checks](.github/workflows/catalog-checks.yml) run the same checks on pull
 requests and `development`. The job validates local inputs and fixture delivery
-snapshots with a read-only repository token.
+snapshots and reports price changes against the base commit with a read-only token.
 
 ## Documentation
 
