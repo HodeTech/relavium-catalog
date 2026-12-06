@@ -63,8 +63,12 @@ for fields, byte ceilings, timestamp rules and signature thresholds.
   that supports hard links for output creation.
 - `none` emits deterministic JSON bytes with sorted object keys. `gzip` uses
   those JSON bytes and normalizes the gzip timestamp and producer OS header.
-  Qualify and pin the Node.js and zlib producer together for reproducible gzip
-  transfer bytes. The test suite checks a fixed gzip transfer digest.
+  Deflate bytes can differ between Node and zlib builds. Every test run checks
+  the decoded JSON and the reported digest of the actual transfer bytes. The
+  [catalog CI](../../.github/workflows/catalog-checks.yml) uses Linux x64 and
+  an exact Node release to check the reference gzip transfer digest. Qualify
+  and pin the production producer before signing. Preserve the original
+  compressed bytes for later promotion and recovery.
 - `verify` and `check-publication` read local files. `check-publication`
   re-derives the expected file list from authenticated inputs. Use that list
   when selecting files for upload.

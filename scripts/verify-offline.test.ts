@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { gunzipSync } from 'node:zlib';
 import { MAX_ENVELOPE_BYTES, buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
 import { checkPublication, preparePublication } from './catalog-publication.ts';
 import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
@@ -158,11 +159,27 @@ test('source key order and whitespace do not change the bundle bytes', () => {
   assert.deepEqual(buildBundle(Buffer.from(forward), 'gzip'), buildBundle(Buffer.from(reverse), 'gzip'));
 });
 
-test('the qualified gzip producer matches the transfer golden', async () => {
+test('gzip transfers carry the canonical JSON and publish the digest of the compressed bytes', async () => {
   const source = await readFile(new URL('../test/fixtures/signed-v1/source.json', import.meta.url));
   const gzip = buildBundle(source, 'gzip');
-  assert.equal(gzip.bytes.subarray(0, 10).toString('hex'), '1f8b08000000000002ff');
-  assert.equal(gzip.descriptor.sha256, '1714f7ea044a106325db2b73a36e423fc77a0f7ad8314067864fd118b39fbdcf');
+  const header = gzip.bytes.subarray(0, 10);
+  assert.equal(header.subarray(0, 8).toString('hex'), '1f8b080000000000');
+  assert.equal(header[9], 255);
+  const json = buildBundle(source, 'none').bytes;
+  assert.deepEqual(gunzipSync(gzip.bytes), json);
+  assert.equal(gzip.descriptor.expandedBytes, json.length);
+  assert.equal(gzip.descriptor.sha256, hash(gzip.bytes));
+});
+
+test('the pinned Linux gzip producer matches the transfer golden', {
+  skip: process.env.CATALOG_CHECK_GZIP_REFERENCE !== '1',
+}, async () => {
+  assert.equal(process.platform, 'linux');
+  assert.equal(process.arch, 'x64');
+  assert.equal(process.version, 'v22.23.5');
+  const source = await readFile(new URL('../test/fixtures/signed-v1/source.json', import.meta.url));
+  const gzip = buildBundle(source, 'gzip');
+  assert.equal(gzip.descriptor.sha256, '8c7b3240ecdfe31a4f1793efc4240cdc88b463665d9c903e6afd7675042a7e91');
 });
 
 test('build and signed verification require exact integer counter tokens', () => {
