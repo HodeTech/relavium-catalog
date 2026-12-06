@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from catalog_prices import CatalogError, audit, compare
+from catalog_prices import CatalogError, audit, compare, compare_evidence
 
 
 OBSERVATION = """
@@ -39,18 +39,30 @@ class CatalogPriceTests(unittest.TestCase):
 
     def test_diff_keeps_rate_and_inspection_changes(self):
         self.write_prices(OBSERVATION)
-        _, before = audit(self.root)
+        _, before, _ = audit(self.root)
         self.write_prices(OBSERVATION.replace('"0.25"', '"0.2500"'))
-        _, after = audit(self.root)
+        _, after, _ = audit(self.root)
         self.assertEqual(compare(before, after), [])
         self.write_prices(OBSERVATION.replace('"0.25"', '"0.35"').replace("rates =", "observation_only = true\nrates ="))
-        summary, after = audit(self.root)
+        summary, after, _ = audit(self.root)
         self.assertEqual(summary["observationOnly"], 1)
         change, = compare(before, after)
         self.assertEqual(change["scope"], "Standard")
         self.assertEqual(change["before"][0]["rates"][0]["amount"], "0.25")
         self.assertEqual(change["after"][0]["rates"][0]["amount"], "0.35")
         self.assertTrue(change["after"][0]["observation_only"])
+
+    def test_diff_surfaces_a_source_change_without_a_rate_change(self):
+        self.write_prices(OBSERVATION)
+        _, prices_before, evidence_before = audit(self.root)
+        source = json.loads(self.source.read_text())
+        source["sourceUrl"] = "https://example.com/revised-tariff"
+        self.source.write_text(json.dumps(source))
+        _, prices_after, evidence_after = audit(self.root)
+        self.assertEqual(compare(prices_before, prices_after), [])
+        change, = compare_evidence(evidence_before, evidence_after)
+        self.assertEqual(change["id"], "price-source")
+        self.assertEqual(change["after"]["sourceUrl"], source["sourceUrl"])
 
     def test_validates_source_reference_route_units_and_decimals(self):
         for incorrect, diagnostic in [
@@ -59,6 +71,7 @@ class CatalogPriceTests(unittest.TestCase):
             (OBSERVATION.replace('"USD"', '"CNY"'), "Non-USD observations"),
             (OBSERVATION.replace('"0.25"', '"2.5e-1"'), "decimal string"),
             (OBSERVATION.replace("1000000", "0"), "denominator"),
+            (OBSERVATION.replace("rates =", "custom = 2026-12-06\nrates ="), "Unknown price observation field"),
         ]:
             with self.subTest(diagnostic):
                 self.write_prices(incorrect)
@@ -76,6 +89,25 @@ class CatalogPriceTests(unittest.TestCase):
         with self.assertRaisesRegex(CatalogError, "Conflicting price intervals"):
             audit(self.root)
 
+    def test_conflicting_mixed_precision_requires_comparable_bounds(self):
+        first = OBSERVATION.replace("rates =", 'starts_on = "2026-12-06"\nrates =')
+        next_price = OBSERVATION.replace('"0.25"', '"0.50"').replace(
+            "rates =", 'effective_from = "2026-12-06T00:00:00Z"\nrates ='
+        )
+        self.write_prices(first, next_price)
+        with self.assertRaisesRegex(CatalogError, "Use comparable date bounds"):
+            audit(self.root)
+
+    def test_rejects_malformed_and_local_evidence_hosts(self):
+        self.write_prices(OBSERVATION)
+        source = json.loads(self.source.read_text())
+        for value in ("https://example.com:bogus/prices", "https://ex%ample.com/prices", "https://localhost/prices"):
+            with self.subTest(value):
+                source["sourceUrl"] = value
+                self.source.write_text(json.dumps(source))
+                with self.assertRaisesRegex(CatalogError, "public HTTPS source URL"):
+                    audit(self.root)
+
     def test_adjacent_utc_intervals_and_separate_meter_conditions_pass(self):
         base = OBSERVATION.replace("rates =", 'effective_until = "2026-12-06T00:00:00Z"\nrates =')
         next_price = OBSERVATION.replace('"0.25"', '"0.50"').replace(
@@ -85,7 +117,7 @@ class CatalogPriceTests(unittest.TestCase):
             'meter = "input_tokens"', 'meter = "cache_write_tokens", condition = "60-minute retention"'
         )
         self.write_prices(base, next_price, separate)
-        summary, _ = audit(self.root)
+        summary, _, _ = audit(self.root)
         self.assertEqual(summary["observations"], 3)
 
     def test_duplicate_meter_conditions_fail(self):

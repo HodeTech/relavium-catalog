@@ -6,6 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from fractions import Fraction
 from itertools import combinations
+from ipaddress import ip_address
 import json
 from pathlib import Path
 import re
@@ -17,7 +18,13 @@ from urllib.parse import urlsplit
 DECIMAL = re.compile(r"[0-9]+(?:\.[0-9]+)?")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?Z")
+DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
 METHODS = {"provider_api", "published_documentation", "contract", "approved_manual"}
+EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
+                   "effectiveFrom", "method", "sourceSha256"}
+OBSERVATION_FIELDS = {"evidence_ref", "route", "unit", "scope", "starts_on", "ends_on", "effective_from",
+                      "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only"}
+RATE_FIELDS = {"meter", "amount", "per", "quantity_unit", "condition"}
 
 
 class CatalogError(ValueError):
@@ -85,24 +92,43 @@ def utc(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def public_https(value):
+    if not text(value) or any(ch.isspace() or ch == "\\" for ch in value):
+        return False
+    try:
+        url = urlsplit(value)
+        port = url.port
+        host = url.hostname
+        if url.scheme != "https" or not host or url.username is not None or url.password is not None or port == 0:
+            return False
+        if "%" in host:
+            return False
+        try:
+            address = ip_address(host)
+            return address.is_global and not address.is_multicast
+        except ValueError:
+            name = host.removesuffix(".").encode("idna").decode("ascii")
+            labels = name.split(".")
+            return (len(labels) > 1 and len(name) <= 253 and
+                    all(DNS_LABEL.fullmatch(label) for label in labels) and labels[-1][0].isalpha() and
+                    labels[-1] not in {"example", "internal", "invalid", "local", "localhost", "test"})
+    except (UnicodeError, ValueError):
+        return False
+
+
 def read_evidence(root, known_models):
     evidence = {}
     for path in sorted(directories(root, "evidence").glob("*.json")):
         where = path.relative_to(root)
         row = read_record(root, path, lambda raw: json.loads(raw, object_pairs_hook=unique_object))
+        require(row.keys() <= EVIDENCE_FIELDS, where, "Unknown evidence field")
         provider, target = row.get("provider"), row.get("appliesTo")
         require(row.get("id") == path.stem, where, "Evidence ID must match its filename")
         require(text(provider) and text(target) and provider in known_models and
                 (target == provider or target in known_models[provider]), where,
                 "Evidence must identify an existing provider or its exact model")
         require(text(row.get("method")) and row["method"] in METHODS, where, "Invalid evidence method")
-        try:
-            address = urlsplit(row["sourceUrl"]) if text(row.get("sourceUrl")) else None
-        except ValueError as error:
-            raise CatalogError(f"{where}: Invalid source URL") from error
-        require(address and address.scheme == "https" and address.hostname and
-                address.username is None and address.password is None and
-                not any(ch.isspace() for ch in row["sourceUrl"]), where, "Expected a public HTTPS source URL")
+        require(public_https(row.get("sourceUrl")), where, "Expected a public HTTPS source URL")
         for field in ("retrievedAt", "effectiveFrom"):
             parse_date(row.get(field), where, field, UTC, utc)
         if "sourceSha256" in row:
@@ -114,6 +140,7 @@ def read_evidence(root, known_models):
 
 def inspect_observation(row, evidence, provider, model, route, where):
     require(isinstance(row, dict), where, "Expected a price observation table")
+    require(row.keys() <= OBSERVATION_FIELDS, where, "Unknown price observation field")
     ref = row.get("evidence_ref")
     require(text(ref) and ref in evidence, where, "Missing referenced price evidence")
     source = evidence[ref]
@@ -141,6 +168,7 @@ def inspect_observation(row, evidence, provider, model, route, where):
     meters = {}
     for rate in rates:
         require(isinstance(rate, dict), where, "Expected a rate table")
+        require(rate.keys() <= RATE_FIELDS, where, "Unknown price rate field")
         meter, amount = rate.get("meter"), rate.get("amount")
         condition = rate.get("condition", "")
         require(text(meter) and text(rate.get("quantity_unit")) and positive(rate.get("per")) and
@@ -180,16 +208,20 @@ def check_scope(rows, where):
         require(a != b, where, "Duplicate price observation")
         if a.get("observation_only") or b.get("observation_only"):
             continue
+        if not (overlaps(a_context, b_context, True) and overlaps(a_days, b_days, True) and
+                overlaps(a_instants, b_instants, False)):
+            continue
+        a_rates, b_rates = effective_rates(a), effective_rates(b)
+        if all(a_rates[meter] == b_rates[meter] for meter in a_rates.keys() & b_rates.keys()):
+            continue
         # A calendar date without a timezone cannot order an exact UTC instant.
         if (any(a_days) or any(b_days)) and (any(a_instants) or any(b_instants)):
-            continue
-        if overlaps(a_context, b_context, True) and overlaps(a_days, b_days, True) and overlaps(a_instants, b_instants, False):
-            a_rates, b_rates = effective_rates(a), effective_rates(b)
-            require(all(a_rates[meter] == b_rates[meter] for meter in a_rates.keys() & b_rates.keys()),
-                    where, "Conflicting price intervals for the same meter and condition")
+            raise CatalogError(f"{where}: Use comparable date bounds for conflicting rates in the same scope")
+        raise CatalogError(f"{where}: Conflicting price intervals for the same meter and condition")
 
 
 def audit(root):
+    require(root.is_dir() and not root.is_symlink(), "source root", "Expected an ordinary directory")
     providers = {}
     for path in sorted(directories(root, "providers").glob("*.toml")):
         source = read_record(root, path, tomllib.loads)
@@ -233,7 +265,8 @@ def audit(root):
         "observations": sum(len(rows) for rows in groups.values()),
         "observationOnly": sum(row.get("observation_only", False) for rows in groups.values() for row in rows),
     }
-    return summary, groups
+    referenced = {row["evidence_ref"] for rows in groups.values() for row in rows}
+    return summary, groups, {ref: evidence[ref] for ref in referenced}
 
 
 def compare(before, after):
@@ -247,17 +280,25 @@ def compare(before, after):
     return changes
 
 
+def compare_evidence(before, after):
+    return [
+        {"id": key, "before": before.get(key), "after": after.get(key)}
+        for key in sorted(before.keys() | after.keys()) if before.get(key) != after.get(key)
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--against", type=Path, help="Compare with a previous source tree")
     args = parser.parse_args()
     try:
-        summary, current = audit(args.source)
+        summary, current, evidence = audit(args.source)
         result = {"summary": summary}
         if args.against:
-            _, before = audit(args.against)
+            _, before, previous_evidence = audit(args.against)
             result["changes"] = compare(before, current)
+            result["evidenceChanges"] = compare_evidence(previous_evidence, evidence)
         print(json.dumps(result, indent=2))
     except CatalogError as error:
         print(error, file=sys.stderr)
