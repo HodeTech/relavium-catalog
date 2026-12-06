@@ -1,0 +1,84 @@
+# Contribute catalog data
+
+Use this runbook to propose a provider definition, model update, lifecycle
+change, dated rate or source observation. The tracked
+[example catalog](../../test/fixtures/example-catalog) is a synthetic source
+tree. Real entries follow the shared
+[source and validation contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
+once the versioned schema and qualified sources are available.
+
+## Source layout
+
+The source root contains these three directories, including any that are empty.
+
+| Path | Contents | Filename convention |
+| --- | --- | --- |
+| `providers/<provider>.toml` | One public provider definition. | Provider IDs use 2–32 lowercase ASCII letters, digits and hyphens, starting with a letter or digit. |
+| `models/<provider>/<file-id>.toml` | A model record with its exact public model ID and associated catalog facts. | The provider directory matches a file in `providers/`. The model filename uses a stable file ID. |
+| `evidence/<id>.json` | A redacted, attributable source observation. | Evidence filenames follow the file ID rules. |
+
+File IDs use 1–127 lowercase ASCII letters, digits, underscores, periods and
+hyphens, starting with a letter or digit. Trailing periods and reserved stems
+such as `con`, `nul`, `com1` and `lpt1` are rejected. Use regular files and
+directories. An unrelated file inside a checked directory can fail inventory.
+Store opaque upstream identifiers exactly inside records, including case or
+slashes. For example, the fixture model filename is `chat-v1.toml` and its
+stored model ID is `example/chat-v1`.
+
+The fixture shows one [provider definition](../../test/fixtures/example-catalog/providers/example-ai.toml),
+one [model record](../../test/fixtures/example-catalog/models/example-ai/chat-v1.toml)
+and one [evidence record](../../test/fixtures/example-catalog/evidence/example-model-v1.json).
+Use the exported shared schema for the complete set of production fields.
+
+## Gather reviewable evidence
+
+1. Identify the exact provider, model, route or deployment, and the public fact
+   that changed. For a rate, include its billing unit, affected meter, effective
+   time and relevant conditions.
+2. Confirm the source has an accountable owner, an allowed collection method,
+   redistribution approval and any required attribution. Use the applicable
+   first-party or approved manual source for that fact.
+3. Preserve the observation date, effective date, source and method as the
+   shared contract requires. A correction adds evidence and retains the history
+   of the previous fact. Give retirement and removals a documented lifecycle.
+4. Keep credential-bearing material, private agreement details, account
+   identifiers and private operator configuration in their authorized systems.
+   Record only an approved public observation or safe review reference.
+5. Explain the affected clients and the expected change. Include a redacted
+   conformance result when a route, protocol or capability changes.
+
+## Review the change
+
+| Change | Include in review |
+| --- | --- |
+| New provider, model, capability or limit | First-party or otherwise qualified evidence for the deployment, affected fields and the conformance result. |
+| Price increase | Evidence, unit and meter, effective time, range check and comparison against the previous schedule. |
+| Price decrease, tier, multiplier, removal or billing-class change | Human review of the effective-price diff, corroborated evidence and retained rate or lifecycle history. |
+| Endpoint, auth, protocol, publish code or repository policy | Protected review, named affected routes or settings, qualification evidence and any operator relinking implications. |
+| Source or attribution change | Permission and license evidence, public attribution wording and a path to request correction or removal. |
+
+For a submission, identify which records changed, cite the supporting evidence
+IDs, summarize the impact and record the checks you ran. Keep source claims,
+adapter conformance and account availability distinct when describing the
+result.
+
+## Validate what is available
+
+```bash
+pnpm --silent catalog:check-layout test/fixtures/example-catalog
+pnpm typecheck
+pnpm test
+```
+
+Use your source root in place of the fixture path when validating a proposed
+tree. The output is a stable inventory and establishes file layout. Check
+semantic validity through the Relavium schema artifact as soon as it becomes
+available to the publisher.
+
+Real publication depends on end-to-end schema checks for reference integrity,
+duplicates, lifecycle gaps, deletion intent, unsupported routes or profiles,
+rate units, missing meters, overlapping intervals and qualified evidence. The
+data build and review must also preserve prior observations and produce a
+complete effective-price diff. The signed wire checks exercise integrity of
+the result once those upstream steps produce a candidate. See the
+[integration prerequisites](../README.md#integration-prerequisites).

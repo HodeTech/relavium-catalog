@@ -1,0 +1,104 @@
+# Publisher CLI
+
+Run these commands from the catalog repository after [local setup](../../README.md#start-locally).
+Use `pnpm --silent` to read JSON from stdout without pnpm's command banner. Test
+and typecheck commands are for interactive development and CI logs.
+
+## Command forms
+
+```text
+pnpm --silent catalog:check-layout <source-directory>
+pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none>
+pnpm --silent catalog:artifacts pack <manifest.json> <key-sets.json> <bundle> <root-pins.json> <client-version> <output>
+pnpm --silent catalog:artifacts verify <offline.json> <root-pins.json> <client-version>
+pnpm --silent catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory> [--against <published-candidate>]
+pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory> [--against <published-candidate>]
+```
+
+| Command | Action | Successful stdout |
+| --- | --- | --- |
+| `catalog:check-layout` | Walks the expected source directories and inventories regular files with portable names. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
+| `build` | Validates the wire structure of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence` and `bundle`. |
+| `pack` | Parses externally signed envelopes, joins them with the transfer bytes and verifies the resulting exchange before writing it. | Verified [generation identity](prepared-publication.md#generation-identity). |
+| `verify` | Checks a complete offline exchange under the supplied public roots and current clock. | Verified generation identity. |
+| `prepare` | Verifies an exchange, then creates a uniquely named candidate inside an existing output directory. | `directory` and the [receipt](prepared-publication.md#release-receipt). |
+| `check-publication` | Re-verifies the exchange and compares every expected staged file and `release.json` with the re-derived bytes. | The verified receipt. |
+
+The layout inventory reads names and file kinds. Source normalization and record
+semantics belong to the upstream schema integration. The synthetic
+[source tree](../../test/fixtures/example-catalog) and
+[pre-normalized input](../../test/fixtures/signed-v1/source.json) exercise those
+two boundaries independently.
+
+## Input files
+
+| Input | Expected contents |
+| --- | --- |
+| `normalized.json` | UTF-8 JSON containing a v1 bundle payload. Use the same array order for byte-identical builds. |
+| `manifest.json` | One DSSE envelope whose authenticated manifest binds the requested channel, generation and exact bundle descriptor. |
+| `key-sets.json` | A JSON array of root-authorized DSSE key-set envelopes in increasing version order. The current implementation starts at version 1 and admits up to 32 members. |
+| `bundle` | The exact transfer bytes referred to by the manifest. Keep gzip bytes compressed through packing. |
+| `root-pins.json` | A JSON object with `channel` and `publicRoots`. The channel is `staging` or `stable`. Supply exactly three distinct Ed25519 public roots as base64 strings. Each decodes to 32 bytes. |
+| `client-version` | The SemVer of the client whose compatibility is being checked, for example `0.2.0`. A signed manifest may set a minimum. |
+| `offline.json` | The v1 offline exchange carrying the signed manifest, key chain and base64 transfer bytes. |
+| `published-candidate` | The operator-controlled candidate retained from the last confirmed publication of the same channel. See [baseline handling](prepared-publication.md#baseline-handling). |
+
+Obtain public roots through trusted channel configuration. The
+[fixture roots](../../test/fixtures/signed-v1/roots.json) belong to the synthetic
+fixture. Authentication uses the current wall clock for these CLI commands.
+The unit tests inject a known clock for reproducible fixture verification.
+Consult the [signed wire contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#wire-payloads-and-bounds)
+for fields, byte ceilings, timestamp rules and signature thresholds.
+
+## Outputs and filesystem behavior
+
+- `bundle` in the build output contains `sha256`, `bytes`, `expandedBytes`,
+  `compression` and `payloadSchemaVersion`. The hash and `bytes` refer to
+  the produced transfer file.
+- `build` and `pack` require an existing output parent and an unused output
+  filename. `prepare` requires an existing output directory, then creates a
+  unique child for each successful call. Use an operator-controlled filesystem
+  that supports hard links for output creation.
+- `none` emits deterministic JSON bytes with sorted object keys. `gzip` uses
+  those JSON bytes and normalizes the gzip timestamp and producer OS header.
+  Qualify and pin the Node.js and zlib producer together for reproducible gzip
+  transfer bytes. The test suite checks a fixed gzip transfer digest.
+- `verify` and `check-publication` read local files. `check-publication`
+  re-derives the expected file list from authenticated inputs. Use that list
+  when selecting files for upload.
+
+## Verification scope
+
+`pack` and `verify` apply the floor and sequence jump limit from the signed
+key set without prior channel state. `prepare` and `check-publication` accept
+`--against` to apply those checks relative to an already admitted generation.
+For a long-running channel, the current `pack` command can reject an otherwise
+valid advance beyond its bootstrap window. Such a release needs an already
+assembled signed exchange and the last confirmed candidate for preparation.
+Baseline-aware packing and recovery from a newer trusted checkpoint remain
+integration work.
+
+The commands establish local wire integrity for the inputs they receive.
+Production semantic validation, protected signing, live origin readback and
+runtime installation have their own [integration prerequisites](../README.md#integration-prerequisites).
+
+## Exit status and diagnostics
+
+Success exits `0`. The layout command exits `2` on incorrect usage and `1`
+on a known layout error. Artifact commands exit `1` on usage, file or
+verification failures. Check the exit status before consuming stdout. Known
+errors appear on stderr. The artifact CLI uses a generic diagnostic for
+unexpected filesystem errors.
+
+| Diagnostic | What to check |
+| --- | --- |
+| `unknown-provider` | Match the name of the model directory to a provider filename. |
+| `not-a-directory`, `unreadable-directory` or `invalid-entry` | Check the source root, file kind and portable filename rules in the [contribution runbook](../runbooks/contribute-catalog-data.md#source-layout). |
+| `Signature threshold not met` or channel mismatch | Check the independently supplied pins, signed channel, key chain and signer authorization. |
+| `Client upgrade required` | Compare the inspected client's version to the signed minimum. |
+| Manifest or key set expiry | Check UTC time and the validity of the signed inputs. Use a current authorized exchange for live checks. |
+| `Bundle transfer integrity failure` | Match the exact transfer bytes, length and encoding to the signed descriptor. |
+| Sequence rollback, conflict or jump failure | Check the candidate's channel state and the last confirmed publication. Use `--against` where supported. |
+| `Output already exists` | Choose an unused output filename. Keep the previously written artifact for comparison or review. |
+| `Staged publication is missing or differs at …` | Recreate the candidate from trusted inputs on a local controlled path and check it again. Use the recovery runbook if files reached an origin. |
+| `Previous immutable asset is missing or differs at …` | Check the retained prior candidate and reuse the exact previously published envelopes. Reconcile any partial promotion at the origin. |
