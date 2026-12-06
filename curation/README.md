@@ -1,9 +1,11 @@
 # Catalog curation
 
-This tree holds provider proposals and dated observations for review. A
-proposal becomes eligible for publication after semantic validation with the
-Relavium schema artifact, source review and the qualification for its actual
-route. Keep these inputs outside signed releases until they pass those gates.
+This tree holds provider proposals with at least one model record and dated
+observations for review. Providers awaiting a first model record are tracked
+in the intake queue. A proposal becomes eligible for publication after
+semantic validation with the Relavium schema artifact, source review and route
+qualification. Keep these inputs outside signed releases until they pass
+those gates.
 
 - [Initial catalog shortlist](initial-catalog.md) selects five providers and
   records their first model drafts and source evidence.

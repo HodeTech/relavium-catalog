@@ -16,8 +16,9 @@ credential mode, account discovery, limits, prices, provenance and the shared
 schema. Follow the [contribution runbook](contribute-catalog-data.md) and the
 [Relavium release gates](https://github.com/HodeTech/Relavium/blob/development/docs/roadmap/phases/mvp-9.md#decisions-and-release-gates).
 
-The [curation tree](../../curation/README.md) contains the EVREN proposal,
-documented route drafts and candidate model records. See
+The queue includes providers awaiting their first model record. The
+[curation tree](../../curation/README.md) contains the EVREN proposal and
+other provider drafts with model records. See
 [direct and hosted model coverage](../../curation/model-coverage.md) for the
 expanded source set and its qualification tasks. The built-in rows retain
 their existing identities and await parity checks against the exported schema.
