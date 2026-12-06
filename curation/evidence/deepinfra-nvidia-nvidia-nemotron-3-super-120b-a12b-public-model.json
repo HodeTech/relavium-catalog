@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-nvidia-nvidia-nemotron-3-super-120b-a12b-public-model",
+  "provider": "deepinfra",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
+  "sourceUrl": "https://deepinfra.com/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
+  "retrievedAt": "2026-12-06T15:46:56Z",
+  "effectiveFrom": "2026-12-06T15:46:56Z",
+  "method": "published_documentation"
+}

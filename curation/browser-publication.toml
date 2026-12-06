@@ -1,0 +1,69 @@
+# First editorial browser release. See docs/reference/catalog-browser.md.
+reviewed_on = "2026-12-06"
+review_owner = "Relavium Catalog maintainers"
+projection_sha256 = "aa03b5b484d98cf722471f329c0c9fdc4216274cf73871a98b6dd701df592f75"
+
+[providers.alibaba]
+documentation = ["www.alibabacloud.com"]
+
+[providers.amazon-bedrock]
+documentation = ["aws.amazon.com", "docs.aws.amazon.com"]
+public_feeds = [
+  "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261204184017/us-west-2/index.json",
+  "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
+]
+
+[providers.anthropic]
+documentation = ["platform.claude.com"]
+
+[providers.deepinfra]
+documentation = ["deepinfra.com"]
+
+[providers.deepseek]
+documentation = ["api-docs.deepseek.com"]
+
+[providers.evren]
+documentation = ["evren.ssyz.org.tr"]
+public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats"]
+inventory = "evren-public-model-inventory"
+
+[providers.fireworks-ai]
+documentation = ["docs.fireworks.ai", "fireworks.ai"]
+excluded_models = ["accounts/fireworks/models/gpt-oss-120b"]
+
+[providers.gemini]
+documentation = ["aistudio.google.com"]
+
+[providers.meta]
+documentation = ["dev.meta.ai"]
+
+[providers.minimax]
+documentation = ["platform.minimax.io"]
+
+[providers.moonshotai]
+documentation = ["platform.kimi.ai"]
+
+[providers.nvidia]
+documentation = ["build.nvidia.com", "docs.api.nvidia.com"]
+excluded_models = ["nvidia/nemotron-3-super-120b-a12b"]
+
+[providers.openai]
+documentation = ["developers.openai.com"]
+
+[providers.subq]
+documentation = ["docs.subq.ai"]
+
+[providers.tencent-tokenhub]
+documentation = ["cloud.tencent.com"]
+
+[providers.togetherai]
+documentation = ["docs.together.ai"]
+
+[providers.xai]
+documentation = ["docs.grok.com"]
+
+[providers.xiaomi]
+documentation = ["mimo.mi.com"]
+
+[providers.zai]
+documentation = ["docs.z.ai"]

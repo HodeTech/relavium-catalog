@@ -26,10 +26,9 @@ copyable links. A link resolves against the catalog served by that
 origin and path.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
-with example prices, token bounds and credits. Publish only the
-synthetic build to GitHub Pages. The real-data projection contains
-draft records for local review and is subject to the [source and
-distribution prerequisites](../README.md#integration-prerequisites).
+with example prices, token bounds and credits. The draft build contains
+all source records in the browser display format. The public site uses
+the reviewed projection described below.
 
 ## Understand prices and identity
 
@@ -52,13 +51,55 @@ Details show each observation's route, scope, currency or credit unit,
 rate denominators, meter conditions, input-token bounds and validity
 dates where recorded. Evidence links and timestamps come from the
 associated source record. An observation-only label marks a held
-record. See the [contributor runbook](../runbooks/contribute-catalog-data.md)
+record. A partial tariff has some source observations outside the
+public review scope, so the model has no summary or comparison amount.
+See the [contributor runbook](../runbooks/contribute-catalog-data.md)
 for how source evidence and tariff conditions are recorded.
 
-## Deploy the synthetic preview
+## Public source review
 
-Build the demo from a reviewed commit into a fresh directory. Place
-its generated files under `catalog/` on the existing Pages fixture
+The Relavium Catalog maintainers approved the 2026-12-06 browser
+publication of factual model identifiers, published limits and dated
+tariffs with first-party attribution. The [review record](../../curation/browser-publication.toml)
+lists eligible documentation hosts, exact public feeds and explicit
+model exclusions. Each model links to its source. Each tariff credits
+its source URL, method and observation time. The preview uses the
+public issue tracker for correction and removal requests. Include the
+provider, API model ID, route, affected fields and public evidence.
+
+The first release covers 19 providers, 107 routes and 194 observations
+across 98 models. EVREN prices retain their published credit units and
+observation-only status. The Bedrock projection extracts selected
+dated, region-specific rates from the public AWS Price List and links
+back to the published sources. The DeepInfra model inventory uses
+public model documentation. Its rates from the full API list await
+redistribution review. OpenRouter's API-list records await clarification
+of the provider's automated copying and reuse terms. The Fireworks
+serverless route for `gpt-oss-120b` and NVIDIA's deprecated hosted
+`nvidia/nemotron-3-super-120b-a12b` route are outside the initial release.
+
+The preview is published for browsing. The project grants no
+third-party rights through this publication. Provider names identify
+the sources and routes. The build contains editorially selected facts
+and source links. Vendor text, marks, bulk feeds, private contracts and
+account responses stay outside those assets. See [AWS Price List](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/price-changes.html)
+and [OpenRouter terms](https://openrouter.ai/terms).
+
+## Deploy the public preview
+
+Build from a reviewed commit into a fresh directory.
+
+```bash
+release="$(mktemp -d)"
+python3 -B scripts/build_catalog_site.py "$release/catalog" --source curation \
+  --public-review curation/browser-publication.toml
+```
+
+The build compares the exact JSON projection against the reviewed
+SHA-256 digest and fails before writing output if it changed. Review a
+public data change, update the source record and digest in the same
+commit, and use a clean checkout of that commit for deployment.
+Place its generated files under `catalog/` on the existing Pages fixture
 branch, preserving the versioned asset path in the output. Retain the
 previous asset directories so cached pages can still load. Inspect the
 full candidate diff and retain the existing rehearsal files. Match the
@@ -67,4 +108,5 @@ Pages deployment to the candidate commit, check the browser at
 
 The browser projection is an independent display format with a local
 schema marker. The [prepared publication contract](prepared-publication.md)
-defines the signed artifacts supplied to Relavium.
+defines the signed artifacts supplied to Relavium. Signed client
+publication follows its own [integration prerequisites](../README.md#integration-prerequisites).

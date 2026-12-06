@@ -347,6 +347,7 @@ function tariff(observation, index) {
   for (const note of observation.notes ?? []) body.append(el("p", "tariff-note", note));
   if (source) {
     const metadata = [source.retrievedAt && `Observed ${source.retrievedAt}`, source.effectiveFrom &&
+      source.effectiveFrom !== source.retrievedAt &&
       `Source effective from ${source.effectiveFrom}`].filter(Boolean);
     body.append(el("div", "source", external(source.sourceUrl, "Source evidence"),
       source.method ? el("span", "", source.method === "synthetic" ? "Synthetic example" : source.method.replaceAll(/[-_]/gu, " ")) : "",
@@ -381,6 +382,10 @@ function showDetail(model) {
   const route = provider.routes.find(item => item.id === model.route);
   $("detail-kicker").textContent = provider.name;
   $("detail-title").textContent = model.name;
+  const records = (model.modelSources ?? []).map(ref => data.sources[ref]).filter(Boolean);
+  const modelSources = records.map(record => el("li", "",
+    external(record.sourceUrl, new URL(record.sourceUrl).hostname),
+    record.retrievedAt ? el("span", "muted", ` · Observed ${record.retrievedAt.slice(0, 10)}`) : ""));
   return [
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
       action("Copy ID", "button secondary", () => copy(model.id, "Model ID"))),
@@ -390,8 +395,12 @@ function showDetail(model) {
       action("Copy link", "button secondary", () => copy(stateUrl({ ...state, view: "models", q: "", provider: "", price: "",
         sort: "name", page: 1, comparing: false, model: model.key, selected: [] }, location.href).href, "Model link")),
       external(provider.docs, "Provider documentation")),
+    ...(modelSources.length ? [el("section", "detail-sources", el("h3", "", "Model sources"),
+      el("ul", "", ...modelSources))] : []),
     el("section", "detail-prices", el("h3", "", "Prices and evidence"),
-      ...(model.prices.length ? model.prices.map(tariff) : [el("p", "muted", "No price has been recorded for this route.")])),
+      model.pricingIncomplete ? el("p", "muted", "Some tariff evidence is pending publication review.") : "",
+      ...(model.prices.length ? model.prices.map(tariff) : model.pricingIncomplete ? [] :
+        [el("p", "muted", "No price has been recorded for this route.")])),
   ];
 }
 
@@ -523,8 +532,14 @@ async function load() {
     if (!response.ok) throw new Error("Catalog data unavailable");
     data = prepare(await response.json());
     sanitizeState();
-    $("dataset").textContent = data.mode === "demo" ? "Synthetic demo" : "Draft catalog";
+    const labels = { demo: "Synthetic demo", draft: "Draft catalog", public: "Public preview" };
+    $("dataset").textContent = labels[data.mode];
     $("dataset").hidden = false;
+    if (data.mode === "public") {
+      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access varies by provider.`;
+      $("public-notice").hidden = false;
+      $("corrections").hidden = false;
+    }
     $("stats").replaceChildren(...[
       [data.models.size, "model routes"],
       [data.providers.size, "providers"],

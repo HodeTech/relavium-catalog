@@ -35,7 +35,7 @@ export function summarizePrice(prices) {
 }
 
 export function prepare(data) {
-  if (data?.schema !== 1 || !["draft", "demo"].includes(data.mode) ||
+  if (data?.schema !== 1 || !["draft", "demo", "public"].includes(data.mode) ||
       !Array.isArray(data.providers) || !Array.isArray(data.models) ||
       !data.sources || typeof data.sources !== "object") {
     throw new Error("Unsupported catalog data");
@@ -48,7 +48,8 @@ export function prepare(data) {
     if (!provider || models.has(key) || !provider.routes.some(route => route.id === row.route)) {
       throw new Error("Incomplete catalog data");
     }
-    const model = { ...row, key, price: summarizePrice(row.prices) };
+    const price = row.pricingIncomplete ? { status: "incomplete", pair: null } : summarizePrice(row.prices);
+    const model = { ...row, key, price };
     model.search = [row.name, row.id, key, provider.name].join(" ").toLowerCase();
     provider.models.push(model);
     models.set(key, model);
@@ -60,6 +61,7 @@ export const priceNames = {
   comparable: "Comparable USD",
   scoped: "Scope varies",
   observed: "Observation only",
+  incomplete: "Partial tariff evidence",
   missing: "No price recorded",
 };
 

@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-openai-gpt-oss-120b-public-model",
+  "provider": "deepinfra",
+  "appliesTo": "openai/gpt-oss-120b",
+  "sourceUrl": "https://deepinfra.com/openai/gpt-oss-120b",
+  "retrievedAt": "2026-12-06T15:46:56Z",
+  "effectiveFrom": "2026-12-06T15:46:56Z",
+  "method": "published_documentation"
+}

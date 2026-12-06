@@ -8,9 +8,9 @@ the publisher and Relavium client fit together.
 
 ## Start locally
 
-Open the [catalog browser preview](https://hodetech.github.io/relavium-catalog/catalog/)
-to try the interface with synthetic records. The [browser reference](docs/reference/catalog-browser.md)
-shows how to browse the curated draft on your machine.
+Open the [public catalog browser](https://hodetech.github.io/relavium-catalog/catalog/)
+to explore reviewed provider facts and dated prices. The [browser reference](docs/reference/catalog-browser.md)
+documents the publication scope and shows how to browse the full draft locally.
 
 Use Node.js 22.13.0 or newer and pnpm 9.12.3. Price source checks use Python 3.11
 or newer with its standard library. The first dependency install may

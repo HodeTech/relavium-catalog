@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-minimaxai-minimax-m3-public-model",
+  "provider": "deepinfra",
+  "appliesTo": "MiniMaxAI/MiniMax-M3",
+  "sourceUrl": "https://deepinfra.com/models/multimodal",
+  "retrievedAt": "2026-12-06T15:46:56Z",
+  "effectiveFrom": "2026-12-06T15:46:56Z",
+  "method": "published_documentation"
+}

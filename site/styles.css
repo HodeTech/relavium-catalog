@@ -61,6 +61,7 @@ code, kbd { font: .85em ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current] { color: #14533a; border-bottom-color: #216649; }
 .filters { display: flex; gap: 10px; padding-top: 20px; }
+.public-notice { margin-top: 12px; color: var(--muted); font-size: .86rem; }
 .search { flex: 1; display: flex; min-width: 0; align-items: center; gap: .78rem; min-height: 46px; padding-inline: 13px; border: 1px solid #c9d5cb; border-radius: 10px; background: var(--surface); }
 .search:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
 .search input { outline: 0; background: transparent; border: 0; flex: 1; min-width: 0; min-height: 44px; }
@@ -154,6 +155,8 @@ dialog::backdrop { background: #122720a0; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .85rem; }
 .detail-actions { margin-block: .95rem; }
 .detail-prices h3 { margin-bottom: .5rem; }
+.detail-sources { margin-bottom: .9rem; }
+.detail-sources ul { margin: .3rem 0 0; padding-left: 1.25rem; font-size: .84rem; }
 .tariff { border: 1px solid var(--line); border-radius: 9px; margin-top: .52rem; }
 .tariff summary { cursor: pointer; min-height: 39px; padding: .52rem .72rem; font-weight: 690; }
 .tariff summary .price-status { margin-left: .65rem; font-weight: 540; }

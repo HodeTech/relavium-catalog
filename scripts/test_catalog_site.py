@@ -80,6 +80,32 @@ class CatalogSiteTests(unittest.TestCase):
                     build(output, source)
                 self.assertFalse(output.exists())
 
+    def test_public_projection_only_exposes_reviewed_facts(self):
+        with tempfile.TemporaryDirectory() as parent:
+            source = ROOT / "curation"
+            review = source / "browser-publication.toml"
+            output = Path(parent) / "public"
+            data = build(output, source, public_review=review)
+            self.assertEqual(data["mode"], "public")
+            self.assertTrue(all(model["provider"] != "openrouter" for model in data["models"]))
+            for model in data["models"]:
+                self.assertTrue(set(model["modelSources"]) <= data["sources"].keys())
+                self.assertTrue(model["modelSources"])
+                if model["provider"] == "evren":
+                    self.assertTrue(model["prices"])
+                    self.assertTrue(all(price["observation_only"] and price["unit"] == "evren:CR"
+                                        for price in model["prices"]))
+            self.assertFalse(any(source["sourceUrl"] == "https://api.deepinfra.com/models/list"
+                                 for source in data["sources"].values()))
+
+            changed = Path(parent) / "stale.toml"
+            altered = review.read_text(encoding="utf-8").replace('reviewed_on = "2026-12-06"', 'reviewed_on = "2026-12-07"')
+            changed.write_text(altered, encoding="utf-8")
+            unpublished = Path(parent) / "unpublished"
+            with self.assertRaisesRegex(CatalogError, "Projection changed"):
+                build(unpublished, source, public_review=changed)
+            self.assertFalse(unpublished.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

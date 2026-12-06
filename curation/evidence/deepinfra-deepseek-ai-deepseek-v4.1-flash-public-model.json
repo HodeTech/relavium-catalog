@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4.1-flash-public-model",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "sourceUrl": "https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash",
+  "retrievedAt": "2026-12-06T15:46:56Z",
+  "effectiveFrom": "2026-12-06T15:46:56Z",
+  "method": "published_documentation"
+}

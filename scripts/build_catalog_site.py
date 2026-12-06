@@ -6,8 +6,10 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import tomllib
+from urllib.parse import urlsplit
 
-from catalog_prices import CatalogError, audit_source, positive, public_https, require, text
+from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js")
@@ -24,13 +26,35 @@ def price_for_browser(observation):
     return price
 
 
-def project_draft(source):
-    _summary, groups, evidence, provider_records, model_records = audit_source(source)
+def json_bytes(data):
+    return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def allowed_evidence(record, policy):
+    if record["method"] == "provider_api":
+        return record["sourceUrl"] in policy.get("public_feeds", [])
+    url = urlsplit(record["sourceUrl"])
+    return (record["method"] == "published_documentation"
+            and url.hostname in policy["documentation"] and not url.query and url.port is None)
+
+
+def project_source(source, review=None):
+    _summary, groups, evidence, provider_records, model_records = audit_source(
+        source, include_all_evidence=review is not None)
     prices = defaultdict(list)
     for (provider, model, _route, _scope, _unit), observations in groups.items():
         prices[provider, model].extend(price_for_browser(row) for row in observations)
 
     providers, models = [], []
+    sources_used = set()
+    policies = review["providers"] if review is not None else None
+    model_sources = defaultdict(list)
+    if policies is not None:
+        require(policies and policies.keys() <= provider_records.keys(), "Browser source review", "Unknown provider")
+        for key, record in evidence.items():
+            policy = policies.get(record["provider"])
+            if policy is not None and allowed_evidence(record, policy):
+                model_sources[record["provider"], record["appliesTo"]].append(key)
     for provider, entry in provider_records.items():
         routes = [{"id": "default", "protocol": entry.get("protocol")}, *entry.get("routes", [])]
         require(text(entry.get("name")) and all(text(route.get("protocol")) for route in routes),
@@ -45,6 +69,15 @@ def project_draft(source):
             "routes": [{"id": route["id"], "protocol": route["protocol"]} for route in routes],
         })
     for path, provider, model, route, entry in model_records:
+        if policies is not None:
+            policy = policies.get(provider)
+            if policy is None or model in policy.get("excluded_models", []):
+                continue
+            model_refs = model_sources[provider, model]
+            inventory = policy.get("inventory")
+            if inventory in model_sources[provider, provider]:
+                model_refs = [*model_refs, inventory]
+            require(model_refs, path, "A public model requires an approved inventory or exact model source")
         require(text(entry.get("name")) and text(entry.get("kind")), path, "Missing model name or kind")
         input_limits = entry.get("limits", {})
         require(isinstance(input_limits, dict), path, "Expected limits to be a table")
@@ -54,19 +87,37 @@ def project_draft(source):
             if value is not None:
                 require(positive(value), path, f"Invalid {field}")
                 limits[field] = str(value)
-        models.append({
+        model_prices = prices[provider, model]
+        row = {
             "provider": provider,
             "id": model,
             "name": entry["name"],
             "kind": entry["kind"],
             "route": route,
             "limits": limits,
-            "prices": prices[provider, model],
-        })
+            "prices": model_prices,
+        }
+        if policies is not None:
+            row["modelSources"] = sorted(set(model_refs))
+            row["prices"] = [price for price in model_prices if allowed_evidence(evidence[price["evidence_ref"]], policy)]
+            if len(row["prices"]) != len(model_prices):
+                row["pricingIncomplete"] = True
+            sources_used.update(row["modelSources"])
+        sources_used.update(price["evidence_ref"] for price in row["prices"])
+        models.append(row)
 
+    if policies is not None:
+        published_providers = {row["provider"] for row in models}
+        providers = [row for row in providers if row["id"] in published_providers]
+        used_routes = {(row["provider"], row["route"]) for row in models}
+        for provider in providers:
+            provider["routes"] = [route for route in provider["routes"] if (provider["id"], route["id"]) in used_routes]
     sources = {key: {field: evidence[key][field] for field in SOURCE_FIELDS if field in evidence[key]}
-               for key in sorted(evidence)}
-    return {"schema": 1, "mode": "draft", "providers": providers, "models": models, "sources": sources}
+               for key in sorted(sources_used)}
+    result = {"schema": 1, "mode": "draft", "providers": providers, "models": models, "sources": sources}
+    if review is not None:
+        result.update(mode="public", reviewedOn=review["reviewed_on"], reviewOwner=review["review_owner"])
+    return result
 
 
 def project_demo():
@@ -118,13 +169,19 @@ def project_demo():
     return {"schema": 1, "mode": "demo", "providers": providers, "models": models, "sources": sources}
 
 
-def build(output, source=None):
+def build(output, source=None, *, public_review=None):
     if output.exists() or output.is_symlink():
         raise CatalogError("Catalog site: Choose a new output directory")
-    data = project_demo() if source is None else project_draft(source)
-    projection = json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
+    review = read_record(public_review.parent, public_review, tomllib.loads) if public_review is not None else None
+    require(review is None or source is not None, "Browser source review", "Public builds require source records")
+    data = project_demo() if source is None else project_source(source, review)
+    projection = json_bytes(data)
+    if review is not None:
+        digest = hashlib.sha256(projection).hexdigest()
+        require(digest == review["projection_sha256"], "Browser source review",
+                f"Projection changed; review the public facts before recording their digest ({digest})")
     payloads = {name: (ROOT / "site" / name).read_bytes() for name in ASSETS}
-    payloads["catalog.json"] = projection.encode("utf-8")
+    payloads["catalog.json"] = projection
     # Version the data and code as a unit for caches that outlive a deployment.
     identity = hashlib.sha256()
     for name, content in payloads.items():
@@ -149,9 +206,10 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--source", type=Path, help="validated draft records for local exploration")
     mode.add_argument("--demo", action="store_true", help="synthetic web preview suitable for a public demo")
+    parser.add_argument("--public-review", type=Path, help="review record and digest for publishing the source projection")
     args = parser.parse_args()
     try:
-        data = build(args.output, args.source)
+        data = build(args.output, args.source, public_review=args.public_review)
     except (CatalogError, OSError, TypeError, KeyError) as error:
         parser.exit(1, f"{error}\n")
     print(f"{data['mode']} site · {len(data['providers'])} providers · {len(data['models'])} models · {args.output}")

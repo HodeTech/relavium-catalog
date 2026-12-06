@@ -17,7 +17,7 @@
 | Offline artifacts | Builds from pre-normalized v1 JSON. Packs externally signed envelopes and validates offline exchanges using separately provided public roots. |
 | Static candidate preparation | Stages the bundle, key sets, immutable snapshot and ordered pointers. Rechecks every expected file and can compare against a trusted prior candidate. |
 | GitHub Pages rehearsal | [Static fixture and delivery probes](runbooks/rehearse-pages-delivery.md) exercise ordered public delivery using synthetic data. |
-| Catalog browser | [Explore draft data locally or run the synthetic web preview](reference/catalog-browser.md). |
+| Catalog browser | [Explore the public preview and run the local draft](reference/catalog-browser.md). |
 | Semantics and distribution | Source normalization against the shared schema, production origin qualification and Relavium client integration are pending. |
 | Provider curation | The [first batch](../curation/initial-catalog.md) prioritizes the built-in IDs and EVREN. [Direct and hosted model coverage](../curation/model-coverage.md) lists the expanded draft set and its qualification requirements. |
 

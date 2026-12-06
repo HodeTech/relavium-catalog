@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-google-gemma-4-31b-it-public-model",
+  "provider": "deepinfra",
+  "appliesTo": "google/gemma-4-31B-it",
+  "sourceUrl": "https://deepinfra.com/google/gemma-4-31B-it",
+  "retrievedAt": "2026-12-06T15:46:56Z",
+  "effectiveFrom": "2026-12-06T15:46:56Z",
+  "method": "published_documentation"
+}

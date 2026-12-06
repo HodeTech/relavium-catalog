@@ -65,3 +65,13 @@ test("searches qualified identities and sorts exact decimal strings with missing
   assert.deepEqual(matchModels(data, { ...base, q: "lab atlas" }).map(row => row.key), ["lab/atlas", "host/lab/atlas"]);
   assert.deepEqual(matchModels(data, { ...base, provider: "host", price: "missing" }).map(row => row.key), ["host/missing"]);
 });
+
+test("public models with held price sources cannot expose a comparable tariff", () => {
+  const source = {
+    schema: 1, mode: "public", sources: {},
+    providers: [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }],
+    models: [{ provider: "lab", id: "model", name: "Model", route: "default", limits: {},
+      prices: [prices()], pricingIncomplete: true }],
+  };
+  assert.deepEqual(prepare(source).models.get("lab/model").price, { status: "incomplete", pair: null });
+});

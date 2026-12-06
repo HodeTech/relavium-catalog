@@ -220,7 +220,7 @@ def check_scope(rows, where):
         raise CatalogError(f"{where}: Conflicting price intervals for the same meter and condition")
 
 
-def audit_source(root):
+def audit_source(root, *, include_all_evidence=False):
     require(root.is_dir() and not root.is_symlink(), "source root", "Expected an ordinary directory")
     providers = {}
     provider_records = {}
@@ -271,7 +271,8 @@ def audit_source(root):
         "observationOnly": sum(row.get("observation_only", False) for rows in groups.values() for row in rows),
     }
     referenced = {row["evidence_ref"] for rows in groups.values() for row in rows}
-    return summary, groups, {ref: evidence[ref] for ref in referenced}, provider_records, files
+    selected_evidence = evidence if include_all_evidence else {ref: evidence[ref] for ref in referenced}
+    return summary, groups, selected_evidence, provider_records, files
 
 
 def audit(root):
