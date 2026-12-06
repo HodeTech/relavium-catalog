@@ -112,6 +112,11 @@ policy. [GPT-5.5 model card](https://developers.openai.com/api/docs/models/gpt-5
 
 ### Unresolved tariff evidence
 
+The first-release source review rechecked these offerings on 2026-12-06.
+The eight tariffs remain outside the proposed seed priced set. A provider
+can supply the missing evidence through the
+[source review procedure](../docs/runbooks/promote-and-recover-a-catalog.md#assemble-the-first-source-review).
+
 | Provider and models | Evidence needed to record rates |
 | --- | --- |
 | Alibaba Singapore Token Plan · `qwen3.8-flash`, `qwen3.8-max`, `qwen4-max` | The public plan documentation describes credits, quotas and usage factors. An exact model-and-meter credit schedule for this endpoint is still needed. [Token Plan usage quota](https://www.alibabacloud.com/help/en/model-studio/token-plan-usage-quota) |

@@ -39,6 +39,30 @@ owns the product qualification requirements.
    idempotent result. A different digest or length at the same path stops
    promotion. Reconcile the served object and trust state with the owner.
 
+### Assemble the first source review
+
+Use the [current coverage](../../curation/pricing-observations.md#coverage-on-2026-12-06)
+to identify the exact providers, model IDs and route templates in the proposed
+seed. For each included source, record its responsible reviewer, collection
+method, redistribution decision and required attribution. Keep account-specific
+tariff evidence in the operator's approved custody. Record failed or withheld
+routes with the evidence that would make them eligible.
+
+For the eight open model tariffs, verify the exact published offering before
+admission. Alibaba's Singapore Token Plan requires model-specific credit
+deductions and a settled unit. Fireworks needs confirmation of the shared
+serverless route for `gpt-oss-120b`. NVIDIA's prototype and deprecated endpoint
+claims require their own availability and billing evidence. EVREN also needs
+account-scoped credit and settlement evidence before activation.
+[Open tariff evidence](../../curation/pricing-observations.md#unresolved-tariff-evidence)
+· [EVREN qualification](../../curation/evren-qualification.md#credit-and-access-qualification)
+
+The [public catalog issue tracker](https://github.com/HodeTech/relavium-catalog/issues)
+can collect public factual corrections. Include the provider, exact model ID,
+route, affected fields, source and effective date. The maintainer must record
+the production correction owner and approved private incident channel before
+activation, along with the data license and source decisions.
+
 ## Promote in order
 
 Use the [verified receipt](../reference/prepared-publication.md#ordered-delivery)

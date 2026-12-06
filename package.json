@@ -10,6 +10,7 @@
     "catalog:artifacts": "node --experimental-strip-types scripts/catalog-artifacts.ts",
     "catalog:check-layout": "node --experimental-strip-types scripts/check-layout.ts",
     "catalog:pages-fixture": "node --experimental-strip-types scripts/build-pages-fixture.ts",
+    "catalog:rotation-fixture": "node --experimental-strip-types scripts/build-rotation-fixture.ts",
     "test": "node --experimental-strip-types --test scripts/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

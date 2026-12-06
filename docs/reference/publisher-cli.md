@@ -9,6 +9,7 @@ and typecheck commands are for interactive development and CI logs.
 ```text
 pnpm --silent catalog:check-layout <source-directory>
 pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
+pnpm --silent catalog:rotation-fixture <existing-output-directory> <baseline|immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none>
 pnpm --silent catalog:artifacts pack <manifest.json> <key-sets.json> <bundle> <root-pins.json> <client-version> <output>
 pnpm --silent catalog:artifacts verify <offline.json> <root-pins.json> <client-version>
@@ -20,6 +21,7 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 | --- | --- | --- |
 | `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
 | `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
+| `catalog:rotation-fixture` | Verifies two checked-in generations under independent fixture roots and builds a cumulative rotation subtree. See the [rotation rehearsal](../runbooks/rehearse-pages-delivery.md#rehearse-a-key-and-generation-rotation). | `site` with the publishable subtree, `phase`, `manifest` with the announced sequence, and `keys` with the announced key version. |
 | `build` | Validates the wire structure of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence` and `bundle`. |
 | `pack` | Parses externally signed envelopes, joins them with the transfer bytes and verifies the resulting exchange before writing it. | Verified [generation identity](prepared-publication.md#generation-identity). |
 | `verify` | Checks a complete offline exchange under the supplied public roots and current clock. | Verified generation identity. |

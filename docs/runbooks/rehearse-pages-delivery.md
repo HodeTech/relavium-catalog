@@ -117,3 +117,45 @@ mutable pointers and immutable assets distinct policies. The test site
 remains available for transport checks. Production qualification still needs
 controlled caching, a second signed generation, recovery and installed-client
 verification on independent networks.
+
+## Rehearse a key and generation rotation
+
+The rotation rehearsal uses an independent synthetic trust chain under
+`/rotation-fixture/`. Preserve the existing `/fixture/` files in each Pages
+snapshot. Generate and publish only the reported rotation subtree. The
+bundled fixture roots, offline exchanges and local receipts stay in the
+operator's source checkout or scratch directory.
+
+```bash
+rotation="$(mktemp -d)"
+pnpm --silent catalog:rotation-fixture "$rotation" baseline
+pnpm --silent catalog:rotation-fixture "$rotation" immutable
+pnpm --silent catalog:rotation-fixture "$rotation" keys-pointer
+pnpm --silent catalog:rotation-fixture "$rotation" manifest-pointer
+```
+
+| Snapshot | Key pointer | Manifest pointer | Immutable assets |
+| --- | --- | --- | --- |
+| `baseline` | 1 | 1 | First generation and key set |
+| `immutable` | 1 | 1 | Both generations and numbered key sets |
+| `keys-pointer` | 2 | 1 | Both generations and numbered key sets |
+| `manifest-pointer` | 2 | 2 | Both generations and numbered key sets |
+
+At each step, match the Pages deployment to its source commit and repeat
+[public readback](#publish-in-order-and-read-back) for the rotation subtree.
+Compare the current pointers, both immutable snapshots and numbered key sets,
+and the identity and gzip bundle objects against the candidate's exact bytes.
+The gzip object's HTTP content encoding must preserve the transfer bytes. At
+`keys-pointer`, the previous signer stays authorized so generation 1 remains
+verifiable with key set 2. Measure conditional and ordinary requests using
+the received ETags. Record any stale result and confirm the current view with
+a revalidation request before advancing.
+
+Run the local test below to exercise an old key pointer meeting a new
+manifest, rollback with current keys, and replacement of a missing gzip
+object with its original bytes. The installed-client recovery and production
+cache qualification follow the product acceptance runbook.
+
+```bash
+pnpm exec node --experimental-strip-types --test scripts/build-rotation-fixture.test.ts
+```
