@@ -41,9 +41,10 @@ owns the product qualification requirements.
 
 ### Assemble the first source review
 
-Use the [current coverage](../../curation/pricing-observations.md#coverage-on-2026-12-06)
+Use the [initial model shortlist](../../curation/initial-catalog.md#provider-and-model-scope)
 to identify the exact providers, model IDs and route templates in the proposed
-seed. For each included source, record its responsible reviewer, collection
+seed. The [price coverage](../../curation/pricing-observations.md#coverage-on-2026-12-06)
+tracks the wider draft set. For each included source, record its responsible reviewer, collection
 method, redistribution decision and required attribution. Keep account-specific
 tariff evidence in the operator's approved custody. Record failed or withheld
 routes with the evidence that would make them eligible.

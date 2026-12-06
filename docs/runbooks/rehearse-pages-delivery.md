@@ -142,14 +142,23 @@ pnpm --silent catalog:rotation-fixture "$rotation" manifest-pointer
 | `manifest-pointer` | 2 | 2 | Both generations and numbered key sets |
 
 At each step, match the Pages deployment to its source commit and repeat
-[public readback](#publish-in-order-and-read-back) for the rotation subtree.
-Compare the current pointers, both immutable snapshots and numbered key sets,
-and the identity and gzip bundle objects against the candidate's exact bytes.
-The gzip object's HTTP content encoding must preserve the transfer bytes. At
+[public readback](#publish-in-order-and-read-back) with `pages_url` set to the
+public site URL followed by `/rotation-fixture`. Set `site` to the generated
+rotation subtree and keep `asset` relative to it, for example
+`v1/staging/manifest.json`. At `baseline`, compare only the first immutable
+snapshot, key set and bundle, and confirm the second generation's immutable
+paths return `404`. In the remaining snapshots, compare both generations'
+immutable files, including the gzip object. Verify both pointers in every
+snapshot. The gzip object must arrive with identity HTTP content encoding. At
 `keys-pointer`, the previous signer stays authorized so generation 1 remains
 verifiable with key set 2. Measure conditional and ordinary requests using
 the received ETags. Record any stale result and confirm the current view with
 a revalidation request before advancing.
+
+Use `git ls-tree -r <candidate-commit>` and exact blob comparisons before each
+push. Every pre-existing Pages path and blob must match the deployed base.
+Every added or changed path must be under `rotation-fixture/` and match the
+generated subtree. Publish snapshots in table order.
 
 Run the local test below to exercise an old key pointer meeting a new
 manifest, rollback with current keys, and replacement of a missing gzip

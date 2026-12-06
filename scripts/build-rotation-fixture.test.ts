@@ -18,6 +18,13 @@ async function servedJson(site: string, asset: string): Promise<unknown> {
   return JSON.parse(await readFile(join(site, asset), 'utf8'));
 }
 
+async function pins(fixture: string): Promise<string[]> {
+  const roots = shape(JSON.parse(await readFile(new URL(fixture + '/roots.json', import.meta.url), 'utf8')),
+    ['channel', 'publicRoots']).publicRoots;
+  assert.ok(Array.isArray(roots) && roots.every((root: unknown): root is string => typeof root === 'string'));
+  return roots;
+}
+
 async function assets(site: string, keySite = site): Promise<{ exchange: Buffer; objectPath: string }> {
   const manifest = await servedJson(site, manifestPointer);
   const body = decodeEnvelope(manifest, MANIFEST_TYPE).bytes;
@@ -61,9 +68,7 @@ test('retains both immutable generations through rotation, recovery and rollback
   const immutable = build('immutable');
   const keys = build('keys-pointer');
   const latest = build('manifest-pointer');
-  const roots = shape(JSON.parse(await readFile(new URL('../test/fixtures/signed-rotation-v1/roots.json', import.meta.url), 'utf8')),
-    ['channel', 'publicRoots']).publicRoots;
-  assert.ok(Array.isArray(roots) && roots.every((root: unknown): root is string => typeof root === 'string'));
+  const roots = await pins('../test/fixtures/signed-rotation-v1');
   const policy = { channel: 'staging' as const, publicRoots: roots, clientVersion: '0.2.0',
     now: Date.parse('2026-12-06T12:00:00Z') };
   const before = await assets(first);
@@ -83,18 +88,33 @@ test('retains both immutable generations through rotation, recovery and rollback
   assert.equal(advanced.keySetVersion, 2);
   assert.match(after.objectPath, /\.json\.gz$/u);
 
-  for (const [site, count] of [[first, 6], [immutable, 9], [keys, 9], [latest, 9]] as const) {
+  const originalFiles = [before.objectPath, 'v1/snapshots/staging/1/1/manifest.json', v1 + '/keys/1.json'];
+  const newFiles = [after.objectPath, 'v1/snapshots/staging/1/2/manifest.json', v1 + '/keys/2.json'];
+  for (const [site, manifest, keyVersion] of [[first, 1, 1], [immutable, 1, 1], [keys, 1, 2], [latest, 2, 2]] as const) {
     const entries = await readdir(site, { recursive: true, withFileTypes: true });
     assert.ok(entries.every((entry) => entry.isDirectory() || entry.isFile()));
     const files = entries.filter((entry) => entry.isFile())
       .map((entry) => relative(site, join(entry.parentPath, entry.name)).split(sep).join('/'));
-    assert.equal(files.length, count);
-    assert.ok(files.every((file) => file === 'index.html' || file.startsWith('v1/')));
-    assert.deepEqual(await readFile(join(site, before.objectPath)), await readFile(join(first, before.objectPath)));
+    const published = site === first ? originalFiles : [...originalFiles, ...newFiles];
+    assert.deepEqual(files.sort(), ['index.html', keyPointer, manifestPointer, ...published].sort());
+    for (const file of published) {
+      const baseline = originalFiles.includes(file) ? first : immutable;
+      assert.deepEqual(await readFile(join(site, file)), await readFile(join(baseline, file)));
+    }
+    assert.deepEqual(await readFile(join(site, keyPointer)), await readFile(join(site, v1, 'keys', keyVersion + '.json')));
+    assert.deepEqual(await readFile(join(site, manifestPointer)),
+      await readFile(join(site, 'v1/snapshots/staging/1', String(manifest), 'manifest.json')));
   }
+
+  const priorFixture = '../test/fixtures/signed-v1';
+  const unrelatedRoots = await pins(priorFixture);
+  const unrelatedExchange = await readFile(new URL(priorFixture + '/offline.json', import.meta.url));
+  assert.throws(() => verifyOffline(unrelatedExchange, policy), /Signature threshold not met/u);
+  assert.throws(() => verifyOffline(after.exchange, { ...policy, publicRoots: unrelatedRoots }), /Signature threshold not met/u);
 
   const staleKeys = await assets(latest, first);
   assert.throws(() => verifyOffline(staleKeys.exchange, policy), /Signature threshold not met|Unknown manifest key set/u);
+  assert.throws(() => verifyOffline(staleKeys.exchange, { ...policy, known: advancedKeys }), /Key set rollback or conflict/u);
   assert.throws(() => verifyOffline(mixed.exchange, { ...policy, known: advanced }), /Sequence rollback/u);
 
   await rm(join(latest, after.objectPath));
