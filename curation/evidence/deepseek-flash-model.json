@@ -1,0 +1,9 @@
+{
+  "id": "deepseek-flash-model",
+  "provider": "deepseek",
+  "appliesTo": "deepseek-flash",
+  "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "retrievedAt": "2026-12-06T10:20:14Z",
+  "effectiveFrom": "2026-12-06T10:20:14Z",
+  "method": "published_documentation"
+}

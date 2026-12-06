@@ -3,10 +3,10 @@
 > Initial queue recorded on 2026-12-06.
 
 This queue records 50 candidates for source, route, account and billing review.
-EVREN is the first requested addition. The first review batch also covers
-existing Relavium provider IDs and hosted chat APIs that can exercise the
-generic connection flow. Subsequent batches broaden model operators, hosts and
-account-specific deployments. The group order expresses qualification priority.
+The [initial catalog shortlist](../../curation/initial-catalog.md) covers
+EVREN and the four existing Relavium provider IDs. Subsequent review batches
+broaden model operators, hosts and account-specific deployments. The group
+order expresses qualification priority.
 Comparable public provider-wide usage totals are unavailable for a global
 most-used ranking.
 
@@ -21,7 +21,7 @@ initial generic chat-route proposals whose public base URL and auth examples
 have been checked. The built-in rows retain their existing identities and
 await parity checks against the exported schema.
 
-## First qualification batch
+## Initial catalog shortlist
 
 Maintain the existing IDs for the four built-ins. For generic connections,
 qualify one exact default route before broadening protocol support.
@@ -34,6 +34,11 @@ qualify one exact default route before broadening protocol support.
 | `anthropic` | Anthropic | Built-in parity | [Official documentation](https://platform.claude.com/docs/en/models/overview) |
 | `gemini` | Google Gemini API | Built-in parity | [Official documentation](https://aistudio.google.com/docs/models) |
 | `deepseek` | DeepSeek | Built-in parity | [Official documentation](https://api-docs.deepseek.com/) |
+
+## Further model API and hosted inference qualification
+
+| Candidate ID | Provider | Intake focus | Official source |
+| --- | --- | --- | --- |
 | `mistral` | Mistral AI | Native and preview interoperability routes need separate review | [Official documentation](https://docs.mistral.ai/inference/conversations/chat-completion) |
 | `xai` | xAI | Qualify the current Responses route | [Official documentation](https://docs.grok.com/developers/rest-api-reference/inference) |
 | `groq` | Groq | Hosted inference | [Official documentation](https://console.groq.com/docs/openai) |

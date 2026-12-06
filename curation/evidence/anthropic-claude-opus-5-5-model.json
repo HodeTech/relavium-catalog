@@ -1,0 +1,9 @@
+{
+  "id": "anthropic-claude-opus-5-5-model",
+  "provider": "anthropic",
+  "appliesTo": "claude-opus-5-5",
+  "sourceUrl": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+  "retrievedAt": "2026-12-06T10:20:14Z",
+  "effectiveFrom": "2026-12-06T10:20:14Z",
+  "method": "published_documentation"
+}

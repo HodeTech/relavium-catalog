@@ -7,9 +7,25 @@ Chat Completions endpoint and the Bearer API-key format shown in the official
 portal. The OpenAPI document declares account model listing and a quota
 endpoint. A credential-free request to the account model endpoint returned
 HTTP 401. The public model inventory and the account's accessible models are
-different sources of evidence. Discovery starts disabled in the proposal
-pending authorized account validation. [Official model and API documentation](https://evren.ssyz.org.tr/llm/models) ·
+different sources of evidence. The proposal includes the account discovery
+recipe after the successful check below. Runtime use follows route approval.
+[Official model and API documentation](https://evren.ssyz.org.tr/llm/models) ·
 [OpenAPI document](https://evren-llmapi.ssyz.org.tr/openapi.json)
+
+## Authorized account observation
+
+On 2026-12-06, an authorized account returned HTTP 200 on three read-only
+checks. The discovery response used the expected `data[]` model shape.
+
+| Check | Result |
+| --- | --- |
+| `GET /v1/models` | The account could see 15 model IDs and all five public chat drafts below. It could also see the `auto` routing alias. |
+| `GET /v1/terms/status` | The account reported accepted terms at the time of the check. |
+| `GET /v1/quota` | The account could read its quota status. |
+
+This observation covers authentication, discovery, terms status and access
+to quota information. Text inference, streaming, charge settlement,
+reset behavior and outcome-unknown cases still need qualification.
 
 ## Public model observations
 

@@ -1,0 +1,9 @@
+{
+  "id": "openai-gpt-6.2-sol-model",
+  "provider": "openai",
+  "appliesTo": "gpt-6.2-sol",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+  "retrievedAt": "2026-12-06T10:20:14Z",
+  "effectiveFrom": "2026-12-06T10:20:14Z",
+  "method": "published_documentation"
+}

@@ -1,0 +1,12 @@
+# Catalog metadata for an existing Relavium built-in provider.
+schema_version = 1
+id = "gemini"
+name = "Google Gemini API"
+protocol = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+
+[auth]
+mode = "x-goog-api-key"
+
+[links]
+docs = "https://aistudio.google.com/docs/models"

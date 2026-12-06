@@ -1,0 +1,9 @@
+{
+  "id": "deepseek-v4-pro-model",
+  "provider": "deepseek",
+  "appliesTo": "deepseek-v4-pro",
+  "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "retrievedAt": "2026-12-06T10:20:14Z",
+  "effectiveFrom": "2026-12-06T10:20:14Z",
+  "method": "published_documentation"
+}

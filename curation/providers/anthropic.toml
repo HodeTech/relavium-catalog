@@ -1,0 +1,12 @@
+# Catalog metadata for an existing Relavium built-in provider.
+schema_version = 1
+id = "anthropic"
+name = "Anthropic"
+protocol = "anthropic-messages"
+base_url = "https://api.anthropic.com/v1"
+
+[auth]
+mode = "x-api-key"
+
+[links]
+docs = "https://platform.claude.com/docs/en/models/overview"

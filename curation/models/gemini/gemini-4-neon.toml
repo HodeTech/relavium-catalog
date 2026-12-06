@@ -1,0 +1,7 @@
+id = "gemini-4-neon"
+name = "Gemini 4 Neon"
+kind = "chat"
+
+[limits]
+context_tokens = 1048576
+max_output_tokens = 65536

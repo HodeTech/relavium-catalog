@@ -1,0 +1,12 @@
+# Catalog metadata for an existing Relavium built-in provider.
+schema_version = 1
+id = "deepseek"
+name = "DeepSeek"
+protocol = "openai-chat"
+base_url = "https://api.deepseek.com"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://api-docs.deepseek.com/quick_start/pricing/"

@@ -11,7 +11,7 @@ mode = "bearer"
 docs = "https://evren.ssyz.org.tr/llm/models"
 
 [discovery]
-enabled = false
+enabled = true
 shape = "openai-data"
 
 [billing]

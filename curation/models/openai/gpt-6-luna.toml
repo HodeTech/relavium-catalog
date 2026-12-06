@@ -1,0 +1,8 @@
+id = "gpt-6-luna"
+name = "GPT-6 Luna"
+kind = "chat"
+route = "responses"
+
+[limits]
+context_tokens = 1050000
+max_output_tokens = 128000

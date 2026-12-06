@@ -1,0 +1,20 @@
+# Catalog metadata for an existing Relavium built-in provider.
+schema_version = 1
+id = "openai"
+name = "OpenAI"
+protocol = "openai-chat"
+base_url = "https://api.openai.com/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://developers.openai.com/api/docs/models"
+
+[[routes]]
+id = "responses"
+protocol = "openai-responses"
+base_url = "https://api.openai.com/v1"
+
+[routes.auth]
+mode = "bearer"

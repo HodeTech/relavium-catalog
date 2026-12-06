@@ -1,0 +1,3 @@
+id = "deepseek-flash"
+name = "DeepSeek Flash"
+kind = "chat"

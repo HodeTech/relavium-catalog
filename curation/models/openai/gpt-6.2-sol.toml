@@ -1,0 +1,8 @@
+id = "gpt-6.2-sol"
+name = "GPT-6.2 Sol"
+kind = "chat"
+route = "responses"
+
+[limits]
+context_tokens = 1050000
+max_output_tokens = 128000
