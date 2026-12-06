@@ -1,3 +1,18 @@
 id = "openai/gpt-oss-120b"
 name = "gpt-oss-120b"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
+notes = [
+  "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
+  "The model page rounds cached input to $0.019 per 1M tokens. The API supplies a 0.5 multiplier on $0.037, yielding $0.0185.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.037", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.17", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0185", per = 1000000, quantity_unit = "tokens" },
+]

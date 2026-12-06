@@ -1,0 +1,9 @@
+{
+  "id": "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06",
+  "provider": "openrouter",
+  "appliesTo": "openrouter",
+  "sourceUrl": "https://openrouter.ai/api/v1/models",
+  "retrievedAt": "2026-12-06T14:07:01Z",
+  "effectiveFrom": "2026-12-06T14:07:01Z",
+  "method": "provider_api"
+}

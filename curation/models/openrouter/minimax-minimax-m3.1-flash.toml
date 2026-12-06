@@ -1,3 +1,49 @@
 id = "minimax/minimax-m3.1-flash"
 name = "MiniMax M3.1 Flash"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned"
+observation_only = true
+notes = [
+  "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
+  "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned; OpenRouter listing override"
+observation_only = true
+notes = [
+  "This daily UTC window starts at 15:00 inclusive and ends at 01:00 exclusive.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0075", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned; OpenRouter listing override"
+observation_only = true
+notes = [
+  "This daily UTC window starts at 01:00 inclusive and ends at 15:00 exclusive.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
+]

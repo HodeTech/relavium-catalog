@@ -1,3 +1,18 @@
 id = "hy4-flash"
 name = "Hunyuan HY4 Flash"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "tencent-tokenhub-pricing-cloud-tencent-com-d446572298-2026-12-06"
+route = "default"
+unit = "CNY"
+scope = "China-account TokenHub, Singapore online postpaid inference list tariff"
+observation_only = true
+notes = [
+  "The source says the launch discount ends at the stated Beijing time, then billing returns to the list rate. The list rate is verified as current on the observation date. Cache-write columns are blank.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+]

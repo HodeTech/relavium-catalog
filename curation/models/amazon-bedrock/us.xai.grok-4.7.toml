@@ -1,3 +1,39 @@
 id = "us.xai.grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-bf4cff8592-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+notes = [
+  "AWS publishes a cache read rate and omits the cache write rate for this route.",
+]
+rates = [
+  { meter = "input_tokens", amount = "2.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "6.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.55", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-bf4cff8592-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Priority on-demand"
+rates = [
+  { meter = "input_tokens", amount = "3.85", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "11.55", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.9625", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-bf4cff8592-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Flex on-demand"
+rates = [
+  { meter = "input_tokens", amount = "1.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.275", per = 1000000, quantity_unit = "tokens" },
+]

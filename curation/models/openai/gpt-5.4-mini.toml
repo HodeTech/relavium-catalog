@@ -2,3 +2,14 @@ id = "gpt-5.4-mini"
 name = "GPT-5.4 mini"
 kind = "chat"
 route = "responses"
+
+[[price_observations]]
+evidence_ref = "openai-pricing-developers-openai-com-464ae8acf8-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "OpenAI Responses, Standard processing, global API endpoint"
+rates = [
+  { meter = "input_tokens", amount = "0.75", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]

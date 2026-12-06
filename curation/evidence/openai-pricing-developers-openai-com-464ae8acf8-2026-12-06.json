@@ -1,0 +1,9 @@
+{
+  "id": "openai-pricing-developers-openai-com-464ae8acf8-2026-12-06",
+  "provider": "openai",
+  "appliesTo": "openai",
+  "sourceUrl": "https://developers.openai.com/api/docs/pricing#standard-pricing-data",
+  "retrievedAt": "2026-12-06T14:02:40Z",
+  "effectiveFrom": "2026-12-06T14:02:40Z",
+  "method": "published_documentation"
+}

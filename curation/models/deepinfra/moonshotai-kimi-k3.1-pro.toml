@@ -1,3 +1,56 @@
 id = "moonshotai/Kimi-K3.1-Pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
+notes = [
+  "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
+  "The promotion is shown separately because the public inventory lists undiscounted unit rates and specifies no end date.",
+]
+rates = [
+  { meter = "input_tokens", amount = "2.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "10.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-deepinfra-com-eea62764b5-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; standard promotional"
+notes = [
+  "The provider shows a 5% discount on these Standard rates.",
+  "The public source does not give the promotion end date.",
+  "The source display rounds cache read to 0.19 USD per 1M tokens.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.90", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "9.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.19", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-deepinfra-com-eea62764b5-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; priority"
+rates = [
+  { meter = "input_tokens", amount = "2.85", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "14.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.285", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-deepinfra-com-eea62764b5-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; flex"
+rates = [
+  { meter = "input_tokens", amount = "1.52", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "7.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.152", per = 1000000, quantity_unit = "tokens" },
+]

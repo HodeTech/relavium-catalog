@@ -1,3 +1,36 @@
 id = "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B"
 name = "Nemotron 3 Super 120B"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
+notes = [
+  "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.40", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-deepinfra-com-6cc1a86f3b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; priority"
+rates = [
+  { meter = "input_tokens", amount = "0.1125", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-deepinfra-com-6cc1a86f3b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; flex"
+rates = [
+  { meter = "input_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.32", per = 1000000, quantity_unit = "tokens" },
+]

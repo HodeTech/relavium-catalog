@@ -1,3 +1,29 @@
 id = "MiniMaxAI/MiniMax-M3"
 name = "MiniMax M3"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
+notes = [
+  "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
+  "Use the model page for optional tier availability. It lists Flex only, even though the inventory also carries a Priority multiplier.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.28", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.10", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.056", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-deepinfra-com-bcf4445cbd-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; flex"
+rates = [
+  { meter = "input_tokens", amount = "0.224", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.88", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0448", per = 1000000, quantity_unit = "tokens" },
+]

@@ -1,3 +1,30 @@
 id = "global.amazon.ergo-1.0"
 name = "Amazon Ergo 1.0 (Global)"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-f192ce03f7-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), Global cross-Region inference (Global CRIS), Standard on-demand"
+notes = [
+  "AWS lists the same Global CRIS rates for Standard, Flex, and Batch. Batch is a separate inference mode. Cache write is for a 30-minute TTL.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-f192ce03f7-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), Global cross-Region inference (Global CRIS), Flex on-demand"
+rates = [
+  { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

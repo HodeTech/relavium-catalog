@@ -1,3 +1,17 @@
 id = "deepseek-ai/DeepSeek-V4.1-Flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Together AI global Standard serverless Chat"
+notes = [
+  "Published by exact API model string in the global serverless chat table. Values omit US-only inference, batch, dedicated, reserved or approved custom rates, and separately priced modalities or features. A cache write rate is not listed.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]

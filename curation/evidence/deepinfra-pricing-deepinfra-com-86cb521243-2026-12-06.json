@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-pricing-deepinfra-com-86cb521243-2026-12-06",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://deepinfra.com/Qwen/Qwen3.8-27B",
+  "retrievedAt": "2026-12-06T14:07:01Z",
+  "effectiveFrom": "2026-12-06T14:07:01Z",
+  "method": "published_documentation"
+}

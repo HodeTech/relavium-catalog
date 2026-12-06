@@ -1,3 +1,61 @@
 id = "accounts/fireworks/models/glm-5p3"
 name = "GLM-5.3"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-fireworks-ai-3672ec624b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global Standard shared serverless Chat"
+notes = [
+  "Exact model path and published Standard serverless token rates. Values omit US-only rates, reserved capacity, training and on-demand deployment. Fireworks documents automatic prompt caching with no separate write fee; no numeric cache write rate is inserted.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.26", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-docs-fireworks-ai-24c3404d8b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global; priority"
+rates = [
+  { meter = "input_tokens", amount = "1.75", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "5.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.325", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-docs-fireworks-ai-24c3404d8b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global; spot"
+rates = [
+  { meter = "input_tokens", amount = "0.70", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.13", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-docs-fireworks-ai-24c3404d8b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global; flex"
+rates = [
+  { meter = "input_tokens", amount = "0.70", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.13", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-docs-fireworks-ai-24c3404d8b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global; fast"
+rates = [
+  { meter = "input_tokens", amount = "2.10", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "6.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.39", per = 1000000, quantity_unit = "tokens" },
+]

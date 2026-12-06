@@ -1,3 +1,33 @@
 id = "kimi-k3.1-pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "moonshotai-pricing-platform-kimi-ai-87b22fdbd4-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Kimi API Platform realtime pay-as-you-go, 5m cache TTL"
+notes = [
+  "The model rates are in the pricing page’s rendered table (also embedded in its HTML). Cache write is a one-time line item on the written prefix. Chat Completions treats cache read, cache write, and uncached remainder as mutually exclusive partitions of total input, so each input token is charged in one category. Batch rates and Highspeed model IDs have separate scope.",
+]
+rates = [
+  { meter = "input_tokens", amount = "2.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "10.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "2.00", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "moonshotai-pricing-platform-kimi-ai-87b22fdbd4-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Kimi API Platform realtime pay-as-you-go, 1h cache TTL"
+notes = [
+  "The model rates are in the pricing page’s rendered table (also embedded in its HTML). Cache write is a one-time line item on the written prefix. Chat Completions treats cache read, cache write, and uncached remainder as mutually exclusive partitions of total input, so each input token is charged in one category. Batch rates and Highspeed model IDs have separate scope.",
+]
+rates = [
+  { meter = "input_tokens", amount = "2.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "10.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "4.00", per = 1000000, quantity_unit = "tokens" },
+]

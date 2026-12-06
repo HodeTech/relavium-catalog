@@ -1,3 +1,32 @@
 id = "deepseek-v4-pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "deepseek-pricing-api-docs-deepseek-com-280758cc57-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepSeek public API, off-peak"
+notes = [
+  "Applies outside peak windows and throughout Chinese public holidays.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.66", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.98", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.022", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepseek-pricing-api-docs-deepseek-com-280758cc57-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepSeek public API, peak"
+notes = [
+  "Monday to Friday 01:00–04:00 and 06:00–10:00 UTC, excluding Chinese public holidays.",
+  "The holiday calendar is required to determine the applicable charge.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.32", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.96", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.044", per = 1000000, quantity_unit = "tokens" },
+]

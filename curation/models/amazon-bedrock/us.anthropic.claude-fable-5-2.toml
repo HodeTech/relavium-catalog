@@ -2,3 +2,28 @@ id = "us.anthropic.claude-fable-5-2"
 name = "Claude Fable 5.2"
 kind = "chat"
 route = "messages"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-d67e4fefb0-2026-12-06"
+route = "messages"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+notes = [
+  "The top-level cache write rate applies to the default five-minute TTL. AWS separately prices a one-hour write.",
+  "Published AWS Price List SKUs: cache_read UG64JF29PJZNCA6K, cache_write 4ETBE5H3GXSSNEMM, input HREJW5QPUY9VB7PF, output 42QCQ237C97552MU.",
+]
+rates = [
+  { meter = "input_tokens", amount = "8.8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "44", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "11", per = 1000000, quantity_unit = "tokens", condition = "5-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-d67e4fefb0-2026-12-06"
+route = "messages"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+rates = [
+  { meter = "cache_write_tokens", amount = "17.6", per = 1000000, quantity_unit = "tokens", condition = "60-minute retention" },
+]

@@ -1,3 +1,17 @@
 id = "muse-spark-1.3"
 name = "Muse Spark 1.3"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Standard Model API pay-as-you-go"
+notes = [
+  "No long-context rate change. Contributor rates apply to a different Spark model ID and data-use consent. Server-side web search has a separate meter.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+]

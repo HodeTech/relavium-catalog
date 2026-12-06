@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://api.deepinfra.com/models/list",
+  "retrievedAt": "2026-12-06T14:07:01Z",
+  "effectiveFrom": "2026-12-06T14:07:01Z",
+  "method": "provider_api"
+}

@@ -2,3 +2,17 @@ id = "qwen.qwen3-coder-next"
 name = "Qwen3 Coder Next"
 kind = "chat"
 route = "mantle-chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "mantle-chat"
+unit = "USD"
+scope = "Bedrock Mantle from us-west-2 (Oregon), in-Region inference, Standard on-demand"
+notes = [
+  "AWS documents Mantle as available in Oregon, while Runtime is not available in Oregon. The model card marks Priority and Flex unsupported, so only Standard is reported despite additional meters in the region price list. AWS lists no distinct cache tariff.",
+  "Published AWS Price List SKUs: input 6F2UTSAAPUNQJWRP, output XSDZQQTTV29S78NV.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.2", per = 1000000, quantity_unit = "tokens" },
+]

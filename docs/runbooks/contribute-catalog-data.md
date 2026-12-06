@@ -38,6 +38,9 @@ Use the exported shared schema for the complete set of production fields.
 
 ## Gather reviewable evidence
 
+Use the [price observation format](../../curation/pricing-observations.md)
+to record verified tariff facts in model TOML and link their evidence.
+
 1. Identify the exact provider, model, route or deployment, and the public fact
    that changed. For a rate, include its billing unit, affected meter, effective
    time and relevant conditions.

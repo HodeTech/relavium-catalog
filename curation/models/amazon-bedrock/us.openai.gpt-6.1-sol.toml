@@ -2,3 +2,61 @@ id = "us.openai.gpt-6.1-sol"
 name = "GPT-6.1 Sol"
 kind = "chat"
 route = "responses"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-aaf4addbc3-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+max_input_tokens = 272000
+notes = [
+  "The top-level tariff covers up to 272,000 input tokens. Requests above that threshold use long-context rates for the full request. Cache writes have a 30-minute TTL. AWS separately prices optional Ultrafast for this same US profile.",
+  "Published AWS Price List SKUs: cache_read MAHX22BETGZTCF5Q, cache_write NVPV6UDJ9YRQ4Z8W, input 9H4U9SJ3MUNZU7P4, output RJG9V6DGQ4U8XTPZ.",
+  "Corresponding AWS Price List snapshot: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
+  "The selected context tier applies to the full request.",
+]
+rates = [
+  { meter = "input_tokens", amount = "2.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "2.75", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-aaf4addbc3-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+min_input_tokens = 272001
+rates = [
+  { meter = "input_tokens", amount = "4.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "16.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "5.5", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-aaf4addbc3-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Ultrafast on-demand"
+max_input_tokens = 272000
+rates = [
+  { meter = "input_tokens", amount = "13.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "66", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.66", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "16.5", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-aaf4addbc3-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Ultrafast on-demand"
+min_input_tokens = 272001
+rates = [
+  { meter = "input_tokens", amount = "26.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "99", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "1.32", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "33", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

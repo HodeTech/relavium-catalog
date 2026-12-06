@@ -1,3 +1,39 @@
 id = "accounts/fireworks/models/deepseek-v4p1-flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-fireworks-ai-210a26cb87-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global Standard shared serverless Chat"
+notes = [
+  "Exact model path and published Standard serverless token rates. Values omit US-only rates, reserved capacity, training and on-demand deployment. Fireworks documents automatic prompt caching with no separate write fee; no numeric cache write rate is inserted.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-docs-fireworks-ai-24c3404d8b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global; priority"
+rates = [
+  { meter = "input_tokens", amount = "0.375", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0075", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-docs-fireworks-ai-24c3404d8b-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Fireworks AI global; spot"
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]

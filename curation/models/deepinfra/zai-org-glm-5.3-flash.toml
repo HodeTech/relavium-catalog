@@ -1,3 +1,18 @@
 id = "zai-org/GLM-5.3-Flash"
 name = "GLM-5.3-Flash"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
+notes = [
+  "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
+  "Use the model page for optional tier availability. It displays neither Priority nor Flex, although the inventory carries multipliers for both.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+]

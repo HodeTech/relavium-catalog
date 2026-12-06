@@ -1,3 +1,37 @@
 id = "qwen.qwen3-coder-480b-a35b-v1:0"
 name = "Qwen3 Coder 480B A35B Instruct"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Standard on-demand"
+notes = [
+  "AWS lists no distinct cache read or write tariff for this route.",
+  "Published AWS Price List SKUs: input XRGDHR4RHGSN38BD, output 65ZT3U6NVUTVC624.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.45", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.8", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Priority on-demand"
+rates = [
+  { meter = "input_tokens", amount = "0.7875", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.15", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Flex on-demand"
+rates = [
+  { meter = "input_tokens", amount = "0.225", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.9", per = 1000000, quantity_unit = "tokens" },
+]

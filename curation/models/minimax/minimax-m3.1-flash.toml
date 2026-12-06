@@ -4,3 +4,17 @@ kind = "chat"
 
 [limits]
 context_tokens = 1000000
+
+[[price_observations]]
+evidence_ref = "minimax-pricing-platform-minimax-io-40c9ce9b48-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "International Open Platform pay-as-you-go LLM"
+notes = [
+  "Thinking is mandatory on this Messages route. The metered table lists prompt-caching read only.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
+]

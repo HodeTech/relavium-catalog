@@ -1,0 +1,9 @@
+{
+  "id": "evren-pricing-api-ssyz-org-tr-4d73067b5f-2026-12-06",
+  "provider": "evren",
+  "appliesTo": "evren",
+  "sourceUrl": "https://api.ssyz.org.tr/api/v1/public/llm-stats",
+  "retrievedAt": "2026-12-06T14:07:01Z",
+  "effectiveFrom": "2026-12-01T21:30:06.818794Z",
+  "method": "provider_api"
+}

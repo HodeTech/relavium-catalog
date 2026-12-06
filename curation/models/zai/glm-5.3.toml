@@ -1,3 +1,17 @@
 id = "glm-5.3"
 name = "GLM-5.3"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "zai-pricing-docs-z-ai-667e800254-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "International general API text pay-as-you-go"
+notes = [
+  "The source has a distinct cached-input storage column marked limited-time free, with no expiration supplied. There is no published separate cache-write token rate in this table.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.26", per = 1000000, quantity_unit = "tokens" },
+]

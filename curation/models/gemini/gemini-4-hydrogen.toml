@@ -5,3 +5,17 @@ kind = "chat"
 [limits]
 context_tokens = 1048576
 max_output_tokens = 65536
+
+[[price_observations]]
+evidence_ref = "gemini-pricing-aistudio-google-com-5f77295502-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Gemini Developer API, Standard paid tier"
+notes = [
+  "Published caching rate covers implicit caching. Explicit cache storage is unavailable.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "7.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]

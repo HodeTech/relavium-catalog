@@ -1,0 +1,9 @@
+{
+  "id": "gemini-pricing-aistudio-google-com-865c344c4c-2026-12-06",
+  "provider": "gemini",
+  "appliesTo": "gemini",
+  "sourceUrl": "https://aistudio.google.com/docs/pricing#gemini-4-carbon",
+  "retrievedAt": "2026-12-06T14:02:40Z",
+  "effectiveFrom": "2026-12-06T14:02:40Z",
+  "method": "published_documentation"
+}

@@ -1,3 +1,19 @@
 id = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned"
+observation_only = true
+notes = [
+  "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
+  "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.253", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "8.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.18", per = 1000000, quantity_unit = "tokens" },
+]

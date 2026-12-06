@@ -1,0 +1,83 @@
+# Catalog price observations
+
+The model TOML files retain dated public tariff observations for their exact
+provider, model ID and route. The publisher currently verifies synthetic
+signed fixtures. Runtime rates remain subject to the versioned Relavium
+schema, route and meter qualification, source redistribution review and
+protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
+
+## Record a source observation
+
+Append a `[[price_observations]]` table to the model's TOML. Keep earlier
+observations. Reference a separate JSON evidence record under `evidence/`.
+A provider-level tariff can support several model records if the source
+identifies each model or explicitly applies to its route.
+
+| Field | Meaning |
+| --- | --- |
+| `evidence_ref` | Evidence file ID. It identifies the public source and its retrieval time. |
+| `route` and `scope` | Named catalog route and the source's product, payment plan, region, mode or applicable circumstances. |
+| `unit` | Published billing unit, such as USD or a provider-scoped credit. |
+| `starts_on`, `ends_on` | Optional calendar dates as published. The last date is inclusive. Use `notes` for a stated timezone or boundary condition. |
+| `effective_from`, `effective_until` | Optional exact published UTC bounds. The upper bound is exclusive. An evidence record whose effective and retrieval timestamps match uses the retrieval time as the earliest applicability verified in this catalog unless the source establishes that exact start. |
+| `min_input_tokens`, `max_input_tokens` | Optional inclusive limits of a source-backed request tier. |
+| `rates` | One or more rates with `meter`, decimal-string `amount`, positive integer `per`, `quantity_unit` and optional source-backed `condition`. |
+| `notes` | Optional limitations needed to interpret a rate, including discounts, unavailable counters or higher-cost routes. |
+| `observation_only` | Flags data reserved for inspection, such as a routed catalog quote or a currency outside the v1 billing contract. |
+
+Observations can represent source-only meters and conditions such as cache
+storage, character charges and promotional dates. The final price normalizer
+must establish their compatibility with the [billing contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/provider-and-model-resolution.md#billing-record-and-arithmetic)
+before admitting them to the signed `prices[]` payload. A missing meter stays
+unknown. A stated zero applies only to the source's explicit billing scope.
+
+## Coverage on 2026-12-06
+
+The review found 248 tariff observations across 137 of the 145 exact
+provider/model pairs. Each row below counts models once, including models with
+multiple processing modes, context bounds or dated promotions.
+
+| Provider | Catalog models reviewed | Models with published observations | Models with unresolved tariffs |
+| --- | ---: | ---: | ---: |
+| Alibaba | 3 | 0 | 3 |
+| Amazon Bedrock | 26 | 26 | 0 |
+| Anthropic | 8 | 8 | 0 |
+| DeepInfra | 10 | 10 | 0 |
+| DeepSeek | 2 | 2 | 0 |
+| EVREN | 5 | 5 | 0 |
+| Fireworks AI | 4 | 3 | 1 |
+| Gemini | 7 | 7 | 0 |
+| Meta | 3 | 3 | 0 |
+| MiniMax | 3 | 3 | 0 |
+| Moonshot AI | 2 | 2 | 0 |
+| NVIDIA | 4 | 0 | 4 |
+| OpenAI | 12 | 12 | 0 |
+| OpenRouter | 36 | 36 | 0 |
+| SubQ | 1 | 1 | 0 |
+| Tencent TokenHub | 2 | 2 | 0 |
+| Together AI | 9 | 9 | 0 |
+| xAI | 1 | 1 | 0 |
+| Xiaomi | 3 | 3 | 0 |
+| Z.AI | 4 | 4 | 0 |
+| **Total** | **145** | **137** | **8** |
+
+OpenRouter's 36 model-list observations use `observation_only = true`.
+They can vary with upstream endpoint selection. An exact route tariff still
+requires evidence for the upstream deployment. Tencent's Singapore
+China-account route uses published CNY values. Xiaomi's account-region tariffs
+keep their original currencies. CNY observations remain outside v1 billing
+admission. EVREN prices stay in `evren:CR`. Its peak hours, holiday exclusion,
+and separately advertised reasoning rate require usage mapping before budget
+enforcement. Bedrock scopes each price to the calling Region and the named
+inference profile. Current observations use `us-west-2`. [OpenRouter pricing
+overrides](https://openrouter.ai/docs/guides/overview/models#pricing-overrides) ·
+[AWS cross-Region billing](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) ·
+[EVREN qualification](evren-qualification.md)
+
+### Unresolved tariff evidence
+
+| Provider and models | Evidence needed to record rates |
+| --- | --- |
+| Alibaba Singapore Token Plan · `qwen3.8-flash`, `qwen3.8-max`, `qwen4-max` | The public plan documentation describes credits, quotas and usage factors. An exact model-and-meter credit schedule for this endpoint is still needed. [Token Plan usage quota](https://www.alibabacloud.com/help/en/model-studio/token-plan-usage-quota) |
+| Fireworks AI · `accounts/fireworks/models/gpt-oss-120b` | The exact model page marks serverless unsupported while the public pricing table still includes this model. Confirm the shared serverless route with Fireworks before assigning a rate. [Model page](https://fireworks.ai/models/fireworks/gpt-oss-120b) · [Pricing](https://fireworks.ai/pricing) |
+| NVIDIA hosted NIM · `nvidia/nemotron-3-super-120b-a12b`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3.5-super-vl-120b-a12b` | The hosted prototype API uses developer credits. It needs a public or separately approved model-specific consumption rate and settlement evidence for this route. [NVIDIA NIM FAQ](https://docs.api.nvidia.com/nim/docs/faq) |

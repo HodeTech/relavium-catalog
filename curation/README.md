@@ -11,6 +11,8 @@ those gates.
   records their first model drafts and source evidence.
 - [Direct and hosted model coverage](model-coverage.md) maps the current
   expansion to its serving platforms and records account and route requirements.
+- [Price observations](pricing-observations.md) covers dated tariffs, source
+  evidence, billing scope and unresolved coverage.
 - [Provider intake queue](../docs/runbooks/provider-intake-queue.md) tracks the
   initial set of candidates and points to each provider's official material.
 - [EVREN qualification notes](evren-qualification.md) record the evidence and

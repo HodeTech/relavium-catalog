@@ -1,3 +1,16 @@
 id = "claude-fable-5-2"
 name = "Claude Fable 5.2"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "anthropic-pricing-platform-claude-com-db9898c694-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Claude Messages API, standard, global inference"
+rates = [
+  { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens", condition = "5-minute retention" },
+  { meter = "cache_write_tokens", amount = "16", per = 1000000, quantity_unit = "tokens", condition = "1-hour retention" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
+]

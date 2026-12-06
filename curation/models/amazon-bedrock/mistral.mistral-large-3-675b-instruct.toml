@@ -1,3 +1,37 @@
 id = "mistral.mistral-large-3-675b-instruct"
 name = "Mistral Large 3"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Standard on-demand"
+notes = [
+  "AWS documents implicit prompt caching for this endpoint, but does not give a distinct cache read or write rate in the model pricing table or in the exact Oregon price-list meters.",
+  "Published AWS Price List SKUs: input BNGT5GAZBK4ZKUJ3, output FNF85RSB9UVKZ2E9.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.5", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Priority on-demand"
+rates = [
+  { meter = "input_tokens", amount = "0.88", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.63", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Flex on-demand"
+rates = [
+  { meter = "input_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.75", per = 1000000, quantity_unit = "tokens" },
+]

@@ -4,3 +4,31 @@ kind = "chat"
 
 [limits]
 context_tokens = 1000000
+
+[[price_observations]]
+evidence_ref = "minimax-pricing-platform-minimax-io-40c9ce9b48-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "International legacy LLM Standard pay-as-you-go, ≤512k input tokens"
+notes = [
+  "Tier threshold uses the published “512k” notation. This is the rate explicitly labeled Standard. The Messages documentation does not specify a service_tier parameter.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "minimax-pricing-platform-minimax-io-40c9ce9b48-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "International legacy LLM Standard pay-as-you-go, >512k input tokens"
+notes = [
+  "Tier threshold uses the published “512k” notation. This is the rate explicitly labeled Standard. The Messages documentation does not specify a service_tier parameter.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.12", per = 1000000, quantity_unit = "tokens" },
+]

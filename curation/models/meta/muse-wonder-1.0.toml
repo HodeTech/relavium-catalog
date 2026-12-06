@@ -1,3 +1,17 @@
 id = "muse-wonder-1.0"
 name = "Muse Wonder 1.0"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Standard Model API pay-as-you-go"
+notes = [
+  "No long-context rate change. Contributor rates apply to a different Spark model ID and data-use consent. Server-side web search has a separate meter.",
+]
+rates = [
+  { meter = "input_tokens", amount = "4.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "20.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+]

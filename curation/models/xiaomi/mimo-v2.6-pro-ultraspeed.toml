@@ -1,3 +1,32 @@
 id = "mimo-v2.6-pro-ultraspeed"
 name = "MiMo V2.6 Pro Ultraspeed"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "xiaomi-pricing-mimo-mi-com-894d077dc3-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Overseas Open Platform realtime pay-as-you-go"
+notes = [
+  "Input is cache miss; cache-read is cache hit. Ordinary pay-as-you-go API key and account billing currency determine applicability. Token Plan credits and Batch tariffs have separate scopes.",
+]
+rates = [
+  { meter = "input_tokens", amount = "4.35", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "8.7", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.036", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xiaomi-pricing-mimo-mi-com-894d077dc3-2026-12-06"
+route = "default"
+unit = "CNY"
+scope = "Mainland China Open Platform realtime pay-as-you-go"
+observation_only = true
+notes = [
+  "Input is cache miss; cache-read is cache hit. Ordinary pay-as-you-go API key and account billing currency determine applicability. Token Plan credits and Batch tariffs have separate scopes.",
+]
+rates = [
+  { meter = "input_tokens", amount = "30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+]

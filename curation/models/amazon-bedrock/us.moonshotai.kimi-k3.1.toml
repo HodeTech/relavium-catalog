@@ -1,3 +1,42 @@
 id = "us.moonshotai.kimi-k3.1"
 name = "Kimi K3.1 Pro Highspeed"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-c443eee18d-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+notes = [
+  "The cache write rate applies to a 30-minute TTL.",
+]
+rates = [
+  { meter = "input_tokens", amount = "4.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "5.5", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-c443eee18d-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Priority on-demand"
+rates = [
+  { meter = "input_tokens", amount = "7.7", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "38.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.385", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "9.625", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-c443eee18d-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Flex on-demand"
+rates = [
+  { meter = "input_tokens", amount = "2.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "2.75", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

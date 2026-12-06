@@ -5,3 +5,33 @@ kind = "chat"
 [limits]
 context_tokens = 1048576
 max_output_tokens = 524288
+
+[[price_observations]]
+evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Standard Model API pay-as-you-go, up to 200K input"
+max_input_tokens = 200000
+notes = [
+  "Input threshold includes cached tokens and stored conversation input, where used. The rate for the selected tier applies to the whole request. Server-side web search has a separate meter.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.10", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.004", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Standard Model API pay-as-you-go, over 200K input"
+min_input_tokens = 200001
+notes = [
+  "Input threshold includes cached tokens and stored conversation input, where used. The rate for the selected tier applies to the whole request. Server-side web search has a separate meter.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.012", per = 1000000, quantity_unit = "tokens" },
+]

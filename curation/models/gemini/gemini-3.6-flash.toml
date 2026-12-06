@@ -5,3 +5,29 @@ kind = "chat"
 [limits]
 context_tokens = 1048576
 max_output_tokens = 65536
+
+[[price_observations]]
+evidence_ref = "gemini-pricing-aistudio-google-com-ed93a2d3d6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Gemini Developer API, Standard paid tier"
+ends_on = "2026-12-31"
+rates = [
+  { meter = "input_tokens", amount = "0.75", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.75", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_storage", amount = "0.50", per = 1000000, quantity_unit = "token_hours", condition = "Explicit cache storage" },
+]
+
+[[price_observations]]
+evidence_ref = "gemini-pricing-aistudio-google-com-ed93a2d3d6-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Gemini Developer API, Standard paid tier"
+starts_on = "2027-01-01"
+rates = [
+  { meter = "input_tokens", amount = "1.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "7.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_storage", amount = "1.00", per = 1000000, quantity_unit = "token_hours", condition = "Explicit cache storage" },
+]

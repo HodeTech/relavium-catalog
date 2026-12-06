@@ -1,0 +1,9 @@
+{
+  "id": "anthropic-pricing-platform-claude-com-db9898c694-2026-12-06",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing",
+  "retrievedAt": "2026-12-06T14:02:40Z",
+  "effectiveFrom": "2026-12-06T14:02:40Z",
+  "method": "published_documentation"
+}

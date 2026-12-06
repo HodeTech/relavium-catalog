@@ -1,3 +1,38 @@
 id = "anthropic/claude-haiku-5.5"
 name = "Claude Haiku 5.5"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned"
+observation_only = true
+notes = [
+  "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
+  "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
+  "Additional source price fields, in the original API units: input_cache_write_1h=0.0000002, web_search=0.01.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.125", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned; OpenRouter listing override"
+min_input_tokens = 100001
+observation_only = true
+notes = [
+  "Additional source price fields, in the original API units: input_cache_write_1h=0.000001.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.625", per = 1000000, quantity_unit = "tokens" },
+]

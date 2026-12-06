@@ -1,3 +1,22 @@
 id = "google/gemini-4-carbon"
 name = "Gemini 4 Carbon"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list observation only; no upstream pinned"
+observation_only = true
+notes = [
+  "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
+  "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
+  "The generic API field is a cache write charge as named in the OpenRouter API. It carries no verified lifetime or storage semantics here.",
+  "Additional source price fields, in the original API units: audio=0.000004, image=0.000004, input_audio_cache=0.0000002, internal_reasoning=0.00002, web_search=0.014.",
+]
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.375", per = 1000000, quantity_unit = "tokens" },
+]

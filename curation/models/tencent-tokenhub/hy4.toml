@@ -1,3 +1,35 @@
 id = "hy4"
 name = "Hunyuan HY4"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "tencent-tokenhub-pricing-cloud-tencent-com-d446572298-2026-12-06"
+route = "default"
+unit = "CNY"
+scope = "China-account TokenHub, Singapore online postpaid inference list tariff"
+observation_only = true
+notes = [
+  "This is the list tariff. The active promotion row supersedes the list amounts during its applicability. Cache-write columns are blank.",
+]
+rates = [
+  { meter = "input_tokens", amount = "6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "18", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "tencent-tokenhub-pricing-cloud-tencent-com-d446572298-2026-12-06"
+route = "default"
+unit = "CNY"
+scope = "China-account TokenHub, Singapore online postpaid inference Hy4 promotion"
+starts_on = "2026-11-04"
+effective_until = "2026-12-31T16:00:00Z"
+observation_only = true
+notes = [
+  "Provider states settlement at 50% of list between model release and the end of the published window. Amounts are exact products of the published list rate and 0.50. These identical numbers are also listed on the separately scoped batch page.",
+]
+rates = [
+  { meter = "input_tokens", amount = "3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "9", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+]

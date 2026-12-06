@@ -2,3 +2,35 @@ id = "us.openai.gpt-6-luna"
 name = "GPT-6 Luna"
 kind = "chat"
 route = "responses"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-f10ac13385-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+max_input_tokens = 272000
+notes = [
+  "The top-level tariff covers up to 272,000 input tokens. Requests above that threshold use long-context rates for the full request. Cache writes have a 30-minute TTL.",
+  "Published AWS Price List SKUs: cache_read AXRHYRHUJ4TUYJSW, cache_write HUJPNGJQ5PS6EKF6, input UWV6JH66S28UDGFF, output D7S8AJEZQRBTSBAC.",
+  "Corresponding AWS Price List snapshot: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
+  "The selected context tier applies to the full request.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.55", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.011", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.1375", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-f10ac13385-2026-12-06"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+min_input_tokens = 272001
+rates = [
+  { meter = "input_tokens", amount = "0.22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.825", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.022", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.275", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

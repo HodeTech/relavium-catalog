@@ -1,3 +1,37 @@
 id = "openai.gpt-oss-20b-1:0"
 name = "gpt-oss-20b"
 kind = "chat"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Standard on-demand"
+notes = [
+  "AWS lists no distinct cache read or write tariff for this route.",
+  "Published AWS Price List SKUs: input JBFGYKNB8V3EFX97, output Z89EKXKVNDETC6KX.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.07", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Priority on-demand"
+rates = [
+  { meter = "input_tokens", amount = "0.1225", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.525", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), in-Region inference, Flex on-demand"
+rates = [
+  { meter = "input_tokens", amount = "0.035", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+]
