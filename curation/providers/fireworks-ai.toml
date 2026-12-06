@@ -1,0 +1,11 @@
+schema_version = 1
+id = "fireworks-ai"
+name = "Fireworks AI"
+protocol = "openai-chat"
+base_url = "https://api.fireworks.ai/inference/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.fireworks.ai/getting-started/quickstart"

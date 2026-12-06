@@ -17,6 +17,7 @@
 | Offline artifacts | Builds from pre-normalized v1 JSON. Packs externally signed envelopes and validates offline exchanges using separately provided public roots. |
 | Static candidate preparation | Stages the bundle, key sets, immutable snapshot and ordered pointers. Rechecks every expected file and can compare against a trusted prior candidate. |
 | Semantics and distribution | Source normalization against the shared schema, live origin deployment and Relavium client integration are pending. |
+| Provider curation | A review queue covers the first 50 candidates. The [curation tree](../curation/README.md) holds source drafts, including the prioritized EVREN proposal. |
 
 ## Integration prerequisites
 

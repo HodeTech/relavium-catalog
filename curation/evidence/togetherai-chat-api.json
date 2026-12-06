@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-chat-api",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/docs/inference/openai-compatibility",
+  "retrievedAt": "2026-12-06T09:52:08Z",
+  "effectiveFrom": "2026-12-06T09:52:08Z",
+  "method": "published_documentation"
+}

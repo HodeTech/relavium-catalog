@@ -1,0 +1,11 @@
+schema_version = 1
+id = "groq"
+name = "Groq"
+protocol = "openai-chat"
+base_url = "https://api.groq.com/openai/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://console.groq.com/docs/openai"

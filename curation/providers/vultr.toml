@@ -1,0 +1,11 @@
+schema_version = 1
+id = "vultr"
+name = "Vultr Inference"
+protocol = "openai-chat"
+base_url = "https://api.vultrinference.com/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.vultr.com/public/doc-assets/pdfs/collection_item/products-serverless-inference.pdf"

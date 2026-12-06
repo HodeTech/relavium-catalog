@@ -1,0 +1,10 @@
+{
+  "id": "evren-api-contract",
+  "provider": "evren",
+  "appliesTo": "evren",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-06T09:48:56Z",
+  "effectiveFrom": "2026-12-06T09:48:56Z",
+  "method": "published_documentation",
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628"
+}

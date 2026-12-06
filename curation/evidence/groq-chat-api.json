@@ -1,0 +1,9 @@
+{
+  "id": "groq-chat-api",
+  "provider": "groq",
+  "appliesTo": "groq",
+  "sourceUrl": "https://console.groq.com/docs/openai",
+  "retrievedAt": "2026-12-06T09:52:08Z",
+  "effectiveFrom": "2026-12-06T09:52:08Z",
+  "method": "published_documentation"
+}

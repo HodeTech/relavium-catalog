@@ -1,0 +1,9 @@
+{
+  "id": "evren-public-model-inventory",
+  "provider": "evren",
+  "appliesTo": "evren",
+  "sourceUrl": "https://api.ssyz.org.tr/api/v1/public/llm-stats",
+  "retrievedAt": "2026-12-06T09:52:55Z",
+  "effectiveFrom": "2026-12-06T09:52:55Z",
+  "method": "provider_api"
+}

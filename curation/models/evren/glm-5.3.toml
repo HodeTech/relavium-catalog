@@ -1,0 +1,7 @@
+id = "glm-5.3"
+name = "GLM-5.3"
+kind = "chat"
+
+[limits]
+context_tokens = 524288
+max_output_tokens = 16384

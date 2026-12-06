@@ -1,0 +1,11 @@
+schema_version = 1
+id = "siliconflow"
+name = "SiliconFlow"
+protocol = "openai-chat"
+base_url = "https://api.siliconflow.com/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://docs.siliconflow.com/en/api-reference/chat-completions/chat-completions"

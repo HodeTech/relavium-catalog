@@ -1,0 +1,9 @@
+{
+  "id": "deepinfra-chat-api",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://deepinfra.com/blog/glm-5-3-flash-documentation-integration-guide",
+  "retrievedAt": "2026-12-06T09:52:55Z",
+  "effectiveFrom": "2026-12-06T09:52:55Z",
+  "method": "published_documentation"
+}

@@ -1,0 +1,11 @@
+schema_version = 1
+id = "upstage"
+name = "Upstage"
+protocol = "openai-chat"
+base_url = "https://api.upstage.ai/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://console.upstage.ai/"

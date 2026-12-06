@@ -1,0 +1,7 @@
+id = "qwen3-vl-30b"
+name = "Qwen3 VL 30B"
+kind = "chat"
+
+[limits]
+context_tokens = 262144
+max_output_tokens = 16384

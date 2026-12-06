@@ -1,0 +1,7 @@
+id = "gemma-4-31b"
+name = "Gemma 4 31B"
+kind = "chat"
+
+[limits]
+context_tokens = 262144
+max_output_tokens = 16384

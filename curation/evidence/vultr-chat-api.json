@@ -1,0 +1,9 @@
+{
+  "id": "vultr-chat-api",
+  "provider": "vultr",
+  "appliesTo": "vultr",
+  "sourceUrl": "https://docs.vultr.com/public/doc-assets/pdfs/collection_item/products-serverless-inference.pdf",
+  "retrievedAt": "2026-12-06T09:52:08Z",
+  "effectiveFrom": "2026-12-06T09:52:08Z",
+  "method": "published_documentation"
+}

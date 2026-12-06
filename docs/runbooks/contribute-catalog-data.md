@@ -6,6 +6,8 @@ change, dated rate or source observation. The tracked
 tree. Real entries follow the shared
 [source and validation contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 once the versioned schema and qualified sources are available.
+Use the [provider intake queue](provider-intake-queue.md) to review a new
+candidate and the [curation tree](../../curation/README.md) for sourced drafts.
 
 ## Source layout
 

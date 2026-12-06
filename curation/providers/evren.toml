@@ -1,0 +1,18 @@
+schema_version = 1
+id = "evren"
+name = "EVREN"
+protocol = "openai-chat"
+base_url = "https://evren-llmapi.ssyz.org.tr/v1"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://evren.ssyz.org.tr/llm/models"
+
+[discovery]
+enabled = false
+shape = "openai-data"
+
+[billing]
+class = "credits"

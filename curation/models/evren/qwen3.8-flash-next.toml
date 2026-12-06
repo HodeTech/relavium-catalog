@@ -1,0 +1,7 @@
+id = "qwen3.8-flash-next"
+name = "Qwen 3.8 Flash Next"
+kind = "chat"
+
+[limits]
+context_tokens = 262144
+max_output_tokens = 16384

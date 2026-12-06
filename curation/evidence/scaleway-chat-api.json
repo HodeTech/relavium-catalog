@@ -1,0 +1,9 @@
+{
+  "id": "scaleway-chat-api",
+  "provider": "scaleway",
+  "appliesTo": "scaleway",
+  "sourceUrl": "https://www.scaleway.com/en/developers/api/generative-apis",
+  "retrievedAt": "2026-12-06T09:52:55Z",
+  "effectiveFrom": "2026-12-06T09:52:55Z",
+  "method": "published_documentation"
+}

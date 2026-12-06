@@ -1,0 +1,11 @@
+schema_version = 1
+id = "deepinfra"
+name = "DeepInfra"
+protocol = "openai-chat"
+base_url = "https://api.deepinfra.com/v1/openai"
+
+[auth]
+mode = "bearer"
+
+[links]
+docs = "https://deepinfra.com/blog/glm-5-3-flash-documentation-integration-guide"
