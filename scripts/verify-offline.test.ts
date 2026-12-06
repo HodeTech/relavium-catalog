@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { MAX_ENVELOPE_BYTES, buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
+import { checkPublication, preparePublication } from './catalog-publication.ts';
 import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson } from './wire-json.ts';
 
@@ -277,6 +280,36 @@ test('root-authorized rotation retains an earlier watermark and blocks a revoked
   refusal(() => verifyOffline(bytes(fixture({ keys: [first, rotated] })), guarded), 'Signature threshold not met');
   const newer = verifyOffline(bytes(updated), guarded);
   refusal(() => verifyOffline(bytes(initial), { ...policy, known: newer }), 'Key set rollback or conflict');
+});
+
+test('prepares exact gzip bytes and every immutable key set after rotation', async (context) => {
+  const root = await mkdtemp(join(tmpdir(), 'catalog-rotation-test-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const first = keySet();
+  const known = verifyOffline(bytes(fixture({ keys: [first] })), policy);
+  const rotated = keySet({
+    keySetVersion: 2,
+    previousKeySetSha256: known.keySetSha256,
+    epoch: 2,
+    publishers: [publisherRecord(publisher.publicKey, 'revoked'), publisherRecord(replacement.publicKey, 'active')],
+  });
+  const next = fixture({ epoch: 2, keySetVersion: 2, keys: [first, rotated], signer: replacement.privateKey, compression: 'gzip' });
+  const guarded = { ...policy, known };
+  const input = bytes(next);
+  const { directory, receipt } = await preparePublication(input, guarded, root);
+  const immutable = receipt.steps[0]?.assets;
+  assert.ok(immutable);
+  const bundle = immutable[0];
+  assert.ok(bundle);
+  assert.equal(bundle.contentType, 'application/gzip');
+  assert.equal(bundle.path, 'v1/objects/' + hash(Buffer.from(next.bundle, 'base64')) + '.json.gz');
+  assert.deepEqual(await readFile(join(directory, 'immutable', bundle.path)), Buffer.from(next.bundle, 'base64'));
+  assert.deepEqual(immutable.slice(1).map((asset) => asset.path), [
+    'v1/staging/keys/1.json', 'v1/staging/keys/2.json', 'v1/snapshots/staging/2/1/manifest.json',
+  ]);
+  assert.deepEqual(await readFile(join(directory, 'keys-pointer/v1/staging/keys/latest.json')),
+    await readFile(join(directory, 'immutable/v1/staging/keys/2.json')));
+  assert.equal((await checkPublication(input, guarded, directory)).generation.keySetVersion, 2);
 });
 
 test('verifies the fixed independently signed exchange', async () => {

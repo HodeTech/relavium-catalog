@@ -122,6 +122,10 @@ function stableJson(value: unknown): string {
   return '{' + Object.keys(record).sort().map((key) => JSON.stringify(key) + ':' + stableJson(record[key])).join(',') + '}';
 }
 
+export function encodeCatalogJson(value: JsonRecord): Buffer {
+  return Buffer.from(stableJson(value), 'utf8');
+}
+
 function compressBundle(source: Uint8Array): Buffer {
   const gzip = gzipSync(source, { level: 9 });
   // RFC 1952: clear the optional timestamp and record the producer OS as unknown.
@@ -136,7 +140,7 @@ export function buildBundle(
   compression: BundleDescriptor['compression'],
 ): { identity: GenerationIdentity; descriptor: BundleDescriptor; bytes: Buffer } {
   const { value, identity } = readBundle(source, MAX_EXPANDED_BYTES);
-  const canonical = Buffer.from(stableJson(value), 'utf8');
+  const canonical = encodeCatalogJson(value);
   wireCheck(canonical.length <= MAX_EXPANDED_BYTES, 'Expanded bundle too large');
   const bytes = compression === 'gzip' ? compressBundle(canonical) : canonical;
   wireCheck(bytes.length <= MAX_TRANSFER_BYTES, 'Transfer bundle too large');

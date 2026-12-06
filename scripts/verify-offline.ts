@@ -10,6 +10,7 @@ import {
   readBundle,
   sha256,
   shape,
+  type BundleDescriptor,
   type Channel,
   type GenerationIdentity,
   type JsonRecord,
@@ -67,6 +68,7 @@ interface Publisher extends PublicKey {
 }
 
 interface KeySet {
+  readonly envelope: JsonRecord;
   readonly version: number;
   readonly digest: string;
   readonly previousDigest: string | null;
@@ -93,7 +95,7 @@ function interval(from: unknown, to: unknown): { issuedAt: number; expiresAt: nu
 }
 
 function parseKeySet(
-  value: unknown,
+  value: JsonRecord,
   roots: readonly PublicKey[],
   policy: VerificationPolicy,
 ): KeySet {
@@ -118,6 +120,7 @@ function parseKeySet(
   }
 
   return {
+    envelope: value,
     version: positive(row.keySetVersion),
     digest: sha256(envelope.bytes),
     previousDigest: row.previousKeySetSha256 === null ? null : digest(row.previousKeySetSha256),
@@ -240,14 +243,21 @@ function readManifest(
   };
 }
 
-/** Read and verify an offline exchange without changing trust, network, files or catalog state. */
-export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Watermark {
+/** Verify all artifacts before exposing any data to the publisher. */
+export function readVerifiedExchange(bytes: Uint8Array, policy: VerificationPolicy): {
+  identity: Watermark;
+  manifest: JsonRecord;
+  keySets: readonly { version: number; envelope: JsonRecord }[];
+  descriptor: BundleDescriptor;
+  transfer: Buffer;
+} {
   wireCheck(Number.isSafeInteger(policy.now), 'Invalid verification clock');
   channel(policy.channel);
   const exchange = shape(parseWireJson(bytes, MAX_OFFLINE_BYTES, EXCHANGE_RULES), ['schemaVersion', 'manifest', 'keySets', 'bundle']);
   wireCheck(exchange.schemaVersion === 1, 'Unsupported offline schema');
   const keys = readKeyChain(exchange.keySets, policy);
-  const { row, identity } = readManifest(exchange.manifest, keys, policy);
+  const manifest = shape(exchange.manifest, ['payloadType', 'payload', 'signatures']);
+  const { row, identity } = readManifest(manifest, keys, policy);
   const descriptor = describeBundle(row.bundle);
   const transfer = decodeBase64(exchange.bundle, MAX_TRANSFER_BYTES);
   wireCheck(transfer.length === descriptor.bytes && sha256(transfer) === descriptor.sha256, 'Bundle transfer integrity failure');
@@ -262,5 +272,11 @@ export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Wa
   wireCheck(expanded.length === descriptor.expandedBytes, 'Bundle expanded length mismatch');
   const { identity: bundle } = readBundle(expanded, descriptor.expandedBytes);
   wireCheck(bundle.channel === identity.channel && bundle.epoch === identity.epoch && bundle.sequence === identity.sequence, 'Bundle generation mismatch');
-  return identity;
+  const keySets = [...keys.all.values()].map(({ version, envelope }) => ({ version, envelope }));
+  return { identity, manifest, keySets, descriptor, transfer };
+}
+
+/** Read and verify an offline exchange without changing trust, network, files or catalog state. */
+export function verifyOffline(bytes: Uint8Array, policy: VerificationPolicy): Watermark {
+  return readVerifiedExchange(bytes, policy).identity;
 }

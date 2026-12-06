@@ -55,3 +55,36 @@ The fixed staging fixture was generated with Python's Ed25519 library and
 an independent DSSE encoding. It contains only synthetic catalog data,
 public roots, and signatures. Its validity window is checked against a
 fixed clock in the test suite.
+
+## Prepare a static publication candidate
+
+Use a signed exchange and the channel's separately trusted public roots.
+Pass an existing local output directory. The command creates a unique
+candidate subdirectory and reports its path as `directory` in JSON.
+
+    pnpm catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory>
+    pnpm catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory>
+
+`release.json` is written last and records the verified generation and the
+path, SHA-256, byte count, content type and cache policy for every asset.
+`check-publication` verifies the source again with the current clock and checks
+every prepared file against it. Use only files listed in the verified receipt.
+Candidates and receipts are local. An operator can regenerate a candidate
+from the same signed exchange to obtain identical receipt and asset bytes.
+
+| Order | Candidate directory | Publication action |
+| --- | --- | --- |
+| 1 | `immutable/` | Serve the content-addressed bundle, versioned key sets and snapshot manifest at their `v1/` paths. Verify exact bytes at the receiving origin before advancing. |
+| 2 | `keys-pointer/` | Update the channel's `keys/latest.json` using revalidation. Verify the served pointer and key-set bytes before advancing. |
+| 3 | `manifest-pointer/` | Update the channel's `manifest.json` using revalidation. Verify the served pointer and signed generation. |
+
+The three directories identify upload order. Their names and `release.json`
+are local metadata outside the public paths. Serve a `.json.gz` bundle as
+the exact stored gzip asset with identity HTTP content encoding. Existing
+immutable paths must retain their original bytes. A different object at
+an existing immutable path blocks promotion.
+
+Protected publication must compare the candidate with the current channel
+state and verify it through the Relavium client. Qualification covers
+roll-forward, missing assets, key rotation and recovery before stable
+activation.
