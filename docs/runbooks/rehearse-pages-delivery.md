@@ -90,3 +90,30 @@ distinguish immutable assets from revalidated pointers. A successful fixture
 rehearsal only qualifies the behaviors that were measured. [GitHub Pages
 publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 · [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+## First hosted rehearsal — 2026-12-06
+
+The [public fixture site](https://hodetech.github.io/relavium-catalog/) served
+the three snapshots below. The deployments used the signed synthetic fixture
+at staging epoch 1, sequence 1. The corresponding source commit was `e872a77`.
+All probes in this record used one network.
+
+| Stage | Pages deployment | HTTPS readback (UTC) | Keys and manifest pointer status |
+| --- | --- | --- | --- |
+| Immutable | [`e2112a3`](https://github.com/HodeTech/relavium-catalog/actions/runs/47656971130) | 13:47:26 | `404`, `404` |
+| Keys pointer | [`028bb32`](https://github.com/HodeTech/relavium-catalog/actions/runs/47657036183) | 13:48:17 | `200`, `404` |
+| Manifest pointer | [`3ca0b25`](https://github.com/HodeTech/relavium-catalog/actions/runs/47657121573) | 13:49:17 | `200`, `200` |
+
+Every expected file returned direct `200` with matching bytes. The JSON
+objects served as `application/json` and the 57-byte gzip probe served as
+`application/gzip` with identity HTTP encoding. The immutable assets stayed
+available throughout. Stable paths and fixture roots returned `404`.
+
+Both pointer ETags returned `304` on the conditional probe. All successful
+assets, including the pointers and their conditional responses, used
+`Cache-Control: max-age=600`. That policy leaves both pointers fresh for ten
+minutes without revalidation and fails the production requirement to give
+mutable pointers and immutable assets distinct policies. The test site
+remains available for transport checks. Production qualification still needs
+controlled caching, a second signed generation, recovery and installed-client
+verification on independent networks.

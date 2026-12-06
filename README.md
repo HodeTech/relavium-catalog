@@ -19,7 +19,7 @@ pnpm --silent catalog:check-layout test/fixtures/example-catalog
 pnpm --silent catalog:check-layout curation
 ```
 
-The layout check prints a JSON inventory of the synthetic source tree. Follow the
+The layout check prints a JSON inventory of the supplied source tree. Follow the
 [release rehearsal](docs/tutorials/rehearse-a-catalog-release.md) to verify a signed
 exchange and prepare its publication candidate.
 
