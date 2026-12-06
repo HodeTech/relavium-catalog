@@ -57,8 +57,8 @@ is itself gzip.
 
 ```bash
 asset="fixture/v1/staging/manifest.json"
-readback="$(mktemp -d "$rehearsal/readback.XXXXXX")"
-status="$(curl --silent --show-error --fail --max-time 20 \
+readback="$(mktemp -d "$rehearsal/readback.XXXXXX")" &&
+status="$(curl --disable --proto '=https' --silent --show-error --fail --max-time 20 \
   --header 'Accept-Encoding: identity' \
   --dump-header "$readback/headers" --output "$readback/body" \
   --write-out '%{http_code}' "$pages_url/$asset")" &&
@@ -70,8 +70,9 @@ direct `200` for present paths. Compare response content types, encodings and
 cache directives with the [distribution
 contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#distribution-contract)
 and [prepared publication format](../reference/prepared-publication.md#ordered-delivery).
-For a `404` or `304` probe, run the request separately without `--fail`,
-capture fresh headers, and compare the status to the single expected value.
+For a `404` or `304` probe, keep the same HTTPS and curl configuration flags,
+omit `--fail`, capture fresh headers, and compare the status to the single
+expected value.
 For `If-None-Match`, pass the exact ETag as returned, including its quotes.
 
 ## Interpret the results
