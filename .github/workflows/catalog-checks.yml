@@ -1,0 +1,33 @@
+name: Catalog checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - development
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.x'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: corepack pnpm install --frozen-lockfile
+      - name: Typecheck and verify catalog tools
+        run: |
+          corepack pnpm typecheck
+          corepack pnpm test
+      - name: Validate fixture and curation layout
+        run: |
+          corepack pnpm --silent catalog:check-layout test/fixtures/example-catalog > /dev/null
+          corepack pnpm --silent catalog:check-layout curation > /dev/null

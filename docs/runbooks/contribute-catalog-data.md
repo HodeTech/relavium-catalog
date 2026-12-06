@@ -27,6 +27,10 @@ Store opaque upstream identifiers exactly inside records, including case or
 slashes. For example, the fixture model filename is `chat-v1.toml` and its
 stored model ID is `example/chat-v1`.
 
+Keep candidates without an initial model in the [provider intake
+queue](provider-intake-queue.md). The layout check requires at least one model
+record for every provider in the source tree.
+
 The fixture shows one [provider definition](../../test/fixtures/example-catalog/providers/example-ai.toml),
 one [model record](../../test/fixtures/example-catalog/models/example-ai/chat-v1.toml)
 and one [evidence record](../../test/fixtures/example-catalog/evidence/example-model-v1.json).

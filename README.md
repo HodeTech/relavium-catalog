@@ -16,11 +16,16 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
 pnpm --silent catalog:check-layout test/fixtures/example-catalog
+pnpm --silent catalog:check-layout curation
 ```
 
 The layout check prints a JSON inventory of the synthetic source tree. Follow the
 [release rehearsal](docs/tutorials/rehearse-a-catalog-release.md) to verify a signed
 exchange and prepare its publication candidate.
+
+[Catalog checks](.github/workflows/catalog-checks.yml) run the same checks on pull
+requests and `development`. The job validates local inputs and fixture delivery
+snapshots with a read-only repository token.
 
 ## Documentation
 
