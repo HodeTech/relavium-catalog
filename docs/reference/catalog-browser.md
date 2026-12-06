@@ -70,6 +70,17 @@ The build embeds the registry in the app module and serves the images
 from the catalog's own origin. The footer links to the sources.
 Artwork belongs to its respective owners.
 
+The brand owners publish their own conditions for using artwork.
+Keep those conditions with the source record when reviewing changes
+to catalog placement or distribution. [AWS](https://aws.amazon.com/trademark-guidelines/) ·
+[Anthropic](https://assets.claude.com/f7874b435aabdaee5f836e888b4439b9b56a934b.pdf) ·
+[DeepSeek](https://github.com/deepseek-ai/awesome-deepseek-integration/blob/main/docs/_logo%20svg/guidelines.md) ·
+[Google](https://about.google/brand-resource-center/guidance/) ·
+[Kimi](https://www.kimi.ai/resources/kimi-brand) ·
+[Meta](https://www.meta.com/brand/resources/meta/company-brand/) ·
+[Mistral AI](https://mistral.ai/brand/) ·
+[NVIDIA](https://www.nvidia.com/en-eu/about-nvidia/legal-info/logo-brand-usage/)
+
 ## Context and output capacity
 
 The context window describes the named provider route. Give its source

@@ -158,14 +158,14 @@ source = "https://build.nvidia.com/favicon.ico?favicon.40e0a499ra0f3.ico"
 sha256 = "02aebc7fa342b45303f3a188420fe9c25ebec7124dd6dd302f1e06df9f31489c"
 
 [[marks]]
-file = "openai-blossom.svg"
+file = "openai.png"
 owner = "OpenAI"
 provider = "openai"
 provider_name = "OpenAI"
 developer = "OpenAI"
 reference = "https://openai.com/brand/#usage-terms"
-source = "https://cdn.openai.com/brand/openai-logos.zip"
-sha256 = "75c1e9fffa5e8c437bec1d67197a73992bca45d166c6ff23215185dea8fae92a"
+source = "https://openai.com/favicon.svg"
+sha256 = "db0b11e0e53bb2042dd7d19248de54a5afa62c631992f08870a0696d41870651"
 
 [[marks]]
 file = "subq.png"
