@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Browse model routes, compare token prices and inspect the evidence behind each catalog entry.">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Relavium Catalog</title>
+  <link rel="stylesheet" href="./assets/a4dda7ee4e6d4d9b4730eb79/styles.css">
+  <script type="module" src="./assets/a4dda7ee4e6d4d9b4730eb79/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalog">Skip to catalog</a>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Relavium <span class="brand-secondary">Catalog</span></span></a>
+      <span id="dataset" class="dataset" hidden></span>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="shell hero-inner">
+        <div class="hero-content">
+          <h1>Find the right model.</h1>
+          <p>Search providers, compare token prices, and see the evidence behind each route.</p>
+          <div class="hero-stats" id="stats" hidden aria-label="Catalog inventory"></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
+      </div>
+    </section>
+    <div class="shell workspace" id="catalog" tabindex="-1">
+      <nav class="tabs" aria-label="Catalog views">
+        <a id="models-tab" href="./" aria-current="page">Models</a>
+        <a id="providers-tab" href="?view=providers">Providers</a>
+      </nav>
+      <form class="filters" id="filters" role="search" hidden>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="visually-hidden" id="search-label">Search models</span>
+          <input type="search" id="search" maxlength="180" aria-labelledby="search-label" placeholder="Search models, IDs, or providers" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <label class="filter"><span class="visually-hidden">Provider</span><select id="provider"></select></label>
+        <label class="filter"><span class="visually-hidden">Price availability</span><select id="price"></select></label>
+        <label class="filter"><span class="visually-hidden">Sort models</span><select id="sort"></select></label>
+      </form>
+      <p id="loading" class="notice" role="status">Loading the catalog…</p>
+      <div class="result-bar" id="result-bar" hidden>
+        <p role="status" id="results-count"></p>
+        <p id="price-basis">Input and output in USD per 1M tokens</p>
+        <button type="button" id="clear" class="text-button" hidden>Clear filters</button>
+      </div>
+      <div id="results" tabindex="-1" role="region" aria-label="Catalog results"></div>
+      <nav id="pagination" class="pagination" aria-label="Model results pages" hidden></nav>
+      <aside class="compare-tray" id="compare-tray" aria-label="Selected models" hidden></aside>
+    </div>
+  </main>
+  <footer class="shell footer">
+    <p>Relavium Catalog</p>
+    <p>Prices depend on the provider’s route, tariff and terms.</p>
+  </footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-header">
+      <div><p class="dialog-kicker" id="detail-kicker"></p><h2 id="detail-title" tabindex="-1"></h2></div>
+      <button type="button" class="icon-button" id="close-detail" aria-label="Close dialog">×</button>
+    </div>
+    <div class="dialog-content" id="detail-content"></div>
+    <p class="visually-hidden" role="status" id="detail-announcement"></p>
+  </dialog>
+  <p class="visually-hidden" role="status" id="announcement"></p>
+  <noscript><p class="shell notice">Enable JavaScript to browse catalog records.</p></noscript>
+</body>
+</html>
