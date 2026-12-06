@@ -1,5 +1,5 @@
 # Official assets displayed as identifiers, with their original artwork.
-# Provider IDs bind service marks. Model marks use the declared developer.
+# Provider ID and name bind service marks. Model marks use the declared developer.
 [[marks]]
 file = "openai-blossom.svg"
 owner = "OpenAI"
@@ -11,6 +11,7 @@ width = 34
 height = 34
 guidelines = "https://openai.com/brand/#usage-terms"
 source = "https://cdn.openai.com/brand/openai-logos.zip"
+sha256 = "75c1e9fffa5e8c437bec1d67197a73992bca45d166c6ff23215185dea8fae92a"
 
 [[marks]]
 file = "deepinfra-vertical.svg"
@@ -21,6 +22,7 @@ width = 45
 height = 32
 guidelines = "https://deepinfra.com/media-center/DeepInfra%20Brand%20Guidelines.pdf"
 source = "https://deepinfra.com/media-center/DeepInfra%20Logo%20Pack.zip"
+sha256 = "b7395379e6c4e55df2d9410a4fcee21965846dfae99d4249a17f6db2cb9b9567"
 
 [[marks]]
 file = "spacexsi-symbol.svg"
@@ -32,14 +34,26 @@ width = 39
 height = 15
 guidelines = "https://spacexsi.com/legal/brand-guidelines"
 source = "https://spacexsi.com/images/brand/spacex-logos-svg.zip"
+sha256 = "5d32e3a526fba070e9aacb7aa70dc33ba5f93772d64f47a7759c395255fe38b5"
 
 [[marks]]
 file = "tencent-blue.png"
 owner = "Tencent"
-provider = "tencent-tokenhub"
-provider_name = "Tencent Cloud TokenHub (Singapore)"
 developer = "Tencent"
-width = 74
-height = 30
+wordmark = true
+width = 142
+height = 58
 guidelines = "https://www.tencent.net.cn/newsroom/media-resources/logos/"
 source = "https://www.tencent.net.cn/wp-content/uploads/2022/12/03_Tencent_English-logo.png"
+sha256 = "fa035c3b8561e7d0cd88efe5d89c26c49743e58d764f1de0dd92e059de7df0aa"
+
+[[marks]]
+file = "together-symbol.png"
+owner = "Together AI"
+provider = "togetherai"
+provider_name = "Together AI"
+width = 29
+height = 27
+guidelines = "https://www.together.ai/press"
+source = "https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip"
+sha256 = "56188e91ec2a11866a500707004a63c8ececd9ec2af247a797858a1750aca798"

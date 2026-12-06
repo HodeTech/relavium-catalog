@@ -41,9 +41,10 @@ def json_bytes(data):
     return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
 
 
-def read_mark(path):
+def read_mark(path, digest):
     require(path.is_file() and not path.is_symlink(), path.name, "Expected an ordinary image file")
     raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == digest, path.name, "Image differs from the reviewed bytes")
     if path.suffix == ".png":
         require(raw.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), path.name, "Invalid PNG signature")
         return raw
@@ -75,16 +76,22 @@ def brand_assets(data):
         require(text(name) and re.fullmatch(r"[a-z0-9-]+\.(?:svg|png)", name) and name not in filenames,
                 "Browser brand marks", "Invalid or duplicate mark filename")
         filenames.add(name)
-        require(all(text(mark[key]) for key in ("owner", "provider", "provider_name")) and
-                all(public_https(mark[key]) for key in ("guidelines", "source")) and
-                all(positive(mark[key]) for key in ("width", "height")),
-                name, "Invalid brand attribution or size")
-        provider_matches = providers.get(mark["provider"]) == mark["provider_name"]
+        provider = mark.get("provider")
+        provider_name = mark.get("provider_name")
         developer = mark.get("developer")
-        use_in_hosted_rows = developer and developer in developers and not mark.get("direct_only", False)
+        require((provider is None and provider_name is None) or (text(provider) and text(provider_name)),
+                name, "Expected a provider ID and name together")
+        require(text(provider) or text(developer), name, "Expected a provider or model developer")
+        require(text(mark["owner"]) and
+                all(public_https(mark[key]) for key in ("guidelines", "source")) and
+                all(positive(mark[key]) for key in ("width", "height")) and
+                all(type(mark.get(key, False)) is bool for key in ("direct_only", "wordmark")),
+                name, "Invalid brand attribution or size")
+        provider_matches = provider is not None and providers.get(provider) == provider_name
+        use_in_hosted_rows = text(developer) and developer in developers and not mark.get("direct_only", False)
         if provider_matches or use_in_hosted_rows:
-            payloads[name] = read_mark(site / "marks" / name)
-            marks.append(mark)
+            payloads[name] = read_mark(site / "marks" / name, mark["sha256"])
+            marks.append({key: value for key, value in mark.items() if key not in {"source", "sha256"}})
     payloads[BRAND_MODULE] = b"export default " + json_bytes(marks).rstrip() + b";\n"
     return payloads
 

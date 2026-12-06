@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -99,11 +100,16 @@ class CatalogSiteTests(unittest.TestCase):
             data = build(output, source, public_review=review)
             self.assertEqual(data["mode"], "public")
             assets = browser_assets(output)
-            names = {"openai-blossom.svg", "deepinfra-vertical.svg", "spacexsi-symbol.svg", "tencent-blue.png"}
+            names = {"openai-blossom.svg", "deepinfra-vertical.svg", "spacexsi-symbol.svg",
+                     "tencent-blue.png", "together-symbol.png"}
             self.assertEqual({p.name for p in assets.iterdir() if p.suffix in {".svg", ".png"}}, names)
+            marks = json.loads((assets / BRAND_MODULE).read_text().removeprefix("export default ").removesuffix(";\n"))
+            tencent = next(mark for mark in marks if mark["owner"] == "Tencent")
+            self.assertEqual(tencent["developer"], "Tencent")
+            self.assertNotIn("provider", tencent)
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
-                self.assertIn(name, (assets / BRAND_MODULE).read_text())
+            self.assertEqual({mark["file"] for mark in marks}, names)
             self.assertTrue(all(model["provider"] != "openrouter" for model in data["models"]))
             self.assertTrue(all(model["developer"] for model in data["models"]))
             hosted = next(model for model in data["models"] if model["provider"] == "amazon-bedrock"
@@ -143,11 +149,15 @@ class CatalogSiteTests(unittest.TestCase):
                 with self.subTest(payload=payload):
                     path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{payload}</svg>')
                     with self.assertRaises(CatalogError):
-                        read_mark(path)
+                        read_mark(path, hashlib.sha256(path.read_bytes()).hexdigest())
             raster = path.with_suffix(".png")
             raster.write_text("<svg/>")
             with self.assertRaisesRegex(CatalogError, "Invalid PNG signature"):
-                read_mark(raster)
+                read_mark(raster, hashlib.sha256(raster.read_bytes()).hexdigest())
+            raster.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+            digest = hashlib.sha256((ROOT / "site" / "marks" / "tencent-blue.png").read_bytes()).hexdigest()
+            with self.assertRaisesRegex(CatalogError, "Image differs from the reviewed bytes"):
+                read_mark(raster, digest)
 
 
 if __name__ == "__main__":

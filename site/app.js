@@ -224,7 +224,7 @@ function modelRow(model) {
   const author = model.developer && brandMarks.find(brand =>
     brand.developer === model.developer &&
     (!brand.direct_only || (brand.provider === provider.id && brand.provider_name === provider.name)));
-  const modelMark = brandImage(author, "model-mark");
+  const modelMark = brandImage(author, author?.wordmark ? "model-mark model-wordmark" : "model-mark");
   const modelCell = td("Model", el("div", "model-cell", modelMark,
     el("div", "model-identity", link, el("div", "model-metadata", id, creator))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider, "service-mark"), providerLink), "provider-col");

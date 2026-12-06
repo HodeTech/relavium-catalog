@@ -100,6 +100,8 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 .sort-icon { color: #587785; font-size: .83rem; }
 .select-head { text-align: right; }
 .model-cell { display: flex; align-items: center; gap: 10px; }
+.model-cell:has(.model-wordmark) { flex-wrap: wrap; column-gap: 1.2rem; row-gap: 0; }
+.model-cell:has(.model-wordmark) .model-identity { flex: 1 1 9rem; min-width: 0; }
 .model-link { display: inline-block; font-weight: 720; text-align: left; }
 .model-link:hover, .provider-link:hover, .source-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .model-metadata { display: flex; align-items: baseline; flex-wrap: wrap; gap: .18rem .5rem; margin-top: .18rem; }
