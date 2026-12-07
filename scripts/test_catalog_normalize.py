@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 import unittest
 
@@ -30,8 +31,14 @@ class NormalizeCatalogTest(unittest.TestCase):
                      for provider in bundle["providers"] for row in provider["models"]
                      if row.get("capabilities", {}).get("streaming") is True}
         self.assertEqual(qualified, {("evren", "default", model) for model in streamable})
-        priced = set()
         evidence = {row["id"]: row for row in bundle["evidence"]}
+        self.assertEqual(
+            {ref: (row["appliesTo"], row["method"]) for ref, row in evidence.items()
+             if ref.startswith("tool-round-trip-")},
+            {"tool-round-trip-" + sha256(b"evren/default/deepseek-v4.1-flash").hexdigest():
+             ("evren/default/deepseek-v4.1-flash", "contract")},
+        )
+        priced = set()
         for rate in bundle["prices"]:
             ref = "/".join((rate["provider"], rate["route"], rate["model"]))
             self.assertEqual(evidence[rate["evidenceRef"]]["appliesTo"], ref)

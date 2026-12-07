@@ -153,8 +153,10 @@ def normalize(root, channel, epoch, sequence):
     metadata_evidence = {}
     deployment_inventory = []
 
-    def record_evidence(ref, deployment):
-        evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
+    def record_evidence(ref, deployment, *, tool_round_trip=False):
+        evidence_id = ("tool-round-trip-" + sha256(deployment.encode()).hexdigest()
+                       if tool_round_trip else
+                       "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest())
         source = {key: value for key, value in editorial_evidence[ref].items()
                   if key not in {"reviewUrl", "metadataRoutes", "streamingConformance", "toolRoundTrip"}}
         signed_evidence[evidence_id] = {**source, "id": evidence_id, "appliesTo": deployment}
@@ -176,7 +178,7 @@ def normalize(root, channel, epoch, sequence):
             record_evidence(streaming_ref, deployment)
         tools_ref = row["capabilities"].get("tools_evidence_ref")
         if tools_ref is not None:
-            record_evidence(tools_ref, deployment)
+            record_evidence(tools_ref, deployment, tool_round_trip=True)
         cache_ref = row["cache"].get("evidence_ref")
         if cache_ref is not None:
             record_evidence(cache_ref, deployment)
