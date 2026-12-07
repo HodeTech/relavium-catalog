@@ -19,6 +19,7 @@ DECIMAL = re.compile(r"[0-9]+(?:\.[0-9]+)?")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?Z")
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
+PROVIDER_ROUTE_ID = re.compile(r"[a-z0-9][a-z0-9-]{1,31}")
 METHODS = {"provider_api", "published_documentation", "contract", "approved_manual"}
 EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
                    "effectiveFrom", "method", "sourceSha256", "reviewUrl", "metadataRoutes",
@@ -367,8 +368,9 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
     for path in sorted(directories(root, "providers").glob("*.toml")):
         source = read_record(root, path, tomllib.loads)
         routes = source.get("routes", [])
-        require(source.get("id") == path.stem and isinstance(routes, list) and
-                all(isinstance(route, dict) and text(route.get("id")) for route in routes),
+        require(source.get("id") == path.stem and PROVIDER_ROUTE_ID.fullmatch(path.stem) and
+                isinstance(routes, list) and all(isinstance(route, dict) and
+                isinstance(route.get("id"), str) and PROVIDER_ROUTE_ID.fullmatch(route["id"]) for route in routes),
                 path.relative_to(root), "Invalid provider ID or routes")
         names = {route["id"] for route in routes}
         require(len(names) == len(routes) and "default" not in names, path.relative_to(root),

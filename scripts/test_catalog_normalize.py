@@ -16,10 +16,9 @@ class NormalizeCatalogTest(unittest.TestCase):
                       if model.get("capabilities", {}).get("streaming")}
         self.assertEqual(streamable, {
             "deepseek-v4.1-flash": {"streaming": True},
-            "gemma-4-31b": {"streaming": True},
         })
         overrides = {row["model"]: row["compat"] for row in evren["model_overrides"]}
-        self.assertEqual(set(overrides), set(streamable))
+        self.assertEqual(set(overrides), {"deepseek-v4.1-flash", "gemma-4-31b"})
         self.assertEqual(overrides["deepseek-v4.1-flash"], {
             "stream_usage": "include_usage",
             "usage_layout": "evren",
@@ -115,7 +114,7 @@ class NormalizeCatalogTest(unittest.TestCase):
                     "stream": {"provider": "example-ai", "appliesTo": "Example/Model",
                                "metadataRoutes": ["default"], "method": "contract"}}
         validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
-        self.assertEqual(model_for_wire(model)["capabilities"], {"tools": True})
+        self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"tools": True})
         model["capabilities"]["streaming_evidence_ref"] = "docs"
         with self.assertRaisesRegex(CatalogError, "exact model and route conformance evidence"):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
@@ -125,7 +124,9 @@ class NormalizeCatalogTest(unittest.TestCase):
         evidence["stream"]["streamingConformance"] = {"outputCap": 128, "terminal": "stop",
             "inputTokens": 20, "outputTokens": 10, "visibleTextEvidence": "observed", "reviewed": True}
         validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
-        self.assertEqual(model_for_wire(model)["capabilities"], {"streaming": True, "tools": True})
+        self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"streaming": True, "tools": True})
+        evidence["stream"]["streamingConformance"]["visibleTextEvidence"] = "not_retained"
+        self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"tools": True})
         with self.assertRaisesRegex(CatalogError, "serving route and model"):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "alt", "fixture")
 

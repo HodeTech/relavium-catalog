@@ -17,7 +17,12 @@ WIRE_METERS = {
 EDITORIAL_LIMITS = {"context_label", "context_evidence_ref", "output_evidence_ref"}
 
 
-def model_for_wire(raw):
+def streaming_qualified(raw, evidence):
+    ref = raw["capabilities"].get("streaming_evidence_ref")
+    return ref is not None and evidence[ref]["streamingConformance"]["visibleTextEvidence"] == "observed"
+
+
+def model_for_wire(raw, evidence):
     editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache", "reasoning_evidence_ref"}
     model = {key: value for key, value in raw.items() if key not in editorial}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
@@ -33,7 +38,7 @@ def model_for_wire(raw):
     # A documented streaming API is a metadata fact. Relavium interprets a
     # positive streaming flag as runtime eligibility, which requires distinct
     # conformance evidence for the exact deployment.
-    if "streaming_evidence_ref" in capabilities:
+    if streaming_qualified(raw, evidence):
         flags["streaming"] = True
     if flags:
         model["capabilities"] = flags
@@ -155,7 +160,7 @@ def normalize(root, channel, epoch, sequence):
         return evidence_id
 
     for path, provider, model, route, row in models:
-        wire_model = model_for_wire(row)
+        wire_model = model_for_wire(row, editorial_evidence)
         providers[provider]["models"].append(wire_model)
         identity = (provider, route, model)
         deployment = "/".join(identity)
@@ -191,7 +196,8 @@ def normalize(root, channel, epoch, sequence):
             "limits": row.get("limits", {}),
             "lifecycle": {key: row[key] for key in ("status", "retires_at", "replacement") if key in row},
             "capabilities": row["capabilities"], "reasoning": row["reasoning"], "cache": row["cache"],
-            "textStreamQualification": "conformance_recorded" if streaming_ref is not None else "missing",
+            "textStreamQualification": ("conformance_recorded" if streaming_qualified(row, editorial_evidence)
+                                        else "historical_incomplete_visible_text" if streaming_ref is not None else "missing"),
             "priceEvidenceRefs": sorted({observation["evidence_ref"]
                                         for observation in row.get("price_observations", [])}),
             "priceUnits": sorted({observation["unit"] for observation in row.get("price_observations", [])}),

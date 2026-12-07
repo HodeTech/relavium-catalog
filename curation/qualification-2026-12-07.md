@@ -37,7 +37,7 @@ Rebuild the current source inventory with
 | Anthropic | 1 | 8 | Owed |
 | DeepInfra | 1 | 10 | Owed; public listing rechecked |
 | DeepSeek | 1 | 2 | Owed |
-| EVREN | 1 | 5 | Owed; two prior exact stream qualifications retained |
+| EVREN | 1 | 5 | Owed; DeepSeek qualified; Gemma historical evidence held |
 | Fireworks AI | 1 | 4 | Owed |
 | Gemini | 1 | 7 | Owed |
 | Meta | 1 | 3 | Owed |
@@ -58,8 +58,10 @@ The two existing narrow conformance records are EVREN `default` /
 [qualification notes](evren-qualification.md) retain the actual terminal
 observations. DeepSeek explicitly retained the visible-text observation;
 Gemma's earlier accepted stream/usage record does not independently retain
-visible-text proof and needs that additional check. The other 143 deployments lack an exact text stream conformance
-reference; no additional tools, image input, structured output, effort level
+visible-text proof and is held for that additional check. The other 143
+deployments lack an exact text stream conformance reference; only DeepSeek
+now has the complete recorded text-stream evidence. No additional tools,
+image input, structured output, effort level
 or cache behavior was live-verified in this checkpoint. The data compiler
 keeps their declared features as evidence-scoped metadata without granting a
 positive runtime streaming flag. 91 deployments have documented capability

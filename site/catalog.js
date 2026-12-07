@@ -6,7 +6,7 @@ const defaultPageSize = 25;
 export function modelKey(model) {
   // The prefix cannot occur in a legacy provider/model key. Preserve the
   // entire upstream identifier (including slashes) after the route segment.
-  return `@${model.provider}/${model.route}/${model.id}`;
+  return `@${encodeURIComponent(model.provider)}/${encodeURIComponent(model.route)}/${model.id}`;
 }
 
 export function resolveModelKey(data, key) {

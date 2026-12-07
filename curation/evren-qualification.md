@@ -71,6 +71,10 @@ provider fields. This observation establishes text-stream termination and
 usage counters for the exact deployment and charge behavior for that attempt.
 The [streaming evidence](evidence/evren-gemma-4-31b-sse-contract.json) qualifies
 text streaming for `gemma-4-31b` through the approved route. The live account verified only the exact Gemma deployment in this attempt.
+The subsequent [MVP-9 qualification checkpoint](qualification-2026-12-07.md)
+retains this historical observation but holds new runtime streaming eligibility:
+the record did not independently retain the visible-text result. Reconfirm
+visible text in the next bounded authorized attempt.
 The dated rates remain observations while rounding, metering reconciliation,
 reuse of the allowance across accounts and later charges need qualification.
 Credential, response text and request identity stay outside this record.

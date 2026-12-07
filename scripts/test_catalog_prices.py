@@ -155,6 +155,9 @@ class CatalogPriceTests(unittest.TestCase):
                 provider.write_text('id = "example-ai"\n' + named)
                 with self.assertRaisesRegex(CatalogError, "Duplicate route ID or explicit use"):
                     audit(self.root)
+        provider.write_text('id = "example-ai"\n[[routes]]\nid = "a/b"\n')
+        with self.assertRaisesRegex(CatalogError, "Invalid provider ID or routes"):
+            audit(self.root)
 
     def test_exact_model_on_two_routes_has_two_independent_price_deployments(self):
         self.write_prices(OBSERVATION)

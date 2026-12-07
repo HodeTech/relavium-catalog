@@ -40,9 +40,9 @@ Normalization includes documented capabilities and controls in the staged
 wire schema. Positive `streaming` additionally requires a separate
 `streaming_evidence_ref` with exact-model, single-route contract evidence and
 a separate `streamingConformance` observation (bounded output, terminal,
-usage and visible-text evidence). An earlier reviewed qualification can retain
-its scope when the narrative did not retain the visible-text fact; this is
-explicitly marked `not_retained`, never promoted from a listing. A
+usage and observed visible text). Earlier observations whose narrative did
+not retain the visible-text fact remain marked `not_retained` and do not
+confer positive runtime streaming eligibility. A
 documented stream without that evidence remains a source claim. The audit
 report preserves the other evidence and shows
 coverage by status. Relavium applies the installed signed generation and
