@@ -97,6 +97,18 @@ and structured output to their own qualification. The other three EVREN
 chat deployments still need exact stream evidence.
 [Official API contract](https://evren-llmapi.ssyz.org.tr/openapi.json)
 
+### DeepSeek V4.1 Flash tool round trip on 2026-12-07
+
+The exact EVREN account model advertised caller-supplied function tools.
+Two bounded streaming requests through Relavium's Chat Completions codec
+verified one synthetic function call, typed arguments, replay of the
+matching call ID with a fixed result, and a final text response. The first
+stream ended with a tool call and 64 output tokens. The continuation ended
+with a normal stop and 10 output tokens. No local tool was executed.
+The [tool evidence](evidence/evren-deepseek-v4.1-flash-tool-round-trip.json)
+applies to this model on EVREN's default route. Parallel calls, effort
+values, cache behavior and billing keep their own qualification.
+
 ## Public model observations
 
 The portal reported 15 entries. The five explicit chat or vision-chat IDs

@@ -32,7 +32,7 @@ def model_for_wire(raw, evidence):
     flags = {}
     if capabilities["status"] == "documented":
         flags = {key: value for key, value in capabilities.items()
-                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming"}}
+                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref"}}
         if capabilities.get("streaming") is False:
             flags["streaming"] = False
     # A documented streaming API is a metadata fact. Relavium interprets a
@@ -40,6 +40,8 @@ def model_for_wire(raw, evidence):
     # conformance evidence for the exact deployment.
     if streaming_qualified(raw, evidence):
         flags["streaming"] = True
+    if "tools_evidence_ref" in capabilities:
+        flags["tools"] = True
     if flags:
         model["capabilities"] = flags
     if raw["reasoning"]["status"] == "documented":
@@ -154,7 +156,7 @@ def normalize(root, channel, epoch, sequence):
     def record_evidence(ref, deployment):
         evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
         source = {key: value for key, value in editorial_evidence[ref].items()
-                  if key not in {"reviewUrl", "metadataRoutes", "streamingConformance"}}
+                  if key not in {"reviewUrl", "metadataRoutes", "streamingConformance", "toolRoundTrip"}}
         signed_evidence[evidence_id] = {**source, "id": evidence_id, "appliesTo": deployment}
         evidence_aliases[evidence_id] = ref
         return evidence_id
@@ -172,6 +174,9 @@ def normalize(root, channel, epoch, sequence):
         streaming_ref = row["capabilities"].get("streaming_evidence_ref")
         if streaming_ref is not None:
             record_evidence(streaming_ref, deployment)
+        tools_ref = row["capabilities"].get("tools_evidence_ref")
+        if tools_ref is not None:
+            record_evidence(tools_ref, deployment)
         cache_ref = row["cache"].get("evidence_ref")
         if cache_ref is not None:
             record_evidence(cache_ref, deployment)
@@ -181,7 +186,7 @@ def normalize(root, channel, epoch, sequence):
             table: ref
             for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
                                ("reasoning", reasoning_ref), ("cache", cache_ref),
-                               ("streaming", streaming_ref))
+                               ("streaming", streaming_ref), ("tools", tools_ref))
             if ref is not None
         }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():

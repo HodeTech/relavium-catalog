@@ -23,7 +23,7 @@ PROVIDER_ROUTE_ID = re.compile(r"[a-z0-9][a-z0-9-]{1,31}")
 METHODS = {"provider_api", "published_documentation", "contract", "approved_manual"}
 EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
                    "effectiveFrom", "method", "sourceSha256", "reviewUrl", "metadataRoutes",
-                   "streamingConformance"}
+                   "streamingConformance", "toolRoundTrip"}
 OBSERVATION_FIELDS = {"evidence_ref", "route", "unit", "scope", "starts_on", "ends_on", "effective_from",
                       "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only"}
 RATE_FIELDS = {"meter", "amount", "per", "quantity_unit", "condition"}
@@ -160,6 +160,21 @@ def read_evidence(root, known_models, known_routes):
                     positive(result["outputTokens"]) and result["outputTokens"] <= result["outputCap"] and
                     result["visibleTextEvidence"] in ("observed", "not_retained") and result["reviewed"] is True,
                     where, "Expected a reviewed bounded text-stream conformance observation")
+        if "toolRoundTrip" in row:
+            result = row["toolRoundTrip"]
+            require(row["method"] == "contract" and target != provider and
+                    len(row.get("metadataRoutes", [])) == 1 and isinstance(result, dict) and
+                    set(result) == {"outputCap", "toolCalls", "callTerminal", "resultTerminal",
+                                    "callOutputTokens", "resultOutputTokens", "resultReplayed",
+                                    "visibleTextEvidence", "reviewed"} and
+                    positive(result["outputCap"]) and result["outputCap"] <= 512 and
+                    type(result["toolCalls"]) is int and result["toolCalls"] == 1 and
+                    result["callTerminal"] == "tool_use" and result["resultTerminal"] == "stop" and
+                    positive(result["callOutputTokens"]) and result["callOutputTokens"] <= result["outputCap"] and
+                    positive(result["resultOutputTokens"]) and result["resultOutputTokens"] <= result["outputCap"] and
+                    result["resultReplayed"] is True and result["visibleTextEvidence"] == "observed" and
+                    result["reviewed"] is True,
+                    where, "Expected a reviewed complete tool round trip with bounded output")
         evidence[path.stem] = row
     return evidence
 
@@ -273,7 +288,7 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
     cache = source.get("cache")
     require(all(isinstance(table, dict) for table in (capabilities, reasoning, cache)),
             path, "Record capabilities, reasoning and cache for every deployment")
-    require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref"}, path,
+    require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref", "tools_evidence_ref"}, path,
             "Unknown capabilities field")
     status = capabilities.get("status")
     flags = {key: capabilities[key] for key in CAPABILITY_FIELDS & capabilities.keys()}
@@ -303,6 +318,16 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
                 and stream["method"] == "contract" and streaming_ref != capability_ref
                 and "streamingConformance" in stream, path,
                 "A separately qualified stream requires exact model and route conformance evidence")
+
+    tools_ref = capabilities.get("tools_evidence_ref")
+    if "tools_evidence_ref" in capabilities:
+        require(status in {"advertised", "documented"} and capabilities.get("tools") is True, path,
+                "A separately qualified tool round trip requires a source profile and tool support")
+        require_model_evidence(tools_ref, evidence, provider, model, route, path, documented=True)
+        tools = evidence[tools_ref]
+        require(tools["appliesTo"] == model and tools["metadataRoutes"] == [route] and
+                tools["method"] == "contract" and tools_ref != capability_ref and "toolRoundTrip" in tools,
+                path, "A separately qualified tool requires exact model and route round-trip evidence")
 
     require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
             path, "Unknown reasoning field")

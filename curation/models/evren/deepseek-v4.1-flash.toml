@@ -9,6 +9,7 @@ evidence_ref = "evren-model-inventory-capabilities"
 streaming = true
 streaming_evidence_ref = "evren-deepseek-v4.1-flash-sse-contract"
 tools = true
+tools_evidence_ref = "evren-deepseek-v4.1-flash-tool-round-trip"
 structured_output = true
 reasoning = true
 vision = true

@@ -15,7 +15,7 @@ class NormalizeCatalogTest(unittest.TestCase):
         streamable = {model["id"]: model.get("capabilities") for model in evren["models"]
                       if model.get("capabilities", {}).get("streaming")}
         self.assertEqual(streamable, {
-            "deepseek-v4.1-flash": {"streaming": True},
+            "deepseek-v4.1-flash": {"streaming": True, "tools": True},
         })
         overrides = {row["model"]: row["compat"] for row in evren["model_overrides"]}
         self.assertEqual(set(overrides), {"deepseek-v4.1-flash", "gemma-4-31b"})
