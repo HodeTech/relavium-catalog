@@ -1,6 +1,8 @@
 id = "nvidia/nemotron-3-super-120b-a12b"
 name = "Nemotron 3 Super 120B A12B"
 kind = "chat"
+status = "deprecated"
+lifecycle_evidence_ref = "nvidia-nemotron-3-super-hosted-lifecycle-2026-12-07"
 
 [capabilities]
 status = "unverified"

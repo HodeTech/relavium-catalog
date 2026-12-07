@@ -1,6 +1,8 @@
 id = "claude-fable-5-1"
 name = "Claude Fable 5.1"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "anthropic-model-lifecycle-recheck-2026-12-07"
 reasoning_evidence_ref = "anthropic-reasoning-controls"
 
 [capabilities]

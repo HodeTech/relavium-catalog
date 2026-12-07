@@ -23,7 +23,7 @@ def streaming_qualified(raw, evidence):
 
 
 def model_for_wire(raw, evidence):
-    editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache", "reasoning_evidence_ref"}
+    editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache", "reasoning_evidence_ref", "lifecycle_evidence_ref"}
     model = {key: value for key, value in raw.items() if key not in editorial}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
     if limits:
@@ -182,13 +182,16 @@ def normalize(root, channel, epoch, sequence):
         cache_ref = row["cache"].get("evidence_ref")
         if cache_ref is not None:
             record_evidence(cache_ref, deployment)
+        lifecycle_ref = row.get("lifecycle_evidence_ref")
+        if lifecycle_ref is not None:
+            record_evidence(lifecycle_ref, deployment)
         for table, field in (("capabilities", "status"), ("reasoning", "status"), ("cache", "mode")):
             metadata_coverage[table][row[table][field]] += 1
         metadata_evidence[deployment] = {
             table: ref
             for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
                                ("reasoning", reasoning_ref), ("cache", cache_ref),
-                               ("streaming", streaming_ref), ("tools", tools_ref))
+                               ("streaming", streaming_ref), ("tools", tools_ref), ("lifecycle", lifecycle_ref))
             if ref is not None
         }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
@@ -202,6 +205,7 @@ def normalize(root, channel, epoch, sequence):
             "discovery": route_record.get("discovery", {}),
             "limits": row.get("limits", {}),
             "lifecycle": {key: row[key] for key in ("status", "retires_at", "replacement") if key in row},
+            "lifecycleEvidenceRef": lifecycle_ref,
             "capabilities": row["capabilities"], "reasoning": row["reasoning"], "cache": row["cache"],
             "textStreamQualification": ("conformance_recorded" if streaming_qualified(row, editorial_evidence)
                                         else "historical_incomplete_visible_text" if streaming_ref is not None else "missing"),

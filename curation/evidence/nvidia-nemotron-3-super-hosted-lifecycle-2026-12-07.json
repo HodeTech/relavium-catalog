@@ -1,0 +1,12 @@
+{
+  "id": "nvidia-nemotron-3-super-hosted-lifecycle-2026-12-07",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-super-120b-a12b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b",
+  "retrievedAt": "2026-12-07T20:09:54Z",
+  "effectiveFrom": "2026-12-07T20:09:54Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

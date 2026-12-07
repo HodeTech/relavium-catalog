@@ -171,3 +171,18 @@ class NormalizeCatalogTest(unittest.TestCase):
             {"price": {"effectiveFrom": "2026-12-06T00:00:00Z"}},
         )
         self.assertEqual((schedule, hold), ([], "incomplete_context_tiers"))
+
+    def test_lifecycle_requires_route_scoped_documentation_and_is_preserved(self):
+        model = {"id": "Exact/Model", "status": "deprecated", "capabilities": {"status": "unverified"},
+                 "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"}}
+        evidence = {"lifecycle": {"provider": "example-ai", "appliesTo": "Exact/Model",
+                                  "metadataRoutes": ["default"], "method": "published_documentation"}}
+        with self.assertRaisesRegex(CatalogError, "serving route and model"):
+            validate_model_metadata(model, evidence, "example-ai", "Exact/Model", "default", "fixture")
+        model["lifecycle_evidence_ref"] = "lifecycle"
+        with self.assertRaisesRegex(CatalogError, "serving route and model"):
+            validate_model_metadata(model, evidence, "example-ai", "Exact/Model", "other", "fixture")
+        validate_model_metadata(model, evidence, "example-ai", "Exact/Model", "default", "fixture")
+        result = model_for_wire(model, evidence)
+        self.assertEqual(result["status"], "deprecated")
+        self.assertNotIn("lifecycle_evidence_ref", result)

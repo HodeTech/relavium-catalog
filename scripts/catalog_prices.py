@@ -305,6 +305,11 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
     capabilities = source.get("capabilities")
     reasoning = source.get("reasoning")
     cache = source.get("cache")
+    lifecycle_ref = source.get("lifecycle_evidence_ref")
+    lifecycle_fields = {"status", "retires_at", "replacement"} & source.keys()
+    if lifecycle_fields or lifecycle_ref is not None:
+        require(bool(lifecycle_fields), path, "Lifecycle evidence needs an explicit lifecycle fact")
+        require_model_evidence(lifecycle_ref, evidence, provider, model, route, path, documented=True)
     require(all(isinstance(table, dict) for table in (capabilities, reasoning, cache)),
             path, "Record capabilities, reasoning and cache for every deployment")
     require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref", "tools_evidence_ref"}, path,

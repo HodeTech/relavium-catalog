@@ -1,0 +1,12 @@
+{
+  "id": "anthropic-model-lifecycle-recheck-2026-12-07",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "retrievedAt": "2026-12-07T20:09:54Z",
+  "effectiveFrom": "2026-12-07T20:09:54Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

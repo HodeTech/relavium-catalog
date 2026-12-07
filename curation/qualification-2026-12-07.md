@@ -119,3 +119,29 @@ records the additional reference and the originating commit. All other
 feature and billing qualifications remain independent. No current account
 binding was available to this audit on recheck, so this evidence does not
 establish access for the current operator account.
+
+## Direct tariff and lifecycle source recheck
+
+A subsequent semantic check, separate from HTTP reachability, compared 37
+additional exact deployments with their first-party sources. The deployment
+inventory records the scope of each comparison (public tariffs, not account
+settlement). OpenAI's twelve model cards confirmed the Responses operation,
+base text-token and listed cache rates, context and output limits. Most cards
+also specify a separate maximum input; it is recorded as a source observation,
+not silently conflated with the total context window. GPT-5.5's session-scoped
+long-context tariff remains held. The direct Claude, DeepSeek, Gemini,
+MiniMax, Z.AI and xAI Standard/global tariff tables matched the corresponding
+recorded values in the reviewed scopes. Gemini's January 2027 transitions,
+DeepSeek's weekday/holiday conditions, cache storage and alternate processing
+rates retain their separate qualification. These comparisons do not verify
+account-specific discounts, actual usage or the complete price function.
+
+Claude's direct [lifecycle table](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+confirmed all eight exact IDs active. Its earliest possible retirement dates
+are not scheduled retirement instants. NVIDIA's [model card](https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b)
+confirms that the hosted free Nemotron 3 Super endpoint is deprecated; the
+partner and self-hosted deployments are different routes. Fireworks' [model
+card](https://fireworks.ai/models/fireworks/gpt-oss-120b) still distinguishes
+its on-demand Ready deployment from its unsupported serverless route. Keep
+that excluded serverless entry unqualified, rather than calling the model
+retired. All other unknown lifecycle facts remain unknown.
