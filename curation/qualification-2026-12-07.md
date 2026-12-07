@@ -106,3 +106,16 @@ The curated data and local normalized candidate are not stable publication.
 Use the existing approved Pages roster for packaged setup, and retain the
 separate stable signing and operational gates. No production trust roots,
 publisher custody or stable installation were established by this audit.
+
+## Later evidence on the same development branch
+
+Commit `0a20b4b` records a separate EVREN DeepSeek V4.1 Flash tool
+round trip. The [exact route evidence](evidence/evren-deepseek-v4.1-flash-tool-round-trip.json)
+records a single synthetic function call, fixed result replay and a final
+visible-text stop with bounded output. It is not evidence of actual local
+command execution or parallel calls. The later evidence was not produced
+by the credential-free public audit above; the inventory's DeepSeek row
+records the additional reference and the originating commit. All other
+feature and billing qualifications remain independent. No current account
+binding was available to this audit on recheck, so this evidence does not
+establish access for the current operator account.
