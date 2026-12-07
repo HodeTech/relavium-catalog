@@ -73,7 +73,11 @@ the control declaration until it can be reviewed.
 
 Normalization emits the controls in the deployment's signed model record
 and associates the cited source with that deployment. The review report lists
-the reasoning evidence references. Relavium gates wire values on the exact
+the reasoning evidence references. If a provider uses a query to select the
+API version of a documentation page, record the query-free page in
+`sourceUrl` and the exact variant in `reviewUrl`. Both must point to the same
+document. Only the query-free URL is included in signed evidence. Relavium
+gates wire values on the exact
 adapter and also applies the installation and route-qualification checks.
 
 ## Audit a serving platform

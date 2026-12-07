@@ -21,7 +21,7 @@ UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
 METHODS = {"provider_api", "published_documentation", "contract", "approved_manual"}
 EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
-                   "effectiveFrom", "method", "sourceSha256"}
+                   "effectiveFrom", "method", "sourceSha256", "reviewUrl"}
 OBSERVATION_FIELDS = {"evidence_ref", "route", "unit", "scope", "starts_on", "ends_on", "effective_from",
                       "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only"}
 RATE_FIELDS = {"meter", "amount", "per", "quantity_unit", "condition"}
@@ -128,7 +128,15 @@ def read_evidence(root, known_models):
                 (target == provider or target in known_models[provider]), where,
                 "Evidence must identify an existing provider or its exact model")
         require(text(row.get("method")) and row["method"] in METHODS, where, "Invalid evidence method")
-        require(public_https(row.get("sourceUrl")), where, "Expected a public HTTPS source URL")
+        source_url = row.get("sourceUrl")
+        require(public_https(source_url) and "?" not in source_url, where,
+                "Expected a public HTTPS source URL without a query")
+        if "reviewUrl" in row:
+            review_url = row["reviewUrl"]
+            require(row["method"] == "published_documentation" and public_https(review_url), where,
+                    "Expected a public documentation review URL")
+            require(urlsplit(review_url)._replace(query="") == urlsplit(source_url), where,
+                    "A review URL may only select a variant of the same source document")
         for field in ("retrievedAt", "effectiveFrom"):
             parse_date(row.get(field), where, field, UTC, utc)
         if "sourceSha256" in row:

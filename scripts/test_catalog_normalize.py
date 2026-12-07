@@ -40,6 +40,10 @@ class NormalizeCatalogTest(unittest.TestCase):
         ref = report["reasoningEvidenceRefs"][deployment]
         self.assertEqual(evidence[ref]["appliesTo"], deployment)
         self.assertEqual(report["sourceEvidenceRefs"][ref], "openai-gpt-5.5-model")
+        gemini_ref = report["reasoningEvidenceRefs"]["gemini/default/gemini-4-neon"]
+        self.assertNotIn("reviewUrl", evidence[gemini_ref])
+        self.assertNotIn("?", evidence[gemini_ref]["sourceUrl"])
+
 
     def test_rejects_a_gap_in_a_context_price_curve(self):
         row = {
