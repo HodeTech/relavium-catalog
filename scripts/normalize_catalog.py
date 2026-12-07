@@ -27,7 +27,7 @@ def model_for_wire(raw):
         model["capabilities"] = {key: value for key, value in raw["capabilities"].items()
                                  if key not in {"status", "evidence_ref"}}
     if raw["reasoning"]["status"] == "documented":
-        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key != "status"}
+        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key not in {"status", "effortAliases"}}
     return model
 
 

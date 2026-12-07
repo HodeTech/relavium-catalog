@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -115,6 +116,24 @@ class CatalogPriceTests(unittest.TestCase):
                 self.source.write_text(json.dumps(source))
                 with self.assertRaisesRegex(CatalogError, "public HTTPS source URL"):
                     audit(self.root)
+
+    def test_compares_an_archived_price_baseline_without_new_metadata(self):
+        self.write_prices(OBSERVATION)
+        with TemporaryDirectory() as folder:
+            baseline = Path(folder) / "curation"
+            shutil.copytree(self.root, baseline)
+            old_model = baseline / self.model.relative_to(self.root)
+            current = old_model.read_text()
+            observations = current[current.index("[[price_observations]]"):]
+            old_model.write_text('id = "example/chat"\n' + observations.replace('amount = "0.25"', 'amount = "0.20"'))
+            completed = subprocess.run([
+                sys.executable, "-B", str(Path(__file__).with_name("catalog_prices.py")),
+                str(self.root), "--against", str(baseline),
+            ], check=True, capture_output=True, text=True)
+        result = json.loads(completed.stdout)
+        self.assertEqual(result["baseline"], {"status": "valid"})
+        self.assertEqual(result["summary"]["observations"], 1)
+        self.assertEqual(len(result["changes"]), 1)
 
     def test_invalid_baseline_is_reported_separately_from_current_validation(self):
         self.write_prices(OBSERVATION)

@@ -16,6 +16,7 @@ vision = true
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "high", "max"]
+effortAliases = { minimal = "low", medium = "high", xhigh = "high" }
 toggle = true
 
 [cache]

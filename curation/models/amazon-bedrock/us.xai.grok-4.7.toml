@@ -1,7 +1,6 @@
 id = "us.xai.grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
-reasoning_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 
 [capabilities]
 status = "documented"
@@ -11,8 +10,7 @@ streaming = true
 prompt_cache = true
 
 [reasoning]
-status = "documented"
-effortValues = ["low", "medium", "high", "xhigh"]
+status = "unverified"
 
 [cache]
 mode = "automatic"

@@ -10,6 +10,7 @@ reasoning = true
 streaming = true
 tools = true
 vision = true
+structured_output = true
 prompt_cache = true
 
 [reasoning]

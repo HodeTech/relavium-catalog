@@ -7,6 +7,10 @@ reasoning_evidence_ref = "tencent-tokenhub-hy4-chat-controls"
 status = "documented"
 evidence_ref = "tencent-tokenhub-hy4-chat-controls"
 reasoning = true
+tools = true
+structured_output = true
+vision = true
+prompt_cache = true
 
 [reasoning]
 status = "documented"
@@ -14,7 +18,8 @@ effortValues = ["high", "no_think"]
 toggle = true
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "tencent-tokenhub-hy4-cache"
 
 [limits]
 context_label = "1024K"

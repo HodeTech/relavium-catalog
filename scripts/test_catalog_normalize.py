@@ -45,6 +45,7 @@ class NormalizeCatalogTest(unittest.TestCase):
                 self.assertNotIn("cache", row)
                 self.assertNotIn("status", row.get("capabilities", {}))
                 self.assertNotIn("status", row.get("reasoning", {}))
+                self.assertNotIn("effortAliases", row.get("reasoning", {}))
         evidence = {row["id"]: row for row in bundle["evidence"]}
         deployment = "openai/responses/gpt-5.5"
         ref = report["reasoningEvidenceRefs"][deployment]

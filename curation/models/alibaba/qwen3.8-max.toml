@@ -1,17 +1,15 @@
 id = "qwen3.8-max"
 name = "Qwen3.8 Max"
 kind = "chat"
-reasoning_evidence_ref = "alibaba-token-plan-qwen-3-8-controls"
+reasoning_evidence_ref = "alibaba-token-plan-reasoning"
 
 [capabilities]
 status = "documented"
-evidence_ref = "alibaba-token-plan-qwen-3-8-controls"
+evidence_ref = "alibaba-token-plan-reasoning"
 reasoning = true
-streaming = true
 
 [reasoning]
 status = "documented"
-effortValues = ["none", "low", "medium", "xhigh"]
 toggle = true
 
 [cache]

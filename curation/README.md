@@ -30,8 +30,8 @@ route and model ID.
 | Table | Fact to record | Evidence |
 |---|---|---|
 | `[capabilities]` | Include available boolean flags such as `tools`, `vision`, `structured_output`, `reasoning` and `prompt_cache`. | `documented` requires a serving API contract. `advertised` covers listings that describe a feature. `unverified` keeps the status alone. |
-| `[reasoning]` | Record exact API `effortValues`, an evidenced `toggle`, or a documented `budgetTokens` range. Use `no_effort_control` when published reasoning runs without an effort knob, `unsupported` when the provider rules out reasoning, and `unverified` while evidence is missing. | `reasoning_evidence_ref` points to the source for every stated control or confirmed absence. A generic compatible-API label gives no evidence about specific values. |
-| `[cache]` | Use `automatic`, `explicit`, `automatic_and_explicit`, `unsupported` or `unverified`. | Source the cache behavior directly. Read and write tariffs, applicable retention and their effective dates are recorded under price observations. |
+| `[reasoning]` | Record distinct native API `effortValues`, an evidenced `toggle`, or a documented `budgetTokens` range. Record documented equivalent spellings in editorial `effortAliases`. The signed control lists distinct levels. Use `no_effort_control` when published reasoning runs without an effort knob, `unsupported` when the provider rules out reasoning, and `unverified` while evidence is missing. | `reasoning_evidence_ref` points to the source for every stated control or confirmed absence. A generic compatible-API label gives no evidence about specific values. |
+| `[cache]` | Use `automatic`, `explicit`, `automatic_and_explicit`, `unsupported` or `unverified`. | Source the cache behavior directly. Optional keys that only improve routing for automatically cached prefixes do not establish explicit cache retention. Read and write tariffs, applicable retention and their effective dates are recorded under price observations. |
 
 Normalization includes documented capabilities and controls in the staged
 wire schema. The audit report preserves the other evidence and shows

@@ -12,6 +12,7 @@ reasoning = true
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "high", "max"]
+effortAliases = { medium = "high", xhigh = "high" }
 budgetTokens = { min = 1024 }
 
 [cache]

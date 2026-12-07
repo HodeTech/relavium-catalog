@@ -238,6 +238,7 @@ CAPABILITY_FIELDS = {
     "structured_output", "reasoning", "prompt_cache",
 }
 REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
+EDITORIAL_REASONING_FIELDS = {"effortAliases"}
 
 
 def require_model_evidence(ref, evidence, provider, model, route, path, *, documented=False):
@@ -276,14 +277,16 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
         require_model_evidence(capability_ref, evidence, provider, model, route, path,
                                documented=status == "documented")
 
-    require(set(reasoning) <= REASONING_FIELDS | {"status"}, path, "Unknown reasoning field")
+    require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
+            path, "Unknown reasoning field")
     reason_status = reasoning.get("status")
     controls = REASONING_FIELDS & reasoning.keys()
     require(isinstance(reason_status, str) and
             reason_status in {"documented", "advertised", "unverified", "unsupported", "no_effort_control"},
             path, "Use an explicit reasoning status")
     if reason_status == "unverified":
-        require(not controls and reasoning_ref is None, path, "Unverified reasoning must omit controls")
+        require(not controls and reasoning_ref is None and "effortAliases" not in reasoning,
+                path, "Unverified reasoning must omit controls")
     else:
         require_model_evidence(reasoning_ref, evidence, provider, model, route, path,
                                documented=reason_status == "documented")
@@ -301,6 +304,13 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
             require(isinstance(values, list) and 1 <= len(values) <= 16 and
                     all(text(value) and len(value.encode("utf-8")) <= 32 for value in values) and
                     len(set(values)) == len(values), path, "Use distinct exact API effort values")
+        if "effortAliases" in reasoning:
+            aliases = reasoning["effortAliases"]
+            values = reasoning.get("effortValues", [])
+            require(isinstance(aliases, dict) and 1 <= len(aliases) <= 16 and
+                    all(text(alias) and len(alias.encode("utf-8")) <= 32 and
+                        alias not in values and target in values for alias, target in aliases.items()),
+                    path, "Each effort alias must target a distinct published wire value")
         if "toggle" in controls:
             require(reasoning["toggle"] is True, path, "A published thinking toggle must be supported")
         if "budgetTokens" in controls:
@@ -324,7 +334,7 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
                 "Cache mode must agree with the prompt_cache capability")
 
 
-def audit_source(root, *, include_all_evidence=False):
+def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
     require(root.is_dir() and not root.is_symlink(), "source root", "Expected an ordinary directory")
     providers = {}
     provider_records = {}
@@ -356,7 +366,8 @@ def audit_source(root, *, include_all_evidence=False):
     evidence = read_evidence(root, known_models, providers)
     groups = defaultdict(list)
     for path, provider, model, route, source in files:
-        validate_model_metadata(source, evidence, provider, model, route, path)
+        if validate_metadata:
+            validate_model_metadata(source, evidence, provider, model, route, path)
         observations = source.get("price_observations", [])
         require(isinstance(observations, list), path, "Expected an array of price observations")
         scopes = defaultdict(list)
@@ -380,8 +391,8 @@ def audit_source(root, *, include_all_evidence=False):
     return summary, groups, selected_evidence, provider_records, files
 
 
-def audit(root):
-    summary, groups, evidence, _providers, _models = audit_source(root)
+def audit(root, *, validate_metadata=True):
+    summary, groups, evidence, _providers, _models = audit_source(root, validate_metadata=validate_metadata)
     return summary, groups, evidence
 
 
@@ -413,7 +424,7 @@ def main():
         result = {"summary": summary}
         if args.against:
             try:
-                _, before, previous_evidence = audit(args.against)
+                _, before, previous_evidence = audit(args.against, validate_metadata=False)
             except CatalogError as error:
                 result["baseline"] = {"status": "invalid", "detail": str(error)}
             else:

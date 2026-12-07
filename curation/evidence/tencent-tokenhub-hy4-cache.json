@@ -1,0 +1,12 @@
+{
+  "id": "tencent-tokenhub-hy4-cache",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "tencent-tokenhub",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/131410",
+  "retrievedAt": "2026-12-07T10:35:00Z",
+  "effectiveFrom": "2026-12-07T10:35:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}
