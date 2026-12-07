@@ -234,6 +234,7 @@ function readManifest(
       'Invalid catalog revocation',
     );
   }
+  policy.contract?.validateRevocations(row.revocations);
 
   return {
     row,

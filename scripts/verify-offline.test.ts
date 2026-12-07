@@ -11,6 +11,7 @@ import { gunzipSync } from 'node:zlib';
 import { MAX_ENVELOPE_BYTES, buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
 import { checkPublication, preparePublication } from './catalog-publication.ts';
 import { fixtureContract } from './catalog-contract-test-fixture.ts';
+import { loadRuntimeContract } from './runtime-contract.ts';
 import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson } from './wire-json.ts';
 
@@ -100,6 +101,8 @@ function fixture(
     signer?: KeyObject;
     modify?: (descriptor: BundleDescriptor) => BundleDescriptor;
     compression?: 'none' | 'gzip';
+    providerDefinition?: object;
+    revocations?: readonly object[];
   } = {},
 ) {
   const sequence = options.sequence ?? 1;
@@ -109,7 +112,7 @@ function fixture(
     channel: 'staging',
     epoch,
     sequence,
-    providers: [{ id: 'example-ai', name: 'Örnek AI' }],
+    providers: [options.providerDefinition ?? { id: 'example-ai', name: 'Örnek AI' }],
     prices: [],
     evidence: [],
     changes: [],
@@ -125,7 +128,7 @@ function fixture(
     expiresAt: options.manifestExpires ?? '2027-01-01T00:00:00Z',
     minClientVersion: options.minClientVersion ?? '0.2.0',
     bundle: options.modify?.(result.descriptor) ?? result.descriptor,
-    revocations: [],
+    revocations: options.revocations ?? [],
   }), [options.signer ?? publisher.privateKey]);
 
   return {
@@ -152,6 +155,37 @@ test('authenticates DSSE bytes and verifies gzip and identity exchange bundles',
     assert.equal(result.sequence, 1);
     assert.equal(result.manifestSha256, hash(Buffer.from(data.manifest.payload, 'base64url')));
   }
+});
+
+const contractDirectory = process.env.CATALOG_RUNTIME_CONTRACT_DIR;
+const contractDigest = process.env.CATALOG_RUNTIME_CONTRACT_SHA256;
+
+test('signed publisher exchange agrees with the independently pinned runtime contract', {
+  skip: contractDirectory === undefined && contractDigest === undefined ? 'Runtime contract artifact was not supplied.' : false,
+}, async () => {
+  assert.ok(contractDirectory && contractDigest, 'Supply both the artifact directory and its approved digest.');
+  const contract = await loadRuntimeContract(contractDirectory, contractDigest);
+  const approved = { ...policy, contract };
+  const providerDefinition = {
+    schema_version: 1,
+    id: 'example-ai',
+    name: 'Example AI',
+    protocol: 'openai-chat',
+    base_url: 'https://inference.example.test/v1',
+    auth: { mode: 'bearer' },
+    models: [{ id: 'demo-v1', limits: { context_tokens: 8192, max_output_tokens: 1024 } }],
+  };
+  const withdrawal = { kind: 'model', id: 'example-ai/default/demo-v1', reason: 'security' };
+  assert.equal(verifyOffline(bytes(fixture({ providerDefinition, revocations: [withdrawal] })), approved).sequence, 1);
+  refusal(
+    () => verifyOffline(bytes(fixture({ providerDefinition, revocations: [withdrawal, withdrawal] })), approved),
+    'Invalid or duplicate catalog revocation',
+  );
+  refusal(
+    () => verifyOffline(bytes(fixture({ providerDefinition, revocations: [{ ...withdrawal, id: 'example-ai/default' }] })), approved),
+    'Invalid or duplicate catalog revocation',
+  );
+  refusal(() => verifyOffline(bytes(fixture()), approved), 'Catalog records failed runtime contract validation');
 });
 
 test('source key order and whitespace do not change the bundle bytes', () => {

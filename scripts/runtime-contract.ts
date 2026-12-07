@@ -6,6 +6,7 @@ import { CatalogWireError, parseWireJson, wireCheck } from './wire-json.ts';
 export interface RuntimeContract {
   readonly sha256: string;
   readonly validate: (payload: JsonRecord) => void;
+  readonly validateRevocations: (payload: unknown) => void;
 }
 
 const manifestLimit = 4096;
@@ -39,29 +40,32 @@ export async function loadRuntimeContract(directory: string, expected: string): 
 
   try {
     const imported: unknown = await import('data:text/javascript;base64,' + validator.toString('base64'));
-    const { describeCatalogV1: describe, validateCatalogV1: validate } = shape(imported, [
-      'describeCatalogV1', 'validateCatalogV1',
+    const { describeCatalogV1: describe, validateCatalogV1: validate, validateCatalogRevocations: revocations } = shape(imported, [
+      'describeCatalogV1', 'validateCatalogV1', 'validateCatalogRevocations',
     ]);
-    wireCheck(typeof describe === 'function' && typeof validate === 'function', 'Incomplete runtime contract module');
+    wireCheck(typeof describe === 'function' && typeof validate === 'function' && typeof revocations === 'function', 'Incomplete runtime contract module');
     const described: unknown = Reflect.apply(describe, undefined, []);
     wireCheck(JSON.stringify(described) === JSON.stringify(schema), 'Runtime contract schema differs from its module');
-    const call = (payload: unknown): unknown => Reflect.apply(validate, undefined, [payload]);
-    const results = new Set<boolean>();
+    const results = new Set<string>();
     for (const sample of examples) {
-      const { payload, valid, name } = shape(sample, ['name', 'payload', 'valid']);
-      wireCheck(typeof name === 'string' && typeof valid === 'boolean' && call(payload) === valid,
+      const { payload, valid, name, subject } = shape(sample, ['name', 'payload', 'valid', 'subject']);
+      wireCheck((subject === 'bundle' || subject === 'revocations') && typeof name === 'string' &&
+        typeof valid === 'boolean' && Reflect.apply(subject === 'bundle' ? validate : revocations, undefined, [payload]) === valid,
         'Runtime contract case result mismatch');
-      results.add(valid);
+      results.add(subject + ':' + String(valid));
     }
-    wireCheck(results.size === 2, 'Runtime contract needs positive and negative cases');
+    wireCheck(results.size === 4, 'Runtime contract needs positive and negative bundle and withdrawal cases');
     return {
       sha256: expected,
       validate(payload) {
         try {
-          wireCheck(call(payload) === true, 'Catalog records failed runtime contract validation');
+          wireCheck(Reflect.apply(validate, undefined, [payload]) === true, 'Catalog records failed runtime contract validation');
         } catch (cause) {
           throw new CatalogWireError('Catalog records failed runtime contract validation', { cause });
         }
+      },
+      validateRevocations(payload) {
+        wireCheck(Reflect.apply(revocations, undefined, [payload]) === true, 'Invalid or duplicate catalog revocation');
       },
     };
   } catch (cause) {
