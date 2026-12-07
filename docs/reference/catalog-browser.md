@@ -191,6 +191,21 @@ The versioned browser and earlier fixture trees remain on the same site.
 [Provider directory](https://hodetech.github.io/relavium-catalog/catalog/providers.json) ·
 [Pages deployment](https://github.com/HodeTech/relavium-catalog/actions/runs/47801628663)
 
+The 2026-12-08 (Istanbul) follow-up publishes the reviewed source projection
+from `53f59f4` in Pages commit `a5e4c1d`. It retains the same 19
+providers, 107 model deployments and 1,507-byte directory, adding 26
+Bedrock lifecycle source references. The new versioned projection
+`8493ade7eea05c5170893493/catalog.json` is 221,900 bytes with SHA-256
+`073d9c90276e1c3fc462f7aba7747d3899340653c4866eb3194d37e4cf0e488d`.
+All 33 generated browser files and 15 existing fixture files returned
+direct HTTP 200 with identical bytes on readback, completed at
+2026-12-07T21:25:14Z. The source branch checks and Pages build passed.
+The directory URL itself also returned the exact generated index.
+This is a display publication only; it does not activate stable
+signed catalog authority.
+[Catalog checks](https://github.com/HodeTech/relavium-catalog/actions/runs/47922292672) ·
+[Pages deployment](https://github.com/HodeTech/relavium-catalog/actions/runs/47922427373)
+
 The browser projection is an independent display format with a local
 schema marker. The [prepared publication contract](prepared-publication.md)
 defines the signed artifacts supplied to Relavium. Signed client
