@@ -1,6 +1,7 @@
 from pathlib import Path
 import unittest
 
+from catalog_prices import CatalogError, validate_model_metadata
 from normalize_catalog import normalize, normalize_prices
 
 
@@ -51,8 +52,33 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(report["sourceEvidenceRefs"][ref], "openai-gpt-5.5-model")
         gemini_ref = report["reasoningEvidenceRefs"]["gemini/default/gemini-4-neon"]
         self.assertNotIn("reviewUrl", evidence[gemini_ref])
+        self.assertNotIn("metadataRoutes", evidence[gemini_ref])
+        gateway = "openrouter/default/openai/gpt-6.2-sol"
+        self.assertNotIn(gateway, report["reasoningEvidenceRefs"])
+        self.assertIn("reasoning", report["metadataEvidenceRefs"][gateway])
         self.assertNotIn("?", evidence[gemini_ref]["sourceUrl"])
 
+
+    def test_rejects_inventory_promotion_and_cross_route_metadata(self):
+        model = {
+            "capabilities": {"status": "documented", "reasoning": True},
+            "reasoning": {"status": "documented", "effortValues": ["low"]},
+            "reasoning_evidence_ref": "source",
+            "cache": {"mode": "unverified"},
+        }
+        evidence = {
+            "source": {"provider": "example-ai", "appliesTo": "Example/Model",
+                       "metadataRoutes": ["default"], "method": "published_documentation"},
+        }
+        with self.assertRaisesRegex(CatalogError, "serving route and model"):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "responses", "fixture")
+        evidence["source"]["method"] = "provider_api"
+        with self.assertRaisesRegex(CatalogError, "serving API contract"):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+        evidence["source"]["method"] = "published_documentation"
+        model["capabilities"]["status"] = "advertised"
+        with self.assertRaisesRegex(CatalogError, "documented capability"):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
 
     def test_rejects_a_gap_in_a_context_price_curve(self):
         row = {

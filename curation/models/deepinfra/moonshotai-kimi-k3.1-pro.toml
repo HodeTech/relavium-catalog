@@ -18,8 +18,8 @@ status = "documented"
 effortValues = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 
 [cache]
-mode = "explicit"
-evidence_ref = "deepinfra-kimi-k3-1-pro-controls"
+mode = "automatic"
+evidence_ref = "deepinfra-automatic-cache"
 
 [limits]
 context_tokens = 1048576

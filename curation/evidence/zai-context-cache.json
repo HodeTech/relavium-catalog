@@ -1,0 +1,12 @@
+{
+  "id": "zai-context-cache",
+  "provider": "zai",
+  "appliesTo": "zai",
+  "sourceUrl": "https://docs.z.ai/guides/capabilities/cache.md",
+  "retrievedAt": "2026-12-07T10:25:00Z",
+  "effectiveFrom": "2026-12-07T10:25:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,12 +1,18 @@
 id = "qwen4-max"
 name = "Qwen4 Max"
 kind = "chat"
+reasoning_evidence_ref = "alibaba-token-plan-reasoning"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "alibaba-token-plan-reasoning"
+reasoning = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["none", "low", "high", "xhigh"]
+toggle = true
+budgetTokens = { min = 1, max = 262144 }
 
 [cache]
 mode = "unverified"

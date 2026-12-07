@@ -1,12 +1,17 @@
 id = "hy4"
 name = "Hunyuan HY4"
 kind = "chat"
+reasoning_evidence_ref = "tencent-tokenhub-hy4-chat-controls"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "tencent-tokenhub-hy4-chat-controls"
+reasoning = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["high", "no_think"]
+toggle = true
 
 [cache]
 mode = "unverified"

@@ -1,15 +1,22 @@
 id = "us.xai.grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
+reasoning_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
+reasoning = true
+streaming = true
+prompt_cache = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh"]
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 
 [limits]
 context_tokens = 524288

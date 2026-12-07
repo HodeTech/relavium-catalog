@@ -5,5 +5,8 @@
   "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-astra",
   "retrievedAt": "2026-12-06T10:33:19Z",
   "effectiveFrom": "2026-12-06T10:33:19Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ]
 }

@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-automatic-cache",
+  "provider": "deepinfra",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://docs.deepinfra.com/chat/prompt-caching",
+  "retrievedAt": "2026-12-07T10:19:00Z",
+  "effectiveFrom": "2026-12-07T10:19:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

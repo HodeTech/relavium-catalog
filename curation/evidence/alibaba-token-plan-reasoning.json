@@ -1,0 +1,12 @@
+{
+  "id": "alibaba-token-plan-reasoning",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/token-plan-faq",
+  "retrievedAt": "2026-12-07T10:25:00Z",
+  "effectiveFrom": "2026-12-07T10:25:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

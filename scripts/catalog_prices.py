@@ -21,7 +21,7 @@ UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
 METHODS = {"provider_api", "published_documentation", "contract", "approved_manual"}
 EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
-                   "effectiveFrom", "method", "sourceSha256", "reviewUrl"}
+                   "effectiveFrom", "method", "sourceSha256", "reviewUrl", "metadataRoutes"}
 OBSERVATION_FIELDS = {"evidence_ref", "route", "unit", "scope", "starts_on", "ends_on", "effective_from",
                       "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only"}
 RATE_FIELDS = {"meter", "amount", "per", "quantity_unit", "condition"}
@@ -116,7 +116,7 @@ def public_https(value):
         return False
 
 
-def read_evidence(root, known_models):
+def read_evidence(root, known_models, known_routes):
     evidence = {}
     for path in sorted(directories(root, "evidence").glob("*.json")):
         where = path.relative_to(root)
@@ -128,6 +128,11 @@ def read_evidence(root, known_models):
                 (target == provider or target in known_models[provider]), where,
                 "Evidence must identify an existing provider or its exact model")
         require(text(row.get("method")) and row["method"] in METHODS, where, "Invalid evidence method")
+        if "metadataRoutes" in row:
+            routes = row["metadataRoutes"]
+            require(isinstance(routes, list) and routes and
+                    all(text(route) and route in known_routes[provider] for route in routes) and
+                    len(routes) == len(set(routes)), where, "Invalid serving routes for metadata evidence")
         source_url = row.get("sourceUrl")
         require(public_https(source_url) and "?" not in source_url, where,
                 "Expected a public HTTPS source URL without a query")
@@ -235,14 +240,18 @@ CAPABILITY_FIELDS = {
 REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
 
 
-def require_model_evidence(ref, evidence, provider, model, path):
+def require_model_evidence(ref, evidence, provider, model, route, path, *, documented=False):
     fact = evidence.get(ref) if isinstance(ref, str) else None
     require(fact is not None and fact["provider"] == provider
-            and fact["appliesTo"] in {provider, model}, path,
-            "Expected a source for this provider and model")
+            and fact["appliesTo"] in {provider, model}
+            and route in fact.get("metadataRoutes", []), path,
+            "Expected evidence for this serving route and model")
+    if documented:
+        require(fact["method"] in {"published_documentation", "contract"}, path,
+                "Documented controls require the serving API contract")
 
 
-def validate_model_metadata(source, evidence, provider, model, path):
+def validate_model_metadata(source, evidence, provider, model, route, path):
     capabilities = source.get("capabilities")
     reasoning = source.get("reasoning")
     cache = source.get("cache")
@@ -264,7 +273,8 @@ def validate_model_metadata(source, evidence, provider, model, path):
         if capability_ref is None:
             require(set(flags) == {"reasoning"}, path, "Capability flags need serving API evidence")
             capability_ref = reasoning_ref
-        require_model_evidence(capability_ref, evidence, provider, model, path)
+        require_model_evidence(capability_ref, evidence, provider, model, route, path,
+                               documented=status == "documented")
 
     require(set(reasoning) <= REASONING_FIELDS | {"status"}, path, "Unknown reasoning field")
     reason_status = reasoning.get("status")
@@ -275,11 +285,13 @@ def validate_model_metadata(source, evidence, provider, model, path):
     if reason_status == "unverified":
         require(not controls and reasoning_ref is None, path, "Unverified reasoning must omit controls")
     else:
-        require_model_evidence(reasoning_ref, evidence, provider, model, path)
-        if reason_status in {"documented", "advertised"}:
+        require_model_evidence(reasoning_ref, evidence, provider, model, route, path,
+                               documented=reason_status == "documented")
+        if reason_status in {"documented", "advertised", "no_effort_control"}:
             require(capabilities.get("reasoning") is True, path, "Reasoning evidence requires a true capability")
         if reason_status == "documented":
-            require(bool(controls), path, "Documented reasoning needs an explicit control")
+            require(status == "documented" and bool(controls), path,
+                    "Documented reasoning needs a documented capability and explicit control")
         elif reason_status in {"unsupported", "no_effort_control"}:
             require(not controls, path, "An unavailable reasoning control must be omitted")
             if reason_status == "unsupported":
@@ -306,7 +318,8 @@ def validate_model_metadata(source, evidence, provider, model, path):
     if mode == "unverified":
         require("evidence_ref" not in cache, path, "Unverified cache must omit an evidence reference")
     else:
-        require_model_evidence(cache.get("evidence_ref"), evidence, provider, model, path)
+        require_model_evidence(cache.get("evidence_ref"), evidence, provider, model, route, path,
+                               documented=True)
         require(capabilities.get("prompt_cache") is (mode != "unsupported"), path,
                 "Cache mode must agree with the prompt_cache capability")
 
@@ -340,10 +353,10 @@ def audit_source(root, *, include_all_evidence=False):
             require(text(route) and route in providers[provider], where, "Unknown model route")
             known_models[provider].add(model)
             files.append((where, provider, model, route, source))
-    evidence = read_evidence(root, known_models)
+    evidence = read_evidence(root, known_models, providers)
     groups = defaultdict(list)
     for path, provider, model, route, source in files:
-        validate_model_metadata(source, evidence, provider, model, path)
+        validate_model_metadata(source, evidence, provider, model, route, path)
         observations = source.get("price_observations", [])
         require(isinstance(observations, list), path, "Expected an array of price observations")
         scopes = defaultdict(list)

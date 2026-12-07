@@ -5,5 +5,8 @@
   "sourceUrl": "https://api.ssyz.org.tr/api/v1/public/llm-stats",
   "retrievedAt": "2026-12-07T10:00:00Z",
   "effectiveFrom": "2026-12-07T10:00:00Z",
-  "method": "provider_api"
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ]
 }

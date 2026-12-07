@@ -5,5 +5,8 @@
   "sourceUrl": "https://docs.together.ai/docs/glm-5.3-quickstart",
   "retrievedAt": "2026-12-07T10:00:00Z",
   "effectiveFrom": "2026-12-07T10:00:00Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
 }

@@ -5,5 +5,8 @@
   "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-1-highspeed.html",
   "retrievedAt": "2026-12-07T10:00:00Z",
   "effectiveFrom": "2026-12-07T10:00:00Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
 }

@@ -2,15 +2,25 @@ id = "us.openai.gpt-6-sol"
 name = "GPT-6 Sol"
 kind = "chat"
 route = "responses"
+reasoning_evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+structured_output = true
+prompt_cache = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
 
 [limits]
 context_tokens = 1050000

@@ -36,8 +36,11 @@ route and model ID.
 Normalization includes documented capabilities and controls in the staged
 wire schema. The audit report preserves the other evidence and shows
 coverage by status. Relavium applies the installed signed generation and
-route's adapter support before offering an operational control. Reuse
-evidence only for deployments that the source actually covers.
+route's adapter support before offering an operational control. Each metadata evidence record has a
+`metadataRoutes` array that names the serving API routes covered by the
+source. The provider and model scope still apply. Exact documented
+controls require API documentation or a contract. Inventory evidence
+supports editorial observations. The array stays in source curation.
 
 Inventory the source proposals with
 `pnpm --silent catalog:check-layout curation`. This checks their on-disk

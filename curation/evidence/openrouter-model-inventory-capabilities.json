@@ -6,5 +6,8 @@
   "retrievedAt": "2026-12-07T10:00:00Z",
   "effectiveFrom": "2026-12-07T10:00:00Z",
   "method": "provider_api",
-  "sourceSha256": "1a90eff7421a4208614b892a011aa2eb0251cbe74ec6fa6b7ce1a661c98e341b"
+  "sourceSha256": "1a90eff7421a4208614b892a011aa2eb0251cbe74ec6fa6b7ce1a661c98e341b",
+  "metadataRoutes": [
+    "default"
+  ]
 }

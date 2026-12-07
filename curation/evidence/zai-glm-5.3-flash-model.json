@@ -5,5 +5,8 @@
   "sourceUrl": "https://docs.z.ai/api-reference/llm/chat-completion",
   "retrievedAt": "2026-12-06T10:33:19Z",
   "effectiveFrom": "2026-12-06T10:33:19Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
 }

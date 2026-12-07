@@ -5,5 +5,8 @@
   "sourceUrl": "https://developers.openai.com/api/docs/guides/deployment-checklist#set-up-reasoningeffort",
   "retrievedAt": "2026-12-07T08:43:49Z",
   "effectiveFrom": "2026-12-07T08:43:49Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ]
 }

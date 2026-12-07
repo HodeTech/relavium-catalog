@@ -1,0 +1,12 @@
+{
+  "id": "alibaba-token-plan-qwen-3-8-controls",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions",
+  "retrievedAt": "2026-12-07T10:25:00Z",
+  "effectiveFrom": "2026-12-07T10:25:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

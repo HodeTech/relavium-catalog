@@ -10,13 +10,15 @@ reasoning = true
 streaming = true
 tools = true
 vision = true
+prompt_cache = true
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "high", "max"]
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "zai-context-cache"
 
 [limits]
 context_label = "1M"

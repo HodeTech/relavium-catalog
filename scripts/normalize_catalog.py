@@ -136,7 +136,7 @@ def normalize(root, channel, epoch, sequence):
 
     def record_evidence(ref, deployment):
         evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
-        source = {key: value for key, value in editorial_evidence[ref].items() if key != "reviewUrl"}
+        source = {key: value for key, value in editorial_evidence[ref].items() if key not in {"reviewUrl", "metadataRoutes"}}
         signed_evidence[evidence_id] = {**source, "id": evidence_id, "appliesTo": deployment}
         evidence_aliases[evidence_id] = ref
         return evidence_id
@@ -147,15 +147,19 @@ def normalize(root, channel, epoch, sequence):
         identity = (provider, route, model)
         deployment = "/".join(identity)
         reasoning_ref = row.get("reasoning_evidence_ref")
-        if reasoning_ref is not None:
+        if reasoning_ref is not None and row["reasoning"]["status"] == "documented":
             reasoning_evidence[deployment] = record_evidence(reasoning_ref, deployment)
+        if row["capabilities"]["status"] == "documented":
+            record_evidence(row["capabilities"].get("evidence_ref", reasoning_ref), deployment)
+        cache_ref = row["cache"].get("evidence_ref")
+        if cache_ref is not None:
+            record_evidence(cache_ref, deployment)
         for table, field in (("capabilities", "status"), ("reasoning", "status"), ("cache", "mode")):
             metadata_coverage[table][row[table][field]] += 1
         metadata_evidence[deployment] = {
-            table: record_evidence(ref, deployment)
-            for table, ref in (("capabilities", row["capabilities"].get("evidence_ref")),
-                               ("reasoning", reasoning_ref),
-                               ("cache", row["cache"].get("evidence_ref")))
+            table: ref
+            for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
+                               ("reasoning", reasoning_ref), ("cache", cache_ref))
             if ref is not None
         }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
