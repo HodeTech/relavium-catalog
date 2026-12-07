@@ -258,7 +258,7 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
     cache = source.get("cache")
     require(all(isinstance(table, dict) for table in (capabilities, reasoning, cache)),
             path, "Record capabilities, reasoning and cache for every deployment")
-    require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref"}, path,
+    require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref"}, path,
             "Unknown capabilities field")
     status = capabilities.get("status")
     flags = {key: capabilities[key] for key in CAPABILITY_FIELDS & capabilities.keys()}
@@ -276,6 +276,15 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
             capability_ref = reasoning_ref
         require_model_evidence(capability_ref, evidence, provider, model, route, path,
                                documented=status == "documented")
+
+    streaming_ref = capabilities.get("streaming_evidence_ref")
+    if "streaming_evidence_ref" in capabilities:
+        require(status == "advertised" and capabilities.get("streaming") is True, path,
+                "A separately qualified stream requires an advertised profile and streaming support")
+        require_model_evidence(streaming_ref, evidence, provider, model, route, path,
+                               documented=True)
+        require(evidence[streaming_ref]["appliesTo"] == model, path,
+                "A separately qualified stream requires exact model evidence")
 
     require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
             path, "Unknown reasoning field")

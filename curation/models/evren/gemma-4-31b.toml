@@ -6,6 +6,8 @@ reasoning_evidence_ref = "evren-model-inventory-capabilities"
 [capabilities]
 status = "advertised"
 evidence_ref = "evren-model-inventory-capabilities"
+streaming = true
+streaming_evidence_ref = "evren-gemma-4-31b-sse-contract"
 tools = true
 structured_output = true
 reasoning = true

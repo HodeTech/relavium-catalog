@@ -26,6 +26,8 @@ def model_for_wire(raw):
     if raw["capabilities"]["status"] == "documented":
         model["capabilities"] = {key: value for key, value in raw["capabilities"].items()
                                  if key not in {"status", "evidence_ref"}}
+    elif "streaming_evidence_ref" in raw["capabilities"]:
+        model["capabilities"] = {"streaming": True}
     if raw["reasoning"]["status"] == "documented":
         model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key not in {"status", "effortAliases"}}
     return model
@@ -151,6 +153,9 @@ def normalize(root, channel, epoch, sequence):
             reasoning_evidence[deployment] = record_evidence(reasoning_ref, deployment)
         if row["capabilities"]["status"] == "documented":
             record_evidence(row["capabilities"].get("evidence_ref", reasoning_ref), deployment)
+        streaming_ref = row["capabilities"].get("streaming_evidence_ref")
+        if streaming_ref is not None:
+            record_evidence(streaming_ref, deployment)
         cache_ref = row["cache"].get("evidence_ref")
         if cache_ref is not None:
             record_evidence(cache_ref, deployment)
@@ -159,7 +164,8 @@ def normalize(root, channel, epoch, sequence):
         metadata_evidence[deployment] = {
             table: ref
             for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
-                               ("reasoning", reasoning_ref), ("cache", cache_ref))
+                               ("reasoning", reasoning_ref), ("cache", cache_ref),
+                               ("streaming", streaming_ref))
             if ref is not None
         }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():

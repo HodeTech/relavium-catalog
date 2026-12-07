@@ -12,6 +12,9 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(bundle, normalize(source, "staging", 1, 1)[0])
         evren = next(provider for provider in bundle["providers"] if provider["id"] == "evren")
         self.assertTrue(evren["models"])
+        streamable = {model["id"]: model.get("capabilities") for model in evren["models"]
+                      if model.get("capabilities", {}).get("streaming")}
+        self.assertEqual(streamable, {"gemma-4-31b": {"streaming": True}})
         self.assertTrue(any(row["provider"] == "openai" for row in bundle["prices"]))
         self.assertFalse(any(row["provider"] == "evren" for row in bundle["prices"]))
         priced = set()

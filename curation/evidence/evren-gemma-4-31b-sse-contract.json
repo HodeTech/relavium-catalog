@@ -1,0 +1,12 @@
+{
+  "id": "evren-gemma-4-31b-sse-contract",
+  "provider": "evren",
+  "appliesTo": "gemma-4-31b",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-07T00:00:00Z",
+  "effectiveFrom": "2026-12-07T00:00:00Z",
+  "method": "contract",
+  "metadataRoutes": [
+    "default"
+  ]
+}

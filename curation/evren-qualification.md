@@ -69,6 +69,10 @@ The authenticated request-status endpoint reported a terminal 0.0001 CR
 rated charge, 0 CR collected and 0 CR outstanding. These are separate
 provider fields. This observation establishes text-stream termination and
 usage counters for the exact deployment and charge behavior for that attempt.
+The [streaming evidence](evidence/evren-gemma-4-31b-sse-contract.json) qualifies
+text streaming for `gemma-4-31b` through the approved route. The other four
+chat drafts remain listed with their observed limits and advertised features.
+Each needs its own stream qualification.
 The dated rates remain observations while rounding, metering reconciliation,
 reuse of the allowance across accounts and later charges need qualification.
 Credential, response text and request identity stay outside this record.
