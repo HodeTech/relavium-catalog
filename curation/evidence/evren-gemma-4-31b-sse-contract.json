@@ -3,10 +3,11 @@
   "provider": "evren",
   "appliesTo": "gemma-4-31b",
   "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
-  "retrievedAt": "2026-12-07T00:00:00Z",
+  "retrievedAt": "2026-12-06T09:48:56Z",
   "effectiveFrom": "2026-12-07T00:00:00Z",
   "method": "contract",
   "metadataRoutes": [
     "default"
-  ]
+  ],
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628"
 }

@@ -16,3 +16,11 @@ shape = "openai-data"
 
 [billing]
 class = "credits"
+
+[[model_overrides]]
+model = "gemma-4-31b"
+
+[model_overrides.compat]
+stream_usage = "include_usage"
+usage_layout = "evren"
+error_profile = "evren"
