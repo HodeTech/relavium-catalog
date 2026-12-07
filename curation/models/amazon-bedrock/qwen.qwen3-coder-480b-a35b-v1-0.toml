@@ -3,7 +3,13 @@ name = "Qwen3 Coder 480B A35B Instruct"
 kind = "chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-model"
+streaming = true
+structured_output = true
+vision = false
+audio_input = false
+tools = true
 
 [reasoning]
 status = "unverified"

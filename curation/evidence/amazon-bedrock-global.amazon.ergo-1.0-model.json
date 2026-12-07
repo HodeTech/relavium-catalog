@@ -5,5 +5,8 @@
   "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html",
   "retrievedAt": "2026-12-06T10:33:19Z",
   "effectiveFrom": "2026-12-06T10:33:19Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
 }

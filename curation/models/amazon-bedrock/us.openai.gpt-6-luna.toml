@@ -2,15 +2,25 @@ id = "us.openai.gpt-6-luna"
 name = "GPT-6 Luna"
 kind = "chat"
 route = "responses"
+reasoning_evidence_ref = "amazon-bedrock-us.openai.gpt-6-luna-model"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6-luna-model"
+streaming = true
+vision = true
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6-luna-model"
 
 [limits]
 context_tokens = 1050000

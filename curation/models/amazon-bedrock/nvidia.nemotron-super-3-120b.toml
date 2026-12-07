@@ -3,7 +3,13 @@ name = "Nemotron 3 Super 120B"
 kind = "chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"
+streaming = true
+structured_output = true
+vision = false
+audio_input = false
+reasoning = true
 
 [reasoning]
 status = "unverified"

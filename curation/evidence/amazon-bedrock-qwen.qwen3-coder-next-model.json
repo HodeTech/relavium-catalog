@@ -5,5 +5,8 @@
   "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-next.html",
   "retrievedAt": "2026-12-06T10:45:44Z",
   "effectiveFrom": "2026-12-06T10:45:44Z",
-  "method": "published_documentation"
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "mantle-chat"
+  ]
 }

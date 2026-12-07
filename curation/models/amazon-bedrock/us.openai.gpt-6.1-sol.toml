@@ -4,13 +4,21 @@ kind = "chat"
 route = "responses"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.1-sol-model"
+streaming = true
+vision = true
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
 
 [reasoning]
 status = "unverified"
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.1-sol-model"
 
 [limits]
 context_label = "1M"

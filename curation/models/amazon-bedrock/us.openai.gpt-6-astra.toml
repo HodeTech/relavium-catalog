@@ -4,13 +4,21 @@ kind = "chat"
 route = "responses"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6-astra-model"
+streaming = true
+vision = true
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
 
 [reasoning]
 status = "unverified"
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6-astra-model"
 
 [limits]
 context_tokens = 1050000

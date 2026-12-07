@@ -3,7 +3,12 @@ name = "MiniMax M2.5"
 kind = "chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-minimax.minimax-m2.5-model"
+streaming = true
+structured_output = true
+vision = false
+audio_input = false
 
 [reasoning]
 status = "unverified"

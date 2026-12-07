@@ -3,7 +3,12 @@ name = "Devstral 2 123B"
 kind = "chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-mistral.devstral-2-123b-model"
+streaming = true
+structured_output = true
+vision = false
+audio_input = false
 
 [reasoning]
 status = "unverified"

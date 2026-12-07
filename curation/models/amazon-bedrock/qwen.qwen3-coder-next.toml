@@ -4,7 +4,11 @@ kind = "chat"
 route = "mantle-chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"
+tools = true
+vision = false
+audio_input = false
 
 [reasoning]
 status = "unverified"

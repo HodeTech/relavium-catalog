@@ -3,13 +3,20 @@ name = "Mistral Large 3"
 kind = "chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
+streaming = true
+vision = true
+structured_output = true
+audio_input = false
+prompt_cache = true
 
 [reasoning]
 status = "unverified"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
 
 [limits]
 context_label = "256K"

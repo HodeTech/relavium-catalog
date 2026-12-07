@@ -4,13 +4,21 @@ kind = "chat"
 route = "mantle-openai-chat"
 
 [capabilities]
-status = "unverified"
+status = "documented"
+evidence_ref = "amazon-bedrock-google.gemma-4-26b-a4b-model"
+tools = true
+reasoning = true
+vision = true
+audio_input = false
+parallel_tools = false
+prompt_cache = true
 
 [reasoning]
 status = "unverified"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "amazon-bedrock-google.gemma-4-26b-a4b-model"
 
 [limits]
 context_label = "256K"
