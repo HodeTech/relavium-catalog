@@ -22,6 +22,7 @@ interface Step {
 interface Receipt {
   readonly schemaVersion: 1;
   readonly generation: Watermark;
+  readonly contractSha256?: string;
   readonly steps: readonly {
     readonly directory: Phase;
     readonly cachePolicy: 'immutable' | 'revalidate';
@@ -71,8 +72,9 @@ async function readBaseline(directory: string): Promise<{ root: string; generati
       ...integerMembers('schemaVersion'),
       generation: { members: integerMembers('epoch', 'sequence', 'keySetVersion') },
     },
-  }), ['schemaVersion', 'generation', 'steps']);
+  }), ['schemaVersion', 'generation', 'steps'], ['contractSha256']);
   wireCheck(receipt.schemaVersion === 1 && Array.isArray(receipt.steps), 'Invalid previous publication receipt');
+  if (receipt.contractSha256 !== undefined) digest(receipt.contractSha256);
   const identity = shape(receipt.generation, ['channel', 'epoch', 'sequence', 'manifestSha256', 'keySetVersion', 'keySetSha256']);
   return {
     root,
@@ -146,6 +148,7 @@ async function planPublication(
   const receipt: Receipt = {
     schemaVersion: 1,
     generation: identity,
+    ...(policy.contract === undefined ? {} : { contractSha256: policy.contract.sha256 }),
     steps: steps.map(({ directory, assets }) => ({
       directory,
       cachePolicy: directory === 'immutable' ? 'immutable' : 'revalidate',

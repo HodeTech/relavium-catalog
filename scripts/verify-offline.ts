@@ -59,6 +59,7 @@ export interface VerificationPolicy {
   readonly clientVersion: string;
   readonly now: number;
   readonly known?: Watermark;
+  readonly contract?: import('./runtime-contract.ts').RuntimeContract;
 }
 
 interface Publisher extends PublicKey {
@@ -270,8 +271,9 @@ export function readVerifiedExchange(bytes: Uint8Array, policy: VerificationPoli
     throw new CatalogWireError('Bundle decompression failed', { cause });
   }
   wireCheck(expanded.length === descriptor.expandedBytes, 'Bundle expanded length mismatch');
-  const { identity: bundle } = readBundle(expanded, descriptor.expandedBytes);
+  const { identity: bundle, value } = readBundle(expanded, descriptor.expandedBytes);
   wireCheck(bundle.channel === identity.channel && bundle.epoch === identity.epoch && bundle.sequence === identity.sequence, 'Bundle generation mismatch');
+  policy.contract?.validate(value);
   const keySets = [...keys.all.values()].map(({ version, envelope }) => ({ version, envelope }));
   return { identity, manifest, keySets, descriptor, transfer };
 }

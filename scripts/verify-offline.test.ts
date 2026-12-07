@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { MAX_ENVELOPE_BYTES, buildBundle, shape, type BundleDescriptor, type Channel } from './catalog-bundle.ts';
 import { checkPublication, preparePublication } from './catalog-publication.ts';
+import { fixtureContract } from './catalog-contract-test-fixture.ts';
 import { verifyOffline, type VerificationPolicy } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson } from './wire-json.ts';
 
@@ -361,12 +362,13 @@ test('CLI accepts cumulative progress with a confirmed candidate and detects a m
   await writeFile(pins, bytes({ channel: policy.channel, publicRoots: policy.publicRoots }));
 
   const cli = fileURLToPath(new URL('catalog-artifacts.ts', import.meta.url));
+  const contract = await fixtureContract(join(root, 'contract'));
   const fixedClock = 'data:text/javascript,' + encodeURIComponent(`Date.now = () => ${NOW}`);
   const run = promisify(execFile);
   function invoke(command: string, file: string, output: string, baseline?: string) {
     const flags = baseline === undefined ? [] : ['--against', baseline];
     return run(process.execPath, [
-      '--experimental-strip-types', '--import', fixedClock, cli, command, file, pins, policy.clientVersion, output, ...flags,
+      '--experimental-strip-types', '--import', fixedClock, cli, command, file, pins, policy.clientVersion, output, ...flags, ...contract,
     ], { timeout: 10_000 });
   }
   function candidate(stdout: string): string {

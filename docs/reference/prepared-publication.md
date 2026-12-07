@@ -34,6 +34,7 @@ payload bytes remain identical.
 | Field | Meaning |
 | --- | --- |
 | `schemaVersion` | The local receipt format version, currently `1`. |
+| `contractSha256` | Manifest digest of the Relavium runtime contract used to validate the candidate. Fixed-clock wire fixtures may omit it. |
 | `generation` | Verified [generation identity](#generation-identity) for the candidate. |
 | `steps` | Ordered groups, each with `directory`, `cachePolicy` and `assets`. |
 | `assets[].path` | Origin-relative path beginning with `v1/`. Read the local file at `<candidate>/<directory>/<path>`. |

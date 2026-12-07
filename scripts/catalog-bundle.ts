@@ -138,8 +138,10 @@ function compressBundle(source: Uint8Array): Buffer {
 export function buildBundle(
   source: Uint8Array,
   compression: BundleDescriptor['compression'],
+  validate?: (bundle: JsonRecord) => void,
 ): { identity: GenerationIdentity; descriptor: BundleDescriptor; bytes: Buffer } {
   const { value, identity } = readBundle(source, MAX_EXPANDED_BYTES);
+  validate?.(value);
   const canonical = encodeCatalogJson(value);
   wireCheck(canonical.length <= MAX_EXPANDED_BYTES, 'Expanded bundle too large');
   const bytes = compression === 'gzip' ? compressBundle(canonical) : canonical;

@@ -6,15 +6,21 @@ and typecheck commands are for interactive development and CI logs.
 
 ## Command forms
 
+Supply `--contract <directory> --contract-sha256 <approved-digest>` as the
+final two option pairs for each artifact command. Obtain the contract from
+the reviewed Relavium runtime build. Verify the manifest digest from the
+release record before use. The directory contains the manifest, structural
+JSON Schema, standalone runtime validator and positive and negative cases.
+
 ```text
 pnpm --silent catalog:check-layout <source-directory>
 pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:rotation-fixture <existing-output-directory> <baseline|immutable|keys-pointer|manifest-pointer>
-pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none>
-pnpm --silent catalog:artifacts pack <manifest.json> <key-sets.json> <bundle> <root-pins.json> <client-version> <output>
-pnpm --silent catalog:artifacts verify <offline.json> <root-pins.json> <client-version>
-pnpm --silent catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory> [--against <published-candidate>]
-pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory> [--against <published-candidate>]
+pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none> <contract-flags>
+pnpm --silent catalog:artifacts pack <manifest.json> <key-sets.json> <bundle> <root-pins.json> <client-version> <output> <contract-flags>
+pnpm --silent catalog:artifacts verify <offline.json> <root-pins.json> <client-version> <contract-flags>
+pnpm --silent catalog:artifacts prepare <offline.json> <root-pins.json> <client-version> <output-directory> [--against <published-candidate>] <contract-flags>
+pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json> <client-version> <candidate-directory> [--against <published-candidate>] <contract-flags>
 ```
 
 | Command | Action | Successful stdout |
@@ -22,17 +28,16 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 | `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
 | `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
 | `catalog:rotation-fixture` | Verifies two checked-in generations under independent fixture roots and builds a cumulative rotation subtree. See the [rotation rehearsal](../runbooks/rehearse-pages-delivery.md#rehearse-a-key-and-generation-rotation). | `site` with the publishable subtree, `phase`, `manifest` with the announced sequence, and `keys` with the announced key version. |
-| `build` | Validates the wire structure of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence` and `bundle`. |
+| `build` | Validates the wire and runtime record semantics of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence`, `contractSha256` and `bundle`. |
 | `pack` | Parses externally signed envelopes, joins them with the transfer bytes and verifies the resulting exchange before writing it. | Verified [generation identity](prepared-publication.md#generation-identity). |
 | `verify` | Checks a complete offline exchange under the supplied public roots and current clock. | Verified generation identity. |
 | `prepare` | Verifies an exchange, then creates a uniquely named candidate inside an existing output directory. | `directory` and the [receipt](prepared-publication.md#release-receipt). |
 | `check-publication` | Re-verifies the exchange and compares every expected staged file and `release.json` with the re-derived bytes. | The verified receipt. |
 
-The layout inventory reads names and file kinds. Source normalization and record
-semantics belong to the upstream schema integration. The synthetic
-[source tree](../../test/fixtures/example-catalog) and
-[pre-normalized input](../../test/fixtures/signed-v1/source.json) exercise those
-two boundaries independently.
+The layout inventory reads names and file kinds. The runtime artifact validates
+normalized records and cross-record evidence. The synthetic
+[source tree](../../test/fixtures/example-catalog) exercises source layout. The
+versioned runtime contract cases exercise normalized records.
 
 ## Input files
 
@@ -86,9 +91,9 @@ assembled signed exchange and the last confirmed candidate for preparation.
 Baseline-aware packing and recovery from a newer trusted checkpoint remain
 integration work.
 
-The commands establish local wire integrity for the inputs they receive.
-Production semantic validation, protected signing, live origin readback and
-runtime installation have their own [integration prerequisites](../README.md#integration-prerequisites).
+The commands establish wire integrity and validate bundle records with the
+pinned runtime artifact. Production source qualification, protected signing,
+live origin readback and runtime installation have their own [integration prerequisites](../README.md#integration-prerequisites).
 
 ## Exit status and diagnostics
 
@@ -108,6 +113,8 @@ unexpected filesystem errors.
 | Manifest or key set expiry | Check UTC time and the validity of the signed inputs. Use a current authorized exchange for live checks. |
 | `Bundle transfer integrity failure` | Match the exact transfer bytes, length and encoding to the signed descriptor. |
 | Sequence rollback, conflict or jump failure | Check the candidate's channel state and the last confirmed publication. Use `--against` where supported. |
+| `Runtime contract manifest digest mismatch` or `Runtime contract asset digest mismatch` | Correlate the trusted release record and all contract files before proceeding. |
+| `Catalog records failed runtime contract validation` | Check exact deployment references, provenance and the normalization contract before rebuilding. |
 | `Output already exists` | Choose an unused output filename. Keep the previously written artifact for comparison or review. |
 | `Staged publication is missing or differs at …` | Recreate the candidate from trusted inputs on a local controlled path and check it again. Use the recovery runbook if files reached an origin. |
 | `Previous immutable asset is missing or differs at …` | Check the retained prior candidate and reuse the exact previously published envelopes. Reconcile any partial promotion at the origin. |

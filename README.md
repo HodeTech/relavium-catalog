@@ -46,6 +46,6 @@ snapshots and reports price changes against the base commit with a read-only tok
 | Test delivery of signed fixture files on GitHub Pages | [Rehearse static delivery](docs/runbooks/rehearse-pages-delivery.md) |
 
 The signed fixtures are synthetic. The curated records are draft inputs to
-the signed feed. Production publication requires the
-Relavium-owned schema export, qualified source data, signer custody and
-operational acceptance. See the [integration prerequisites](docs/README.md#integration-prerequisites).
+the signed feed. The publisher consumes the independently pinned
+Relavium runtime contract. Production publication requires normalized and
+qualified source data, signer custody and operational acceptance. See the [integration prerequisites](docs/README.md#integration-prerequisites).
