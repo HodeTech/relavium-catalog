@@ -173,3 +173,31 @@ deployments retain their explicit evidence gaps.
 A final registry status recheck found EVREN enabled again but still without
 a current registered key; NVIDIA and Together AI remained removed. This did
 not change the account qualification boundary or enable a live probe.
+
+The remaining fourteen deployments with price observations were also
+compared: three Fireworks Standard shared serverless model-card rows,
+the two Moonshot realtime input/output and cache TTL rows in the official
+embedded pricing table, three Xiaomi pay-as-you-go cards (both USD and
+CNY), and the six Bedrock model-card/price-table rows not covered by the
+earlier SKU comparison. For Bedrock, the exact Global or US/Geo profile,
+Standard rate and listed cache meter match; GLM 5.3/5.4 Priority and Flex
+multipliers also match. These are distinct observations from the exact
+SKU cells. All 137 priced deployments have at least one scoped current
+tariff comparison, including drift; no complete account price function
+or missing effective date is inferred.
+
+The eight rows without numeric price observations retain explicit holds.
+[Alibaba Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview)
+lists the three exact IDs and deducts subscription Credits, with a limited
+night discount on Qwen3.8 Max/Flash; the exact per-model rate function is
+not published there. Its [usage policy](https://www.alibabacloud.com/help/en/model-studio/token-plan-permissions-and-usage)
+restricts use to interactive coding/agent tools, excluding unattended
+automation and application backends. Require that policy to be enforced
+and obtain an authorized interactive account before enabling any of these
+deployments; do not send a scripted qualification probe using a Token Plan
+key. [NVIDIA's hosted developer program](https://docs.api.nvidia.com/nim/docs/product)
+offers prototype access subject to entitlement, not unrestricted production
+use or a general zero-price contract. The four hosted rows stay held;
+self-hosted and enterprise licenses are distinct. Fireworks gpt-oss-120b
+is unsupported on the reviewed serverless route. Its on-demand price
+does not belong to this deployment.
