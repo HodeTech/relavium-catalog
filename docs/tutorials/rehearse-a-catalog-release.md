@@ -38,7 +38,7 @@ node --input-type=module - "$catalog_lab/contract/catalog-bundle-v1.cases.json" 
   > "$catalog_lab/normalized.json"
 import { readFileSync } from 'node:fs'
 const samples = JSON.parse(readFileSync(process.argv[2], 'utf8'))
-console.log(JSON.stringify(samples.find((sample) => sample.valid).payload))
+console.log(JSON.stringify(samples.find((sample) => sample.subject === 'bundle' && sample.valid).payload))
 NODE
 
 pnpm --silent catalog:artifacts build \

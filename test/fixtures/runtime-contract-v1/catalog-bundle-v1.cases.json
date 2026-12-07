@@ -1,0 +1,205 @@
+[
+  {
+    "name": "reviewed deployment and rate",
+    "subject": "bundle",
+    "valid": true,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "wire-only publisher fixture",
+    "subject": "bundle",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [],
+      "prices": [],
+      "providers": [
+        {
+          "id": "example-ai",
+          "name": "Örnek AI"
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "rate evidence for a different deployment",
+    "subject": "bundle",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Other",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "exact model withdrawal",
+    "subject": "revocations",
+    "valid": true,
+    "payload": [
+      {
+        "kind": "model",
+        "id": "catalog-fixture/default/Lab/Model",
+        "reason": "integrity"
+      }
+    ]
+  },
+  {
+    "name": "duplicate scope",
+    "subject": "revocations",
+    "valid": false,
+    "payload": [
+      {
+        "kind": "provider",
+        "id": "catalog-fixture",
+        "reason": "security"
+      },
+      {
+        "kind": "provider",
+        "id": "catalog-fixture",
+        "reason": "integrity"
+      }
+    ]
+  },
+  {
+    "name": "missing route part",
+    "subject": "revocations",
+    "valid": false,
+    "payload": [
+      {
+        "kind": "model",
+        "id": "catalog-fixture/Lab",
+        "reason": "integrity"
+      }
+    ]
+  }
+]

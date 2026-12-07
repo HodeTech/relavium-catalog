@@ -166,6 +166,11 @@ test('signed publisher exchange agrees with the independently pinned runtime con
   assert.ok(contractDirectory && contractDigest, 'Supply both the artifact directory and its approved digest.');
   const contract = await loadRuntimeContract(contractDirectory, contractDigest);
   const approved = { ...policy, contract };
+  const fixtureDirectory = new URL('../test/fixtures/signed-runtime-v1/', import.meta.url);
+  const pinnedRoots = JSON.parse(await readFile(new URL('roots.json', fixtureDirectory), 'utf8')).publicRoots;
+  const signedFixture = await readFile(new URL('offline.json', fixtureDirectory));
+  assert.equal(verifyOffline(signedFixture, { ...approved, publicRoots: pinnedRoots }).manifestSha256,
+    '3ed719646e8bb5fdc9d5a7b9d1735af12ea966be64a4763fa6329d9006ebcd4a');
   const providerDefinition = {
     schema_version: 1,
     id: 'example-ai',

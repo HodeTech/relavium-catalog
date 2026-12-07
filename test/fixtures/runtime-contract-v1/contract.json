@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "validator": {
+    "name": "catalog-contract-v1.mjs",
+    "sha256": "fb5e4a98f3a06d00fb1d92402020c80943416dc63e1a807d97f48885fe3e75e4"
+  },
+  "schema": {
+    "name": "catalog-bundle-v1.schema.json",
+    "sha256": "421c63d89a586a8174ae564cc69f0c5c5fe5a0fa3cf7d796a7705d440d02118a"
+  },
+  "examples": {
+    "name": "catalog-bundle-v1.cases.json",
+    "sha256": "65df0250d0915b3a98d16415bec8cec3fc2de19075a31808eac50b9c1528a25b"
+  }
+}

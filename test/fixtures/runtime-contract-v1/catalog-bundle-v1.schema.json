@@ -1,0 +1,1467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "stable",
+        "staging"
+      ]
+    },
+    "epoch": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "sequence": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "providers": {
+      "minItems": 1,
+      "maxItems": 512,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "number",
+            "const": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai-chat",
+              "openai-responses",
+              "anthropic-messages",
+              "gemini"
+            ]
+          },
+          "base_url": {
+            "format": "uri",
+            "type": "string",
+            "maxLength": 2048
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "bearer",
+                  "x-api-key",
+                  "api-key",
+                  "x-goog-api-key",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "openai-chat-compatible-v1",
+              "openai-official-chat-v1",
+              "openai-responses-stateless-v1",
+              "anthropic-messages-v1",
+              "gemini-v1",
+              "deepseek-chat-v1"
+            ]
+          },
+          "compat": {
+            "type": "object",
+            "properties": {
+              "output_field": {
+                "type": "string",
+                "enum": [
+                  "max_tokens",
+                  "max_completion_tokens"
+                ]
+              },
+              "system_role": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "developer"
+                ]
+              },
+              "text_parts": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "parts"
+                ]
+              },
+              "stream_usage": {
+                "type": "string",
+                "enum": [
+                  "omit",
+                  "include_usage"
+                ]
+              },
+              "usage_layout": {
+                "type": "string",
+                "enum": [
+                  "openai",
+                  "deepseek",
+                  "responses",
+                  "anthropic",
+                  "gemini",
+                  "evren"
+                ]
+              },
+              "tool_choice": {
+                "type": "string",
+                "enum": [
+                  "omit",
+                  "auto_only",
+                  "auto_required_named"
+                ]
+              },
+              "parallel_tools": {
+                "type": "string",
+                "enum": [
+                  "omit",
+                  "boolean"
+                ]
+              },
+              "tool_strict": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "omit"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "structured_output": {
+                "type": "string",
+                "enum": [
+                  "omit",
+                  "json_object",
+                  "json_schema"
+                ]
+              },
+              "reasoning_control": {
+                "type": "string",
+                "enum": [
+                  "omit",
+                  "openai-effort",
+                  "deepseek-thinking",
+                  "anthropic-thinking",
+                  "gemini-thinking",
+                  "evren-thinking"
+                ]
+              },
+              "reasoning_field": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "reasoning_content",
+                  "reasoning"
+                ]
+              },
+              "reasoning_continuation": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "native-opaque",
+                  "responses-encrypted"
+                ]
+              },
+              "prompt_cache": {
+                "type": "string",
+                "enum": [
+                  "omit",
+                  "provider_default",
+                  "native_hint"
+                ]
+              },
+              "error_profile": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "deepseek",
+                  "evren"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "max_concurrency": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "request_timeout_ms": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "stream_idle_ms": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "max_response_bytes": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "discovery": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "openai-data",
+                  "anthropic-data",
+                  "gemini-models",
+                  "bare-array"
+                ]
+              },
+              "field_map": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "context_tokens": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "max_output_tokens": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "streaming": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "tools": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "parallel_tools": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "vision": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "audio_input": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "structured_output": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "reasoning": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "prompt_cache": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "docs": {
+                "format": "uri",
+                "type": "string",
+                "maxLength": 2048
+              },
+              "signup": {
+                "format": "uri",
+                "type": "string",
+                "maxLength": 2048
+              },
+              "terms": {
+                "format": "uri",
+                "type": "string",
+                "maxLength": 2048
+              },
+              "pricing": {
+                "format": "uri",
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "additionalProperties": false
+          },
+          "operator": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "company",
+                  "public_sector",
+                  "nonprofit",
+                  "individual",
+                  "unknown"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "data_use_note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "additionalProperties": false
+          },
+          "routes": {
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "protocol": {
+                  "type": "string",
+                  "enum": [
+                    "openai-chat",
+                    "openai-responses",
+                    "anthropic-messages",
+                    "gemini"
+                  ]
+                },
+                "base_url": {
+                  "format": "uri",
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "auth": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "bearer",
+                        "x-api-key",
+                        "api-key",
+                        "x-goog-api-key",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode"
+                  ],
+                  "additionalProperties": false
+                },
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "openai-chat-compatible-v1",
+                    "openai-official-chat-v1",
+                    "openai-responses-stateless-v1",
+                    "anthropic-messages-v1",
+                    "gemini-v1",
+                    "deepseek-chat-v1"
+                  ]
+                },
+                "compat": {
+                  "type": "object",
+                  "properties": {
+                    "output_field": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "system_role": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "developer"
+                      ]
+                    },
+                    "text_parts": {
+                      "type": "string",
+                      "enum": [
+                        "string",
+                        "parts"
+                      ]
+                    },
+                    "stream_usage": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "include_usage"
+                      ]
+                    },
+                    "usage_layout": {
+                      "type": "string",
+                      "enum": [
+                        "openai",
+                        "deepseek",
+                        "responses",
+                        "anthropic",
+                        "gemini",
+                        "evren"
+                      ]
+                    },
+                    "tool_choice": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "auto_only",
+                        "auto_required_named"
+                      ]
+                    },
+                    "parallel_tools": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "boolean"
+                      ]
+                    },
+                    "tool_strict": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "omit"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "structured_output": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "json_object",
+                        "json_schema"
+                      ]
+                    },
+                    "reasoning_control": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "openai-effort",
+                        "deepseek-thinking",
+                        "anthropic-thinking",
+                        "gemini-thinking",
+                        "evren-thinking"
+                      ]
+                    },
+                    "reasoning_field": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "reasoning_content",
+                        "reasoning"
+                      ]
+                    },
+                    "reasoning_continuation": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "native-opaque",
+                        "responses-encrypted"
+                      ]
+                    },
+                    "prompt_cache": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "provider_default",
+                        "native_hint"
+                      ]
+                    },
+                    "error_profile": {
+                      "type": "string",
+                      "enum": [
+                        "standard",
+                        "deepseek",
+                        "evren"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "limits": {
+                  "type": "object",
+                  "properties": {
+                    "max_concurrency": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "request_timeout_ms": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "stream_idle_ms": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "max_response_bytes": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "discovery": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    "shape": {
+                      "type": "string",
+                      "enum": [
+                        "openai-data",
+                        "anthropic-data",
+                        "gemini-models",
+                        "bare-array"
+                      ]
+                    },
+                    "field_map": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "kind": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "context_tokens": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "max_output_tokens": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "streaming": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "tools": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "parallel_tools": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "vision": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "audio_input": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "structured_output": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "reasoning": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "prompt_cache": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+                }
+              },
+              "required": [
+                "protocol",
+                "base_url",
+                "auth",
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "models": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "alias": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "chat",
+                    "image",
+                    "audio",
+                    "video",
+                    "embedding",
+                    "rerank",
+                    "other"
+                  ]
+                },
+                "route": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+                },
+                "limits": {
+                  "type": "object",
+                  "properties": {
+                    "context_tokens": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "max_output_tokens": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "capabilities": {
+                  "type": "object",
+                  "properties": {
+                    "streaming": {
+                      "type": "boolean"
+                    },
+                    "tools": {
+                      "type": "boolean"
+                    },
+                    "parallel_tools": {
+                      "type": "boolean"
+                    },
+                    "vision": {
+                      "type": "boolean"
+                    },
+                    "audio_input": {
+                      "type": "boolean"
+                    },
+                    "structured_output": {
+                      "type": "boolean"
+                    },
+                    "reasoning": {
+                      "type": "boolean"
+                    },
+                    "prompt_cache": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "reasoning": {
+                  "type": "object",
+                  "properties": {
+                    "effortValues": {
+                      "maxItems": 16,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      }
+                    },
+                    "budgetTokens": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "max": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "min"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "toggle": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "deprecated",
+                    "retired"
+                  ]
+                },
+                "retires_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "replacement": {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "model"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "model_overrides": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "compat": {
+                  "type": "object",
+                  "properties": {
+                    "output_field": {
+                      "type": "string",
+                      "enum": [
+                        "max_tokens",
+                        "max_completion_tokens"
+                      ]
+                    },
+                    "system_role": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "developer"
+                      ]
+                    },
+                    "text_parts": {
+                      "type": "string",
+                      "enum": [
+                        "string",
+                        "parts"
+                      ]
+                    },
+                    "stream_usage": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "include_usage"
+                      ]
+                    },
+                    "usage_layout": {
+                      "type": "string",
+                      "enum": [
+                        "openai",
+                        "deepseek",
+                        "responses",
+                        "anthropic",
+                        "gemini",
+                        "evren"
+                      ]
+                    },
+                    "tool_choice": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "auto_only",
+                        "auto_required_named"
+                      ]
+                    },
+                    "parallel_tools": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "boolean"
+                      ]
+                    },
+                    "tool_strict": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "omit"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "structured_output": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "json_object",
+                        "json_schema"
+                      ]
+                    },
+                    "reasoning_control": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "openai-effort",
+                        "deepseek-thinking",
+                        "anthropic-thinking",
+                        "gemini-thinking",
+                        "evren-thinking"
+                      ]
+                    },
+                    "reasoning_field": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "reasoning_content",
+                        "reasoning"
+                      ]
+                    },
+                    "reasoning_continuation": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "native-opaque",
+                        "responses-encrypted"
+                      ]
+                    },
+                    "prompt_cache": {
+                      "type": "string",
+                      "enum": [
+                        "omit",
+                        "provider_default",
+                        "native_hint"
+                      ]
+                    },
+                    "error_profile": {
+                      "type": "string",
+                      "enum": [
+                        "standard",
+                        "deepseek",
+                        "evren"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "model",
+                "compat"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "billing": {
+            "type": "object",
+            "properties": {
+              "class": {
+                "type": "string",
+                "enum": [
+                  "metered",
+                  "credits",
+                  "plan",
+                  "free",
+                  "local",
+                  "unknown"
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schema_version",
+          "id",
+          "name",
+          "protocol",
+          "base_url",
+          "auth"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "prices": {
+      "maxItems": 100000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "effectiveUntil": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 65,
+            "pattern": "^(?:USD|[a-z0-9][a-z0-9-]{1,31}:[a-zA-Z0-9][a-zA-Z0-9_-]{0,31})$"
+          },
+          "scale": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "rates": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "input_tokens",
+                    "output_tokens",
+                    "cache_read_tokens",
+                    "cache_write_tokens",
+                    "reasoning_tokens",
+                    "output_images",
+                    "output_audio_seconds",
+                    "output_video_seconds",
+                    "requests"
+                  ]
+                },
+                "amount": {
+                  "description": "Nonnegative decimal with up to 12 fractional digits",
+                  "type": "string",
+                  "maxLength": 79,
+                  "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,12})?$"
+                },
+                "per": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 1
+                    },
+                    {
+                      "type": "number",
+                      "const": 1000000
+                    }
+                  ]
+                },
+                "quantityUnit": {
+                  "type": "string",
+                  "enum": [
+                    "tokens",
+                    "images",
+                    "seconds",
+                    "requests"
+                  ]
+                }
+              },
+              "required": [
+                "meter",
+                "amount",
+                "per",
+                "quantityUnit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "contextTiers": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "minInputTokens": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "rates": {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "meter": {
+                        "type": "string",
+                        "enum": [
+                          "input_tokens",
+                          "output_tokens",
+                          "cache_read_tokens",
+                          "cache_write_tokens",
+                          "reasoning_tokens",
+                          "output_images",
+                          "output_audio_seconds",
+                          "output_video_seconds",
+                          "requests"
+                        ]
+                      },
+                      "amount": {
+                        "description": "Nonnegative decimal with up to 12 fractional digits",
+                        "type": "string",
+                        "maxLength": 79,
+                        "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,12})?$"
+                      },
+                      "per": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 1000000
+                          }
+                        ]
+                      },
+                      "quantityUnit": {
+                        "type": "string",
+                        "enum": [
+                          "tokens",
+                          "images",
+                          "seconds",
+                          "requests"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "meter",
+                      "amount",
+                      "per",
+                      "quantityUnit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "minInputTokens",
+                "rates"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "timeRules": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "weekdaysUtc": {
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  }
+                },
+                "startUtc": {
+                  "type": "string",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                },
+                "endUtc": {
+                  "type": "string",
+                  "pattern": "^(?:24:00|([01][0-9]|2[0-3]):[0-5][0-9])$"
+                },
+                "multiplier": {
+                  "type": "string",
+                  "maxLength": 79,
+                  "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,12})?$"
+                },
+                "meters": {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "input_tokens",
+                      "output_tokens",
+                      "cache_read_tokens",
+                      "cache_write_tokens",
+                      "reasoning_tokens",
+                      "output_images",
+                      "output_audio_seconds",
+                      "output_video_seconds",
+                      "requests"
+                    ]
+                  }
+                },
+                "evidenceRef": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_.-]{0,126}$"
+                },
+                "calendar": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_.-]{0,126}$"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "validFrom": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "validUntil": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "excludedDates": {
+                      "maxItems": 366,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "validFrom",
+                    "validUntil",
+                    "excludedDates"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "weekdaysUtc",
+                "startUtc",
+                "endUtc",
+                "multiplier",
+                "meters",
+                "evidenceRef"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidenceRef": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,126}$"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "route",
+          "effectiveFrom",
+          "unit",
+          "scale",
+          "rates",
+          "contextTiers",
+          "evidenceRef"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "maxItems": 100000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,126}$"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+          },
+          "appliesTo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "sourceUrl": {
+            "format": "uri",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "provider_api",
+              "published_documentation",
+              "contract",
+              "approved_manual"
+            ]
+          },
+          "sourceSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "appliesTo",
+          "sourceUrl",
+          "retrievedAt",
+          "effectiveFrom",
+          "method"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "maxItems": 100000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "route",
+              "model",
+              "price"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "added",
+              "updated",
+              "deprecated",
+              "retired",
+              "suspended"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+          },
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "evidenceRef": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,126}$"
+          }
+        },
+        "required": [
+          "kind",
+          "action",
+          "provider",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "channel",
+    "epoch",
+    "sequence",
+    "providers",
+    "prices",
+    "evidence",
+    "changes"
+  ],
+  "additionalProperties": false
+}

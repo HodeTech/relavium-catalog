@@ -31,6 +31,18 @@ jobs:
           node -p 'JSON.stringify({ node: process.version, zlib: process.versions.zlib })'
           corepack pnpm typecheck
           corepack pnpm test
+      - name: Qualify signed records with the Relavium runtime contract
+        env:
+          CATALOG_RUNTIME_CONTRACT_SHA256: 37b9f98941a2ffa64f57f31030d316ae2b0724d97b47039508f8f13c5e778951
+        run: |
+          set -euo pipefail
+          fixture="test/fixtures/runtime-contract-v1"
+          artifact="$(mktemp -d "$RUNNER_TEMP/catalog-runtime.XXXXXX")"
+          cp "$fixture/contract.json" "$fixture/catalog-bundle-v1.schema.json" "$fixture/catalog-bundle-v1.cases.json" "$artifact/"
+          gzip -dc "$fixture/catalog-contract-v1.mjs.gz" > "$artifact/catalog-contract-v1.mjs"
+          CATALOG_RUNTIME_CONTRACT_DIR="$artifact" node --experimental-strip-types --test scripts/verify-offline.test.ts
+          python3 -B scripts/normalize_catalog.py curation staging 1 1 > "$artifact/normalized.json"
+          corepack pnpm --silent catalog:artifacts build "$artifact/normalized.json" "$artifact/curation.json.gz" gzip --contract "$artifact" --contract-sha256 "$CATALOG_RUNTIME_CONTRACT_SHA256"
       - name: Validate fixture and curation layout
         run: |
           corepack pnpm --silent catalog:check-layout test/fixtures/example-catalog > /dev/null

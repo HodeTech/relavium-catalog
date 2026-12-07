@@ -14,6 +14,7 @@ JSON Schema, standalone runtime validator and positive and negative cases.
 
 ```text
 pnpm --silent catalog:check-layout <source-directory>
+python3 -B scripts/normalize_catalog.py <source-directory> <staging|stable> <epoch> <sequence> [--report]
 pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:rotation-fixture <existing-output-directory> <baseline|immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none> <contract-flags>
@@ -26,6 +27,7 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 | Command | Action | Successful stdout |
 | --- | --- | --- |
 | `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
+| `normalize_catalog.py` | Converts audited editorial facts to the v1 candidate shape. With `--report`, emits omitted prices and model limits that need verification. | Normalized bundle JSON or a review report. |
 | `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
 | `catalog:rotation-fixture` | Verifies two checked-in generations under independent fixture roots and builds a cumulative rotation subtree. See the [rotation rehearsal](../runbooks/rehearse-pages-delivery.md#rehearse-a-key-and-generation-rotation). | `site` with the publishable subtree, `phase`, `manifest` with the announced sequence, and `keys` with the announced key version. |
 | `build` | Validates the wire and runtime record semantics of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence`, `contractSha256` and `bundle`. |
@@ -37,7 +39,24 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 The layout inventory reads names and file kinds. The runtime artifact validates
 normalized records and cross-record evidence. The synthetic
 [source tree](../../test/fixtures/example-catalog) exercises source layout. The
-versioned runtime contract cases exercise normalized records.
+versioned runtime contract cases exercise normalized records and withdrawal scopes.
+The [publisher compatibility gate](../../.github/workflows/catalog-checks.yml)
+loads the actual validator captured from Relavium commit
+`0bd71bfac8e3a213ae227fc3871ba2e0afc47e3f`. Its expected manifest
+digest is pinned in CI. Replace the captured module, cases, JSON Schema and
+manifest together after reviewing the runtime change. The captured fixture
+qualifies local CI. A production publisher compares its artifact digest with
+the independently approved release record.
+
+Normalization keeps case-sensitive provider and deployed model identifiers.
+It maps rates onto one unambiguous USD scope and requires a complete,
+contiguous context-tier ladder with supported meters. It holds observations
+with native units, multiple possible invoice scopes, unqualified conditions or
+calendar boundaries without an exact time. Missing numeric context and output
+limits stay absent. Provider evidence is narrowed to its deployment and the
+report maps each resulting ID to its editorial source. The compiler never
+signs or activates data. Pass its result to `catalog:artifacts build` for the
+pinned runtime check.
 
 ## Input files
 
