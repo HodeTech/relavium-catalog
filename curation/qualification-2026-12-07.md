@@ -215,3 +215,11 @@ a retirement instant from the date or first-party model status from the
 Bedrock route. Active model-card observations also do not establish
 regional account eligibility or a future retirement schedule. The new
 records preserve exact model ID, route, source and observed state.
+
+Independent Luna and Terra reviews of `7efe695` checked the exact
+Bedrock lifecycle source and route mapping. A separate projection
+comparison against `8612d3c` found the same 107 public models,
+providers, capabilities and prices. Only 26 Bedrock `modelSources`
+arrays and 26 new source records differ; the locally reviewed projection
+digest is now `073d9c90276e1c3fc462f7aba7747d3899340653c4866eb3194d37e4cf0e488d`.
+The existing live Pages publication remains unchanged.

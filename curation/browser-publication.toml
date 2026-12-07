@@ -1,7 +1,7 @@
 # First editorial browser release. See docs/reference/catalog-browser.md.
 reviewed_on = "2026-12-07"
 review_owner = "Relavium Catalog maintainers"
-projection_sha256 = "1931421288d19aac59b6c7b4631ae7dedf977c2cfde852eaa4ed022700993979"
+projection_sha256 = "073d9c90276e1c3fc462f7aba7747d3899340653c4866eb3194d37e4cf0e488d"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
