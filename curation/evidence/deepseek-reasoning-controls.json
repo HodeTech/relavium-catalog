@@ -1,0 +1,9 @@
+{
+  "id": "deepseek-reasoning-controls",
+  "provider": "deepseek",
+  "appliesTo": "deepseek",
+  "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode/",
+  "retrievedAt": "2026-12-07T08:43:49Z",
+  "effectiveFrom": "2026-12-07T08:43:49Z",
+  "method": "published_documentation"
+}

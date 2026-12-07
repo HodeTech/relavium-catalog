@@ -18,7 +18,7 @@ EDITORIAL_LIMITS = {"context_label", "context_evidence_ref", "output_evidence_re
 
 
 def model_for_wire(raw):
-    model = {key: value for key, value in raw.items() if key not in {"price_observations", "limits"}}
+    model = {key: value for key, value in raw.items() if key not in {"price_observations", "limits", "reasoning_evidence_ref"}}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
     if limits:
         model["limits"] = limits
@@ -124,11 +124,22 @@ def normalize(root, channel, epoch, sequence):
     prices = []
     held = []
     missing_limits = []
+    reasoning_evidence = {}
+
+    def record_evidence(ref, deployment):
+        evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
+        signed_evidence[evidence_id] = {**editorial_evidence[ref], "id": evidence_id, "appliesTo": deployment}
+        evidence_aliases[evidence_id] = ref
+        return evidence_id
+
     for _, provider, model, route, row in models:
         wire_model = model_for_wire(row)
         providers[provider]["models"].append(wire_model)
         identity = (provider, route, model)
         deployment = "/".join(identity)
+        reasoning_ref = row.get("reasoning_evidence_ref")
+        if reasoning_ref is not None:
+            reasoning_evidence[deployment] = record_evidence(reasoning_ref, deployment)
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
             missing_limits.append(deployment)
         if identity not in model_groups:
@@ -139,10 +150,7 @@ def normalize(root, channel, epoch, sequence):
             held.append({"deployment": deployment, "reason": reason})
             continue
         for price in series:
-            ref = price["evidenceRef"]
-            evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
-            signed_evidence[evidence_id] = {**editorial_evidence[ref], "id": evidence_id, "appliesTo": deployment}
-            evidence_aliases[evidence_id] = ref
+            evidence_id = record_evidence(price["evidenceRef"], deployment)
             prices.append({**price, "evidenceRef": evidence_id})
     require(all(record["models"] for record in providers.values()), "providers", "Each provider needs a model")
     bundle = {
@@ -152,7 +160,8 @@ def normalize(root, channel, epoch, sequence):
     }
     report = {
         "providerCount": len(providers), "deploymentCount": len(models), "ratePeriods": len(prices),
-        "priceHeld": held, "incompleteModelLimits": missing_limits, "sourceEvidenceRefs": evidence_aliases,
+        "priceHeld": held, "incompleteModelLimits": missing_limits,
+        "reasoningEvidenceRefs": reasoning_evidence, "sourceEvidenceRefs": evidence_aliases,
     }
     return bundle, report
 

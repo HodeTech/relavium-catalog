@@ -1,6 +1,14 @@
 id = "deepseek-v4-pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
+reasoning_evidence_ref = "deepseek-reasoning-controls"
+
+[capabilities]
+reasoning = true
+
+[reasoning]
+effortValues = ["low", "high", "max"]
+toggle = true
 
 [limits]
 context_tokens = 1048576

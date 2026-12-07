@@ -1,6 +1,13 @@
 id = "gemini-3.1-flash-lite"
 name = "Gemini 3.1 Flash-Lite"
 kind = "chat"
+reasoning_evidence_ref = "gemini-reasoning-controls"
+
+[capabilities]
+reasoning = true
+
+[reasoning]
+effortValues = ["minimal", "low", "medium", "high"]
 
 [limits]
 context_tokens = 1048576

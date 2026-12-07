@@ -1,0 +1,9 @@
+{
+  "id": "anthropic-reasoning-controls",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+  "retrievedAt": "2026-12-07T08:43:49Z",
+  "effectiveFrom": "2026-12-07T08:43:49Z",
+  "method": "published_documentation"
+}

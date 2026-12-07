@@ -25,6 +25,22 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertFalse(priced & held)
         self.assertEqual(priced | held, declared)
 
+    def test_keeps_exact_route_reasoning_values_with_separate_source_evidence(self):
+        source = Path(__file__).resolve().parents[1] / "curation"
+        bundle, report = normalize(source, "staging", 1, 1)
+        providers = {row["id"]: row for row in bundle["providers"]}
+        models = {row["id"]: row for row in providers["openai"]["models"]}
+        model = models["gpt-5.5"]
+        self.assertEqual(model["reasoning"]["effortValues"], ["none", "low", "medium", "high", "xhigh"])
+        self.assertNotIn("reasoning_evidence_ref", model)
+        self.assertNotIn("none", models["gpt-6.2-sol"]["reasoning"]["effortValues"])
+        self.assertFalse(any("reasoning" in row for row in providers["amazon-bedrock"]["models"]))
+        evidence = {row["id"]: row for row in bundle["evidence"]}
+        deployment = "openai/responses/gpt-5.5"
+        ref = report["reasoningEvidenceRefs"][deployment]
+        self.assertEqual(evidence[ref]["appliesTo"], deployment)
+        self.assertEqual(report["sourceEvidenceRefs"][ref], "openai-gpt-5.5-model")
+
     def test_rejects_a_gap_in_a_context_price_curve(self):
         row = {
             "evidence_ref": "price", "rates": [

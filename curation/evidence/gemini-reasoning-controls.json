@@ -1,0 +1,9 @@
+{
+  "id": "gemini-reasoning-controls",
+  "provider": "gemini",
+  "appliesTo": "gemini",
+  "sourceUrl": "https://aistudio.google.com/docs/thinking",
+  "retrievedAt": "2026-12-07T08:43:49Z",
+  "effectiveFrom": "2026-12-07T08:43:49Z",
+  "method": "published_documentation"
+}

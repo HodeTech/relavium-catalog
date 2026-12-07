@@ -252,6 +252,17 @@ def audit_source(root, *, include_all_evidence=False):
     evidence = read_evidence(root, known_models)
     groups = defaultdict(list)
     for path, provider, model, route, source in files:
+        reasoning = source.get("reasoning")
+        reasoning_ref = source.get("reasoning_evidence_ref")
+        if reasoning is not None or reasoning_ref is not None:
+            capabilities = source.get("capabilities")
+            require(isinstance(reasoning, dict) and bool(reasoning) and
+                    isinstance(capabilities, dict) and capabilities.get("reasoning") is True,
+                    path, "Reasoning evidence requires a declared reasoning capability and controls")
+            fact = evidence.get(reasoning_ref) if isinstance(reasoning_ref, str) else None
+            require(fact is not None and fact["provider"] == provider and
+                    fact["appliesTo"] in {provider, model}, path,
+                    "Expected reasoning evidence covering this provider and model")
         observations = source.get("price_observations", [])
         require(isinstance(observations, list), path, "Expected an array of price observations")
         scopes = defaultdict(list)

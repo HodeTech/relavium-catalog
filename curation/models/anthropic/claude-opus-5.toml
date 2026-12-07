@@ -1,6 +1,14 @@
 id = "claude-opus-5"
 name = "Claude Opus 5"
 kind = "chat"
+reasoning_evidence_ref = "anthropic-reasoning-controls"
+
+[capabilities]
+reasoning = true
+
+[reasoning]
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+toggle = true
 
 [limits]
 context_label = "1M"

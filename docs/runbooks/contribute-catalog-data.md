@@ -56,6 +56,26 @@ to record verified tariff facts in model TOML and link their evidence.
 5. Explain the affected clients and the expected change. Include a redacted
    conformance result when a route, protocol or capability changes.
 
+## Record reasoning controls
+
+Set `[capabilities].reasoning = true` and describe the official API's accepted
+controls in `[reasoning]`. Record exact wire values in `effortValues` and add
+`toggle = true` only when the serving API supports an independent disable
+switch for that model. A minimum level can still perform reasoning. A
+reasoning-token rate describes billing and supplies no evidence for a control.
+
+Set `reasoning_evidence_ref` at the top level to a source for that model or a
+provider document that explicitly covers the model on its selected route.
+Confirm that the source describes the protocol in the model record. A hosted
+copy needs evidence from its serving platform. It can accept a different set
+of options. If the source cannot establish the controls for that route, omit
+the control declaration until it can be reviewed.
+
+Normalization emits the controls in the deployment's signed model record
+and associates the cited source with that deployment. The review report lists
+the reasoning evidence references. Relavium gates wire values on the exact
+adapter and also applies the installation and route-qualification checks.
+
 ## Audit a serving platform
 
 Check the platform's own inventory against its protocol, endpoint and

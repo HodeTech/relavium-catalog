@@ -1,6 +1,13 @@
 id = "claude-sonnet-5"
 name = "Claude Sonnet 5"
 kind = "chat"
+reasoning_evidence_ref = "anthropic-reasoning-controls"
+
+[capabilities]
+reasoning = true
+
+[reasoning]
+effortValues = ["low", "medium", "high", "xhigh", "max"]
 
 [limits]
 context_label = "1M"

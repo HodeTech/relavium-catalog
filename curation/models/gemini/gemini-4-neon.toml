@@ -1,6 +1,13 @@
 id = "gemini-4-neon"
 name = "Gemini 4 Neon"
 kind = "chat"
+reasoning_evidence_ref = "gemini-reasoning-controls"
+
+[capabilities]
+reasoning = true
+
+[reasoning]
+effortValues = ["low", "medium", "high", "xhigh"]
 
 [limits]
 context_tokens = 1048576
