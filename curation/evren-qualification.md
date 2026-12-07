@@ -1,6 +1,6 @@
 # EVREN qualification
 
-> Public evidence reviewed on 2026-12-06.
+> Public tariff and authorized account evidence rechecked on 2026-12-07.
 
 The [provider proposal](providers/evren.toml) describes the public
 Chat Completions endpoint and the Bearer API-key format shown in the official
@@ -26,6 +26,35 @@ checks. The discovery response used the expected `data[]` model shape.
 This observation covers authentication, discovery, terms status and access
 to quota information. Text inference, streaming, charge settlement,
 reset behavior and outcome-unknown cases still need qualification.
+
+### Tariff and funding recheck on 2026-12-07
+
+The approved route returned HTTP 200 from `GET /v1/models`,
+`GET /v1/quota`, and `GET /v1/terms/status`. The account could see 15
+models and reported accepted terms. The five explicit chat models each
+reported CR rates per token for input, cached input, visible output and
+reasoning. After converting to CR per million tokens, all 20 account rates
+matched the public inventory. All 40 base and peak rate values in the model
+TOMLs matched that inventory. The account and public responses both left
+`auto` unpriced.
+
+The quota response supplied the available and reserved credit amounts and
+the token ceilings. The available credit balance was exhausted at the
+check. The exact Relavium binding also needs an operator-approved CR
+spending cap. The token ceiling governs token usage and the available
+balance describes funding. The operator cap governs Relavium's reservations
+in CR. Account identifiers and balances stay outside the catalog.
+
+For charge qualification, use a funded test account and an exact model
+with an approved spending cap. Capture one bounded, synthetic text
+request with no tools. Check which token counters the final stream supplies
+and compare the applicable rate with the authenticated
+`GET /v1/requests/{request_id}` terminal charge. Record how cache and
+reasoning quantities affect the charge. Retain an uncertain result when
+the provider reports pending settlement or the charge cannot be reconciled.
+Publish executable price records after the required conformance and signed
+release checks. [OpenAPI document](https://evren-llmapi.ssyz.org.tr/openapi.json) ·
+[Public tariff inventory](https://api.ssyz.org.tr/api/v1/public/llm-stats)
 
 ## Public model observations
 
