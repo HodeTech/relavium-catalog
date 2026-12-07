@@ -1,0 +1,9 @@
+{
+  "id": "fireworks-chat-controls",
+  "provider": "fireworks-ai",
+  "appliesTo": "fireworks-ai",
+  "sourceUrl": "https://docs.fireworks.ai/api-reference/post-chatcompletions",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

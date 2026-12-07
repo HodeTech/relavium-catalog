@@ -1,0 +1,9 @@
+{
+  "id": "together-serverless-chat-capabilities",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

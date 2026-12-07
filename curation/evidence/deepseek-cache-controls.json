@@ -1,0 +1,9 @@
+{
+  "id": "deepseek-cache-controls",
+  "provider": "deepseek",
+  "appliesTo": "deepseek",
+  "sourceUrl": "https://api-docs.deepseek.com/guides/kv_cache/",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

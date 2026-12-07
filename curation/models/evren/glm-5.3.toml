@@ -1,6 +1,21 @@
 id = "glm-5.3"
 name = "GLM-5.3"
 kind = "chat"
+reasoning_evidence_ref = "evren-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "evren-model-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+vision = false
+
+[reasoning]
+status = "advertised"
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 524288

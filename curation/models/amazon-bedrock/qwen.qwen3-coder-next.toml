@@ -3,6 +3,15 @@ name = "Qwen3 Coder Next"
 kind = "chat"
 route = "mantle-chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"

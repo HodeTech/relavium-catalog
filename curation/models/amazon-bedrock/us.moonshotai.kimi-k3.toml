@@ -1,6 +1,21 @@
 id = "us.moonshotai.kimi-k3"
 name = "Kimi K3"
 kind = "chat"
+reasoning_evidence_ref = "bedrock-kimi-k3-controls"
+
+[capabilities]
+status = "documented"
+evidence_ref = "bedrock-kimi-k3-controls"
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "bedrock-kimi-k3-controls"
 
 [limits]
 context_label = "1M"

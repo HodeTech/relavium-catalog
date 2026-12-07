@@ -5,10 +5,18 @@ route = "responses"
 reasoning_evidence_ref = "openai-gpt-5.6-luna-model"
 
 [capabilities]
+status = "documented"
 reasoning = true
+prompt_cache = true
+evidence_ref = "openai-cache-controls"
 
 [reasoning]
+status = "documented"
 effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "openai-cache-controls"
 
 [limits]
 context_tokens = 1050000

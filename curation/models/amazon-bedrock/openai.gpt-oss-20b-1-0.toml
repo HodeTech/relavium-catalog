@@ -2,6 +2,15 @@ id = "openai.gpt-oss-20b-1:0"
 name = "gpt-oss-20b"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_tokens = 128000
 context_evidence_ref = "amazon-bedrock-limits-a617ac2d29afb99457"

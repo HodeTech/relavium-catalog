@@ -1,6 +1,24 @@
 id = "kimi-k3.1-pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
+reasoning_evidence_ref = "moonshotai-kimi-k3.1-pro-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "moonshotai-kimi-k3.1-pro-model"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "moonshotai-kimi-k3.1-pro-model"
 
 [limits]
 context_tokens = 1048576

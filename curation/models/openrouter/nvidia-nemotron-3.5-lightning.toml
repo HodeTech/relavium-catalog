@@ -1,6 +1,20 @@
 id = "nvidia/nemotron-3.5-lightning"
 name = "Nemotron 3.5 Lightning"
 kind = "chat"
+reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "openrouter-model-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+
+[cache]
+mode = "unverified"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

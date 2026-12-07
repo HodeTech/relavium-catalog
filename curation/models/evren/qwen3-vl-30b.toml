@@ -1,6 +1,21 @@
 id = "qwen3-vl-30b"
 name = "Qwen3 VL 30B"
 kind = "chat"
+reasoning_evidence_ref = "evren-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "evren-model-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = false
+vision = true
+
+[reasoning]
+status = "unsupported"
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 262144

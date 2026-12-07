@@ -2,6 +2,15 @@ id = "mistral.mistral-large-3-675b-instruct"
 name = "Mistral Large 3"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"

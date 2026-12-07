@@ -1,0 +1,9 @@
+{
+  "id": "xai-prompt-cache-controls",
+  "provider": "xai",
+  "appliesTo": "xai",
+  "sourceUrl": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

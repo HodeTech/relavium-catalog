@@ -1,6 +1,20 @@
 id = "nvidia/NVIDIA-Nemotron-3.5-Super-VL"
 name = "Nemotron 3.5 Super VL"
 kind = "chat"
+reasoning_evidence_ref = "deepinfra-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "deepinfra-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 262144

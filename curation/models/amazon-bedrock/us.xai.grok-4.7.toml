@@ -2,6 +2,15 @@ id = "us.xai.grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_tokens = 524288
 context_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"

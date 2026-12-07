@@ -2,6 +2,21 @@ id = "MiniMaxAI/MiniMax-M3.1-Flash"
 name = "MiniMax M3.1 Flash"
 kind = "chat"
 
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-limits-15713603d9098e06c8"

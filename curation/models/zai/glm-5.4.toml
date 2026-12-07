@@ -1,6 +1,22 @@
 id = "glm-5.4"
 name = "GLM-5.4"
 kind = "chat"
+reasoning_evidence_ref = "zai-glm-5.4-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "zai-glm-5.4-model"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_label = "1M"

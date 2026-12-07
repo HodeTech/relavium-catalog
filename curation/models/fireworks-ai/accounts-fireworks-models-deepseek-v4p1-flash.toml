@@ -1,6 +1,21 @@
 id = "accounts/fireworks/models/deepseek-v4p1-flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
+reasoning_evidence_ref = "fireworks-chat-controls"
+
+[capabilities]
+status = "documented"
+prompt_cache = true
+evidence_ref = "fireworks-chat-controls"
+reasoning = true
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "high", "max"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
 
 [limits]
 context_label = "1040K"

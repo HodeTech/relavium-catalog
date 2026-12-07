@@ -5,10 +5,18 @@ route = "responses"
 reasoning_evidence_ref = "openai-gpt-5.4-mini-model"
 
 [capabilities]
+status = "documented"
 reasoning = true
+prompt_cache = true
+evidence_ref = "openai-cache-controls"
 
 [reasoning]
+status = "documented"
 effortValues = ["none", "low", "medium", "high", "xhigh"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "openai-cache-controls"
 
 [limits]
 context_tokens = 400000

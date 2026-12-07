@@ -2,6 +2,15 @@ id = "hy4-flash"
 name = "Hunyuan HY4 Flash"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "1024K"
 context_evidence_ref = "tencent-tokenhub-limits-a78a97d31a52bf1755"

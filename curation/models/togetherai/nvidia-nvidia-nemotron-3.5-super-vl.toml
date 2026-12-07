@@ -2,6 +2,21 @@ id = "nvidia/NVIDIA-Nemotron-3.5-Super-VL"
 name = "Nemotron 3.5 Super VL"
 kind = "chat"
 
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "togetherai-limits-7abe2341b9c5ee02d5"

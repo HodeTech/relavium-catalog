@@ -2,6 +2,15 @@ id = "deepseek.v3.2"
 name = "DeepSeek V3.2"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "164K"
 context_evidence_ref = "amazon-bedrock-deepseek.v3.2-model"

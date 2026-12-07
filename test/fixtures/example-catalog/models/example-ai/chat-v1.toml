@@ -1,3 +1,12 @@
 id = "example/chat-v1"
 name = "Example Chat"
 kind = "chat"
+
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"

@@ -1,6 +1,22 @@
 id = "glm-5.3-flashx"
 name = "GLM-5.3-FlashX"
 kind = "chat"
+reasoning_evidence_ref = "zai-glm-5.3-flashx-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "zai-glm-5.3-flashx-model"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_label = "1M"

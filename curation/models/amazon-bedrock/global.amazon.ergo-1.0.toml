@@ -2,6 +2,15 @@ id = "global.amazon.ergo-1.0"
 name = "Amazon Ergo 1.0 (Global)"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_tokens = 1048568
 context_evidence_ref = "amazon-bedrock-global.amazon.ergo-1.0-model"

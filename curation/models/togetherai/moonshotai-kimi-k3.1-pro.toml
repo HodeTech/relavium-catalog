@@ -2,6 +2,21 @@ id = "moonshotai/Kimi-K3.1-Pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
 
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-limits-093b56fe3cae9329f7"

@@ -1,0 +1,9 @@
+{
+  "id": "nvidia-nemotron-super-vl-controls",
+  "provider": "nvidia",
+  "appliesTo": "nvidia",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

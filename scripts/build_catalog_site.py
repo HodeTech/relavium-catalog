@@ -1,7 +1,7 @@
 """Build the browser projection of a catalog without producing signed artifacts."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -312,6 +312,16 @@ def build(output, source=None, *, public_review=None):
         for name, content in payloads.items():
             (assets / name).write_bytes(content)
         (candidate / "index.html").write_text(index, encoding="utf-8")
+        if review is not None:
+            counts = Counter(model["provider"] for model in data["models"])
+            (candidate / "providers.json").write_bytes(json_bytes({
+                "schemaVersion": 1,
+                "providers": [
+                    {"id": provider["id"], "name": provider["name"], "modelCount": counts[provider["id"]],
+                     "publishedModels": counts[provider["id"]]}
+                    for provider in data["providers"]
+                ],
+            }))
         candidate.rename(output)
     return data
 

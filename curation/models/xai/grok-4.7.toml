@@ -1,6 +1,25 @@
 id = "grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
+reasoning_evidence_ref = "xai-grok-4-7-controls"
+
+[capabilities]
+status = "documented"
+evidence_ref = "xai-grok-4-7-controls"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "xai-prompt-cache-controls"
 
 [limits]
 context_tokens = 500000

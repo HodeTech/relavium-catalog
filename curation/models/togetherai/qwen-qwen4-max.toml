@@ -2,6 +2,21 @@ id = "Qwen/Qwen4-Max"
 name = "Qwen4 Max"
 kind = "chat"
 
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-limits-0a54c4b462658905c5"

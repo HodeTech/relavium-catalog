@@ -1,6 +1,22 @@
 id = "subq-savant-1.4"
 name = "SubQ Savant 1.4"
 kind = "chat"
+reasoning_evidence_ref = "subq-subq-savant-1.4-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "subq-subq-savant-1.4-model"
+reasoning = true
+tools = true
+vision = true
+structured_output = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 4000000

@@ -3,6 +3,15 @@ name = "GPT-6 Astra"
 kind = "chat"
 route = "responses"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_tokens = 1050000
 context_evidence_ref = "amazon-bedrock-us.openai.gpt-6-astra-model"

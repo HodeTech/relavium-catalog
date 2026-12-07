@@ -1,6 +1,21 @@
 id = "deepseek-v4.1-flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
+reasoning_evidence_ref = "evren-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "evren-model-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+vision = true
+
+[reasoning]
+status = "advertised"
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 1048576

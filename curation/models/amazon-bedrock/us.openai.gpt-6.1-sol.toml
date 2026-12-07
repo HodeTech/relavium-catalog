@@ -3,6 +3,15 @@ name = "GPT-6.1 Sol"
 kind = "chat"
 route = "responses"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "1M"
 context_evidence_ref = "amazon-bedrock-limits-4cfca46c63d4c81e11"

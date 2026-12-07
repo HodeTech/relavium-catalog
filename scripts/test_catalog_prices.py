@@ -37,7 +37,13 @@ class CatalogPriceTests(unittest.TestCase):
         }))
 
     def write_prices(self, *observations):
-        self.model.write_text('id = "example/chat"\n' + "\n".join(observations))
+        self.model.write_text(
+            'id = "example/chat"\n'
+            '[capabilities]\nstatus = "unverified"\n'
+            '[reasoning]\nstatus = "unverified"\n'
+            '[cache]\nmode = "unverified"\n'
+            + "\n".join(observations)
+        )
 
     def test_diff_keeps_rate_and_inspection_changes(self):
         self.write_prices(OBSERVATION)

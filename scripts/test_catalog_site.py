@@ -100,6 +100,14 @@ class CatalogSiteTests(unittest.TestCase):
             output = Path(parent) / "public"
             data = build(output, source, public_review=review)
             self.assertEqual(data["mode"], "public")
+            directory = json.loads((output / "providers.json").read_bytes())
+            self.assertEqual(directory["schemaVersion"], 1)
+            self.assertEqual(directory["providers"], [
+                {"id": row["id"], "name": row["name"],
+                 "modelCount": sum(model["provider"] == row["id"] for model in data["models"]),
+                 "publishedModels": sum(model["provider"] == row["id"] for model in data["models"])}
+                for row in data["providers"]
+            ])
             assets = browser_assets(output)
             declaration = next(line for line in (assets / "app.js").read_text().splitlines()
                                if line.startswith("const brandMarks = "))

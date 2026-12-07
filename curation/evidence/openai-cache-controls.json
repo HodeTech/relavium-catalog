@@ -1,0 +1,9 @@
+{
+  "id": "openai-cache-controls",
+  "provider": "openai",
+  "appliesTo": "openai",
+  "sourceUrl": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

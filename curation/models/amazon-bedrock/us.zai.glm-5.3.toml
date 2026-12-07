@@ -1,6 +1,19 @@
 id = "us.zai.glm-5.3"
 name = "GLM-5.3"
 kind = "chat"
+reasoning_evidence_ref = "bedrock-glm-5-3-controls"
+
+[capabilities]
+status = "documented"
+evidence_ref = "bedrock-glm-5-3-controls"
+reasoning = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_label = "1M"

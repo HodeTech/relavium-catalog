@@ -1,0 +1,9 @@
+{
+  "id": "together-kimi-k3-controls",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/docs/kimi-k3-quickstart",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

@@ -1,6 +1,20 @@
 id = "Qwen/Qwen3.8-27B"
 name = "Qwen3.8 27B"
 kind = "chat"
+reasoning_evidence_ref = "deepinfra-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "deepinfra-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 262144

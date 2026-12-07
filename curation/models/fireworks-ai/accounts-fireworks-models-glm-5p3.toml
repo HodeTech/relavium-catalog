@@ -2,6 +2,18 @@ id = "accounts/fireworks/models/glm-5p3"
 name = "GLM-5.3"
 kind = "chat"
 
+[capabilities]
+status = "documented"
+prompt_cache = true
+evidence_ref = "fireworks-cache-controls"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
 [limits]
 context_label = "1040K"
 context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-model"

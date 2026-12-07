@@ -2,6 +2,21 @@ id = "deepseek-ai/DeepSeek-V4.1-Flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
 
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-limits-91f65dda2a23b14b22"

@@ -1,6 +1,19 @@
 id = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 name = "Nemotron 3.5 Super VL"
 kind = "chat"
+reasoning_evidence_ref = "nvidia-nemotron-super-vl-controls"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "nvidia-nemotron-super-vl-controls"
+reasoning = true
+
+[reasoning]
+status = "advertised"
+effortValues = ["none", "low", "high"]
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 262144

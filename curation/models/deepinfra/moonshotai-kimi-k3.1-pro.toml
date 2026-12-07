@@ -1,6 +1,25 @@
 id = "moonshotai/Kimi-K3.1-Pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
+reasoning_evidence_ref = "deepinfra-kimi-k3-1-pro-controls"
+
+[capabilities]
+status = "documented"
+evidence_ref = "deepinfra-kimi-k3-1-pro-controls"
+reasoning = true
+tools = true
+streaming = true
+structured_output = true
+vision = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "explicit"
+evidence_ref = "deepinfra-kimi-k3-1-pro-controls"
 
 [limits]
 context_tokens = 1048576

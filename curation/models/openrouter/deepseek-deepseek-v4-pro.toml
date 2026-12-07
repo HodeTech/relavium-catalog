@@ -1,6 +1,21 @@
 id = "deepseek/deepseek-v4-pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
+reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "openrouter-model-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+effortValues = ["xhigh", "high", "none"]
+
+[cache]
+mode = "unverified"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

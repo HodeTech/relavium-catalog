@@ -38,6 +38,13 @@ with example prices, token bounds and credits. The draft build contains
 all provider and model rows with their recorded tariffs. The public site uses
 the reviewed projection described below.
 
+Public builds also emit `/catalog/providers.json` at a stable path. This
+display-only directory follows the same review and contains a schema version
+and the provider ID, name and reviewed model counts. A client's directory
+refresh can use this path without downloading the full browsing dataset.
+Draft and synthetic builds omit it. Signed channel manifests and artifacts
+have their own publication and verification flow.
+
 ## Understand prices and identity
 
 A model is identified by its provider and exact API model ID. A route

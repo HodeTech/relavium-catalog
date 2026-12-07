@@ -1,6 +1,22 @@
 id = "MiniMax-M3.1-Flash"
 name = "MiniMax M3.1 Flash"
 kind = "chat"
+reasoning_evidence_ref = "minimax-minimax-m3.1-flash-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "minimax-minimax-m3.1-flash-model"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 1000000

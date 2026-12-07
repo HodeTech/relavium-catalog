@@ -2,6 +2,23 @@ id = "us.anthropic.claude-fable-5-2"
 name = "Claude Fable 5.2"
 kind = "chat"
 route = "messages"
+reasoning_evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
+reasoning = true
+vision = true
+streaming = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "explicit"
+evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
 
 [limits]
 context_label = "1M"

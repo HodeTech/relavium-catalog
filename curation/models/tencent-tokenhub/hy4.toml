@@ -2,6 +2,15 @@ id = "hy4"
 name = "Hunyuan HY4"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "1024K"
 context_evidence_ref = "tencent-tokenhub-limits-89eb7483befaca51db"

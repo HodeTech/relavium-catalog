@@ -1,14 +1,26 @@
 id = "deepseek-v4-pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
-reasoning_evidence_ref = "deepseek-reasoning-controls"
+reasoning_evidence_ref = "deepseek-chat-controls"
 
 [capabilities]
+status = "documented"
 reasoning = true
+prompt_cache = true
+evidence_ref = "deepseek-chat-controls"
+streaming = true
+tools = true
+structured_output = true
+vision = false
 
 [reasoning]
-effortValues = ["low", "high", "max"]
+status = "documented"
+effortValues = ["none", "low", "high", "max"]
 toggle = true
+
+[cache]
+mode = "automatic"
+evidence_ref = "deepseek-cache-controls"
 
 [limits]
 context_tokens = 1048576

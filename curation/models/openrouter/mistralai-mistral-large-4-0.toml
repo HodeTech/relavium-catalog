@@ -1,6 +1,22 @@
 id = "mistralai/mistral-large-4-0"
 name = "Mistral Large 4"
 kind = "chat"
+reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "openrouter-model-inventory-capabilities"
+tools = true
+structured_output = true
+vision = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+effortValues = ["high", "none"]
+
+[cache]
+mode = "unverified"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

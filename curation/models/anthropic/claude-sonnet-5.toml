@@ -1,13 +1,22 @@
 id = "claude-sonnet-5"
 name = "Claude Sonnet 5"
 kind = "chat"
-reasoning_evidence_ref = "anthropic-reasoning-controls"
+reasoning_evidence_ref = "anthropic-sonnet-5-thinking"
 
 [capabilities]
+status = "documented"
 reasoning = true
+prompt_cache = true
+evidence_ref = "anthropic-cache-controls"
 
 [reasoning]
+status = "documented"
 effortValues = ["low", "medium", "high", "xhigh", "max"]
+toggle = true
+
+[cache]
+mode = "explicit"
+evidence_ref = "anthropic-cache-controls"
 
 [limits]
 context_label = "1M"

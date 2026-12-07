@@ -1,0 +1,10 @@
+{
+  "id": "deepinfra-inventory-capabilities",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://api.deepinfra.com/models/list",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "provider_api",
+  "sourceSha256": "9a9077be5f4404432350ba967c0f9527fd16f5ab873c6f998f71be56f4d7a2e6"
+}

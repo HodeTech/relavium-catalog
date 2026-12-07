@@ -2,6 +2,15 @@ id = "minimax.minimax-m2.5"
 name = "MiniMax M2.5"
 kind = "chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "196K"
 context_evidence_ref = "amazon-bedrock-minimax.minimax-m2.5-model"

@@ -1,6 +1,21 @@
 id = "gemma-4-31b"
 name = "Gemma 4 31B"
 kind = "chat"
+reasoning_evidence_ref = "evren-model-inventory-capabilities"
+
+[capabilities]
+status = "advertised"
+evidence_ref = "evren-model-inventory-capabilities"
+tools = true
+structured_output = true
+reasoning = true
+vision = true
+
+[reasoning]
+status = "no_effort_control"
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 262144

@@ -1,7 +1,7 @@
 """Compile audited editorial files to a candidate for the pinned runtime validator."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -18,10 +18,16 @@ EDITORIAL_LIMITS = {"context_label", "context_evidence_ref", "output_evidence_re
 
 
 def model_for_wire(raw):
-    model = {key: value for key, value in raw.items() if key not in {"price_observations", "limits", "reasoning_evidence_ref"}}
+    editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache", "reasoning_evidence_ref"}
+    model = {key: value for key, value in raw.items() if key not in editorial}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
     if limits:
         model["limits"] = limits
+    if raw["capabilities"]["status"] == "documented":
+        model["capabilities"] = {key: value for key, value in raw["capabilities"].items()
+                                 if key not in {"status", "evidence_ref"}}
+    if raw["reasoning"]["status"] == "documented":
+        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key != "status"}
     return model
 
 
@@ -125,6 +131,8 @@ def normalize(root, channel, epoch, sequence):
     held = []
     missing_limits = []
     reasoning_evidence = {}
+    metadata_coverage = {table: Counter() for table in ("capabilities", "reasoning", "cache")}
+    metadata_evidence = {}
 
     def record_evidence(ref, deployment):
         evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
@@ -141,6 +149,15 @@ def normalize(root, channel, epoch, sequence):
         reasoning_ref = row.get("reasoning_evidence_ref")
         if reasoning_ref is not None:
             reasoning_evidence[deployment] = record_evidence(reasoning_ref, deployment)
+        for table, field in (("capabilities", "status"), ("reasoning", "status"), ("cache", "mode")):
+            metadata_coverage[table][row[table][field]] += 1
+        metadata_evidence[deployment] = {
+            table: record_evidence(ref, deployment)
+            for table, ref in (("capabilities", row["capabilities"].get("evidence_ref")),
+                               ("reasoning", reasoning_ref),
+                               ("cache", row["cache"].get("evidence_ref")))
+            if ref is not None
+        }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
             missing_limits.append(deployment)
         if identity not in model_groups:
@@ -163,6 +180,7 @@ def normalize(root, channel, epoch, sequence):
         "providerCount": len(providers), "deploymentCount": len(models), "ratePeriods": len(prices),
         "priceHeld": held, "incompleteModelLimits": missing_limits,
         "reasoningEvidenceRefs": reasoning_evidence, "sourceEvidenceRefs": evidence_aliases,
+        "metadataCoverage": metadata_coverage, "metadataEvidenceRefs": metadata_evidence,
     }
     return bundle, report
 

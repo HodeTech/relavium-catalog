@@ -3,6 +3,15 @@ name = "Gemma 4 31B"
 kind = "chat"
 route = "mantle-openai-chat"
 
+[capabilities]
+status = "unverified"
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-google.gemma-4-31b-model"

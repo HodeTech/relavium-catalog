@@ -1,6 +1,21 @@
 id = "mimo-v2.6-pro-ultraspeed"
 name = "MiMo V2.6 Pro Ultraspeed"
 kind = "chat"
+reasoning_evidence_ref = "xiaomi-mimo-v2.6-pro-ultraspeed-model"
+
+[capabilities]
+status = "documented"
+evidence_ref = "xiaomi-mimo-v2.6-pro-ultraspeed-model"
+reasoning = true
+streaming = true
+tools = true
+
+[reasoning]
+status = "documented"
+toggle = true
+
+[cache]
+mode = "unverified"
 
 [limits]
 context_tokens = 1048576

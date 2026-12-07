@@ -1,6 +1,25 @@
 id = "moonshotai/Kimi-K3"
 name = "Kimi K3"
 kind = "chat"
+reasoning_evidence_ref = "together-kimi-k3-controls"
+
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+reasoning = true
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "max"]
+toggle = true
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
 
 [limits]
 context_tokens = 1048576

@@ -2,6 +2,18 @@ id = "qwen/qwen3-coder-next"
 name = "Qwen3 Coder Next"
 kind = "chat"
 
+[capabilities]
+status = "advertised"
+evidence_ref = "openrouter-model-inventory-capabilities"
+tools = true
+structured_output = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
 route = "default"

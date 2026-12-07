@@ -2,6 +2,19 @@ id = "meta-llama/llama-4-maverick"
 name = "Llama 4 Maverick"
 kind = "chat"
 
+[capabilities]
+status = "advertised"
+evidence_ref = "openrouter-model-inventory-capabilities"
+tools = true
+structured_output = true
+vision = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
 route = "default"

@@ -1,6 +1,24 @@
 id = "zai-org/GLM-5.3"
 name = "GLM-5.3"
 kind = "chat"
+reasoning_evidence_ref = "together-glm-5-3-controls"
+
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-chat-capabilities"
+reasoning = true
+streaming = true
+tools = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "max"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
 
 [limits]
 context_tokens = 1048575

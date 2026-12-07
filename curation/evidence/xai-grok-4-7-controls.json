@@ -1,0 +1,9 @@
+{
+  "id": "xai-grok-4-7-controls",
+  "provider": "xai",
+  "appliesTo": "xai",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.7",
+  "retrievedAt": "2026-12-07T10:00:00Z",
+  "effectiveFrom": "2026-12-07T10:00:00Z",
+  "method": "published_documentation"
+}

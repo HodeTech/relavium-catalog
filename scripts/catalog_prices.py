@@ -228,6 +228,89 @@ def check_scope(rows, where):
         raise CatalogError(f"{where}: Conflicting price intervals for the same meter and condition")
 
 
+CAPABILITY_FIELDS = {
+    "streaming", "tools", "parallel_tools", "vision", "audio_input",
+    "structured_output", "reasoning", "prompt_cache",
+}
+REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
+
+
+def require_model_evidence(ref, evidence, provider, model, path):
+    fact = evidence.get(ref) if isinstance(ref, str) else None
+    require(fact is not None and fact["provider"] == provider
+            and fact["appliesTo"] in {provider, model}, path,
+            "Expected a source for this provider and model")
+
+
+def validate_model_metadata(source, evidence, provider, model, path):
+    capabilities = source.get("capabilities")
+    reasoning = source.get("reasoning")
+    cache = source.get("cache")
+    require(all(isinstance(table, dict) for table in (capabilities, reasoning, cache)),
+            path, "Record capabilities, reasoning and cache for every deployment")
+    require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref"}, path,
+            "Unknown capabilities field")
+    status = capabilities.get("status")
+    flags = {key: capabilities[key] for key in CAPABILITY_FIELDS & capabilities.keys()}
+    require(isinstance(status, str) and status in {"documented", "advertised", "unverified"} and
+            all(type(value) is bool for value in flags.values()), path,
+            "Use capability booleans and an explicit source status")
+    capability_ref = capabilities.get("evidence_ref")
+    reasoning_ref = source.get("reasoning_evidence_ref")
+    if status == "unverified":
+        require(not flags and capability_ref is None, path, "Unverified capabilities must omit flags")
+    else:
+        require(bool(flags), path, "Recorded capabilities need at least one flag")
+        if capability_ref is None:
+            require(set(flags) == {"reasoning"}, path, "Capability flags need serving API evidence")
+            capability_ref = reasoning_ref
+        require_model_evidence(capability_ref, evidence, provider, model, path)
+
+    require(set(reasoning) <= REASONING_FIELDS | {"status"}, path, "Unknown reasoning field")
+    reason_status = reasoning.get("status")
+    controls = REASONING_FIELDS & reasoning.keys()
+    require(isinstance(reason_status, str) and
+            reason_status in {"documented", "advertised", "unverified", "unsupported", "no_effort_control"},
+            path, "Use an explicit reasoning status")
+    if reason_status == "unverified":
+        require(not controls and reasoning_ref is None, path, "Unverified reasoning must omit controls")
+    else:
+        require_model_evidence(reasoning_ref, evidence, provider, model, path)
+        if reason_status in {"documented", "advertised"}:
+            require(capabilities.get("reasoning") is True, path, "Reasoning evidence requires a true capability")
+        if reason_status == "documented":
+            require(bool(controls), path, "Documented reasoning needs an explicit control")
+        elif reason_status in {"unsupported", "no_effort_control"}:
+            require(not controls, path, "An unavailable reasoning control must be omitted")
+            if reason_status == "unsupported":
+                require(capabilities.get("reasoning") is False, path, "Unsupported reasoning needs a false capability")
+        if "effortValues" in controls:
+            values = reasoning["effortValues"]
+            require(isinstance(values, list) and 1 <= len(values) <= 16 and
+                    all(text(value) and len(value.encode("utf-8")) <= 32 for value in values) and
+                    len(set(values)) == len(values), path, "Use distinct exact API effort values")
+        if "toggle" in controls:
+            require(reasoning["toggle"] is True, path, "A published thinking toggle must be supported")
+        if "budgetTokens" in controls:
+            budget = reasoning["budgetTokens"]
+            require(isinstance(budget, dict) and "min" in budget and set(budget) <= {"min", "max"} and
+                    type(budget["min"]) is int and 0 <= budget["min"] <= 2**53 - 1 and
+                    ("max" not in budget or (positive(budget["max"]) and budget["min"] <= budget["max"])),
+                    path, "Use a valid reasoning token budget range")
+
+    require(set(cache) <= {"mode", "evidence_ref"}, path, "Unknown cache field")
+    mode = cache.get("mode")
+    require(isinstance(mode, str) and
+            mode in {"unverified", "unsupported", "automatic", "explicit", "automatic_and_explicit"},
+            path, "Use an explicit prompt cache mode")
+    if mode == "unverified":
+        require("evidence_ref" not in cache, path, "Unverified cache must omit an evidence reference")
+    else:
+        require_model_evidence(cache.get("evidence_ref"), evidence, provider, model, path)
+        require(capabilities.get("prompt_cache") is (mode != "unsupported"), path,
+                "Cache mode must agree with the prompt_cache capability")
+
+
 def audit_source(root, *, include_all_evidence=False):
     require(root.is_dir() and not root.is_symlink(), "source root", "Expected an ordinary directory")
     providers = {}
@@ -260,17 +343,7 @@ def audit_source(root, *, include_all_evidence=False):
     evidence = read_evidence(root, known_models)
     groups = defaultdict(list)
     for path, provider, model, route, source in files:
-        reasoning = source.get("reasoning")
-        reasoning_ref = source.get("reasoning_evidence_ref")
-        if reasoning is not None or reasoning_ref is not None:
-            capabilities = source.get("capabilities")
-            require(isinstance(reasoning, dict) and bool(reasoning) and
-                    isinstance(capabilities, dict) and capabilities.get("reasoning") is True,
-                    path, "Reasoning evidence requires a declared reasoning capability and controls")
-            fact = evidence.get(reasoning_ref) if isinstance(reasoning_ref, str) else None
-            require(fact is not None and fact["provider"] == provider and
-                    fact["appliesTo"] in {provider, model}, path,
-                    "Expected reasoning evidence covering this provider and model")
+        validate_model_metadata(source, evidence, provider, model, path)
         observations = source.get("price_observations", [])
         require(isinstance(observations, list), path, "Expected an array of price observations")
         scopes = defaultdict(list)

@@ -34,7 +34,16 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(model["reasoning"]["effortValues"], ["none", "low", "medium", "high", "xhigh"])
         self.assertNotIn("reasoning_evidence_ref", model)
         self.assertNotIn("none", models["gpt-6.2-sol"]["reasoning"]["effortValues"])
-        self.assertFalse(any("reasoning" in row for row in providers["amazon-bedrock"]["models"]))
+        bedrock = {row["id"]: row for row in providers["amazon-bedrock"]["models"]}
+        self.assertEqual(bedrock["us.zai.glm-5.3"]["reasoning"]["effortValues"], ["low", "medium", "high", "xhigh", "max"])
+        self.assertEqual(bedrock["us.zai.glm-5.4"]["reasoning"]["effortValues"], ["low", "high", "highest"])
+        self.assertFalse(any("reasoning" in row for row in providers["evren"]["models"]))
+        self.assertFalse(any("reasoning" in row for row in providers["openrouter"]["models"]))
+        for provider in providers.values():
+            for row in provider["models"]:
+                self.assertNotIn("cache", row)
+                self.assertNotIn("status", row.get("capabilities", {}))
+                self.assertNotIn("status", row.get("reasoning", {}))
         evidence = {row["id"]: row for row in bundle["evidence"]}
         deployment = "openai/responses/gpt-5.5"
         ref = report["reasoningEvidenceRefs"][deployment]
