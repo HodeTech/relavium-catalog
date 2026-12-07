@@ -155,3 +155,21 @@ attributes. This confirms those cells, not other region/inference-profile
 prices or account settlement. Six Bedrock records have no SKU reference in
 this source batch; their separately documented tariff observations are not
 represented as an independent numeric SKU recheck.
+
+Together AI's exact nine serverless rows, Meta's three Standard model
+tariffs (including Ember's inclusive 200K boundary), and Tencent's two
+Singapore CNY list tariffs also match in the reviewed scopes. Tencent's
+Hy4 50% promotion continues through 2026-12-31 23:59:59 Beijing time;
+Hy4 Flash's promotion ended 2026-11-30. The [SubQ model page](https://docs.subq.ai/using-the-api/models/)
+now advertises free input (text and image), cached input and output.
+The current page provides neither a qualifying effective date nor account
+settlement evidence. The inventory records the changed advertisement and
+response hash; the prior nonzero preview observations remain historical
+and held, and no zero-price record is admitted. This brings the total
+numeric/advertised tariff recheck to 123 exact deployments, including
+changed observations. Unchecked tariff scopes and the other 22
+deployments retain their explicit evidence gaps.
+
+A final registry status recheck found EVREN enabled again but still without
+a current registered key; NVIDIA and Together AI remained removed. This did
+not change the account qualification boundary or enable a live probe.
