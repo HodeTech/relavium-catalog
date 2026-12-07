@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-lifecycle-2026-12-07",
+  "provider": "amazon-bedrock",
+  "appliesTo": "qwen.qwen3-coder-480b-a35b-v1:0",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html",
+  "retrievedAt": "2026-12-07T20:31:17Z",
+  "effectiveFrom": "2026-12-07T20:31:17Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,6 +1,8 @@
 id = "us.openai.gpt-6.1-sol"
 name = "GPT-6.1 Sol"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us-openai-gpt-6-1-sol-lifecycle-2026-12-07"
 route = "responses"
 
 [capabilities]

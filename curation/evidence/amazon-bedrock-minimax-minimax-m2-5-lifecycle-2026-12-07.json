@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-minimax-minimax-m2-5-lifecycle-2026-12-07",
+  "provider": "amazon-bedrock",
+  "appliesTo": "minimax.minimax-m2.5",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-minimax-minimax-m2-5.html",
+  "retrievedAt": "2026-12-07T20:31:17Z",
+  "effectiveFrom": "2026-12-07T20:31:17Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

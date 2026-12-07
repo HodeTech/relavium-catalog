@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-mistral-devstral-2-123b-lifecycle-2026-12-07",
+  "provider": "amazon-bedrock",
+  "appliesTo": "mistral.devstral-2-123b",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html",
+  "retrievedAt": "2026-12-07T20:31:17Z",
+  "effectiveFrom": "2026-12-07T20:31:17Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

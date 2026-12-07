@@ -1,6 +1,8 @@
 id = "qwen.qwen3-coder-480b-a35b-v1:0"
 name = "Qwen3 Coder 480B A35B Instruct"
 kind = "chat"
+status = "deprecated"
+lifecycle_evidence_ref = "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"

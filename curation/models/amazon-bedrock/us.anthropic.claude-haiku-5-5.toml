@@ -1,6 +1,8 @@
 id = "us.anthropic.claude-haiku-5-5"
 name = "Claude Haiku 5.5"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us-anthropic-claude-haiku-5-5-lifecycle-2026-12-07"
 route = "messages"
 reasoning_evidence_ref = "amazon-bedrock-us.anthropic.claude-haiku-5-5-model"
 

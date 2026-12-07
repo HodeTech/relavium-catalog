@@ -1,6 +1,8 @@
 id = "openai.gpt-oss-120b-1:0"
 name = "gpt-oss-120b"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-openai-gpt-oss-120b-1-0-lifecycle-2026-12-07"
 reasoning_evidence_ref = "amazon-bedrock-openai.gpt-oss-120b-1-0-model"
 
 [capabilities]

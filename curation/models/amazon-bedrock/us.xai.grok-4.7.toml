@@ -1,6 +1,8 @@
 id = "us.xai.grok-4.7"
 name = "Grok 4.7"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us-xai-grok-4-7-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"

@@ -1,6 +1,8 @@
 id = "mistral.devstral-2-123b"
 name = "Devstral 2 123B"
 kind = "chat"
+status = "deprecated"
+lifecycle_evidence_ref = "amazon-bedrock-mistral-devstral-2-123b-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"

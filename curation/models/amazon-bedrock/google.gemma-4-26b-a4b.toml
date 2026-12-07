@@ -1,6 +1,8 @@
 id = "google.gemma-4-26b-a4b"
 name = "Gemma 4 26B-A4B"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-google-gemma-4-26b-a4b-lifecycle-2026-12-07"
 route = "mantle-openai-chat"
 
 [capabilities]

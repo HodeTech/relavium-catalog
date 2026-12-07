@@ -1,6 +1,8 @@
 id = "mistral.mistral-large-3-675b-instruct"
 name = "Mistral Large 3"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-mistral-mistral-large-3-675b-instruct-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"

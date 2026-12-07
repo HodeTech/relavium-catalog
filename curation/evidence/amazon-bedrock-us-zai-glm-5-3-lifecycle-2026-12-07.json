@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-us-zai-glm-5-3-lifecycle-2026-12-07",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.zai.glm-5.3",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-3.html",
+  "retrievedAt": "2026-12-07T20:31:17Z",
+  "effectiveFrom": "2026-12-07T20:31:17Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-google-gemma-4-31b-lifecycle-2026-12-07",
+  "provider": "amazon-bedrock",
+  "appliesTo": "google.gemma-4-31b",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-31b.html",
+  "retrievedAt": "2026-12-07T20:31:17Z",
+  "effectiveFrom": "2026-12-07T20:31:17Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "mantle-openai-chat"
+  ]
+}

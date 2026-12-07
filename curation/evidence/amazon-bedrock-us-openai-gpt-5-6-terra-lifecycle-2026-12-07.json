@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-us-openai-gpt-5-6-terra-lifecycle-2026-12-07",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.openai.gpt-5.6-terra",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-terra.html",
+  "retrievedAt": "2026-12-07T20:31:17Z",
+  "effectiveFrom": "2026-12-07T20:31:17Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

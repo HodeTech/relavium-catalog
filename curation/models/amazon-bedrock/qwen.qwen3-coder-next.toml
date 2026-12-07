@@ -1,6 +1,8 @@
 id = "qwen.qwen3-coder-next"
 name = "Qwen3 Coder Next"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-qwen-qwen3-coder-next-lifecycle-2026-12-07"
 route = "mantle-chat"
 
 [capabilities]

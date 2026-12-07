@@ -1,6 +1,8 @@
 id = "us.moonshotai.kimi-k3.1"
 name = "Kimi K3.1 Pro Highspeed"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us-moonshotai-kimi-k3-1-lifecycle-2026-12-07"
 reasoning_evidence_ref = "bedrock-kimi-k3-1-controls"
 
 [capabilities]

@@ -1,6 +1,8 @@
 id = "global.amazon.ergo-1.0"
 name = "Amazon Ergo 1.0 (Global)"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-global-amazon-ergo-1-0-lifecycle-2026-12-07"
 reasoning_evidence_ref = "amazon-bedrock-global.amazon.ergo-1.0-model"
 
 [capabilities]

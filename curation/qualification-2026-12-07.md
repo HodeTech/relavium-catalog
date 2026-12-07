@@ -201,3 +201,17 @@ use or a general zero-price contract. The four hosted rows stay held;
 self-hosted and enterprise licenses are distinct. Fireworks gpt-oss-120b
 is unsupported on the reviewed serverless route. Its on-demand price
 does not belong to this deployment.
+
+### Bedrock lifecycle follow-up
+
+First-party model cards list 24 of the 26 cataloged Bedrock deployments
+as Active. The [AWS Legacy lifecycle table](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)
+lists the exact Oregon runtime Devstral 2 and Qwen3 Coder 480B IDs as
+Legacy, beginning 2026-09-30 with a published EOL date of 2027-03-30.
+AWS defines Legacy as deprecated and restricts new customers and inactive
+accounts. The TOMLs carry the observed deprecated status; the inventory
+retains the source calendar date and the eligibility hold. Do not infer
+a retirement instant from the date or first-party model status from the
+Bedrock route. Active model-card observations also do not establish
+regional account eligibility or a future retirement schedule. The new
+records preserve exact model ID, route, source and observed state.

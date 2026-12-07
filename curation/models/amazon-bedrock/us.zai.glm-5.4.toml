@@ -1,6 +1,8 @@
 id = "us.zai.glm-5.4"
 name = "GLM-5.4"
 kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us-zai-glm-5-4-lifecycle-2026-12-07"
 reasoning_evidence_ref = "bedrock-glm-5-4-controls"
 
 [capabilities]
