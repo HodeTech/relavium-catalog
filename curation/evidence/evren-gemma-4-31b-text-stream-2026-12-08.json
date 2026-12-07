@@ -1,0 +1,22 @@
+{
+  "id": "evren-gemma-4-31b-text-stream-2026-12-08",
+  "provider": "evren",
+  "appliesTo": "gemma-4-31b",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-07T21:28:08Z",
+  "effectiveFrom": "2026-12-07T21:28:08Z",
+  "method": "contract",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628",
+  "streamingConformance": {
+    "outputCap": 256,
+    "terminal": "stop",
+    "inputTokens": 31,
+    "outputTokens": 78,
+    "visibleTextEvidence": "observed",
+    "reviewed": true,
+    "profileSha256": "424e3479b5a41c2b320fca75e99c4be76fe90e15d94257d2a111de3eaab41951"
+  }
+}

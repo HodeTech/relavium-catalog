@@ -154,8 +154,12 @@ def read_evidence(root, known_models, known_routes):
             result = row["streamingConformance"]
             require(row["method"] == "contract" and target != provider and
                     len(row.get("metadataRoutes", [])) == 1 and isinstance(result, dict) and
-                    set(result) == {"outputCap", "terminal", "inputTokens", "outputTokens",
-                                    "visibleTextEvidence", "reviewed"} and
+                    set(result) - {"profileSha256"} == {
+                        "outputCap", "terminal", "inputTokens", "outputTokens", "visibleTextEvidence", "reviewed"
+                    } and
+                    ((result["visibleTextEvidence"] == "not_retained" and "profileSha256" not in result) or
+                     (isinstance(result.get("profileSha256"), str) and
+                      re.fullmatch(r"[a-f0-9]{64}", result["profileSha256"]))) and
                     positive(result["outputCap"]) and result["outputCap"] <= 512 and
                     result["terminal"] in ("stop", "length") and positive(result["inputTokens"]) and
                     positive(result["outputTokens"]) and result["outputTokens"] <= result["outputCap"] and
@@ -285,8 +289,8 @@ def require_model_evidence(ref, evidence, provider, model, route, path, *, docum
                 "Documented controls require the serving API contract")
 
 
-def tool_profile_sha256(provider, route, model):
-    """Bind a round trip to the reviewed recipient, authentication and wire overrides."""
+def serving_profile_sha256(provider, route, model):
+    """Bind a conformance observation to its reviewed recipient and wire settings."""
     destination = provider if route == "default" else next(
         item for item in provider["routes"] if item["id"] == route
     )
@@ -342,6 +346,11 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                 and stream["method"] == "contract" and streaming_ref != capability_ref
                 and "streamingConformance" in stream, path,
                 "A separately qualified stream requires exact model and route conformance evidence")
+        receipt = stream["streamingConformance"]
+        if receipt["visibleTextEvidence"] == "observed":
+            require(provider_record is not None and
+                    receipt.get("profileSha256") == serving_profile_sha256(provider_record, route, model),
+                    path, "The text stream must qualify the current recipient and request profile")
 
     tools_ref = capabilities.get("tools_evidence_ref")
     if "tools_evidence_ref" in capabilities:
@@ -352,7 +361,7 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         require(tools["appliesTo"] == model and tools["metadataRoutes"] == [route] and
                 tools["method"] == "contract" and tools_ref != capability_ref and "toolRoundTrip" in tools,
                 path, "A separately qualified tool requires exact model and route round-trip evidence")
-        require(provider_record is not None and tools["toolRoundTrip"]["profileSha256"] == tool_profile_sha256(provider_record, route, model),
+        require(provider_record is not None and tools["toolRoundTrip"]["profileSha256"] == serving_profile_sha256(provider_record, route, model),
                 path, "The tool round trip must qualify the current recipient and request profile")
 
     require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},

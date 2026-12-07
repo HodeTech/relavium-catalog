@@ -2,7 +2,7 @@ from hashlib import sha256
 from pathlib import Path
 import unittest
 
-from catalog_prices import CatalogError, tool_profile_sha256, validate_model_metadata
+from catalog_prices import CatalogError, serving_profile_sha256, validate_model_metadata
 from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
@@ -17,14 +17,17 @@ class NormalizeCatalogTest(unittest.TestCase):
                       if model.get("capabilities", {}).get("streaming")}
         self.assertEqual(streamable, {
             "deepseek-v4.1-flash": {"streaming": True, "tools": True},
+            "gemma-4-31b": {"streaming": True},
+            "glm-5.3": {"streaming": True},
+            "qwen3-vl-30b": {"streaming": True},
+            "qwen3.8-flash-next": {"streaming": True},
         })
         overrides = {row["model"]: row["compat"] for row in evren["model_overrides"]}
-        self.assertEqual(set(overrides), {"deepseek-v4.1-flash", "gemma-4-31b"})
-        self.assertEqual(overrides["deepseek-v4.1-flash"], {
+        self.assertEqual(overrides, {model: {
             "stream_usage": "include_usage",
             "usage_layout": "evren",
             "error_profile": "evren",
-        })
+        } for model in streamable})
         self.assertTrue(any(row["provider"] == "openai" for row in bundle["prices"]))
         self.assertFalse(any(row["provider"] == "evren" for row in bundle["prices"]))
         qualified = {(provider["id"], row.get("route", "default"), row["id"])
@@ -110,6 +113,8 @@ class NormalizeCatalogTest(unittest.TestCase):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
 
     def test_stream_qualification_is_independent_of_documentation_and_route(self):
+        provider = {"id": "example-ai", "protocol": "openai-chat",
+                    "base_url": "https://api.example.ai/v1", "auth": {"mode": "bearer"}}
         model = {
             "id": "Example/Model", "kind": "chat",
             "capabilities": {"status": "documented", "streaming": True, "tools": True,
@@ -129,9 +134,15 @@ class NormalizeCatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(CatalogError, "exact model and route conformance evidence"):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
         evidence["stream"]["streamingConformance"] = {"outputCap": 128, "terminal": "stop",
-            "inputTokens": 20, "outputTokens": 10, "visibleTextEvidence": "observed", "reviewed": True}
-        validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+            "inputTokens": 20, "outputTokens": 10, "visibleTextEvidence": "observed", "reviewed": True,
+            "profileSha256": serving_profile_sha256(provider, "default", "Example/Model")}
+        validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture", provider)
         self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"streaming": True, "tools": True})
+        for change in ({"base_url": "https://relay.example.ai/v1"},
+                       {"compat": {"stream_usage": "include_usage"}}):
+            with self.subTest(change=change), self.assertRaisesRegex(CatalogError, "current recipient and request profile"):
+                validate_model_metadata(model, evidence, "example-ai", "Example/Model",
+                                        "default", "fixture", {**provider, **change})
         evidence["stream"]["streamingConformance"]["visibleTextEvidence"] = "not_retained"
         self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"tools": True})
         with self.assertRaisesRegex(CatalogError, "serving route and model"):
@@ -147,7 +158,7 @@ class NormalizeCatalogTest(unittest.TestCase):
                   "metadataRoutes": ["default"]}
         evidence = {"docs": {**scoped, "method": "published_documentation"},
                     "proof": {**scoped, "method": "contract", "toolRoundTrip": {
-                        "profileSha256": tool_profile_sha256(provider, "default", "Example/Model"),
+                        "profileSha256": serving_profile_sha256(provider, "default", "Example/Model"),
                     }}}
         def validate(record):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model",

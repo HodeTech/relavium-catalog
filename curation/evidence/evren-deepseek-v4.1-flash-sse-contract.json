@@ -16,6 +16,7 @@
     "inputTokens": 35,
     "outputTokens": 17,
     "visibleTextEvidence": "observed",
-    "reviewed": true
+    "reviewed": true,
+    "profileSha256": "f5fb2b5e579367f2a17e7f086e6fcac9054e19d88d38570236ff9b64ad4a848a"
   }
 }

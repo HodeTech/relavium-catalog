@@ -69,12 +69,11 @@ The authenticated request-status endpoint reported a terminal 0.0001 CR
 rated charge, 0 CR collected and 0 CR outstanding. These are separate
 provider fields. This observation establishes text-stream termination and
 usage counters for the exact deployment and charge behavior for that attempt.
-The [streaming evidence](evidence/evren-gemma-4-31b-sse-contract.json) qualifies
-text streaming for `gemma-4-31b` through the approved route. The live account verified only the exact Gemma deployment in this attempt.
-The subsequent [MVP-9 qualification checkpoint](qualification-2026-12-07.md)
-retains this historical observation but holds new runtime streaming eligibility:
-the record did not independently retain the visible-text result. Reconfirm
-visible text in the next bounded authorized attempt.
+The [streaming evidence](evidence/evren-gemma-4-31b-sse-contract.json) records
+this observation for `gemma-4-31b` on the approved route. The
+[MVP-9 qualification checkpoint](qualification-2026-12-07.md) kept runtime
+streaming eligibility on hold because the visible-text result was unavailable.
+The December 8 text observation below supplies that evidence.
 The dated rates remain observations while rounding, metering reconciliation,
 reuse of the allowance across accounts and later charges need qualification.
 Credential, response text and request identity stay outside this record.
@@ -93,8 +92,7 @@ included in output and zero cache reads.
 The [DeepSeek streaming evidence](evidence/evren-deepseek-v4.1-flash-sse-contract.json)
 qualifies this exact model for text streaming on the default route.
 The observation leaves price admission, effort controls, tools, vision
-and structured output to their own qualification. The other three EVREN
-chat deployments still need exact stream evidence.
+and structured output to their own qualification.
 [Official API contract](https://evren-llmapi.ssyz.org.tr/openapi.json)
 
 ### DeepSeek V4.1 Flash tool round trip on 2026-12-07
@@ -108,6 +106,26 @@ with a normal stop and 10 output tokens. No local tool was executed.
 The [tool evidence](evidence/evren-deepseek-v4.1-flash-tool-round-trip.json)
 applies to this model on EVREN's default route. Parallel calls, effort
 values, cache behavior and billing keep their own qualification.
+
+### Remaining EVREN chat deployments on 2026-12-08
+
+Authenticated model discovery listed all four deployment IDs below. Each
+synthetic text request used the default EVREN Chat Completions route, requested
+usage in the stream and capped output at 256 tokens. Relavium's codec observed
+visible text, a normal terminal stop and the provider's input and output
+counts on each request. Each receipt binds the observation to the reviewed
+recipient, authentication and effective request settings.
+
+| API model ID | Input tokens | Output tokens | Receipt |
+| --- | ---: | ---: | --- |
+| `gemma-4-31b` | 31 | 78 | [Text stream](evidence/evren-gemma-4-31b-text-stream-2026-12-08.json) |
+| `glm-5.3` | 27 | 124 | [Text stream](evidence/evren-glm-5.3-text-stream-2026-12-08.json) |
+| `qwen3.8-flash-next` | 67 | 43 | [Text stream](evidence/evren-qwen3.8-flash-next-text-stream-2026-12-08.json) |
+| `qwen3-vl-30b` | 23 | 4 | [Text stream](evidence/evren-qwen3-vl-30b-text-stream-2026-12-08.json) |
+
+This round qualifies text streaming. Function tools, image input, effort
+settings and billing require their own evidence.
+[Official API contract](https://evren-llmapi.ssyz.org.tr/openapi.json)
 
 ## Public model observations
 

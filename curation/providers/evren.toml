@@ -32,3 +32,27 @@ model = "deepseek-v4.1-flash"
 stream_usage = "include_usage"
 usage_layout = "evren"
 error_profile = "evren"
+
+[[model_overrides]]
+model = "glm-5.3"
+
+[model_overrides.compat]
+stream_usage = "include_usage"
+usage_layout = "evren"
+error_profile = "evren"
+
+[[model_overrides]]
+model = "qwen3-vl-30b"
+
+[model_overrides.compat]
+stream_usage = "include_usage"
+usage_layout = "evren"
+error_profile = "evren"
+
+[[model_overrides]]
+model = "qwen3.8-flash-next"
+
+[model_overrides.compat]
+stream_usage = "include_usage"
+usage_layout = "evren"
+error_profile = "evren"

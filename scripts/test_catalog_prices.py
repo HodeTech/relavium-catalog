@@ -187,9 +187,10 @@ class CatalogPriceTests(unittest.TestCase):
         source["metadataRoutes"] = ["default"]
         source["method"] = "contract"
         result = {"outputCap": 128, "terminal": "stop", "inputTokens": 20, "outputTokens": 10,
-                  "visibleTextEvidence": "observed", "reviewed": True}
+                  "visibleTextEvidence": "observed", "reviewed": True, "profileSha256": "a" * 64}
         for change in ({"outputCap": 513}, {"terminal": "tool_calls"}, {"inputTokens": None},
-                       {"outputTokens": 129}, {"reviewed": False}, {"visibleTextEvidence": "advertised"}):
+                       {"outputTokens": 129}, {"reviewed": False}, {"visibleTextEvidence": "advertised"},
+                       {"profileSha256": None}):
             with self.subTest(change=change):
                 source["streamingConformance"] = {**result, **change}
                 self.source.write_text(json.dumps(source))

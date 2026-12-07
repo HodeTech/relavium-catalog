@@ -1,0 +1,22 @@
+{
+  "id": "evren-qwen3.8-flash-next-text-stream-2026-12-08",
+  "provider": "evren",
+  "appliesTo": "qwen3.8-flash-next",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-07T21:28:08Z",
+  "effectiveFrom": "2026-12-07T21:28:08Z",
+  "method": "contract",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628",
+  "streamingConformance": {
+    "outputCap": 256,
+    "terminal": "stop",
+    "inputTokens": 67,
+    "outputTokens": 43,
+    "visibleTextEvidence": "observed",
+    "reviewed": true,
+    "profileSha256": "c1ad4e63007d51b00b8f27a8a5dae3a57ebb44eca3d41088c25c86fbdb210222"
+  }
+}
