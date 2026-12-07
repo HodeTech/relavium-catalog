@@ -56,6 +56,24 @@ Publish executable price records after the required conformance and signed
 release checks. [OpenAPI document](https://evren-llmapi.ssyz.org.tr/openapi.json) ·
 [Public tariff inventory](https://api.ssyz.org.tr/api/v1/public/llm-stats)
 
+### Live text and settlement observation on 2026-12-07
+
+A separately authorized credential reported zero available CR and a positive
+daily token allowance. One synthetic `gemma-4-31b` Chat Completions request
+used streaming, usage reporting and a 16-token output cap. EVREN admitted the
+request and completed its SSE stream. It reported 20 input tokens, 16 output
+tokens including 15 reasoning tokens, and zero cached tokens. The output
+ended at the requested limit.
+
+The authenticated request-status endpoint reported a terminal 0.0001 CR
+rated charge, 0 CR collected and 0 CR outstanding. These are separate
+provider fields. This observation establishes text-stream termination and
+usage counters for the exact deployment and charge behavior for that attempt.
+The dated rates remain observations while rounding, metering reconciliation,
+reuse of the allowance across accounts and later charges need qualification.
+Credential, response text and request identity stay outside this record.
+[Official API contract](https://evren-llmapi.ssyz.org.tr/openapi.json)
+
 ## Public model observations
 
 The portal reported 15 entries. The five explicit chat or vision-chat IDs
