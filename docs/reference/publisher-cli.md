@@ -103,7 +103,9 @@ for fields, byte ceilings, timestamp rules and signature thresholds.
 
 `pack` and `verify` apply the floor and sequence jump limit from the signed
 key set without prior channel state. `prepare` and `check-publication` accept
-`--against` to apply those checks relative to an already admitted generation.
+`--against` to apply those checks relative to an already admitted generation. Within one epoch the candidate
+carries every previously published withdrawal scope. Only a root-authorized
+new epoch can reset that scope set after the replacement generation is verified.
 For a long-running channel, the current `pack` command can reject an otherwise
 valid advance beyond its bootstrap window. Such a release needs an already
 assembled signed exchange and the last confirmed candidate for preparation.

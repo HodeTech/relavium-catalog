@@ -1,7 +1,8 @@
 import { lstat, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { MAX_ENVELOPE_BYTES, channel, digest, encodeCatalogJson, positive, sha256, shape } from './catalog-bundle.ts';
+import { MAX_ENVELOPE_BYTES, channel, digest, encodeCatalogJson, jsonRecords, object, positive, sha256, shape } from './catalog-bundle.ts';
 import { boundedRead, writeArtifact } from './catalog-files.ts';
+import { decodeEnvelope, ENVELOPE_RULES, MANIFEST_TYPE } from './catalog-signatures.ts';
 import { MAX_KEY_SETS, readVerifiedExchange, type VerificationPolicy, type Watermark } from './verify-offline.ts';
 import { CatalogWireError, integerMembers, parseWireJson, wireCheck } from './wire-json.ts';
 
@@ -95,6 +96,14 @@ function sameGeneration(left: Watermark, right: Watermark): boolean {
     left.keySetSha256 === right.keySetSha256;
 }
 
+function manifestWithdrawalScopes(envelope: unknown, expected: string): ReadonlySet<string> {
+  const { bytes } = decodeEnvelope(envelope, MANIFEST_TYPE);
+  wireCheck(sha256(bytes) === expected, 'Previous manifest payload differs from the accepted release record');
+  const row = object(parseWireJson(bytes, MAX_ENVELOPE_BYTES));
+  const withdrawals = jsonRecords(row.revocations, 25_000);
+  return new Set(withdrawals.map(({ kind, id }) => JSON.stringify([kind, id])));
+}
+
 async function planPublication(
   input: Uint8Array,
   policy: VerificationPolicy,
@@ -122,6 +131,13 @@ async function planPublication(
     bytes: manifestBytes,
   };
   if (baseline !== undefined) {
+    if (epoch === baseline.generation.epoch) {
+      const path = `immutable/v1/snapshots/${channel}/${epoch}/${baseline.generation.sequence}/manifest.json`;
+      const previous = parseWireJson(await readCandidateFile(baseline.root, path, MAX_ENVELOPE_BYTES), MAX_ENVELOPE_BYTES, ENVELOPE_RULES);
+      const carried = manifestWithdrawalScopes(manifest, identity.manifestSha256);
+      wireCheck([...manifestWithdrawalScopes(previous, baseline.generation.manifestSha256)].every((scope) => carried.has(scope)),
+        'A catalog publication must carry all known withdrawals in the current epoch');
+    }
     const existing = keyAssets.slice(0, baseline.generation.keySetVersion);
     if (epoch === baseline.generation.epoch && sequence === baseline.generation.sequence) existing.push(snapshot);
     for (const asset of existing) {
