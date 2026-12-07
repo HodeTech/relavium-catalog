@@ -24,3 +24,11 @@ model = "gemma-4-31b"
 stream_usage = "include_usage"
 usage_layout = "evren"
 error_profile = "evren"
+
+[[model_overrides]]
+model = "deepseek-v4.1-flash"
+
+[model_overrides.compat]
+stream_usage = "include_usage"
+usage_layout = "evren"
+error_profile = "evren"

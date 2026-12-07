@@ -14,7 +14,17 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertTrue(evren["models"])
         streamable = {model["id"]: model.get("capabilities") for model in evren["models"]
                       if model.get("capabilities", {}).get("streaming")}
-        self.assertEqual(streamable, {"gemma-4-31b": {"streaming": True}})
+        self.assertEqual(streamable, {
+            "deepseek-v4.1-flash": {"streaming": True},
+            "gemma-4-31b": {"streaming": True},
+        })
+        overrides = {row["model"]: row["compat"] for row in evren["model_overrides"]}
+        self.assertEqual(set(overrides), set(streamable))
+        self.assertEqual(overrides["deepseek-v4.1-flash"], {
+            "stream_usage": "include_usage",
+            "usage_layout": "evren",
+            "error_profile": "evren",
+        })
         self.assertTrue(any(row["provider"] == "openai" for row in bundle["prices"]))
         self.assertFalse(any(row["provider"] == "evren" for row in bundle["prices"]))
         priced = set()

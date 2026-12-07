@@ -1,0 +1,13 @@
+{
+  "id": "evren-deepseek-v4.1-flash-sse-contract",
+  "provider": "evren",
+  "appliesTo": "deepseek-v4.1-flash",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-07T19:12:38Z",
+  "effectiveFrom": "2026-12-07T19:12:38Z",
+  "method": "contract",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628"
+}

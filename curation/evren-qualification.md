@@ -70,12 +70,27 @@ rated charge, 0 CR collected and 0 CR outstanding. These are separate
 provider fields. This observation establishes text-stream termination and
 usage counters for the exact deployment and charge behavior for that attempt.
 The [streaming evidence](evidence/evren-gemma-4-31b-sse-contract.json) qualifies
-text streaming for `gemma-4-31b` through the approved route. The other four
-chat drafts remain listed with their observed limits and advertised features.
-Each needs its own stream qualification.
+text streaming for `gemma-4-31b` through the approved route. The live account verified only the exact Gemma deployment in this attempt.
 The dated rates remain observations while rounding, metering reconciliation,
 reuse of the allowance across accounts and later charges need qualification.
 Credential, response text and request identity stay outside this record.
+[Official API contract](https://evren-llmapi.ssyz.org.tr/openapi.json)
+
+### DeepSeek V4.1 Flash text observation on 2026-12-07
+
+The approved EVREN API key could list the exact `deepseek-v4.1-flash`
+deployment. One synthetic Chat Completions request used an output cap of
+128 tokens and requested usage in the stream. The service returned HTTP 200
+and the exact model ID. The SSE response contained visible text and reasoning
+deltas, ended with `stop`, and sent `[DONE]`. The terminal usage frame
+reported 35 input tokens and 17 output tokens, with 14 reasoning tokens
+included in output and zero cache reads.
+
+The [DeepSeek streaming evidence](evidence/evren-deepseek-v4.1-flash-sse-contract.json)
+qualifies this exact model for text streaming on the default route.
+The observation leaves price admission, effort controls, tools, vision
+and structured output to their own qualification. The other three EVREN
+chat deployments still need exact stream evidence.
 [Official API contract](https://evren-llmapi.ssyz.org.tr/openapi.json)
 
 ## Public model observations
