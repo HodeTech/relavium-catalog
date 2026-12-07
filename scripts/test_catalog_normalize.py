@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 
-from catalog_prices import CatalogError, validate_model_metadata
+from catalog_prices import CatalogError, tool_profile_sha256, validate_model_metadata
 from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
@@ -129,6 +129,28 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"tools": True})
         with self.assertRaisesRegex(CatalogError, "serving route and model"):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "alt", "fixture")
+
+    def test_tool_qualification_is_bound_to_recipient_and_wire_profile(self):
+        provider = {"id": "example-ai", "protocol": "openai-chat",
+                    "base_url": "https://api.example.ai/v1", "auth": {"mode": "bearer"}}
+        model = {"capabilities": {"status": "advertised", "tools": True, "evidence_ref": "docs",
+                                  "tools_evidence_ref": "proof"},
+                 "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"}}
+        scoped = {"provider": "example-ai", "appliesTo": "Example/Model",
+                  "metadataRoutes": ["default"]}
+        evidence = {"docs": {**scoped, "method": "published_documentation"},
+                    "proof": {**scoped, "method": "contract", "toolRoundTrip": {
+                        "profileSha256": tool_profile_sha256(provider, "default", "Example/Model"),
+                    }}}
+        def validate(record):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model",
+                                    "default", "fixture", record)
+
+        validate(provider)
+        for changed in ({"base_url": "https://relay.example.ai/v1"}, {"auth": {"mode": "x-api-key"}},
+                        {"model_overrides": [{"model": "Example/Model", "compat": {"stream_usage": "include_usage"}}]}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(CatalogError, "current recipient and request profile"):
+                validate({**provider, **changed})
 
     def test_rejects_a_gap_in_a_context_price_curve(self):
         row = {

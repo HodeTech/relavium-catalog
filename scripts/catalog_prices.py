@@ -8,6 +8,7 @@ from fractions import Fraction
 from itertools import combinations
 from ipaddress import ip_address
 import json
+from hashlib import sha256
 from pathlib import Path
 import re
 import sys
@@ -166,7 +167,9 @@ def read_evidence(root, known_models, known_routes):
                     len(row.get("metadataRoutes", [])) == 1 and isinstance(result, dict) and
                     set(result) == {"outputCap", "toolCalls", "callTerminal", "resultTerminal",
                                     "callOutputTokens", "resultOutputTokens", "resultReplayed",
-                                    "visibleTextEvidence", "reviewed"} and
+                                    "visibleTextEvidence", "reviewed", "profileSha256"} and
+                    isinstance(result["profileSha256"], str) and
+                    re.fullmatch(r"[a-f0-9]{64}", result["profileSha256"]) and
                     positive(result["outputCap"]) and result["outputCap"] <= 512 and
                     type(result["toolCalls"]) is int and result["toolCalls"] == 1 and
                     result["callTerminal"] == "tool_use" and result["resultTerminal"] == "stop" and
@@ -282,7 +285,23 @@ def require_model_evidence(ref, evidence, provider, model, route, path, *, docum
                 "Documented controls require the serving API contract")
 
 
-def validate_model_metadata(source, evidence, provider, model, route, path):
+def tool_profile_sha256(provider, route, model):
+    """Bind a round trip to the reviewed recipient, authentication and wire overrides."""
+    destination = provider if route == "default" else next(
+        item for item in provider["routes"] if item["id"] == route
+    )
+    overrides = next((item for item in provider.get("model_overrides", [])
+                      if item.get("model") == model), None)
+    facts = {
+        "provider": provider["id"], "route": route, "model": model,
+        "provider_defaults": {key: provider.get(key) for key in ("protocol", "preset", "compat")},
+        "recipient": {key: destination.get(key) for key in ("base_url", "auth", "protocol", "preset", "compat")},
+        "model_override": overrides,
+    }
+    return sha256(json.dumps(facts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def validate_model_metadata(source, evidence, provider, model, route, path, provider_record=None):
     capabilities = source.get("capabilities")
     reasoning = source.get("reasoning")
     cache = source.get("cache")
@@ -328,6 +347,8 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
         require(tools["appliesTo"] == model and tools["metadataRoutes"] == [route] and
                 tools["method"] == "contract" and tools_ref != capability_ref and "toolRoundTrip" in tools,
                 path, "A separately qualified tool requires exact model and route round-trip evidence")
+        require(provider_record is not None and tools["toolRoundTrip"]["profileSha256"] == tool_profile_sha256(provider_record, route, model),
+                path, "The tool round trip must qualify the current recipient and request profile")
 
     require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
             path, "Unknown reasoning field")
@@ -427,7 +448,7 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
     groups = defaultdict(list)
     for path, provider, model, route, source in files:
         if validate_metadata:
-            validate_model_metadata(source, evidence, provider, model, route, path)
+            validate_model_metadata(source, evidence, provider, model, route, path, provider_records[provider])
         observations = source.get("price_observations", [])
         require(isinstance(observations, list), path, "Expected an array of price observations")
         scopes = defaultdict(list)

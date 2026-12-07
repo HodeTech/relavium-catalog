@@ -150,3 +150,6 @@ observation time for their applicability in this draft. Any future priced
 record needs separate evidence for the effective time and scope of its rates.
 The [official mark](https://evren.ssyz.org.tr/evren-mark.png) is a reference
 for brand review. Obtain the applicable asset permissions before bundling it.
+
+The tool round-trip receipt binds the API recipient, authentication mode and model
+request overrides. A profile change requires fresh qualification.
