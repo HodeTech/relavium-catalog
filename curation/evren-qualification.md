@@ -114,7 +114,11 @@ synthetic text request used the default EVREN Chat Completions route, requested
 usage in the stream and capped output at 256 tokens. Relavium's codec observed
 visible text, a normal terminal stop and the provider's input and output
 counts on each request. Each receipt binds the observation to the reviewed
-recipient, authentication and effective request settings.
+recipient, authentication and effective request settings. The probe applied
+the three explicit EVREN compatibility settings to the existing approved
+route. Replay of the profile resolution against that unchanged definition
+matched the catalog recipient, full authentication declaration and resolved
+protocol, preset and compatibility fields for each deployment.
 
 | API model ID | Input tokens | Output tokens | Receipt |
 | --- | ---: | ---: | --- |
