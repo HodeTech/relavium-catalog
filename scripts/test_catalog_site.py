@@ -87,6 +87,10 @@ class CatalogSiteTests(unittest.TestCase):
             shutil.copytree(ROOT / "test" / "fixtures" / "example-catalog", source)
             provider = source / "providers/example-ai.toml"
             provider.write_text(provider.read_text() + '\n[[routes]]\nid = "alt"\nprotocol = "openai-chat"\n')
+            evidence = source / "evidence/example-model-v1.json"
+            record = json.loads(evidence.read_text())
+            record["metadataRoutes"] = ["default", "alt"]
+            evidence.write_text(json.dumps(record))
             model = source / "models/example-ai/chat-v1.toml"
             model.write_text(model.read_text() + '\n[[price_observations]]\n'
                              'evidence_ref = "example-model-v1"\nroute = "default"\n'

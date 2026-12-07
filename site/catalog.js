@@ -4,7 +4,14 @@ export const pageSizes = [10, 25, 50, 100];
 const defaultPageSize = 25;
 
 export function modelKey(model) {
-  return `${model.provider}/${model.id}`;
+  // The prefix cannot occur in a legacy provider/model key. Preserve the
+  // entire upstream identifier (including slashes) after the route segment.
+  return `@${model.provider}/${model.route}/${model.id}`;
+}
+
+export function resolveModelKey(data, key) {
+  if (data.models.has(key)) return key;
+  return data.legacyKeys.get(key) ?? undefined;
 }
 
 const bounded = ["starts_on", "ends_on", "effective_from", "effective_until", "min_input_tokens", "max_input_tokens"];
@@ -43,6 +50,7 @@ export function prepare(data) {
   }
   const providers = new Map(data.providers.map(provider => [provider.id, { ...provider, models: [] }]));
   const models = new Map();
+  const legacyKeys = new Map();
   for (const row of data.models) {
     const provider = providers.get(row.provider);
     const key = modelKey(row);
@@ -54,8 +62,10 @@ export function prepare(data) {
     model.search = [row.name, row.id, key, row.developer, provider.name].join(" ").toLowerCase();
     provider.models.push(model);
     models.set(key, model);
+    const legacy = `${row.provider}/${row.id}`;
+    legacyKeys.set(legacy, legacyKeys.has(legacy) ? null : key);
   }
-  return { ...data, providers, models };
+  return { ...data, providers, models, legacyKeys };
 }
 
 export const priceNames = {

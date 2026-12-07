@@ -120,6 +120,10 @@ class NormalizeCatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(CatalogError, "exact model and route conformance evidence"):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
         model["capabilities"]["streaming_evidence_ref"] = "stream"
+        with self.assertRaisesRegex(CatalogError, "exact model and route conformance evidence"):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+        evidence["stream"]["streamingConformance"] = {"outputCap": 128, "terminal": "stop",
+            "inputTokens": 20, "outputTokens": 10, "visibleTextEvidence": "observed", "reviewed": True}
         validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
         self.assertEqual(model_for_wire(model)["capabilities"], {"streaming": True, "tools": True})
         with self.assertRaisesRegex(CatalogError, "serving route and model"):

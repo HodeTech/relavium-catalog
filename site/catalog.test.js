@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comparisonLeaders, matchModels, prepare, readState, stateUrl, summarizePrice } from "./catalog.js";
+import { comparisonLeaders, matchModels, prepare, readState, resolveModelKey, stateUrl, summarizePrice } from "./catalog.js";
 
 function prices(input = "0", output = "2") {
   return {
@@ -41,8 +41,8 @@ test("keeps scoped, bounded, incomplete and incompatible rates in details", () =
 
 test("preserves provider-qualified IDs containing slashes and literal URL delimiters", () => {
   const current = new URL("https://example.com/subdir/");
-  const state = { ...readState(current), view: "providers", model: "p/vendor/id?tag=1&x=#",
-    q: "atlas a/b", provider: "p", selected: ["p/vendor/id?tag=1&x=#", "other/id"], page: 3 };
+  const state = { ...readState(current), view: "providers", model: "@p/default/vendor/id?tag=1&x=#",
+    q: "atlas a/b", provider: "p", selected: ["@p/default/vendor/id?tag=1&x=#", "@other/default/id"], page: 3 };
   const reread = readState(stateUrl(state, current));
   assert.deepEqual(reread, state);
   assert.equal(readState(stateUrl({ ...state, comparing: true }, current)).view, "providers");
@@ -61,9 +61,25 @@ test("searches qualified identities and sorts exact decimal strings with missing
   const data = prepare({ schema: 1, mode: "draft", providers, models, sources: {} });
   const base = readState(new URL("https://example.com/"));
   assert.deepEqual(matchModels(data, { ...base, sort: "input" }).map(row => row.key),
-    ["host/free", "lab/atlas", "host/lab/atlas", "host/missing"]);
-  assert.deepEqual(matchModels(data, { ...base, q: "lab atlas" }).map(row => row.key), ["lab/atlas", "host/lab/atlas"]);
-  assert.deepEqual(matchModels(data, { ...base, provider: "host", price: "missing" }).map(row => row.key), ["host/missing"]);
+    ["@host/default/free", "@lab/default/atlas", "@host/default/lab/atlas", "@host/default/missing"]);
+  assert.deepEqual(matchModels(data, { ...base, q: "lab atlas" }).map(row => row.key), ["@lab/default/atlas", "@host/default/lab/atlas"]);
+  assert.deepEqual(matchModels(data, { ...base, provider: "host", price: "missing" }).map(row => row.key), ["@host/default/missing"]);
+});
+
+test("keeps identical upstream IDs on separate routes and never guesses a legacy ambiguous link", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }, { id: "responses" }] }];
+  const base = { provider: "lab", id: "vendor/Model", name: "Model", limits: {}, prices: [prices()] };
+  const source = { schema: 1, mode: "draft", sources: {}, providers,
+    models: [{ ...base, route: "default" }, { ...base, route: "responses", prices: [prices("3")] },
+      { ...base, id: "default/vendor/Model", route: "responses" }] };
+  const data = prepare(source);
+  assert.equal(data.models.size, 3);
+  assert.equal(data.models.get("@lab/default/vendor/Model").price.pair[0], "0");
+  assert.equal(data.models.get("@lab/responses/vendor/Model").price.pair[0], "3");
+  assert.equal(resolveModelKey(data, "lab/vendor/Model"), undefined);
+  assert.equal(resolveModelKey(data, "lab/default/vendor/Model"), "@lab/responses/default/vendor/Model");
+  assert.equal(resolveModelKey(data, "@lab/default/vendor/Model"), "@lab/default/vendor/Model");
+  assert.throws(() => prepare({ ...source, models: [...source.models, source.models[0]] }), /Incomplete catalog data/);
 });
 
 test("public models with held price sources cannot expose a comparable tariff", () => {
@@ -73,7 +89,7 @@ test("public models with held price sources cannot expose a comparable tariff", 
     models: [{ provider: "lab", id: "model", name: "Model", route: "default", limits: {},
       prices: [prices()], pricingIncomplete: true }],
   };
-  assert.deepEqual(prepare(source).models.get("lab/model").price, { status: "incomplete", pair: null });
+  assert.deepEqual(prepare(source).models.get("@lab/default/model").price, { status: "incomplete", pair: null });
 });
 
 test("toggles exact sort order without promoting shorthand or unknown context", () => {

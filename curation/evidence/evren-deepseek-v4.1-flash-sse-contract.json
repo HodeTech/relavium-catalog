@@ -9,5 +9,13 @@
   "metadataRoutes": [
     "default"
   ],
-  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628"
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628",
+  "streamingConformance": {
+    "outputCap": 128,
+    "terminal": "stop",
+    "inputTokens": 35,
+    "outputTokens": 17,
+    "visibleTextEvidence": "observed",
+    "reviewed": true
+  }
 }

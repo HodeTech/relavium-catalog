@@ -148,7 +148,8 @@ def normalize(root, channel, epoch, sequence):
 
     def record_evidence(ref, deployment):
         evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
-        source = {key: value for key, value in editorial_evidence[ref].items() if key not in {"reviewUrl", "metadataRoutes"}}
+        source = {key: value for key, value in editorial_evidence[ref].items()
+                  if key not in {"reviewUrl", "metadataRoutes", "streamingConformance"}}
         signed_evidence[evidence_id] = {**source, "id": evidence_id, "appliesTo": deployment}
         evidence_aliases[evidence_id] = ref
         return evidence_id

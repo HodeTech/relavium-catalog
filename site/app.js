@@ -1,5 +1,5 @@
 import {
-  comparisonLeaders, defaultOrder, matchModels, number, pageSizes, prepare, priceNames, readState, sorts, stateUrl,
+  comparisonLeaders, defaultOrder, matchModels, number, pageSizes, prepare, priceNames, readState, resolveModelKey, sorts, stateUrl,
 } from "./catalog.js";
 const brandMarks = [];
 const providerBrands = new Map(brandMarks.filter(mark => mark.provider).map(mark => [mark.provider, mark]));
@@ -233,9 +233,10 @@ function modelRow(model) {
   const providerLink = internal(provider.name, "provider-link",
     { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
   const creator = model.developer ? el("span", "model-developer", model.developer) : "";
+  const routeLabel = provider.routes.length > 1 ? el("span", "model-developer", model.route) : "";
   const modelMark = model.developer ? brandFrame(developerBrands.get(model.developer)) : "";
   const modelCell = td("Model", el("div", "model-cell", modelMark,
-    el("div", "model-identity", link, el("div", "model-metadata", id, creator))), "model-col");
+    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
@@ -339,7 +340,8 @@ function renderTray() {
   if (tray.hidden) return;
   const chips = state.selected.map(key => {
     const model = data.models.get(key);
-    const provider = data.providers.get(model.provider).name;
+    const definition = data.providers.get(model.provider);
+    const provider = definition.routes.length > 1 ? `${definition.name} · ${model.route}` : definition.name;
     const name = `${model.name} · ${provider}`;
     const chip = action(el("span", "tray-chip-label", el("strong", "", model.name), el("small", "", provider)), "tray-chip", () => {
       const index = state.selected.indexOf(key);
@@ -482,7 +484,8 @@ function comparison() {
       announce(`${model.name} removed from comparison.`);
     });
     remove.setAttribute("aria-label", `Remove ${model.name} from the ${provider.name} comparison column`);
-    const heading = el("th", "comparison-model", open, el("span", "comparison-provider", provider.name), remove);
+    const heading = el("th", "comparison-model", open, el("span", "comparison-provider",
+      provider.routes.length > 1 ? `${provider.name} · ${model.route}` : provider.name), remove);
     heading.scope = "col";
     return heading;
   });
@@ -591,10 +594,14 @@ function closeDetail(selected = state.selected) {
 
 function sanitizeState() {
   if (state.provider && !data.providers.has(state.provider)) state.provider = "";
-  state.selected = state.selected.filter(key => data.models.has(key));
-  if (state.model && !data.models.has(state.model)) {
-    state.model = "";
-    announce("This model route is missing from the catalog.");
+  state.selected = [...new Set(state.selected.map(key => resolveModelKey(data, key)).filter(Boolean))];
+  if (state.model) {
+    const resolved = resolveModelKey(data, state.model);
+    if (resolved) state.model = resolved;
+    else {
+      state.model = "";
+      announce("This model link is missing or ambiguous. Choose its exact route from the catalog.");
+    }
   }
   if (state.comparing && state.selected.length < 2) {
     state.comparing = false;

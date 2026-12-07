@@ -125,6 +125,9 @@ def project_source(source, review=None):
     sources_used = set()
     policies = review["providers"] if review is not None else None
     model_sources = defaultdict(list)
+    model_routes = defaultdict(set)
+    for _path, provider, model, route, _entry in model_records:
+        model_routes[provider, model].add(route)
     developers = {}
     if policies is not None:
         require(policies and policies.keys() <= provider_records.keys(), "Browser source review", "Unknown provider")
@@ -158,15 +161,16 @@ def project_source(source, review=None):
             "routes": [{"id": route["id"], "protocol": route["protocol"]} for route in routes],
         })
     for path, provider, model, route, entry in model_records:
+        default_evidence_routes = [] if len(model_routes[provider, model]) > 1 else [route]
         if policies is not None:
             policy = policies.get(provider)
             if policy is None or model in policy.get("excluded_models", []):
                 continue
             model_refs = [ref for ref in model_sources[provider, model]
-                          if route in evidence[ref].get("metadataRoutes", [route])]
+                          if route in evidence[ref].get("metadataRoutes", default_evidence_routes)]
             inventory = policy.get("inventory")
             if (inventory in model_sources[provider, provider]
-                    and route in evidence[inventory].get("metadataRoutes", [route])):
+                    and route in evidence[inventory].get("metadataRoutes", default_evidence_routes)):
                 model_refs = [*model_refs, inventory]
             require(model_refs, path, "A public model requires an approved inventory or exact model source")
         require(text(entry.get("name")) and text(entry.get("kind")), path, "Missing model name or kind")
@@ -190,7 +194,7 @@ def project_source(source, review=None):
                 continue
             record = evidence.get(ref) if text(ref) else None
             require(record and (record["provider"], record["appliesTo"]) == (provider, model)
-                    and route in record.get("metadataRoutes", [route])
+                    and route in record.get("metadataRoutes", default_evidence_routes)
                     and any(field in limits for field in fields), path, f"Invalid {field} limit evidence")
             if policies is not None:
                 require(allowed_evidence(record, policy), path, f"Unreviewed {field} limit evidence")

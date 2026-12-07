@@ -21,7 +21,8 @@ UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
 METHODS = {"provider_api", "published_documentation", "contract", "approved_manual"}
 EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
-                   "effectiveFrom", "method", "sourceSha256", "reviewUrl", "metadataRoutes"}
+                   "effectiveFrom", "method", "sourceSha256", "reviewUrl", "metadataRoutes",
+                   "streamingConformance"}
 OBSERVATION_FIELDS = {"evidence_ref", "route", "unit", "scope", "starts_on", "ends_on", "effective_from",
                       "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only"}
 RATE_FIELDS = {"meter", "amount", "per", "quantity_unit", "condition"}
@@ -147,11 +148,22 @@ def read_evidence(root, known_models, known_routes):
         if "sourceSha256" in row:
             require(isinstance(row["sourceSha256"], str) and
                     re.fullmatch(r"[a-f0-9]{64}", row["sourceSha256"]), where, "Invalid source SHA-256")
+        if "streamingConformance" in row:
+            result = row["streamingConformance"]
+            require(row["method"] == "contract" and target != provider and
+                    len(row.get("metadataRoutes", [])) == 1 and isinstance(result, dict) and
+                    set(result) == {"outputCap", "terminal", "inputTokens", "outputTokens",
+                                    "visibleTextEvidence", "reviewed"} and
+                    positive(result["outputCap"]) and result["outputCap"] <= 512 and
+                    result["terminal"] in ("stop", "length") and positive(result["inputTokens"]) and
+                    positive(result["outputTokens"]) and result["outputTokens"] <= result["outputCap"] and
+                    result["visibleTextEvidence"] in ("observed", "not_retained") and result["reviewed"] is True,
+                    where, "Expected a reviewed bounded text-stream conformance observation")
         evidence[path.stem] = row
     return evidence
 
 
-def inspect_observation(row, evidence, provider, model, route, where):
+def inspect_observation(row, evidence, provider, model, route, where, *, require_route_scope=False):
     require(isinstance(row, dict), where, "Expected a price observation table")
     require(row.keys() <= OBSERVATION_FIELDS, where, "Unknown price observation field")
     ref = row.get("evidence_ref")
@@ -159,7 +171,7 @@ def inspect_observation(row, evidence, provider, model, route, where):
     source = evidence[ref]
     require(source["provider"] == provider and source["appliesTo"] in (provider, model), where,
             "Price evidence must match the provider and model")
-    require(route in source.get("metadataRoutes", [route]), where,
+    require(route in source.get("metadataRoutes", [] if require_route_scope else [route]), where,
             "Price evidence must match the serving route")
     require(row.get("route") == route and text(row.get("scope")), where, "Invalid price route or scope")
     held = row.get("observation_only", False)
@@ -287,7 +299,8 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
                                documented=True)
         stream = evidence[streaming_ref]
         require(stream["appliesTo"] == model and stream["metadataRoutes"] == [route]
-                and stream["method"] == "contract", path,
+                and stream["method"] == "contract" and streaming_ref != capability_ref
+                and "streamingConformance" in stream, path,
                 "A separately qualified stream requires exact model and route conformance evidence")
 
     require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
@@ -381,6 +394,9 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
             known_models[provider].add(model)
             files.append((where, provider, model, route, source))
     evidence = read_evidence(root, known_models, providers)
+    model_routes = defaultdict(set)
+    for _, provider, model, route, _ in files:
+        model_routes[provider, model].add(route)
     groups = defaultdict(list)
     for path, provider, model, route, source in files:
         if validate_metadata:
@@ -389,7 +405,8 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
         require(isinstance(observations, list), path, "Expected an array of price observations")
         scopes = defaultdict(list)
         for index, row in enumerate(observations, start=1):
-            observation = inspect_observation(row, evidence, provider, model, route, f"{path} observation {index}")
+            observation = inspect_observation(row, evidence, provider, model, route, f"{path} observation {index}",
+                                              require_route_scope=len(model_routes[provider, model]) > 1)
             clean = observation[0]
             key = (provider, model, route, clean["scope"], clean["unit"])
             scopes[key].append(observation)

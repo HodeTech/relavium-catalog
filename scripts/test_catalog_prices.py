@@ -164,6 +164,11 @@ class CatalogPriceTests(unittest.TestCase):
         alt.write_text(self.model.read_text().replace('id = "example/chat"',
                        'id = "example/chat"\nroute = "alt"').replace('route = "default"',
                        'route = "alt"').replace('amount = "0.25"', 'amount = "0.75"'))
+        with self.assertRaisesRegex(CatalogError, "Price evidence must match the serving route"):
+            audit(self.root)
+        source = json.loads(self.source.read_text())
+        source["metadataRoutes"] = ["default", "alt"]
+        self.source.write_text(json.dumps(source))
         summary, groups, _ = audit(self.root)
         self.assertEqual(summary["models"], 2)
         self.assertEqual(summary["pricedModels"], 2)
@@ -172,6 +177,24 @@ class CatalogPriceTests(unittest.TestCase):
         alt.write_text(self.model.read_text())
         with self.assertRaisesRegex(CatalogError, "Duplicate model ID within this route"):
             audit(self.root)
+
+    def test_rejects_an_unbounded_or_unreviewed_stream_conformance_record(self):
+        self.write_prices(OBSERVATION)
+        source = json.loads(self.source.read_text())
+        source["metadataRoutes"] = ["default"]
+        source["method"] = "contract"
+        result = {"outputCap": 128, "terminal": "stop", "inputTokens": 20, "outputTokens": 10,
+                  "visibleTextEvidence": "observed", "reviewed": True}
+        for change in ({"outputCap": 513}, {"terminal": "tool_calls"}, {"inputTokens": None},
+                       {"outputTokens": 129}, {"reviewed": False}, {"visibleTextEvidence": "advertised"}):
+            with self.subTest(change=change):
+                source["streamingConformance"] = {**result, **change}
+                self.source.write_text(json.dumps(source))
+                with self.assertRaisesRegex(CatalogError, "reviewed bounded text-stream"):
+                    audit(self.root)
+        source["streamingConformance"] = result
+        self.source.write_text(json.dumps(source))
+        self.assertEqual(audit(self.root)[0]["models"], 1)
 
     def test_adjacent_utc_intervals_and_separate_meter_conditions_pass(self):
         base = OBSERVATION.replace("rates =", 'effective_until = "2026-12-06T00:00:00Z"\nrates =')

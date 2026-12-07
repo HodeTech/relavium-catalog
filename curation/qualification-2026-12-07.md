@@ -56,7 +56,9 @@ Rebuild the current source inventory with
 The two existing narrow conformance records are EVREN `default` /
 `gemma-4-31b` and `default` / `deepseek-v4.1-flash`. Their earlier
 [qualification notes](evren-qualification.md) retain the actual terminal
-observations. The other 143 deployments lack an exact text stream conformance
+observations. DeepSeek explicitly retained the visible-text observation;
+Gemma's earlier accepted stream/usage record does not independently retain
+visible-text proof and needs that additional check. The other 143 deployments lack an exact text stream conformance
 reference; no additional tools, image input, structured output, effort level
 or cache behavior was live-verified in this checkpoint. The data compiler
 keeps their declared features as evidence-scoped metadata without granting a

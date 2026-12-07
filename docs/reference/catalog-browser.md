@@ -127,6 +127,9 @@ dates where recorded. Evidence links and timestamps come from the
 associated source record. An observation-only label marks a held
 record. A partial tariff has some source observations outside the
 public review scope, so the model has no summary or comparison amount.
+Model links and comparisons identify the provider, route and entire exact
+upstream ID. Old provider/model links resolve only if there is a single
+matching deployment; ambiguous links ask the reader to choose a route.
 See the [contributor runbook](../runbooks/contribute-catalog-data.md)
 for how source evidence and tariff conditions are recorded.
 
