@@ -145,3 +145,13 @@ card](https://fireworks.ai/models/fireworks/gpt-oss-120b) still distinguishes
 its on-demand Ready deployment from its unsupported serverless route. Keep
 that excluded serverless entry unqualified, rather than calling the model
 retired. All other unknown lifecycle facts remain unknown.
+
+The two versioned Oregon AWS Price List snapshots (Bedrock and Bedrock
+Foundation Models, as identified in the existing source review) also matched
+all 58 explicitly referenced SKU meter cells across 20 Bedrock deployments.
+The per-deployment recheck records the published AWS term effective date,
+original 1K/1M-token unit, converted USD value, exact SKU and model/feature
+attributes. This confirms those cells, not other region/inference-profile
+prices or account settlement. Six Bedrock records have no SKU reference in
+this source batch; their separately documented tariff observations are not
+represented as an independent numeric SKU recheck.
