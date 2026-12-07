@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 from catalog_prices import CatalogError, validate_model_metadata
-from normalize_catalog import normalize, normalize_prices
+from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
 class NormalizeCatalogTest(unittest.TestCase):
@@ -27,6 +27,10 @@ class NormalizeCatalogTest(unittest.TestCase):
         })
         self.assertTrue(any(row["provider"] == "openai" for row in bundle["prices"]))
         self.assertFalse(any(row["provider"] == "evren" for row in bundle["prices"]))
+        qualified = {(provider["id"], row.get("route", "default"), row["id"])
+                     for provider in bundle["providers"] for row in provider["models"]
+                     if row.get("capabilities", {}).get("streaming") is True}
+        self.assertEqual(qualified, {("evren", "default", model) for model in streamable})
         priced = set()
         evidence = {row["id"]: row for row in bundle["evidence"]}
         for rate in bundle["prices"]:
@@ -38,6 +42,11 @@ class NormalizeCatalogTest(unittest.TestCase):
                     for provider in bundle["providers"] for model in provider["models"]}
         self.assertFalse(priced & held)
         self.assertEqual(priced | held, declared)
+        inventory = report["deploymentInventory"]
+        self.assertEqual(len(inventory), len(declared))
+        self.assertEqual({"/".join((row["provider"], row["route"], row["model"])) for row in inventory}, declared)
+        self.assertEqual({(row["provider"], row["route"], row["model"]) for row in inventory
+                          if row["textStreamQualification"] == "conformance_recorded"}, qualified)
 
     def test_keeps_exact_route_reasoning_values_with_separate_source_evidence(self):
         source = Path(__file__).resolve().parents[1] / "curation"
@@ -93,6 +102,28 @@ class NormalizeCatalogTest(unittest.TestCase):
         model["capabilities"]["status"] = "advertised"
         with self.assertRaisesRegex(CatalogError, "documented capability"):
             validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+
+    def test_stream_qualification_is_independent_of_documentation_and_route(self):
+        model = {
+            "id": "Example/Model", "kind": "chat",
+            "capabilities": {"status": "documented", "streaming": True, "tools": True,
+                             "evidence_ref": "docs"},
+            "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"},
+        }
+        evidence = {"docs": {"provider": "example-ai", "appliesTo": "Example/Model",
+                             "metadataRoutes": ["default", "alt"], "method": "published_documentation"},
+                    "stream": {"provider": "example-ai", "appliesTo": "Example/Model",
+                               "metadataRoutes": ["default"], "method": "contract"}}
+        validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+        self.assertEqual(model_for_wire(model)["capabilities"], {"tools": True})
+        model["capabilities"]["streaming_evidence_ref"] = "docs"
+        with self.assertRaisesRegex(CatalogError, "exact model and route conformance evidence"):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+        model["capabilities"]["streaming_evidence_ref"] = "stream"
+        validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+        self.assertEqual(model_for_wire(model)["capabilities"], {"streaming": True, "tools": True})
+        with self.assertRaisesRegex(CatalogError, "serving route and model"):
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "alt", "fixture")
 
     def test_rejects_a_gap_in_a_context_price_curve(self):
         row = {

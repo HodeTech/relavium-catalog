@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-public-inventory-recheck-2026-12-07",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://api.deepinfra.com/models/list",
+  "retrievedAt": "2026-12-07T19:35:49Z",
+  "effectiveFrom": "2026-12-07T19:35:49Z",
+  "method": "provider_api",
+  "sourceSha256": "fc79c970f431eac314a98c234b875f1c1c5d63540e80bf786124549c074b4682",
+  "metadataRoutes": [
+    "default"
+  ]
+}

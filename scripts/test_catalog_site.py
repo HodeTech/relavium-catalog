@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 
-from build_catalog_site import ASSETS, BRAND_MARKS_DECLARATION, ROOT, allowed_documentation, build, price_for_browser, read_mark
+from build_catalog_site import ASSETS, BRAND_MARKS_DECLARATION, ROOT, allowed_documentation, build, price_for_browser, project_source, read_mark
 from catalog_prices import CatalogError, audit
 
 
@@ -80,6 +80,24 @@ class CatalogSiteTests(unittest.TestCase):
             with self.assertRaises(CatalogError):
                 build(output, Path(parent) / "invalid-source")
             self.assertEqual(list(Path(parent).iterdir()), [])
+
+    def test_same_exact_model_on_two_routes_does_not_mix_browser_rates(self):
+        with tempfile.TemporaryDirectory() as parent:
+            source = Path(parent) / "source"
+            shutil.copytree(ROOT / "test" / "fixtures" / "example-catalog", source)
+            provider = source / "providers/example-ai.toml"
+            provider.write_text(provider.read_text() + '\n[[routes]]\nid = "alt"\nprotocol = "openai-chat"\n')
+            model = source / "models/example-ai/chat-v1.toml"
+            model.write_text(model.read_text() + '\n[[price_observations]]\n'
+                             'evidence_ref = "example-model-v1"\nroute = "default"\n'
+                             'unit = "USD"\nscope = "Standard"\n'
+                             'rates = [{ meter = "input_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" }]\n')
+            model.with_name("chat-v1-alt.toml").write_text(model.read_text().replace(
+                'id = "example/chat-v1"', 'id = "example/chat-v1"\nroute = "alt"').replace(
+                'route = "default"', 'route = "alt"').replace('amount = "0.25"', 'amount = "0.75"'))
+            projected = project_source(source)
+            self.assertEqual({row["route"]: [price["rates"][0]["amount"] for price in row["prices"]]
+                              for row in projected["models"]}, {"default": ["0.25"], "alt": ["0.75"]})
 
     def test_rejects_non_table_optional_metadata(self):
         original = ROOT / "test" / "fixtures" / "example-catalog"

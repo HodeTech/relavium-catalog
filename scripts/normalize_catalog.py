@@ -23,11 +23,20 @@ def model_for_wire(raw):
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
     if limits:
         model["limits"] = limits
-    if raw["capabilities"]["status"] == "documented":
-        model["capabilities"] = {key: value for key, value in raw["capabilities"].items()
-                                 if key not in {"status", "evidence_ref"}}
-    elif "streaming_evidence_ref" in raw["capabilities"]:
-        model["capabilities"] = {"streaming": True}
+    capabilities = raw["capabilities"]
+    flags = {}
+    if capabilities["status"] == "documented":
+        flags = {key: value for key, value in capabilities.items()
+                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming"}}
+        if capabilities.get("streaming") is False:
+            flags["streaming"] = False
+    # A documented streaming API is a metadata fact. Relavium interprets a
+    # positive streaming flag as runtime eligibility, which requires distinct
+    # conformance evidence for the exact deployment.
+    if "streaming_evidence_ref" in capabilities:
+        flags["streaming"] = True
+    if flags:
+        model["capabilities"] = flags
     if raw["reasoning"]["status"] == "documented":
         model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key not in {"status", "effortAliases"}}
     return model
@@ -135,6 +144,7 @@ def normalize(root, channel, epoch, sequence):
     reasoning_evidence = {}
     metadata_coverage = {table: Counter() for table in ("capabilities", "reasoning", "cache")}
     metadata_evidence = {}
+    deployment_inventory = []
 
     def record_evidence(ref, deployment):
         evidence_id = "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest()
@@ -143,7 +153,7 @@ def normalize(root, channel, epoch, sequence):
         evidence_aliases[evidence_id] = ref
         return evidence_id
 
-    for _, provider, model, route, row in models:
+    for path, provider, model, route, row in models:
         wire_model = model_for_wire(row)
         providers[provider]["models"].append(wire_model)
         identity = (provider, route, model)
@@ -170,13 +180,32 @@ def normalize(root, channel, epoch, sequence):
         }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
             missing_limits.append(deployment)
+        route_record = (definitions[provider] if route == "default" else
+                        next(item for item in definitions[provider]["routes"] if item["id"] == route))
+        inventory_row = {
+            "provider": provider, "route": route, "model": model,
+            "sourceFile": str(path), "protocol": route_record["protocol"],
+            "baseUrl": route_record["base_url"], "auth": route_record["auth"]["mode"],
+            "discovery": route_record.get("discovery", {}),
+            "limits": row.get("limits", {}),
+            "lifecycle": {key: row[key] for key in ("status", "retires_at", "replacement") if key in row},
+            "capabilities": row["capabilities"], "reasoning": row["reasoning"], "cache": row["cache"],
+            "textStreamQualification": "conformance_recorded" if streaming_ref is not None else "missing",
+            "priceEvidenceRefs": sorted({observation["evidence_ref"]
+                                        for observation in row.get("price_observations", [])}),
+            "priceUnits": sorted({observation["unit"] for observation in row.get("price_observations", [])}),
+        }
+        deployment_inventory.append(inventory_row)
         if identity not in model_groups:
             held.append({"deployment": deployment, "reason": "no_price_observation"})
+            inventory_row["priceCandidate"] = "no_price_observation"
             continue
         series, reason = normalize_prices(*identity, model_groups[identity], editorial_evidence)
         if reason:
             held.append({"deployment": deployment, "reason": reason})
+            inventory_row["priceCandidate"] = reason
             continue
+        inventory_row["priceCandidate"] = "normalized_candidate_only"
         for price in series:
             evidence_id = record_evidence(price["evidenceRef"], deployment)
             prices.append({**price, "evidenceRef": evidence_id})
@@ -191,6 +220,7 @@ def normalize(root, channel, epoch, sequence):
         "priceHeld": held, "incompleteModelLimits": missing_limits,
         "reasoningEvidenceRefs": reasoning_evidence, "sourceEvidenceRefs": evidence_aliases,
         "metadataCoverage": metadata_coverage, "metadataEvidenceRefs": metadata_evidence,
+        "deploymentInventory": deployment_inventory,
     }
     return bundle, report
 

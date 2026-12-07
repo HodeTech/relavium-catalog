@@ -1,0 +1,13 @@
+{
+  "id": "evren-public-inventory-recheck-2026-12-07",
+  "provider": "evren",
+  "appliesTo": "evren",
+  "sourceUrl": "https://api.ssyz.org.tr/api/v1/public/llm-stats",
+  "retrievedAt": "2026-12-07T19:35:49Z",
+  "effectiveFrom": "2026-12-07T19:35:49Z",
+  "method": "provider_api",
+  "sourceSha256": "9455515ef6fd3ea06986fe1d1037937592c03aba0c14416e2891fc6d1ca2437d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

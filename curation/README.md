@@ -17,6 +17,9 @@ those gates.
   initial set of candidates and points to each provider's official material.
 - [EVREN qualification notes](evren-qualification.md) record the evidence and
   remaining questions for the EVREN source draft.
+- [MVP-9 qualification checkpoint](qualification-2026-12-07.md) and its
+  [deployment inventory](qualification-2026-12-07.json) distinguish source,
+  account, conformance and price evidence for every curated deployment.
 
 The [provider records](providers), [model records](models) and
 [evidence records](evidence) capture public base URLs, authentication modes and
@@ -34,7 +37,11 @@ route and model ID.
 | `[cache]` | Use `automatic`, `explicit`, `automatic_and_explicit`, `unsupported` or `unverified`. | Source the cache behavior directly. Optional keys that only improve routing for automatically cached prefixes do not establish explicit cache retention. Read and write tariffs, applicable retention and their effective dates are recorded under price observations. |
 
 Normalization includes documented capabilities and controls in the staged
-wire schema. The audit report preserves the other evidence and shows
+wire schema. Positive `streaming` additionally requires a separate
+`streaming_evidence_ref` with exact-model, single-route contract evidence of
+the bounded text stream, visible text, completion and usage counters. A
+documented stream without that evidence remains a source claim. The audit
+report preserves the other evidence and shows
 coverage by status. Relavium applies the installed signed generation and
 route's adapter support before offering an operational control. Each metadata evidence record has a
 `metadataRoutes` array that names the serving API routes covered by the
@@ -44,5 +51,7 @@ supports editorial observations. The array stays in source curation.
 
 Inventory the source proposals with
 `pnpm --silent catalog:check-layout curation`. This checks their on-disk
-layout. Authenticated discovery, dispatch and credit admission follow the
+layout. The normalizer's `--report` includes every provider/route/model
+deployment, its limits and metadata, separate streaming qualification and
+price-candidate status. Authenticated discovery, dispatch and credit admission follow the
 [MVP-9 release gates](https://github.com/HodeTech/Relavium/blob/development/docs/roadmap/phases/mvp-9.md#decisions-and-release-gates).

@@ -159,6 +159,8 @@ def inspect_observation(row, evidence, provider, model, route, where):
     source = evidence[ref]
     require(source["provider"] == provider and source["appliesTo"] in (provider, model), where,
             "Price evidence must match the provider and model")
+    require(route in source.get("metadataRoutes", [route]), where,
+            "Price evidence must match the serving route")
     require(row.get("route") == route and text(row.get("scope")), where, "Invalid price route or scope")
     held = row.get("observation_only", False)
     require(type(held) is bool, where, "observation_only must be a boolean")
@@ -279,12 +281,14 @@ def validate_model_metadata(source, evidence, provider, model, route, path):
 
     streaming_ref = capabilities.get("streaming_evidence_ref")
     if "streaming_evidence_ref" in capabilities:
-        require(status == "advertised" and capabilities.get("streaming") is True, path,
-                "A separately qualified stream requires an advertised profile and streaming support")
+        require(status in {"advertised", "documented"} and capabilities.get("streaming") is True, path,
+                "A separately qualified stream requires a source profile and streaming support")
         require_model_evidence(streaming_ref, evidence, provider, model, route, path,
                                documented=True)
-        require(evidence[streaming_ref]["appliesTo"] == model, path,
-                "A separately qualified stream requires exact model evidence")
+        stream = evidence[streaming_ref]
+        require(stream["appliesTo"] == model and stream["metadataRoutes"] == [route]
+                and stream["method"] == "contract", path,
+                "A separately qualified stream requires exact model and route conformance evidence")
 
     require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
             path, "Unknown reasoning field")
@@ -359,6 +363,7 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
         providers[path.stem] = {"default", *names}
         provider_records[path.stem] = source
     known_models = {provider: set() for provider in providers}
+    deployments = set()
     files = []
     for directory in sorted(directories(root, "models").iterdir()):
         provider = directory.name
@@ -368,8 +373,11 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
             source = read_record(root, path, tomllib.loads)
             model, route = source.get("id"), source.get("route", "default")
             where = path.relative_to(root)
-            require(text(model) and model not in known_models[provider], where, "Missing or duplicate model ID")
+            require(text(model), where, "Missing model ID")
             require(text(route) and route in providers[provider], where, "Unknown model route")
+            deployment = (provider, route, model)
+            require(deployment not in deployments, where, "Duplicate model ID within this route")
+            deployments.add(deployment)
             known_models[provider].add(model)
             files.append((where, provider, model, route, source))
     evidence = read_evidence(root, known_models, providers)
@@ -391,7 +399,7 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
 
     summary = {
         "providers": len(providers), "models": len(files), "evidence": len(evidence),
-        "pricedModels": len({key[:2] for key in groups}),
+        "pricedModels": len({key[:3] for key in groups}),
         "observations": sum(len(rows) for rows in groups.values()),
         "observationOnly": sum(row.get("observation_only", False) for rows in groups.values() for row in rows),
     }

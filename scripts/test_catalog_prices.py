@@ -156,6 +156,23 @@ class CatalogPriceTests(unittest.TestCase):
                 with self.assertRaisesRegex(CatalogError, "Duplicate route ID or explicit use"):
                     audit(self.root)
 
+    def test_exact_model_on_two_routes_has_two_independent_price_deployments(self):
+        self.write_prices(OBSERVATION)
+        provider = self.root / "providers" / "example-ai.toml"
+        provider.write_text('id = "example-ai"\n[[routes]]\nid = "alt"\n')
+        alt = self.model.with_name("chat-alt.toml")
+        alt.write_text(self.model.read_text().replace('id = "example/chat"',
+                       'id = "example/chat"\nroute = "alt"').replace('route = "default"',
+                       'route = "alt"').replace('amount = "0.25"', 'amount = "0.75"'))
+        summary, groups, _ = audit(self.root)
+        self.assertEqual(summary["models"], 2)
+        self.assertEqual(summary["pricedModels"], 2)
+        self.assertEqual({key[2]: rows[0]["rates"][0]["amount"] for key, rows in groups.items()},
+                         {"default": "0.25", "alt": "0.75"})
+        alt.write_text(self.model.read_text())
+        with self.assertRaisesRegex(CatalogError, "Duplicate model ID within this route"):
+            audit(self.root)
+
     def test_adjacent_utc_intervals_and_separate_meter_conditions_pass(self):
         base = OBSERVATION.replace("rates =", 'effective_until = "2026-12-06T00:00:00Z"\nrates =')
         next_price = OBSERVATION.replace('"0.25"', '"0.50"').replace(

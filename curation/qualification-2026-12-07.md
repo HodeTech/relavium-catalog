@@ -1,0 +1,104 @@
+# MVP-9 provider and deployment qualification checkpoint
+
+Observed on 2026-12-07 against publisher `b7a2733` and Relavium
+`e692b5aa3`. The [deployment inventory](qualification-2026-12-07.json) is a
+dated snapshot, not a runtime allowlist. It records 20 providers, 25 declared
+routes (24 contain model records) and 145 distinct exact deployments.
+Rebuild the current source inventory with
+`python3 -B scripts/normalize_catalog.py curation staging 1 1 --report`.
+
+## Source and account observations
+
+- All 20 provider documentation entry points and 171 distinct evidence
+  URLs returned HTTP 200 under bounded, credential-free reads. An exact
+  case-sensitive ID was present in the returned bytes for 203 evidence
+  references. HTTP success and string presence alone do not reconfirm the
+  semantics of every capability or tariff; the dated tracked sources remain
+  the basis for the documented facts. No lifecycle status is asserted by
+  an absent lifecycle field.
+- [OpenRouter](https://openrouter.ai/api/v1/models),
+  [DeepInfra](https://api.deepinfra.com/models/list) and
+  [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) publicly listed
+  all 36, 10 and 5 respective catalog IDs. All 51 are **public listing**
+  observations, not an account listing or callable model guarantee. The
+  new public inventory evidence records hold the observation time and
+  response hash; account information stays out of source curation.
+- No current approved account connection was available for a new live probe.
+  The CLI registry reported OpenAI and DeepSeek without a registered key;
+  EVREN, NVIDIA and Together AI were removed. No supported provider-key
+  environment variable was present. Removed bindings were not recovered or
+  reused. No paid or otherwise authenticated request was sent. This is not
+  evidence that the models are unavailable to any account.
+
+| Provider | Declared routes | Deployments | New authenticated proof |
+|---|---:|---:|---|
+| Alibaba | 1 | 3 | Owed |
+| Amazon Bedrock | 5 | 26 | Owed; exact inference profile, endpoint, IAM and geography |
+| Anthropic | 1 | 8 | Owed |
+| DeepInfra | 1 | 10 | Owed; public listing rechecked |
+| DeepSeek | 1 | 2 | Owed |
+| EVREN | 1 | 5 | Owed; two prior exact stream qualifications retained |
+| Fireworks AI | 1 | 4 | Owed |
+| Gemini | 1 | 7 | Owed |
+| Meta | 1 | 3 | Owed |
+| MiniMax | 1 | 3 | Owed |
+| Moonshot AI | 1 | 2 | Owed |
+| NVIDIA | 1 | 4 | Owed |
+| OpenAI | 2 | 12 | Owed; all 12 use `responses`, default has no curated deployment |
+| OpenRouter | 1 | 36 | Owed; public listing rechecked; no upstream pinned |
+| SubQ | 1 | 1 | Owed |
+| Tencent TokenHub | 1 | 2 | Owed |
+| Together AI | 1 | 9 | Owed |
+| xAI | 1 | 1 | Owed |
+| Xiaomi | 1 | 3 | Owed |
+| Z.AI | 1 | 4 | Owed |
+
+The two existing narrow conformance records are EVREN `default` /
+`gemma-4-31b` and `default` / `deepseek-v4.1-flash`. Their earlier
+[qualification notes](evren-qualification.md) retain the actual terminal
+observations. The other 143 deployments lack an exact text stream conformance
+reference; no additional tools, image input, structured output, effort level
+or cache behavior was live-verified in this checkpoint. The data compiler
+keeps their declared features as evidence-scoped metadata without granting a
+positive runtime streaming flag. 91 deployments have documented capability
+metadata, 53 advertised and one unverified; 101 lack at least one numeric
+limit. Built-in native adapter continuity is governed separately by the
+existing Relavium contract.
+
+## Billing observations (not charge settlement)
+
+- All 40 EVREN base/peak tariff values for the five deployed IDs match the
+  public CR per million token rates, including cached input and reasoning.
+  The source reports the same effective instant, weekday 09:00–18:00 Istanbul
+  multiplier, excluded date and zero flat/minimum charge. The previous
+  charge example is not sufficient to qualify the complete credit tariff.
+- DeepInfra's ten public base input and output values match the tracked
+  undiscounted cents-per-token rates after conversion to USD per million.
+  Promotions, cache and service-tier terms require separate confirmation.
+- OpenRouter's base input/output and available cache-read comparison matched
+  for 33 deployments. Two changed public prices (`deepseek/deepseek-v4-pro`,
+  `z-ai/glm-5.3-flash`) and one time-dependent snapshot
+  (`minimax/minimax-m3.1-flash`) are appended to the respective TOMLs rather
+  than overwriting history. The latter matches its previously noted
+  15:00–01:00 UTC override. No account rate, effective date or upstream is
+  inferred. All remain observation-only.
+- Normalization yields 31 representable rate periods and holds 114 model
+  deployments (44 observation-only, 33 multiple invoice scopes, 27
+  unqualified conditions, 8 no rate observation, 2 calendar dates requiring
+  qualification). A representable period is a candidate, not signed price
+  authority. Account-specific tariffs, cache/reasoning metering and
+  settlement are still owed; unavailable rates do not mean free inference.
+
+The exact deployment inventory lists the protocol, base URL, authentication,
+source path and evidence, declared limits and lifecycle, capability facts,
+effort/cache metadata, public inventory recheck where applicable, and the
+missing current account, conformance and billing evidence for each row. Use
+that record to resume with an authorized test account rather than attempting
+the all-provider probe against unconnected accounts.
+
+## Publication boundary
+
+The curated data and local normalized candidate are not stable publication.
+Use the existing approved Pages roster for packaged setup, and retain the
+separate stable signing and operational gates. No production trust roots,
+publisher custody or stable installation were established by this audit.

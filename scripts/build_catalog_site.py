@@ -118,8 +118,8 @@ def allowed_evidence(record, policy):
 def project_source(source, review=None):
     _summary, groups, evidence, provider_records, model_records = audit_source(source, include_all_evidence=True)
     prices = defaultdict(list)
-    for (provider, model, _route, _scope, _unit), observations in groups.items():
-        prices[provider, model].extend(price_for_browser(row) for row in observations)
+    for (provider, model, route, _scope, _unit), observations in groups.items():
+        prices[provider, route, model].extend(price_for_browser(row) for row in observations)
 
     providers, models = [], []
     sources_used = set()
@@ -162,9 +162,11 @@ def project_source(source, review=None):
             policy = policies.get(provider)
             if policy is None or model in policy.get("excluded_models", []):
                 continue
-            model_refs = model_sources[provider, model]
+            model_refs = [ref for ref in model_sources[provider, model]
+                          if route in evidence[ref].get("metadataRoutes", [route])]
             inventory = policy.get("inventory")
-            if inventory in model_sources[provider, provider]:
+            if (inventory in model_sources[provider, provider]
+                    and route in evidence[inventory].get("metadataRoutes", [route])):
                 model_refs = [*model_refs, inventory]
             require(model_refs, path, "A public model requires an approved inventory or exact model source")
         require(text(entry.get("name")) and text(entry.get("kind")), path, "Missing model name or kind")
@@ -188,11 +190,12 @@ def project_source(source, review=None):
                 continue
             record = evidence.get(ref) if text(ref) else None
             require(record and (record["provider"], record["appliesTo"]) == (provider, model)
+                    and route in record.get("metadataRoutes", [route])
                     and any(field in limits for field in fields), path, f"Invalid {field} limit evidence")
             if policies is not None:
                 require(allowed_evidence(record, policy), path, f"Unreviewed {field} limit evidence")
             limit_sources[field] = ref
-        model_prices = prices[provider, model]
+        model_prices = prices[provider, route, model]
         row = {
             "provider": provider,
             "id": model,

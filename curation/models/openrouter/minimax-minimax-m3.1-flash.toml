@@ -63,3 +63,19 @@ rates = [
   { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
 ]
+
+[[price_observations]]
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-07"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model-list recheck 2026-12-07; no upstream pinned"
+observation_only = true
+notes = [
+  "The top-level rates equal the published 15:00–01:00 UTC override; both previously recorded UTC overrides still match. This is a snapshot, not a change to the schedule.",
+  "Observed on 2026-12-07; actual effective date, upstream and account-specific charges remain unverified.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.075000000", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.3000000", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0075000000", per = 1000000, quantity_unit = "tokens" },
+]
