@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comparisonLeaders, matchModels, prepare, readState, resolveModelKey, stateUrl, summarizePrice } from "./catalog.js";
+import {
+  comparisonLeaders, matchModels, matchProviders, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice,
+} from "./catalog.js";
 
 function prices(input = "0", output = "2") {
   return {
@@ -14,9 +16,12 @@ function prices(input = "0", output = "2") {
 }
 
 test("summarizes exact USD token pairs without erasing zero", () => {
-  assert.deepEqual(summarizePrice([prices(), { ...prices(), scope: "Other scope" }]), {
+  const other = { ...prices(), scope: "Other scope" };
+  const held = { ...prices(), scope: "Unqualified scope", observation_only: true };
+  assert.deepEqual(summarizePrice([prices(), other, other, held]), {
     status: "comparable",
     pair: ["0", "2"],
+    scopes: ["Realtime", "Other scope"],
   });
   assert.equal(summarizePrice([]).status, "missing");
   assert.equal(summarizePrice([{ ...prices(), unit: "provider:CR", observation_only: true }]).status, "observed");
@@ -47,7 +52,7 @@ test("preserves provider-qualified IDs containing slashes and literal URL delimi
   assert.deepEqual(reread, state);
   assert.equal(readState(stateUrl({ ...state, comparing: true }, current)).view, "providers");
   assert.deepEqual(readState(new URL("?compare=x&compare=x&compare=y&compare=z&compare=extra", current)).selected,
-    ["x", "y", "z"]);
+    ["x", "y", "z", "extra"]);
 });
 
 test("searches qualified identities and sorts exact decimal strings with missing values last", () => {
@@ -98,16 +103,17 @@ test("toggles exact sort order without promoting shorthand or unknown context", 
     ["small", { context_tokens: "10" }, [prices("2", "1")]],
     ["large", { context_tokens: "100" }, [prices("0", "8")]],
     ["published", { context_label: "1M" }, []],
+    ["reported", { context_label: "999.5K" }, []],
     ["unknown", {}, []],
   ].map(([id, limits, modelPrices]) => ({ provider: "lab", id, name: id, route: "default", limits, prices: modelPrices }));
   const data = prepare({ schema: 1, mode: "draft", providers, models, sources: {} });
   for (const [query, expected] of [
-    ["sort=context", ["large", "small", "published", "unknown"]],
-    ["sort=context&order=asc", ["small", "large", "published", "unknown"]],
-    ["sort=input", ["large", "small", "published", "unknown"]],
-    ["sort=input&order=desc", ["small", "large", "published", "unknown"]],
-    ["sort=output&order=desc", ["large", "small", "published", "unknown"]],
-    ["order=desc", ["unknown", "small", "published", "large"]],
+    ["sort=context", ["large", "small", "published", "reported", "unknown"]],
+    ["sort=context&order=asc", ["small", "large", "reported", "published", "unknown"]],
+    ["sort=input", ["large", "small", "published", "reported", "unknown"]],
+    ["sort=input&order=desc", ["small", "large", "published", "reported", "unknown"]],
+    ["sort=output&order=desc", ["large", "small", "published", "reported", "unknown"]],
+    ["order=desc", ["unknown", "small", "reported", "published", "large"]],
   ]) {
     const state = readState(new URL(`https://example.com/?${query}`));
     assert.deepEqual(matchModels(data, state).map(row => row.id), expected, query);
@@ -137,4 +143,76 @@ test("finds hosted models by the model developer without changing provider ident
   });
   const state = readState(new URL("https://example.com/?q=research+lab"));
   assert.deepEqual(matchModels(data, state).map(model => [model.provider, model.developer]), [["host", "Research Lab"]]);
+});
+
+test("searches provider name and ID by words in any order", () => {
+  const data = prepare({
+    schema: 1, mode: "public", sources: {}, models: [],
+    providers: [
+      { id: "tencent-tokenhub", name: "Tencent Cloud TokenHub", routes: [{ id: "default" }] },
+      { id: "alibaba", name: "Alibaba Cloud", routes: [{ id: "default" }] },
+    ],
+  });
+  assert.deepEqual(matchProviders(data, "  Cloud   Tencent ").map(provider => provider.id), ["tencent-tokenhub"]);
+  assert.deepEqual(matchProviders(data, "cloud tencent-tokenhub").map(provider => provider.id), ["tencent-tokenhub"]);
+  assert.deepEqual(matchProviders(data, "cloud").map(provider => provider.id), ["alibaba", "tencent-tokenhub"]);
+  assert.deepEqual(matchProviders(data, "cloud absent"), []);
+});
+
+test("retains valid exact links while explaining unavailable or ambiguous routes", () => {
+  const model = { provider: "lab", id: "vendor/Model", name: "Model", limits: {}, prices: [] };
+  const data = prepare({
+    schema: 1, mode: "public", sources: {},
+    providers: [{ id: "lab", name: "Lab", routes: [{ id: "default" }, { id: "responses" }] }],
+    models: [{ ...model, route: "default" }, { ...model, route: "responses" }],
+  });
+  const [first, second] = data.models.keys();
+  const base = readState(new URL("https://example.com/"));
+  assert.deepEqual(resolveState(data, {
+    ...base, provider: "removed-provider", model: "lab/vendor/Model",
+    selected: [first, "lab/vendor/Model", second], comparing: true,
+  }), {
+    state: { ...base, selected: [first, second], comparing: true },
+    notices: [
+      "The provider in this link is no longer listed.",
+      "This model link is unavailable or ambiguous. Choose the exact route from the catalog.",
+      "Some routes in this comparison link are unavailable or ambiguous.",
+    ],
+  });
+  const staleComparison = resolveState(data, { ...base, selected: [first, "@lab/default/Gone"], comparing: true });
+  assert.deepEqual(staleComparison.state, { ...base, selected: [first] });
+  assert.equal(staleComparison.notices.length, 2);
+  assert.deepEqual(resolveState(data, { ...base, provider: "lab", model: first }), {
+    state: { ...base, provider: "lab", model: first }, notices: [],
+  });
+});
+
+test("applies the comparison limit after resolving and deduplicating shared route keys", () => {
+  const models = ["First", "Second", "Third", "Fourth"].map(id =>
+    ({ provider: "lab", id, name: id, route: "default", limits: {}, prices: [] }));
+  const data = prepare({
+    schema: 1, mode: "public", sources: {}, models,
+    providers: [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }],
+  });
+  const url = new URL("https://example.com/?compareOpen=1");
+  const [first, second, third, fourth] = data.models.keys();
+  for (const key of ["@lab/default/Gone", "lab/First", first, second, "lab/Missing", third, fourth]) {
+    url.searchParams.append("compare", key);
+  }
+  const resolved = resolveState(data, readState(url));
+  assert.deepEqual(resolved.state.selected, [first, second, third]);
+  assert.equal(resolved.state.comparing, true);
+  assert.equal(resolved.notices.length, 1);
+  assert.deepEqual(stateUrl(resolved.state, url).searchParams.getAll("compare"), [first, second, third]);
+});
+
+test("bounds how many comparison keys are accepted from the URL", () => {
+  const url = new URL("https://example.com/");
+  for (let index = 1; index <= 100; index++) {
+    url.searchParams.append("compare", "duplicate");
+    url.searchParams.append("compare", String(index));
+  }
+  const parsed = readState(url);
+  assert.equal(parsed.selected.length, 64);
+  assert.equal(parsed.selected.at(-1), "63");
 });

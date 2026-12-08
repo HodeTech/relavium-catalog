@@ -2,6 +2,8 @@ const labels = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 export const number = new Intl.NumberFormat("en");
 export const pageSizes = [10, 25, 50, 100];
 const defaultPageSize = 25;
+const maxComparisonRoutes = 3;
+const maxComparisonLinkKeys = 64;
 
 export function modelKey(model) {
   // The prefix cannot occur in a legacy provider/model key. Preserve the
@@ -12,6 +14,24 @@ export function modelKey(model) {
 export function resolveModelKey(data, key) {
   if (data.models.has(key)) return key;
   return data.legacyKeys.get(key) ?? undefined;
+}
+
+export function resolveState(data, state) {
+  const notices = [];
+  const provider = data.providers.has(state.provider) ? state.provider : "";
+  if (state.provider && !provider) notices.push("The provider in this link is no longer listed.");
+  const model = state.model ? resolveModelKey(data, state.model) ?? "" : "";
+  if (state.model && !model) {
+    notices.push("This model link is unavailable or ambiguous. Choose the exact route from the catalog.");
+  }
+  const resolved = state.selected.map(key => resolveModelKey(data, key));
+  const selected = [...new Set(resolved.filter(Boolean))].slice(0, maxComparisonRoutes);
+  const comparing = state.comparing && selected.length >= 2;
+  if (resolved.includes(undefined)) {
+    notices.push("Some routes in this comparison link are unavailable or ambiguous.");
+  }
+  if (state.comparing && !comparing) notices.push("Select at least two available routes to compare.");
+  return { state: { ...state, provider, model, selected, comparing }, notices };
 }
 
 const bounded = ["starts_on", "ends_on", "effective_from", "effective_until", "min_input_tokens", "max_input_tokens"];
@@ -39,7 +59,8 @@ export function summarizePrice(prices) {
   if (!first || !candidates.every(pair => pair?.[0] === first[0] && pair?.[1] === first[1])) {
     return { status: "scoped", pair: null };
   }
-  return { status: "comparable", pair: first };
+  const scopes = [...new Set(textRates.map(price => price.scope))];
+  return { status: "comparable", pair: first, scopes };
 }
 
 export function prepare(data) {
@@ -58,7 +79,7 @@ export function prepare(data) {
       throw new Error("Incomplete catalog data");
     }
     const price = row.pricingIncomplete ? { status: "incomplete", pair: null } : summarizePrice(row.prices);
-    const model = { ...row, key, price };
+    const model = { ...row, key, price, shorthandContext: shorthandContext(row.limits.context_label) };
     model.search = [row.name, row.id, key, row.developer, provider.name].join(" ").toLowerCase();
     provider.models.push(model);
     models.set(key, model);
@@ -92,6 +113,12 @@ export function readState(url) {
   const sort = Object.hasOwn(sorts, key) ? key : "name";
   const order = params.get("order");
   const pageSize = pageSizes.find(size => String(size) === params.get("rows")) ?? defaultPageSize;
+  const compareKeys = new Set();
+  for (const [name, value] of params) {
+    if (name !== "compare" || !value) continue;
+    compareKeys.add(value);
+    if (compareKeys.size === maxComparisonLinkKeys) break;
+  }
   return {
     view: params.get("view") === "providers" ? "providers" : "models",
     q: (params.get("q") ?? "").slice(0, 180),
@@ -102,7 +129,7 @@ export function readState(url) {
     pageSize,
     page: Math.max(1, Math.min(1_000_000, Number.parseInt(params.get("page"), 10) || 1)),
     model: params.get("model") ?? "",
-    selected: [...new Set(params.getAll("compare"))].filter(Boolean).slice(0, 3),
+    selected: [...compareKeys],
     comparing: params.get("compareOpen") === "1",
   };
 }
@@ -147,8 +174,29 @@ export function comparisonLeaders(values, descending) {
   return values.flatMap((value, index) => value != null && decimalSort(value, ordered[0]) === 0 ? [index] : []);
 }
 
+function shorthandContext(label) {
+  if (!label) return undefined;
+  const shift = label.endsWith("M") ? 6 : 3;
+  const [whole, fraction = ""] = label.slice(0, -1).split(".");
+  const scaled = fraction.padEnd(shift, "0");
+  const remainder = scaled.slice(shift);
+  return whole + scaled.slice(0, shift) + (remainder ? "." + remainder : "");
+}
+
+function searchTokens(query) {
+  return query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
+}
+
+export function matchProviders(data, query) {
+  const tokens = searchTokens(query);
+  return [...data.providers.values()].filter(provider => {
+    const identity = `${provider.name} ${provider.id}`.toLowerCase();
+    return tokens.every(token => identity.includes(token));
+  }).sort((a, b) => labels.compare(a.name, b.name) || labels.compare(a.id, b.id));
+}
+
 export function matchModels(data, state) {
-  const tokens = state.q.trim().toLowerCase().split(/\s+/u).filter(Boolean);
+  const tokens = searchTokens(state.q);
   const rows = [...data.models.values()].filter(model =>
     (!state.provider || state.provider === model.provider) &&
     (!state.price || state.price === model.price.status) &&
@@ -163,7 +211,7 @@ export function matchModels(data, state) {
     if (state.sort === "context") {
       ordering = decimalSort(a.limits.context_tokens, b.limits.context_tokens, descending) ||
         (!a.limits.context_tokens && !b.limits.context_tokens
-          ? Number(!a.limits.context_label) - Number(!b.limits.context_label) : 0);
+          ? decimalSort(a.shorthandContext, b.shorthandContext, descending) : 0);
     }
     if (state.sort === "input" || state.sort === "output") {
       const index = state.sort === "input" ? 0 : 1;

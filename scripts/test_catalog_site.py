@@ -65,7 +65,8 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
             limit_refs = {ref for model in data["models"] for ref in model.get("limitSources", {}).values()}
-            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs)
+            lifecycle_refs = {model["lifecycle"]["evidenceRef"] for model in data["models"] if model.get("lifecycle")}
+            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs)
             for provider in data["providers"]:
                 self.assertEqual(set(provider), {"id", "name", "docs", "routes"})
                 self.assertTrue(all(set(route) == {"id", "protocol"} for route in provider["routes"]))
@@ -165,6 +166,15 @@ class CatalogSiteTests(unittest.TestCase):
                     self.assertTrue(model["prices"])
                     self.assertTrue(all(price["observation_only"] and price["unit"] == "evren:CR"
                                         for price in model["prices"]))
+            lifecycle = [model for model in data["models"] if model.get("lifecycle")]
+            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock"})
+            self.assertEqual(len(lifecycle), 26)
+            self.assertEqual({model["id"] for model in lifecycle if model["lifecycle"]["status"] == "deprecated"},
+                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
+            for model in lifecycle:
+                ref = model["lifecycle"]["evidenceRef"]
+                self.assertIn(ref, model["modelSources"])
+                self.assertEqual(data["sources"][ref]["method"], "published_documentation")
             self.assertFalse(any(source["sourceUrl"] == "https://api.deepinfra.com/models/list"
                                  for source in data["sources"].values()))
 

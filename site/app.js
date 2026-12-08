@@ -1,5 +1,6 @@
 import {
-  comparisonLeaders, defaultOrder, matchModels, number, pageSizes, prepare, priceNames, readState, resolveModelKey, sorts, stateUrl,
+  comparisonLeaders, defaultOrder, matchModels, matchProviders, number, pageSizes, prepare, priceNames, readState, resolveState,
+  sorts, stateUrl,
 } from "./catalog.js";
 const brandMarks = [];
 const providerBrands = new Map(brandMarks.filter(mark => mark.provider).map(mark => [mark.provider, mark]));
@@ -11,6 +12,7 @@ const dialog = $("detail");
 const results = $("results");
 const tray = $("compare-tray");
 const format = value => value == null ? "Not recorded" : number.format(typeof value === "string" ? BigInt(value) : value);
+const lifecycleLabels = { active: "Active", deprecated: "Deprecated", retired: "Retired" };
 const meterNames = {
   input_tokens: "Input",
   output_tokens: "Output",
@@ -21,6 +23,7 @@ const meterNames = {
 };
 let data;
 let state = readState(new URL(location.href));
+let linkNotices = [];
 let returnFocus;
 let dialogKey;
 let closingSelection;
@@ -83,6 +86,7 @@ function focusControl(key) {
 
 function update(changes, { replace = false, focus, modal = false, parentDialog, openerFocus } = {}) {
   state = { ...state, ...changes };
+  linkNotices = [];
   const url = stateUrl(state, location.href);
   if (url.href !== location.href) {
     const entry = {
@@ -152,6 +156,14 @@ function render() {
     const fromTray = control === "compare" || control === "clear-compare" || control.startsWith("remove:");
     (focusControl(control) ?? (fromTray ? tray.querySelector("button") : null) ?? search).focus();
   }
+  const hasDialog = Boolean(state.model || state.comparing);
+  const notice = $(hasDialog ? "dialog-link-notice" : "link-notice");
+  $(hasDialog ? "link-notice" : "dialog-link-notice").hidden = true;
+  notice.hidden = linkNotices.length === 0;
+  const message = linkNotices.join(" ");
+  if (notice.textContent !== message) notice.textContent = message;
+  if (hasDialog && message) dialog.setAttribute("aria-describedby", notice.id);
+  else dialog.removeAttribute("aria-describedby");
   renderDialog();
 }
 
@@ -218,7 +230,11 @@ function comparisonToggle(model, compact = false) {
       announce(`${model.name} ${selected ? "removed from" : "added to"} comparison. ${keys.length} of 3 selected.`);
     });
   button.dataset.restoreFocus = `toggle:${model.key}`;
-  if (compact) button.setAttribute("aria-label", `Compare ${model.name} from ${data.providers.get(model.provider).name}`);
+  if (compact) {
+    const provider = data.providers.get(model.provider);
+    const route = provider.routes.length > 1 ? `, ${model.route} route` : "";
+    button.setAttribute("aria-label", `Compare ${model.name} from ${provider.name}${route}`);
+  }
   if (compact) button.title = selected ? "Remove from comparison" : full ? "Comparison is full" : "Add to comparison";
   button.setAttribute("aria-pressed", String(selected));
   if (full) button.setAttribute("aria-disabled", "true");
@@ -235,8 +251,11 @@ function modelRow(model) {
   const creator = model.developer ? el("span", "model-developer", model.developer) : "";
   const routeLabel = provider.routes.length > 1 ? el("span", "model-developer", model.route) : "";
   const modelMark = model.developer ? brandFrame(developerBrands.get(model.developer)) : "";
+  const lifecycle = model.lifecycle?.status;
+  const status = lifecycle && lifecycle !== "active"
+    ? el("span", "lifecycle-warning", lifecycleLabels[lifecycle]) : "";
   const modelCell = td("Model", el("div", "model-cell", modelMark,
-    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel))), "model-col");
+    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, status))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
@@ -318,10 +337,7 @@ function empty(title, message) {
 }
 
 function renderProviders() {
-  const query = state.q.trim().toLowerCase();
-  const providers = [...data.providers.values()].filter(provider =>
-    `${provider.name} ${provider.id}`.toLowerCase().includes(query))
-    .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+  const providers = matchProviders(data, state.q);
   $("results-count").textContent = `${format(providers.length)} ${providers.length === 1 ? "provider" : "providers"}`;
   $("table-footer").hidden = true;
   results.replaceChildren(providers.length ? el("div", "provider-grid", ...providers.map(provider => {
@@ -437,7 +453,9 @@ function showDetail(model) {
   $("detail-kicker").textContent = provider.name;
   $("detail-title").textContent = model.name;
   const limitReferences = new Set(Object.values(model.limitSources ?? {}));
-  const records = (model.modelSources ?? []).filter(ref => !limitReferences.has(ref)).map(ref => data.sources[ref]).filter(Boolean);
+  const lifecycleRef = model.lifecycle?.evidenceRef;
+  const records = (model.modelSources ?? []).filter(ref => !limitReferences.has(ref) && ref !== lifecycleRef)
+    .map(ref => data.sources[ref]).filter(Boolean);
   const modelSources = records.map(record => el("li", "",
     external(record.sourceUrl, new URL(record.sourceUrl).hostname),
     record.retrievedAt ? el("span", "muted", ` · Observed ${record.retrievedAt.slice(0, 10)}`) : ""));
@@ -446,7 +464,9 @@ function showDetail(model) {
       action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
     el("dl", "facts", model.developer ? term("Model developer", model.developer) : "",
       term("Provider route", route.id), term("API protocol", route.protocol),
-      term("Context window", contextValue(model)), term("Maximum output", format(model.limits.max_output_tokens))),
+      term("Context window", contextValue(model)), term("Maximum output", format(model.limits.max_output_tokens)),
+      model.lifecycle ? term("Provider-reported lifecycle", el("span", "lifecycle-fact",
+        lifecycleLabels[model.lifecycle.status], external(data.sources[lifecycleRef]?.sourceUrl, "Lifecycle source"))) : ""),
     ...(model.limits.context_label ? [el("p", "limit-sources muted", "The provider reports a rounded context limit.")] : []),
     ...(limitReferences.size ? [el("p", "limit-sources", ...[...limitReferences].map(ref =>
       external(data.sources[ref]?.sourceUrl, ref === model.limitSources.context ?
@@ -494,12 +514,18 @@ function comparison() {
   const priceValue = index => model => model.price.pair ? exactUsd(model.price.pair[index]) :
     el("span", "muted", priceNames[model.price.status]);
   const fields = [
+    { label: "API model ID", value: model => el("code", "model-id", model.id) },
     ...(selected.some(model => model.developer) ? [{ label: "Model developer", value: model => model.developer ?? "Unknown" }] : []),
     { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens,
       leader: "Largest exact", descending: true },
     { label: "Maximum output", value: model => format(model.limits.max_output_tokens) },
+    ...(selected.some(model => model.lifecycle) ? [{ label: "Provider-reported lifecycle",
+      value: model => lifecycleLabels[model.lifecycle?.status] ?? "Not recorded" }] : []),
     { label: "Input / 1M tokens", value: priceValue(0), amount: model => model.price.pair?.[0], leader: "Lowest shown" },
     { label: "Output / 1M tokens", value: priceValue(1), amount: model => model.price.pair?.[1], leader: "Lowest shown" },
+    ...(selected.some(model => model.price.scopes?.length) ? [{ label: "Published tariff scope", value: model =>
+      model.price.scopes?.length ? el("ul", "comparison-scopes", ...model.price.scopes.map(scope => el("li", "", scope)))
+        : el("span", "muted", "See model tariffs") }] : []),
     { label: "Provider route", value: model => model.route },
     { label: "Protocol", value: model => data.providers.get(model.provider).routes.find(route => route.id === model.route).protocol },
   ];
@@ -532,7 +558,7 @@ function comparison() {
     });
   }
   return [
-    el("p", "comparison-intro", "Prices are in USD. Open a model to see tariff conditions and sources."),
+    el("p", "comparison-intro", "USD rates apply to the listed tariff scopes. Open a model for conditions and sources."),
     ...(selected.length === 3 ? [el("p", "compare-scroll-hint", "Scroll sideways to see all models.")] : []),
     scroll,
     el("div", "detail-actions", action("Copy comparison link", "button secondary", event => copy(stateUrl({
@@ -592,21 +618,10 @@ function closeDetail(selected = state.selected) {
   }
 }
 
-function sanitizeState() {
-  if (state.provider && !data.providers.has(state.provider)) state.provider = "";
-  state.selected = [...new Set(state.selected.map(key => resolveModelKey(data, key)).filter(Boolean))];
-  if (state.model) {
-    const resolved = resolveModelKey(data, state.model);
-    if (resolved) state.model = resolved;
-    else {
-      state.model = "";
-      announce("This model link is missing or ambiguous. Choose its exact route from the catalog.");
-    }
-  }
-  if (state.comparing && state.selected.length < 2) {
-    state.comparing = false;
-    announce("Select at least two available models to compare.");
-  }
+function loadStateFromUrl() {
+  const resolved = resolveState(data, readState(new URL(location.href)));
+  state = resolved.state;
+  linkNotices = resolved.notices;
 }
 
 function installHandlers() {
@@ -637,8 +652,7 @@ function installHandlers() {
     }
   });
   window.addEventListener("popstate", () => {
-    state = readState(new URL(location.href));
-    sanitizeState();
+    loadStateFromUrl();
     if (closingSelection) {
       const selected = closingSelection;
       closingSelection = undefined;
@@ -659,7 +673,7 @@ async function load() {
     const response = await fetch(new URL("./catalog.json", import.meta.url), { redirect: "error" });
     if (!response.ok) throw new Error("Catalog data unavailable");
     data = prepare(await response.json());
-    sanitizeState();
+    loadStateFromUrl();
     const labels = { demo: "Synthetic demo", draft: "Draft catalog", public: "Public preview" };
     $("dataset").textContent = labels[data.mode];
     $("dataset").hidden = false;
@@ -671,7 +685,7 @@ async function load() {
       attribution.hidden = false;
     }
     if (data.mode === "public") {
-      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access varies by provider.`;
+      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access and Relavium support vary by route.`;
       $("public-notice").hidden = false;
       $("corrections").hidden = false;
     }

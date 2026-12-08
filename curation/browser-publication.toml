@@ -1,7 +1,8 @@
 # First editorial browser release. See docs/reference/catalog-browser.md.
 reviewed_on = "2026-12-08"
 review_owner = "Relavium Catalog maintainers"
-projection_sha256 = "8077413e4efd0f54ef3f7a1766f8a7d51b8c78738b97b91501fb9194796517dd"
+# Adds Bedrock lifecycle labels from source references already in the reviewed projection.
+projection_sha256 = "6f83c20c5f6aa5d9db051fc2fe6aa7b5ab0f918cda031ecc398fca08fd9f58d2"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"

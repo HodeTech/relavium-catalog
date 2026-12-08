@@ -62,6 +62,8 @@ code, kbd { font: .85em ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .tabs a[aria-current] { color: #325a70; border-bottom-color: #578a9d; }
 .filters { display: flex; gap: 8px; padding-top: 12px; }
 .public-notice { margin-top: 8px; color: var(--muted); font-size: .82rem; }
+.link-notice { padding: .55rem .75rem; margin-top: 8px; border-left: 3px solid #a26114; background: #fff3df; color: #664416; font-size: .87rem; }
+.dialog-link-notice { margin: .7rem .8rem 0; }
 .search { flex: 1; display: flex; min-width: 0; align-items: center; gap: .78rem; min-height: 46px; padding-inline: 13px; border: 1px solid #c8d7df; border-radius: 10px; background: var(--surface); }
 .search:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
 .search input { outline: 0; background: transparent; border: 0; flex: 1; min-width: 0; min-height: 44px; }
@@ -106,6 +108,8 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 .model-metadata { display: flex; align-items: baseline; flex-wrap: wrap; gap: .18rem .5rem; margin-top: .18rem; }
 .model-id { color: var(--muted); font-size: .77rem; line-height: 1.32; overflow-wrap: anywhere; }
 .model-developer { padding: .02rem .36rem; border-radius: 4px; background: #eaf1f5; color: #425b69; font-size: .73rem; line-height: 1.4; }
+.lifecycle-warning { padding: .02rem .36rem; border-radius: 4px; background: #fff3df; color: #664416; font-size: .73rem; }
+.lifecycle-fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
 .provider-cell { display: flex; align-items: center; gap: 10px; }
 .brand-frame { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid #dce6ed; border-radius: 8px; background: #fff; }
 .brand-frame img { display: block; width: 26px; height: 26px; object-fit: contain; }
@@ -197,6 +201,8 @@ dialog::backdrop { background: #253c4aa0; }
 .comparison-matrix td { font-variant-numeric: tabular-nums; font-weight: 600; background: var(--surface); }
 .comparison-matrix .comparison-leader { background: #e8f2f4; }
 .leader-label { display: block; color: #395d6b; font-size: .73rem; font-weight: 560; }
+.comparison-scopes { list-style: none; padding: 0; margin: 0; font-size: .82rem; font-weight: 400; }
+.comparison-scopes li + li { margin-top: .4rem; }
 .manual-copy { width: 100%; padding: .45rem; margin-bottom: .6rem; }
 
 @media (max-width: 950px) {

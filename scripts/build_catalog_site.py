@@ -218,6 +218,13 @@ def project_source(source, review=None):
             if len(row["prices"]) != len(model_prices):
                 row["pricingIncomplete"] = True
             sources_used.update(row["modelSources"])
+        lifecycle_ref = entry.get("lifecycle_evidence_ref")
+        status = entry.get("status")
+        # Public lifecycle facts use the exact deployment evidence already in the reviewed projection.
+        if status in ("active", "deprecated", "retired") and lifecycle_ref is not None and (
+                policies is None or lifecycle_ref in model_refs):
+            row["lifecycle"] = {"status": status, "evidenceRef": lifecycle_ref}
+            sources_used.add(lifecycle_ref)
         if limit_sources:
             row["limitSources"] = limit_sources
             sources_used.update(limit_sources.values())

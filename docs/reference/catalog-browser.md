@@ -20,18 +20,21 @@ python3 -m http.server 8896 --bind 127.0.0.1 --directory "$preview"
 ```
 
 Open `http://127.0.0.1:8896/catalog/`. Use `/` or Ctrl/Command+K to
-focus search. Search matches model names, IDs, developers and providers. Select a
+focus search. Search matches model names, IDs, developers and providers. The
+provider view matches words in any order across the provider name and ID. Select a
 table heading twice to reverse its sort, or use the sort controls on
 narrow screens. The footer offers 10, 25, 50 and 100 rows per page.
 Sort direction, page size and page position are carried in the URL.
 
 Select up to three routes for comparison. The comparison aligns context,
-output capacity, comparable tariffs, protocol and route name. It
-highlights a largest exact context or lowest comparable tariff when at least
-two exact values differ. Open a model from comparison to check its
-evidence and tariff conditions. You can remove routes in either the
-selection tray or comparison. Model details and comparisons have
-copyable links that resolve against the catalog at that origin and path.
+output capacity, exact model IDs, comparable tariffs and their published
+scopes, protocol and route name. It highlights a largest exact context or
+lowest displayed tariff when at least two exact values differ. Open a model
+from comparison to check its evidence and tariff conditions. You can remove
+routes in either the selection tray or comparison. Model details and
+comparisons have copyable links that resolve against the catalog at that
+origin and path. An unavailable or ambiguous link displays a message and
+keeps any comparison routes it can resolve.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains
@@ -94,7 +97,8 @@ The context window describes the named provider route. Give its source
 priority over bounds published for the underlying checkpoint or another
 host. A leading `~` marks the provider's published shorthand when its
 exact usable capacity is unclear. Context sorting groups exact numbers
-first, then shorthand, then unknown values in both directions. A fixed
+first, then shorthand, then unknown values in both directions. Shorthand
+values are ordered by their published magnitudes within that group. A fixed
 maximum output is recorded only when separately supported by the source.
 For limits with dedicated evidence, the model detail links to it.
 NVIDIA Build route cards supply exact values through their
@@ -108,6 +112,14 @@ Relavium runtime obtains capacity from the resolved provider. Its
 automatic compaction uses the provider's context limit, measured input
 size and the reserved output budget. The website projection serves
 model discovery and source inspection. [Runtime compaction and request limits](https://github.com/HodeTech/Relavium/blob/development/packages/core/src/engine/agent-session.ts)
+
+## Lifecycle and account access
+
+The public preview shows provider-reported lifecycle when the exact route
+already has a reviewed lifecycle source. Deprecated and retired routes carry
+a label in the model list. Details and comparison show the reported status
+where available, and details link to the source. An unreported lifecycle
+stays unknown. Account access and Relavium support vary by route.
 
 ## Tariff comparison
 
@@ -205,6 +217,15 @@ This is a display publication only; it does not activate stable
 signed catalog authority.
 [Catalog checks](https://github.com/HodeTech/relavium-catalog/actions/runs/47922292672) ·
 [Pages deployment](https://github.com/HodeTech/relavium-catalog/actions/runs/47922427373)
+
+The lifecycle candidate adds statuses and existing evidence references to
+26 Bedrock rows in the reviewed projection from publisher commit `0c4c472`.
+The two Deprecated rows are `mistral.devstral-2-123b` and
+`qwen.qwen3-coder-480b-a35b-v1:0`. AWS reported the other 24 as Active.
+The candidate uses the same source records, tariff rows, provider directory
+and exact deployment identities as the projection in Pages commit `b38fcc4`.
+Its SHA-256 is `6f83c20c5f6aa5d9db051fc2fe6aa7b5ab0f918cda031ecc398fca08fd9f58d2`.
+See the [Bedrock lifecycle follow-up](../../curation/qualification-2026-12-07.md#bedrock-lifecycle-follow-up).
 
 The browser projection is an independent display format with a local
 schema marker. The [prepared publication contract](prepared-publication.md)
