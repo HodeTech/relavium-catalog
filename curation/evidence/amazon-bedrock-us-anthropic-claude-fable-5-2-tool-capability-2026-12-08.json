@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-anthropic-claude-fable-5-2-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.anthropic.claude-fable-5-2",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5-2.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "messages"
+  ],
+  "sourceSha256": "229c43fa29d4a842745293953c5d786a8ee43e33411da9d3b557f7a3eb91f008"
+}

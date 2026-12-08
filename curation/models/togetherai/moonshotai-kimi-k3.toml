@@ -5,6 +5,7 @@ reasoning_evidence_ref = "together-kimi-k3-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "together-serverless-chat-capabilities"
 reasoning = true
 streaming = true

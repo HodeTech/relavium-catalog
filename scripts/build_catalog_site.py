@@ -11,7 +11,7 @@ import tomllib
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text
+from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text, tool_calling_status
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js", "favicon.png")
@@ -199,6 +199,13 @@ def project_source(source, review=None):
             if policies is not None:
                 require(allowed_evidence(record, policy), path, f"Unreviewed {field} limit evidence")
             limit_sources[field] = ref
+        capabilities = entry["capabilities"]
+        tools = {"status": tool_calling_status(capabilities)}
+        tools_ref = capabilities.get("tools_source_ref", capabilities.get("evidence_ref"))
+        if ("tools" in capabilities and tools_ref in evidence and
+                (policies is None or allowed_evidence(evidence[tools_ref], policy))):
+            tools["sourceRef"] = tools_ref
+            sources_used.add(tools_ref)
         model_prices = prices[provider, route, model]
         row = {
             "provider": provider,
@@ -208,6 +215,7 @@ def project_source(source, review=None):
             "route": route,
             "limits": limits,
             "prices": model_prices,
+            "toolCalling": tools,
         }
         if policies is not None:
             developer = developers.get((provider, model), policy.get("model_developer"))

@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-3-8-flash-tool-capability-2026-12-08",
+  "provider": "gemini",
+  "appliesTo": "gemini-3.8-flash",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-3.8-flash.md",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ee7d84b6c9b9f25e61fb78a72b33f7193f857939d82da759960c1fb30e78f811"
+}

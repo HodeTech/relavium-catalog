@@ -5,6 +5,7 @@ reasoning_evidence_ref = "xiaomi-mimo-v2.6-pro-ultraspeed-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "xiaomi-mimo-v2.6-pro-ultraspeed-model"
 reasoning = true
 streaming = true

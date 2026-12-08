@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "qwen.qwen3-coder-480b-a35b-v1:0",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-480b-a35b-instruct.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "d226d3a417fcf3f8e946e3df91fb6540bd57b6f59713e80f65291f508571f655"
+}

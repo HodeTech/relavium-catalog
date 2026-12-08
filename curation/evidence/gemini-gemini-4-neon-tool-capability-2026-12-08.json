@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-neon-tool-capability-2026-12-08",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-neon",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "e302597b2698b97f09a263d83fbcdfe2aff72b310be8dd18aa410d747f08d43c"
+}

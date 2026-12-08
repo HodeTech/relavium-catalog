@@ -4,6 +4,7 @@ kind = "chat"
 
 [capabilities]
 status = "advertised"
+tools_status = "advertised"
 evidence_ref = "openrouter-model-inventory-capabilities"
 tools = true
 structured_output = true

@@ -5,6 +5,7 @@ reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
 
 [capabilities]
 status = "advertised"
+tools_status = "advertised"
 evidence_ref = "openrouter-model-inventory-capabilities"
 tools = true
 vision = true

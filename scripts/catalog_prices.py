@@ -274,8 +274,22 @@ CAPABILITY_FIELDS = {
     "streaming", "tools", "parallel_tools", "vision", "audio_input",
     "structured_output", "reasoning", "prompt_cache",
 }
+TOOL_METADATA_FIELDS = {"tools_status", "tools_source_ref", "tools_evidence_ref"}
 REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
 EDITORIAL_REASONING_FIELDS = {"effortAliases"}
+
+
+def tool_calling_status(capabilities):
+    """Describe the current claim for one route without inferring a negative from missing proof."""
+    if "tools_evidence_ref" in capabilities:
+        return "verified"
+    documented = capabilities.get("status") == "documented" or "tools_source_ref" in capabilities
+    tools = capabilities.get("tools")
+    if tools is True:
+        return "documented" if documented else "advertised"
+    if tools is False and documented:
+        return "unsupported"
+    return "unverified"
 
 
 def require_model_evidence(ref, evidence, provider, model, route, path, *, documented=False):
@@ -316,7 +330,7 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         require_model_evidence(lifecycle_ref, evidence, provider, model, route, path, documented=True)
     require(all(isinstance(table, dict) for table in (capabilities, reasoning, cache)),
             path, "Record capabilities, reasoning and cache for every deployment")
-    require(set(capabilities) <= CAPABILITY_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref", "tools_evidence_ref"}, path,
+    require(set(capabilities) <= CAPABILITY_FIELDS | TOOL_METADATA_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref"}, path,
             "Unknown capabilities field")
     status = capabilities.get("status")
     flags = {key: capabilities[key] for key in CAPABILITY_FIELDS & capabilities.keys()}
@@ -352,11 +366,22 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                     receipt.get("profileSha256") == serving_profile_sha256(provider_record, route, model),
                     path, "The text stream must qualify the current recipient and request profile")
 
+    if "tools_source_ref" in capabilities:
+        require("tools" in flags, path, "A tool documentation source needs an explicit tools claim")
+        require_model_evidence(capabilities["tools_source_ref"], evidence, provider, model, route, path,
+                               documented=True)
+    if "tools_status" in capabilities:
+        require(capabilities["tools_status"] == tool_calling_status(capabilities), path,
+                "Tool status must agree with the serving claim and exact round-trip evidence")
+
     tools_ref = capabilities.get("tools_evidence_ref")
     if "tools_evidence_ref" in capabilities:
         require(status in {"advertised", "documented"} and capabilities.get("tools") is True, path,
                 "A separately qualified tool round trip requires a source profile and tool support")
         require_model_evidence(tools_ref, evidence, provider, model, route, path, documented=True)
+        require(streaming_ref is not None and
+                evidence[streaming_ref]["streamingConformance"]["visibleTextEvidence"] == "observed",
+                path, "A streaming tool round trip requires current text-stream qualification")
         tools = evidence[tools_ref]
         require(tools["appliesTo"] == model and tools["metadataRoutes"] == [route] and
                 tools["method"] == "contract" and tools_ref != capability_ref and "toolRoundTrip" in tools,

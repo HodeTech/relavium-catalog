@@ -6,6 +6,8 @@ lifecycle_evidence_ref = "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-lifecyc
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-tool-capability-2026-12-08"
 evidence_ref = "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-model"
 streaming = true
 structured_output = true

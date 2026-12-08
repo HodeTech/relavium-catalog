@@ -6,6 +6,9 @@ lifecycle_evidence_ref = "amazon-bedrock-us-xai-grok-4-7-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "amazon-bedrock-us-xai-grok-4-7-tool-capability-2026-12-08"
 evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 reasoning = true
 streaming = true

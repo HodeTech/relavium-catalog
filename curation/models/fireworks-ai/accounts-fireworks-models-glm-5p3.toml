@@ -4,6 +4,9 @@ kind = "chat"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-tool-capability-2026-12-08"
 prompt_cache = true
 evidence_ref = "fireworks-cache-controls"
 

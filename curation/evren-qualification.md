@@ -175,3 +175,15 @@ for brand review. Obtain the applicable asset permissions before bundling it.
 
 The tool round-trip receipt binds the API recipient, authentication mode and model
 request overrides. A profile change requires fresh qualification.
+
+### Catalog-wide tool round-trip audit on 2026-12-08
+
+Gemma 4 31B, Qwen 3.8 Flash Next and Qwen3 VL 30B each completed a bounded
+tool call and result replay on the same effective profile used for their
+reviewed text streams. Each final response confirmed the supplied synthetic
+result. The [Gemma receipt](evidence/evren-gemma-4-31b-tool-round-trip-2026-12-08.json),
+[Qwen Flash Next receipt](evidence/evren-qwen3.8-flash-next-tool-round-trip-2026-12-08.json)
+and [Qwen VL receipt](evidence/evren-qwen3-vl-30b-tool-round-trip-2026-12-08.json)
+record the exact route and output counters. Two GLM-5.3 first-round requests
+returned HTTP 503. Its tool claim stays provider-reported pending a complete
+round trip. See the [tool calling audit](tool-calling-audit-2026-12-08.md).

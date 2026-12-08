@@ -5,6 +5,9 @@ reasoning_evidence_ref = "alibaba-token-plan-reasoning"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "alibaba-tool-capability-2026-12-08"
 evidence_ref = "alibaba-token-plan-reasoning"
 reasoning = true
 

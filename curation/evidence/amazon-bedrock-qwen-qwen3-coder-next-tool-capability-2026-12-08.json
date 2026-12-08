@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-qwen-qwen3-coder-next-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "qwen.qwen3-coder-next",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-next.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "mantle-chat"
+  ],
+  "sourceSha256": "1958144d18a124e4b304ebfe09cf4616f53914c8b0f7e3f9a85d3e79898c5067"
+}

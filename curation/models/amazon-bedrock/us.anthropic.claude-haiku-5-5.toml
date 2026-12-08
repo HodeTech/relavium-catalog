@@ -8,6 +8,9 @@ reasoning_evidence_ref = "amazon-bedrock-us.anthropic.claude-haiku-5-5-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "amazon-bedrock-us-anthropic-claude-haiku-5-5-tool-capability-2026-12-08"
 evidence_ref = "amazon-bedrock-us.anthropic.claude-haiku-5-5-model"
 reasoning = true
 vision = true

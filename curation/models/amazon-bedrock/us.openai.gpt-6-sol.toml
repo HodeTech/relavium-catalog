@@ -8,6 +8,7 @@ reasoning_evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
 reasoning = true
 streaming = true

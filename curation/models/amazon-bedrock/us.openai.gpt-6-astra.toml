@@ -7,6 +7,7 @@ route = "responses"
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-us.openai.gpt-6-astra-model"
 streaming = true
 vision = true

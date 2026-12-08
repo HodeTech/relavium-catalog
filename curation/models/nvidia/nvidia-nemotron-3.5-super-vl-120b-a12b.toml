@@ -5,6 +5,9 @@ reasoning_evidence_ref = "nvidia-nemotron-super-vl-controls"
 
 [capabilities]
 status = "advertised"
+tools_status = "documented"
+tools = true
+tools_source_ref = "nvidia-nvidia-nemotron-3-5-super-vl-120b-a12b-tool-capability-2026-12-08"
 evidence_ref = "nvidia-nemotron-super-vl-controls"
 reasoning = true
 

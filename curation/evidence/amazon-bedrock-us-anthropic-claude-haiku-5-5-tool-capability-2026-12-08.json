@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-anthropic-claude-haiku-5-5-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.anthropic.claude-haiku-5-5",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "messages"
+  ],
+  "sourceSha256": "4d54d3964981d7568f1681ac4b56104ad2244dd3a5c97e875260bc29bf8b3c5b"
+}

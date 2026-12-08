@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-5-5-tool-capability-2026-12-08",
+  "provider": "openai",
+  "appliesTo": "gpt-5.5",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.5",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ],
+  "sourceSha256": "9e250dc05557e7219fe78c3f9ceb34d4e5cd9720633a3c52cd3b4c5dfa50ca4f"
+}

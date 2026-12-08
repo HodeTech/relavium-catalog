@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-google-gemma-4-26b-a4b-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "google.gemma-4-26b-a4b",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-26b-a4b.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "mantle-openai-chat"
+  ],
+  "sourceSha256": "28b4e5e8057e1b47f1b5e886b55203a8f6a96fdaec9ddcca426e13020ecfdc69"
+}

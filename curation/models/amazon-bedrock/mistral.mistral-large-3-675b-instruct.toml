@@ -6,6 +6,7 @@ lifecycle_evidence_ref = "amazon-bedrock-mistral-mistral-large-3-675b-instruct-l
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
 streaming = true
 vision = true

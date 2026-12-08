@@ -6,6 +6,7 @@ lifecycle_evidence_ref = "amazon-bedrock-mistral-devstral-2-123b-lifecycle-2026-
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-mistral.devstral-2-123b-model"
 streaming = true
 structured_output = true

@@ -7,6 +7,9 @@ reasoning_evidence_ref = "anthropic-reasoning-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "anthropic-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "anthropic-cache-controls"

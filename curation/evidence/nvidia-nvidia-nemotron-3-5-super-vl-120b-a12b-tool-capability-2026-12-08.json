@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-nvidia-nemotron-3-5-super-vl-120b-a12b-tool-capability-2026-12-08",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "21ad8b36bb7d10d135b71f367c768bc7509f0c0b22f66d70da5b960bf859ad00"
+}

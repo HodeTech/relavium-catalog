@@ -13,6 +13,13 @@ const results = $("results");
 const tray = $("compare-tray");
 const format = value => value == null ? "Not recorded" : number.format(typeof value === "string" ? BigInt(value) : value);
 const lifecycleLabels = { active: "Active", deprecated: "Deprecated", retired: "Retired" };
+const toolCallingLabels = {
+  verified: "Verified on this route",
+  documented: "Documented · round trip unverified",
+  advertised: "Provider-reported · round trip unverified",
+  unsupported: "Unsupported on this route",
+  unverified: "Unverified",
+};
 const meterNames = {
   input_tokens: "Input",
   output_tokens: "Output",
@@ -454,7 +461,8 @@ function showDetail(model) {
   $("detail-title").textContent = model.name;
   const limitReferences = new Set(Object.values(model.limitSources ?? {}));
   const lifecycleRef = model.lifecycle?.evidenceRef;
-  const records = (model.modelSources ?? []).filter(ref => !limitReferences.has(ref) && ref !== lifecycleRef)
+  const toolSource = model.toolCalling?.sourceRef;
+  const records = (model.modelSources ?? []).filter(ref => !limitReferences.has(ref) && ref !== lifecycleRef && ref !== toolSource)
     .map(ref => data.sources[ref]).filter(Boolean);
   const modelSources = records.map(record => el("li", "",
     external(record.sourceUrl, new URL(record.sourceUrl).hostname),
@@ -465,6 +473,9 @@ function showDetail(model) {
     el("dl", "facts", model.developer ? term("Model developer", model.developer) : "",
       term("Provider route", route.id), term("API protocol", route.protocol),
       term("Context window", contextValue(model)), term("Maximum output", format(model.limits.max_output_tokens)),
+      term("Tool calling", el("span", "lifecycle-fact",
+        toolCallingLabels[model.toolCalling?.status] ?? toolCallingLabels.unverified,
+        external(data.sources[toolSource]?.sourceUrl, "Provider source"))),
       model.lifecycle ? term("Provider-reported lifecycle", el("span", "lifecycle-fact",
         lifecycleLabels[model.lifecycle.status], external(data.sources[lifecycleRef]?.sourceUrl, "Lifecycle source"))) : ""),
     ...(model.limits.context_label ? [el("p", "limit-sources muted", "The provider reports a rounded context limit.")] : []),
@@ -519,6 +530,8 @@ function comparison() {
     { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens,
       leader: "Largest exact", descending: true },
     { label: "Maximum output", value: model => format(model.limits.max_output_tokens) },
+    { label: "Tool calling",
+      value: model => toolCallingLabels[model.toolCalling?.status] ?? toolCallingLabels.unverified },
     ...(selected.some(model => model.lifecycle) ? [{ label: "Provider-reported lifecycle",
       value: model => lifecycleLabels[model.lifecycle?.status] ?? "Not recorded" }] : []),
     { label: "Input / 1M tokens", value: priceValue(0), amount: model => model.price.pair?.[0], leader: "Lowest shown" },

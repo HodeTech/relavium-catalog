@@ -1,0 +1,13 @@
+{
+  "id": "meta-muse-wonder-1.0-tool-capability-2026-12-08",
+  "provider": "meta",
+  "appliesTo": "muse-wonder-1.0",
+  "sourceUrl": "https://dev.meta.ai/docs/choose-a-model",
+  "retrievedAt": "2026-12-08T12:50:44Z",
+  "effectiveFrom": "2026-12-08T12:50:44Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "a76c96ef8801eb34fbdf2551dbc07810a6b6e17b9efb2bbc45c217e250d5576e"
+}

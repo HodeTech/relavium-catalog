@@ -5,6 +5,7 @@ reasoning_evidence_ref = "nvidia-nemotron-ultra-controls"
 
 [capabilities]
 status = "advertised"
+tools_status = "unverified"
 evidence_ref = "nvidia-nemotron-ultra-controls"
 reasoning = true
 

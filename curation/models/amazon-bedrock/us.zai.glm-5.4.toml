@@ -7,6 +7,8 @@ reasoning_evidence_ref = "bedrock-glm-5-4-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-us-zai-glm-5-4-tool-capability-2026-12-08"
 evidence_ref = "bedrock-glm-5-4-controls"
 reasoning = true
 streaming = true

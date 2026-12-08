@@ -1,0 +1,13 @@
+{
+  "id": "meta-muse-ember-1.0-tool-capability-2026-12-08",
+  "provider": "meta",
+  "appliesTo": "muse-ember-1.0",
+  "sourceUrl": "https://dev.meta.ai/docs/choose-a-model",
+  "retrievedAt": "2026-12-08T12:50:43Z",
+  "effectiveFrom": "2026-12-08T12:50:43Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "d03d497759bc5b1c0fb9786d7ea65587dc784cf2a51db15ea6c6833107d13711"
+}

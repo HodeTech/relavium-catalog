@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-zai-glm-5-3-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.zai.glm-5.3",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-3.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "db11feeffbd6a7e6c8566503e327bfb9711951dde91ba18e4498c6f10069f485"
+}

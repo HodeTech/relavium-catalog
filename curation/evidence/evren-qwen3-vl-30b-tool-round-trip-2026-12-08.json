@@ -1,0 +1,25 @@
+{
+  "id": "evren-qwen3-vl-30b-tool-round-trip-2026-12-08",
+  "provider": "evren",
+  "appliesTo": "qwen3-vl-30b",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-08T12:43:33Z",
+  "effectiveFrom": "2026-12-08T12:43:33Z",
+  "method": "contract",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628",
+  "toolRoundTrip": {
+    "outputCap": 256,
+    "toolCalls": 1,
+    "callTerminal": "tool_use",
+    "resultTerminal": "stop",
+    "callOutputTokens": 22,
+    "resultOutputTokens": 2,
+    "resultReplayed": true,
+    "visibleTextEvidence": "observed",
+    "reviewed": true,
+    "profileSha256": "db54d7522964e6e3b1c83951849a565df798ce36e719c1c5136d1d1f7fd5f00f"
+  }
+}

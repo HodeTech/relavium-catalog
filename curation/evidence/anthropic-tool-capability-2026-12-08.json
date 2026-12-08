@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-tool-capability-2026-12-08",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "2d418c5d87099b2d6a776d69d89a8f34e1148437626348d744ad429f29d159c2"
+}

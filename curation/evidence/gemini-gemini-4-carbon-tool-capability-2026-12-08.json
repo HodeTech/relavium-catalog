@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-carbon-tool-capability-2026-12-08",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-carbon",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "61e2ccb63a420c34c48bfd0b49294f4abef5cb32a9f3f5764a98b6687882976e"
+}

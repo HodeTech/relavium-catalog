@@ -27,7 +27,7 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 | Command | Action | Successful stdout |
 | --- | --- | --- |
 | `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
-| `normalize_catalog.py` | Converts audited editorial facts to the v1 candidate shape. With `--report`, emits omitted prices and model limits that need verification. | Normalized bundle JSON or a review report. |
+| `normalize_catalog.py` | Converts audited editorial facts to the v1 candidate shape. With `--report`, emits omitted prices, model limits, tool statuses and per-provider coverage. | Normalized bundle JSON or a review report. |
 | `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
 | `catalog:rotation-fixture` | Verifies two checked-in generations under independent fixture roots and builds a cumulative rotation subtree. See the [rotation rehearsal](../runbooks/rehearse-pages-delivery.md#rehearse-a-key-and-generation-rotation). | `site` with the publishable subtree, `phase`, `manifest` with the announced sequence, and `keys` with the announced key version. |
 | `build` | Validates the wire and runtime record semantics of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence`, `contractSha256` and `bundle`. |

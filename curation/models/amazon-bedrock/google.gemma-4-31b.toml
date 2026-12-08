@@ -7,6 +7,8 @@ route = "mantle-openai-chat"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-google-gemma-4-31b-tool-capability-2026-12-08"
 evidence_ref = "amazon-bedrock-google.gemma-4-31b-model"
 tools = true
 reasoning = true

@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import unittest
 
-from catalog_prices import CatalogError, serving_profile_sha256, validate_model_metadata
+from catalog_prices import CatalogError, serving_profile_sha256, tool_calling_status, validate_model_metadata
 from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
@@ -20,10 +20,10 @@ class NormalizeCatalogTest(unittest.TestCase):
                       if model.get("capabilities", {}).get("streaming")}
         self.assertEqual(streamable, {
             "deepseek-v4.1-flash": {"streaming": True, "tools": True},
-            "gemma-4-31b": {"streaming": True},
+            "gemma-4-31b": {"streaming": True, "tools": True},
             "glm-5.3": {"streaming": True},
-            "qwen3-vl-30b": {"streaming": True},
-            "qwen3.8-flash-next": {"streaming": True},
+            "qwen3-vl-30b": {"streaming": True, "tools": True},
+            "qwen3.8-flash-next": {"streaming": True, "tools": True},
         })
         overrides = {row["model"]: row["compat"] for row in evren["model_overrides"]}
         self.assertEqual(overrides, {model: {
@@ -41,8 +41,9 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(
             {ref: (row["appliesTo"], row["method"]) for ref, row in evidence.items()
              if ref.startswith("tool-round-trip-")},
-            {"tool-round-trip-" + sha256(b"evren/default/deepseek-v4.1-flash").hexdigest():
-             ("evren/default/deepseek-v4.1-flash", "contract")},
+            {"tool-round-trip-" + sha256(deployment.encode()).hexdigest(): (deployment, "contract")
+             for deployment in ("evren/default/deepseek-v4.1-flash", "evren/default/gemma-4-31b",
+                                "evren/default/qwen3-vl-30b", "evren/default/qwen3.8-flash-next")},
         )
         priced = set()
         for rate in bundle["prices"]:
@@ -56,6 +57,10 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(priced | held, declared)
         inventory = report["deploymentInventory"]
         self.assertEqual(len(inventory), len(declared))
+        for row in inventory:
+            self.assertEqual(row["capabilities"]["tools_status"], row["toolCallingStatus"])
+        self.assertEqual(sum(sum(group.values()) for group in report["toolCallingCoverage"].values()), len(declared))
+        self.assertEqual(report["toolCallingCoverage"]["evren"], {"advertised": 1, "verified": 4})
         self.assertEqual({"/".join((row["provider"], row["route"], row["model"])) for row in inventory}, declared)
         self.assertEqual({(row["provider"], row["route"], row["model"]) for row in inventory
                           if row["textStreamQualification"] == "conformance_recorded"}, qualified)
@@ -78,6 +83,8 @@ class NormalizeCatalogTest(unittest.TestCase):
             for row in provider["models"]:
                 self.assertNotIn("cache", row)
                 self.assertNotIn("status", row.get("capabilities", {}))
+                self.assertNotIn("tools_status", row.get("capabilities", {}))
+                self.assertNotIn("tools_source_ref", row.get("capabilities", {}))
                 self.assertNotIn("status", row.get("reasoning", {}))
                 self.assertNotIn("effortAliases", row.get("reasoning", {}))
         evidence = {row["id"]: row for row in bundle["evidence"]}
@@ -155,11 +162,16 @@ class NormalizeCatalogTest(unittest.TestCase):
         provider = {"id": "example-ai", "protocol": "openai-chat",
                     "base_url": "https://api.example.ai/v1", "auth": {"mode": "bearer"}}
         model = {"capabilities": {"status": "advertised", "tools": True, "evidence_ref": "docs",
-                                  "tools_evidence_ref": "proof"},
+                                  "streaming": True, "streaming_evidence_ref": "stream",
+                                  "tools_status": "verified", "tools_evidence_ref": "proof"},
                  "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"}}
         scoped = {"provider": "example-ai", "appliesTo": "Example/Model",
                   "metadataRoutes": ["default"]}
         evidence = {"docs": {**scoped, "method": "published_documentation"},
+                    "stream": {**scoped, "method": "contract", "streamingConformance": {
+                        "visibleTextEvidence": "observed",
+                        "profileSha256": serving_profile_sha256(provider, "default", "Example/Model"),
+                    }},
                     "proof": {**scoped, "method": "contract", "toolRoundTrip": {
                         "profileSha256": serving_profile_sha256(provider, "default", "Example/Model"),
                     }}}
@@ -172,6 +184,30 @@ class NormalizeCatalogTest(unittest.TestCase):
                         {"model_overrides": [{"model": "Example/Model", "compat": {"stream_usage": "include_usage"}}]}):
             with self.subTest(changed=changed), self.assertRaisesRegex(CatalogError, "current recipient and request profile"):
                 validate({**provider, **changed})
+
+    def test_does_not_promote_a_capability_label_or_a_documentation_link(self):
+        facts = {"provider": "example-ai", "appliesTo": "Example/Model", "metadataRoutes": ["default"]}
+        evidence = {"inventory": {**facts, "method": "provider_api"},
+                    "docs": {**facts, "method": "published_documentation"}}
+        capabilities = {"status": "advertised", "tools": True, "evidence_ref": "inventory",
+                        "tools_status": "documented", "tools_source_ref": "docs"}
+        model = {"capabilities": capabilities, "reasoning": {"status": "unverified"},
+                 "cache": {"mode": "unverified"}}
+        def validate():
+            validate_model_metadata(model, evidence, "example-ai", "Example/Model", "default", "fixture")
+
+        validate()
+        self.assertEqual(tool_calling_status(capabilities), "documented")
+        self.assertEqual(model_for_wire(model, evidence)["capabilities"], {"tools": True})
+        capabilities["tools_status"] = "verified"
+        with self.assertRaisesRegex(CatalogError, "Tool status must agree"):
+            validate()
+        capabilities["tools_status"] = "documented"
+        evidence["docs"]["metadataRoutes"] = ["other"]
+        with self.assertRaisesRegex(CatalogError, "serving route and model"):
+            validate()
+        self.assertEqual(tool_calling_status({"status": "advertised", "tools": False}), "unverified")
+        self.assertEqual(tool_calling_status({"status": "documented", "tools": False}), "unsupported")
 
     def test_rejects_a_gap_in_a_context_price_curve(self):
         row = {

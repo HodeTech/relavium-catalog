@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-moonshotai-kimi-k3-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.moonshotai.kimi-k3",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ec9af533e26629a93664a9809d61c640218c1ce7abc8a5cdc2b8fd74846ba5d0"
+}

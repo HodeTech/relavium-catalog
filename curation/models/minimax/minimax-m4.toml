@@ -5,6 +5,7 @@ reasoning_evidence_ref = "minimax-minimax-m4-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "minimax-minimax-m4-model"
 reasoning = true
 streaming = true

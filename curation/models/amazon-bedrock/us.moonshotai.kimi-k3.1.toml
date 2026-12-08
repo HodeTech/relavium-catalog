@@ -7,6 +7,9 @@ reasoning_evidence_ref = "bedrock-kimi-k3-1-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "amazon-bedrock-us-moonshotai-kimi-k3-1-tool-capability-2026-12-08"
 evidence_ref = "bedrock-kimi-k3-1-controls"
 reasoning = true
 prompt_cache = true

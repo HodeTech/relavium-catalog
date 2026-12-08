@@ -4,6 +4,7 @@ kind = "chat"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "together-serverless-chat-capabilities"
 streaming = true
 tools = true

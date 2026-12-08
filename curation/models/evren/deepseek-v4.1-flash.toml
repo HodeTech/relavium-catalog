@@ -5,6 +5,7 @@ reasoning_evidence_ref = "evren-model-inventory-capabilities"
 
 [capabilities]
 status = "advertised"
+tools_status = "verified"
 evidence_ref = "evren-model-inventory-capabilities"
 streaming = true
 streaming_evidence_ref = "evren-deepseek-v4.1-flash-sse-contract"

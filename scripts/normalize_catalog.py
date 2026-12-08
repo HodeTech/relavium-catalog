@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sys
 
-from catalog_prices import CatalogError, audit_source, require, utc
+from catalog_prices import tool_calling_status, CatalogError, audit_source, require, utc
 
 
 WIRE_RATE_UNITS = {
@@ -45,7 +45,7 @@ def model_for_wire(raw, evidence):
     flags = {}
     if capabilities["status"] == "documented":
         flags = {key: value for key, value in capabilities.items()
-                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref"}}
+                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref", "tools_source_ref", "tools_status"}}
         if capabilities.get("streaming") is False:
             flags["streaming"] = False
     # A documented streaming API is a metadata fact. Relavium interprets a
@@ -53,6 +53,8 @@ def model_for_wire(raw, evidence):
     # conformance evidence for the exact deployment.
     if streaming_qualified(raw, evidence):
         flags["streaming"] = True
+    if "tools_source_ref" in capabilities:
+        flags["tools"] = capabilities["tools"]
     if "tools_evidence_ref" in capabilities:
         flags["tools"] = True
     if flags:
@@ -220,6 +222,9 @@ def normalize(root, channel, epoch, sequence):
         streaming_ref = row["capabilities"].get("streaming_evidence_ref")
         if streaming_ref is not None:
             record_evidence(streaming_ref, deployment)
+        tools_source = row["capabilities"].get("tools_source_ref")
+        if tools_source is not None:
+            record_evidence(tools_source, deployment)
         tools_ref = row["capabilities"].get("tools_evidence_ref")
         if tools_ref is not None:
             record_evidence(tools_ref, deployment, tool_round_trip=True)
@@ -235,7 +240,8 @@ def normalize(root, channel, epoch, sequence):
             table: ref
             for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
                                ("reasoning", reasoning_ref), ("cache", cache_ref),
-                               ("streaming", streaming_ref), ("tools", tools_ref), ("lifecycle", lifecycle_ref))
+                               ("streaming", streaming_ref), ("toolSource", tools_source), ("tools", tools_ref),
+                               ("lifecycle", lifecycle_ref))
             if ref is not None
         }
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
@@ -251,6 +257,7 @@ def normalize(root, channel, epoch, sequence):
             "lifecycle": {key: row[key] for key in ("status", "retires_at", "replacement") if key in row},
             "lifecycleEvidenceRef": lifecycle_ref,
             "capabilities": row["capabilities"], "reasoning": row["reasoning"], "cache": row["cache"],
+            "toolCallingStatus": tool_calling_status(row["capabilities"]),
             "textStreamQualification": ("conformance_recorded" if streaming_qualified(row, editorial_evidence)
                                         else "historical_incomplete_visible_text" if streaming_ref is not None else "missing"),
             "priceEvidenceRefs": sorted({observation["evidence_ref"]
@@ -284,6 +291,10 @@ def normalize(root, channel, epoch, sequence):
         "metadataCoverage": metadata_coverage, "metadataEvidenceRefs": metadata_evidence,
         "deploymentInventory": deployment_inventory,
     }
+    tool_coverage = defaultdict(Counter)
+    for row in deployment_inventory:
+        tool_coverage[row["provider"]][row["toolCallingStatus"]] += 1
+    report["toolCallingCoverage"] = tool_coverage
     return bundle, report
 
 

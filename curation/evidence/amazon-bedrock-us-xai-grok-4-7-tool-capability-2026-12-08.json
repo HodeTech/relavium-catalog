@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-xai-grok-4-7-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.xai.grok-4.7",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-7.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "2d1e451406f0949a364cdf24fd7bed7add8cd6d54fd01ca3e1a2e3ca7a48c34f"
+}

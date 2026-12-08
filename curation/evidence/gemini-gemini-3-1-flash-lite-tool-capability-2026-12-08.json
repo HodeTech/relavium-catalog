@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-3-1-flash-lite-tool-capability-2026-12-08",
+  "provider": "gemini",
+  "appliesTo": "gemini-3.1-flash-lite",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "9e11dbfc85e749abb654cf1dd8531a9536973ab49b6ca8309fc830c669149223"
+}

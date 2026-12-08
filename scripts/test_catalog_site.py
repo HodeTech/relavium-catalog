@@ -66,7 +66,9 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
             limit_refs = {ref for model in data["models"] for ref in model.get("limitSources", {}).values()}
             lifecycle_refs = {model["lifecycle"]["evidenceRef"] for model in data["models"] if model.get("lifecycle")}
-            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs)
+            tool_refs = {model["toolCalling"]["sourceRef"] for model in data["models"]
+                         if "sourceRef" in model["toolCalling"]}
+            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs | tool_refs)
             for provider in data["providers"]:
                 self.assertEqual(set(provider), {"id", "name", "docs", "routes"})
                 self.assertTrue(all(set(route) == {"id", "protocol"} for route in provider["routes"]))
@@ -154,6 +156,19 @@ class CatalogSiteTests(unittest.TestCase):
             hosted = next(model for model in data["models"] if model["provider"] == "amazon-bedrock"
                           and model["id"] == "us.anthropic.claude-opus-5-5")
             self.assertEqual(hosted["developer"], "Anthropic")
+            self.assertEqual(hosted["toolCalling"]["status"], "documented")
+            evren = {model["id"]: model["toolCalling"]["status"]
+                     for model in data["models"] if model["provider"] == "evren"}
+            self.assertEqual(evren, {
+                "deepseek-v4.1-flash": "verified", "gemma-4-31b": "verified",
+                "qwen3.8-flash-next": "verified", "qwen3-vl-30b": "verified", "glm-5.3": "advertised",
+            })
+            for model in data["models"]:
+                calling = model["toolCalling"]
+                self.assertIn(calling["status"], {"verified", "documented", "advertised", "unsupported", "unverified"})
+                if "sourceRef" in calling:
+                    self.assertIn(calling["sourceRef"], data["sources"])
+            self.assertFalse(any("toolRoundTrip" in source for source in data["sources"].values()))
             for model in data["models"]:
                 self.assertTrue(set(model["modelSources"]) <= data["sources"].keys())
                 self.assertTrue(model["modelSources"])

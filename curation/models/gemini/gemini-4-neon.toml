@@ -5,6 +5,9 @@ reasoning_evidence_ref = "gemini-reasoning-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "gemini-gemini-4-neon-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "gemini-cache-controls"

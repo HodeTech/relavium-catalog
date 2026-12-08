@@ -1,0 +1,25 @@
+{
+  "id": "evren-qwen3.8-flash-next-tool-round-trip-2026-12-08",
+  "provider": "evren",
+  "appliesTo": "qwen3.8-flash-next",
+  "sourceUrl": "https://evren-llmapi.ssyz.org.tr/openapi.json",
+  "retrievedAt": "2026-12-08T12:42:34Z",
+  "effectiveFrom": "2026-12-08T12:42:34Z",
+  "method": "contract",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "ae9b135c4e6494b63c8bd350b4eee19c8ebf359efd2993c959e7c70f4873d628",
+  "toolRoundTrip": {
+    "outputCap": 256,
+    "toolCalls": 1,
+    "callTerminal": "tool_use",
+    "resultTerminal": "stop",
+    "callOutputTokens": 74,
+    "resultOutputTokens": 29,
+    "resultReplayed": true,
+    "visibleTextEvidence": "observed",
+    "reviewed": true,
+    "profileSha256": "c1ad4e63007d51b00b8f27a8a5dae3a57ebb44eca3d41088c25c86fbdb210222"
+  }
+}

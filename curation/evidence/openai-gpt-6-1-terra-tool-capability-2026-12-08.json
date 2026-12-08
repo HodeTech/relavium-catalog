@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-6-1-terra-tool-capability-2026-12-08",
+  "provider": "openai",
+  "appliesTo": "gpt-6.1-terra",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ],
+  "sourceSha256": "d061698c6675f71b5a0c448e32c1fc124a8bfc5925a606a0e5c98f36d00c1267"
+}

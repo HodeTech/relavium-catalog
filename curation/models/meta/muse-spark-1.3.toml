@@ -5,6 +5,9 @@ reasoning_evidence_ref = "meta-reasoning-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "meta-muse-spark-1.3-tool-capability-2026-12-08"
 evidence_ref = "meta-reasoning-controls"
 reasoning = true
 vision = true

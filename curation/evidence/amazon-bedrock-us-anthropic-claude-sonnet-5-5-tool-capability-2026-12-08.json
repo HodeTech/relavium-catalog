@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-anthropic-claude-sonnet-5-5-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.anthropic.claude-sonnet-5-5",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "messages"
+  ],
+  "sourceSha256": "556b48b27a29f2535f1f1483fa12d9b9673716d849d76c1512c5068809dcf467"
+}

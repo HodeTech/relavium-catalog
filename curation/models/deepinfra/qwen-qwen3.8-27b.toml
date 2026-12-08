@@ -5,6 +5,7 @@ reasoning_evidence_ref = "deepinfra-inventory-capabilities"
 
 [capabilities]
 status = "advertised"
+tools_status = "advertised"
 evidence_ref = "deepinfra-inventory-capabilities"
 tools = true
 structured_output = true

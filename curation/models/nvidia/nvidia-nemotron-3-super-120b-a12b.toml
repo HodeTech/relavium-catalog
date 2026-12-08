@@ -6,6 +6,7 @@ lifecycle_evidence_ref = "nvidia-nemotron-3-super-hosted-lifecycle-2026-12-07"
 
 [capabilities]
 status = "unverified"
+tools_status = "unverified"
 
 [reasoning]
 status = "unverified"

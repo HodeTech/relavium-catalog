@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-6-astra-tool-capability-2026-12-08",
+  "provider": "openai",
+  "appliesTo": "gpt-6-astra",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ],
+  "sourceSha256": "ad33a50c4b7407b682d127a1be5ec4cf00fea4d213c1477ec664a100f40af6fd"
+}

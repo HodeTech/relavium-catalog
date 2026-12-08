@@ -5,6 +5,9 @@ reasoning_evidence_ref = "fireworks-chat-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "fireworks-ai-accounts-fireworks-models-gpt-oss-120b-tool-capability-2026-12-08"
 prompt_cache = true
 evidence_ref = "fireworks-chat-controls"
 reasoning = true

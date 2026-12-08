@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-5-4-mini-tool-capability-2026-12-08",
+  "provider": "openai",
+  "appliesTo": "gpt-5.4-mini",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ],
+  "sourceSha256": "b9802d40c3f48e80ae983a2fe3da6ca8188784b0b27da0adfc723910d39ed17d"
+}

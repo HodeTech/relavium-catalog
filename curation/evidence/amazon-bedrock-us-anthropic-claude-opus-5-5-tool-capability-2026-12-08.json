@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-anthropic-claude-opus-5-5-tool-capability-2026-12-08",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.anthropic.claude-opus-5-5",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-5.html",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "messages"
+  ],
+  "sourceSha256": "b2601d3f670a73a408c5f6c5fb8fdcc1042327ddea8776e882dd2941e870bbf0"
+}

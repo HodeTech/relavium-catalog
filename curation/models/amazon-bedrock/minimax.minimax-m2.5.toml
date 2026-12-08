@@ -6,6 +6,7 @@ lifecycle_evidence_ref = "amazon-bedrock-minimax-minimax-m2-5-lifecycle-2026-12-
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-minimax.minimax-m2.5-model"
 streaming = true
 structured_output = true

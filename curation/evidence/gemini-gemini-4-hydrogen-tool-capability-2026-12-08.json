@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-hydrogen-tool-capability-2026-12-08",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-hydrogen",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "e910d7c10b185a85404f6a6a39da36dc300930f2898f15aacfd8822e87fb439b"
+}

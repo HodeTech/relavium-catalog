@@ -5,6 +5,7 @@ reasoning_evidence_ref = "moonshotai-kimi-k3-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "moonshotai-kimi-k3-model"
 reasoning = true
 streaming = true

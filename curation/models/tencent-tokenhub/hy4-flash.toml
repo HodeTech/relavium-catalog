@@ -5,6 +5,7 @@ reasoning_evidence_ref = "tencent-tokenhub-hy4-chat-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "tencent-tokenhub-hy4-chat-controls"
 reasoning = true
 tools = true

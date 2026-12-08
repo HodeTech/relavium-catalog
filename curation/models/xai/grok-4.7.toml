@@ -5,6 +5,7 @@ reasoning_evidence_ref = "xai-grok-4-7-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "xai-grok-4-7-controls"
 reasoning = true
 streaming = true

@@ -6,6 +6,7 @@ lifecycle_evidence_ref = "amazon-bedrock-nvidia-nemotron-super-3-120b-lifecycle-
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"
 streaming = true
 structured_output = true

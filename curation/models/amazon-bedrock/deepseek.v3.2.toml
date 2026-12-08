@@ -6,6 +6,7 @@ lifecycle_evidence_ref = "amazon-bedrock-deepseek-v3-2-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-deepseek.v3.2-model"
 streaming = true
 structured_output = true

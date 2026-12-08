@@ -6,6 +6,9 @@ reasoning_evidence_ref = "openai-gpt-5.6-luna-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "openai-gpt-5-6-luna-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "openai-cache-controls"

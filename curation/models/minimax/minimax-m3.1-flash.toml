@@ -5,6 +5,7 @@ reasoning_evidence_ref = "minimax-minimax-m3.1-flash-model"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "minimax-minimax-m3.1-flash-model"
 reasoning = true
 streaming = true

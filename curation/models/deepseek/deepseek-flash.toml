@@ -6,6 +6,7 @@ reasoning_evidence_ref = "deepseek-chat-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 reasoning = true
 prompt_cache = true
 evidence_ref = "deepseek-chat-controls"

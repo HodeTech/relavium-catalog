@@ -7,6 +7,8 @@ route = "mantle-chat"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-qwen-qwen3-coder-next-tool-capability-2026-12-08"
 evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"
 tools = true
 vision = false

@@ -36,6 +36,13 @@ comparisons have copyable links that resolve against the catalog at that
 origin and path. An unavailable or ambiguous link displays a message and
 keeps any comparison routes it can resolve.
 
+Model details and comparisons also show route-specific tool calling
+evidence. A verified label requires a reviewed tool request and result
+round trip on the exact profile. Documented and provider-reported labels
+describe the source claim. Unverified includes routes with missing
+evidence or inconclusive checks. A linked provider source describes the
+claim while the curation records retain the conformance evidence.
+
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains
 all provider and model rows with their recorded tariffs. The public site uses

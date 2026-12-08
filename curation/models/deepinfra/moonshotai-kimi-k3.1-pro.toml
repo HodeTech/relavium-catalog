@@ -5,6 +5,7 @@ reasoning_evidence_ref = "deepinfra-kimi-k3-1-pro-controls"
 
 [capabilities]
 status = "documented"
+tools_status = "documented"
 evidence_ref = "deepinfra-kimi-k3-1-pro-controls"
 reasoning = true
 tools = true

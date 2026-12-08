@@ -8,6 +8,7 @@ reasoning_evidence_ref = "amazon-bedrock-us.openai.gpt-6-luna-model"
 
 [capabilities]
 status = "documented"
+tools_status = "unverified"
 evidence_ref = "amazon-bedrock-us.openai.gpt-6-luna-model"
 streaming = true
 vision = true

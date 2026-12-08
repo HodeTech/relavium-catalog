@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-tool-capability-2026-12-08",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling",
+  "retrievedAt": "2026-12-08T12:46:00Z",
+  "effectiveFrom": "2026-12-08T12:46:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "a1c07bf5e930130661a6b3c788c91b68582aa8a9d451f2747b1e67a590e5cd1f"
+}
