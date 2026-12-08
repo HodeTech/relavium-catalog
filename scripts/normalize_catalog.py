@@ -2,6 +2,8 @@
 
 import argparse
 from collections import Counter, defaultdict
+from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,10 +12,21 @@ import sys
 from catalog_prices import CatalogError, audit_source, require, utc
 
 
-WIRE_METERS = {
-    "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens",
-    "reasoning_tokens", "output_images", "output_audio_seconds", "output_video_seconds", "requests",
+WIRE_RATE_UNITS = {
+    "input_tokens": (1_000_000, "tokens"),
+    "output_tokens": (1_000_000, "tokens"),
+    "cache_read_tokens": (1_000_000, "tokens"),
+    "cache_write_tokens": (1_000_000, "tokens"),
+    "reasoning_tokens": (1_000_000, "tokens"),
+    "output_images": (1, "images"),
+    "output_audio_seconds": (1, "seconds"),
+    "output_video_seconds": (1, "seconds"),
+    "requests": (1, "requests"),
 }
+WIRE_EVIDENCE_TIMES = ("retrievedAt", "effectiveFrom")
+WIRE_DECIMAL_PLACES = 12
+WIRE_DECIMAL_SCALE = 10**WIRE_DECIMAL_PLACES
+WIRE_SAFE_INTEGER = 2**53 - 1
 EDITORIAL_LIMITS = {"context_label", "context_evidence_ref", "output_evidence_ref"}
 
 
@@ -49,27 +62,50 @@ def model_for_wire(raw, evidence):
     return model
 
 
+def wire_timestamp(value):
+    instant = utc(value)
+    if instant.microsecond % 1000:
+        return None
+    precision = "milliseconds" if instant.microsecond else "seconds"
+    return instant.isoformat(timespec=precision).removesuffix("+00:00") + "Z"
+
+
 def period_rows(rows, evidence):
     periods = defaultdict(list)
     for row in rows:
-        evidence_ref = row["evidence_ref"]
-        candidate_from = row.get("effective_from") or evidence[evidence_ref]["effectiveFrom"]
+        source = evidence[row["evidence_ref"]]
+        candidate_from = row.get("effective_from") or source["effectiveFrom"]
         candidate_until = row.get("effective_until")
-        # Catalog wire timestamps are exact at millisecond precision. An unsupported
-        # source timestamp is held instead of changing when its price takes effect.
-        for value in (candidate_from, candidate_until):
-            if value and utc(value).microsecond % 1000:
-                return {}, "timestamp_precision"
-        periods[(candidate_from, candidate_until)].append(row)
+        start = wire_timestamp(candidate_from)
+        end = wire_timestamp(candidate_until) if candidate_until is not None else None
+        if start is None or (candidate_until is not None and end is None) or any(
+                field in source and wire_timestamp(source[field]) is None for field in WIRE_EVIDENCE_TIMES):
+            return {}, "timestamp_precision"
+        if end is not None and utc(start) >= utc(end):
+            return {}, "invalid_effective_period"
+        periods[(start, end)].append(row)
     return periods, None
 
 
 def wire_rates(tier):
-    return [
-        {"meter": rate["meter"], "amount": rate["amount"],
-         "per": rate["per"], "quantityUnit": rate["quantity_unit"]}
-        for rate in sorted(tier["rates"], key=lambda rate: rate["meter"])
-    ]
+    rates = []
+    for rate in sorted(tier["rates"], key=lambda row: row["meter"]):
+        meter = rate["meter"]
+        denominator, unit = WIRE_RATE_UNITS[meter]
+        if rate["quantity_unit"] != unit:
+            return [], "incompatible_quantity_unit"
+        # Preserve the exact rate while expressing it in the wire meter's denominator.
+        scaled = Fraction(Decimal(rate["amount"])) * Fraction(denominator * WIRE_DECIMAL_SCALE, rate["per"])
+        if scaled.denominator != 1:
+            return [], "rate_precision"
+        whole, fraction = divmod(scaled.numerator, WIRE_DECIMAL_SCALE)
+        trailing = f"{fraction:0{WIRE_DECIMAL_PLACES}d}".rstrip("0")
+        coefficient = scaled.numerator // 10**(WIRE_DECIMAL_PLACES - len(trailing))
+        if coefficient.bit_length() > 256:
+            return [], "rate_range"
+        amount = f"{whole}.{trailing}" if trailing else str(whole)
+        rates.append({"meter": meter, "amount": amount, "per": denominator, "quantityUnit": unit})
+    return rates, None
 
 
 def rate_series(rows):
@@ -80,9 +116,13 @@ def rate_series(rows):
     for row in sorted_rows:
         beginning = row.get("min_input_tokens", 0)
         end = row.get("max_input_tokens")
+        if beginning > WIRE_SAFE_INTEGER or (end is not None and end >= WIRE_SAFE_INTEGER):
+            return [], "context_threshold_range"
         if beginning != next_boundary:
             return [], "incomplete_context_tiers"
-        rates = wire_rates(row)
+        rates, hold = wire_rates(row)
+        if hold:
+            return [], hold
         current_meters = {rate["meter"] for rate in rates}
         if len(current_meters) != len(rates) or (meters is not None and meters != current_meters):
             return [], "inconsistent_meter_vector"
@@ -104,7 +144,7 @@ def normalize_prices(provider, route, model, groups, evidence):
     _, rows = usable[0]
     if any("starts_on" in row or "ends_on" in row for row in rows):
         return [], "calendar_dates_need_qualification"
-    if any("condition" in rate or rate["meter"] not in WIRE_METERS
+    if any("condition" in rate or rate["meter"] not in WIRE_RATE_UNITS
            for row in rows for rate in row["rates"]):
         return [], "unqualified_billing_condition"
     periods, hold = period_rows(rows, evidence)
@@ -135,7 +175,7 @@ def normalize_prices(provider, route, model, groups, evidence):
 
 def normalize(root, channel, epoch, sequence):
     require(channel in {"stable", "staging"}, "generation", "Use a supported channel")
-    require(all(type(value) is int and 0 < value <= 2**53 - 1 for value in (epoch, sequence)),
+    require(all(type(value) is int and 0 < value <= WIRE_SAFE_INTEGER for value in (epoch, sequence)),
             "generation", "Use positive safe integers for epoch and sequence")
     _, observations, editorial_evidence, definitions, models = audit_source(root, include_all_evidence=True)
     model_groups = defaultdict(list)
@@ -159,6 +199,10 @@ def normalize(root, channel, epoch, sequence):
                        "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest())
         source = {key: value for key, value in editorial_evidence[ref].items()
                   if key not in {"reviewUrl", "metadataRoutes", "streamingConformance", "toolRoundTrip"}}
+        for field in WIRE_EVIDENCE_TIMES:
+            timestamp = wire_timestamp(source[field])
+            require(timestamp is not None, ref, f"{field} cannot be represented at millisecond precision")
+            source[field] = timestamp
         signed_evidence[evidence_id] = {**source, "id": evidence_id, "appliesTo": deployment}
         evidence_aliases[evidence_id] = ref
         return evidence_id

@@ -1,5 +1,8 @@
 from hashlib import sha256
+import json
 from pathlib import Path
+import shutil
+import tempfile
 import unittest
 
 from catalog_prices import CatalogError, serving_profile_sha256, validate_model_metadata
@@ -183,6 +186,24 @@ class NormalizeCatalogTest(unittest.TestCase):
         )
         self.assertEqual((schedule, hold), ([], "incomplete_context_tiers"))
 
+    def test_holds_unsafe_context_tier_thresholds(self):
+        base = {
+            "evidence_ref": "price", "rates": [
+                {"meter": "input_tokens", "amount": "0.25", "per": 1000000, "quantity_unit": "tokens"},
+            ],
+        }
+        for boundary in (2**53 - 1, 2**53):
+            with self.subTest(boundary=boundary):
+                rows = [{**base, "max_input_tokens": boundary - 1}, {**base, "min_input_tokens": boundary}]
+                schedule, hold = normalize_prices("example-ai", "default", "Example/Model",
+                                                  [("Global", "USD", rows)],
+                                                  {"price": {"effectiveFrom": "2026-12-06T00:00:00Z"}})
+                if boundary == 2**53 - 1:
+                    self.assertIsNone(hold)
+                    self.assertEqual(schedule[0]["contextTiers"][0]["minInputTokens"], boundary)
+                else:
+                    self.assertEqual((schedule, hold), ([], "context_threshold_range"))
+
     def test_lifecycle_requires_route_scoped_documentation_and_is_preserved(self):
         model = {"id": "Exact/Model", "status": "deprecated", "capabilities": {"status": "unverified"},
                  "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"}}
@@ -197,3 +218,73 @@ class NormalizeCatalogTest(unittest.TestCase):
         result = model_for_wire(model, evidence)
         self.assertEqual(result["status"], "deprecated")
         self.assertNotIn("lifecycle_evidence_ref", result)
+
+    def test_normalizes_exact_source_timestamps_and_price_denominators(self):
+        fixture = Path(__file__).resolve().parents[1] / "test" / "fixtures" / "example-catalog"
+        with tempfile.TemporaryDirectory() as parent:
+            source = Path(parent) / "catalog"
+            shutil.copytree(fixture, source)
+            evidence_path = source / "evidence" / "example-model-v1.json"
+            evidence = json.loads(evidence_path.read_text())
+            evidence.update(retrievedAt="2026-12-06T00:00:00.000000Z", effectiveFrom="2026-12-06T00:00:01.100000Z")
+            evidence_path.write_text(json.dumps(evidence))
+            model_path = source / "models" / "example-ai" / "chat-v1.toml"
+            model_path.write_text(model_path.read_text() + """
+[[price_observations]]
+evidence_ref = "example-model-v1"
+route = "default"
+unit = "USD"
+scope = "Example"
+max_input_tokens = 10
+effective_from = "2026-12-06T00:00:01.1Z"
+
+[[price_observations.rates]]
+meter = "input_tokens"
+amount = "0.000000001"
+per = 1000
+quantity_unit = "tokens"
+
+[[price_observations]]
+evidence_ref = "example-model-v1"
+route = "default"
+unit = "USD"
+scope = "Example"
+min_input_tokens = 11
+
+[[price_observations.rates]]
+meter = "input_tokens"
+amount = "0.000000002"
+per = 1000
+quantity_unit = "tokens"
+""")
+            bundle, report = normalize(source, "staging", 1, 1)
+            self.assertEqual(report["priceHeld"], [])
+            [price] = bundle["prices"]
+            self.assertEqual(price["effectiveFrom"], "2026-12-06T00:00:01.100Z")
+            self.assertEqual(price["rates"], [
+                {"meter": "input_tokens", "amount": "0.000001", "per": 1000000, "quantityUnit": "tokens"},
+            ])
+            self.assertEqual(price["contextTiers"], [{"minInputTokens": 11, "rates": [
+                {"meter": "input_tokens", "amount": "0.000002", "per": 1000000, "quantityUnit": "tokens"},
+            ]}])
+            [signed_evidence] = bundle["evidence"]
+            self.assertEqual(signed_evidence["retrievedAt"], "2026-12-06T00:00:00Z")
+            self.assertEqual(signed_evidence["effectiveFrom"], price["effectiveFrom"])
+            self.assertEqual(report["sourceEvidenceRefs"][price["evidenceRef"]], "example-model-v1")
+
+    def test_holds_unrepresentable_rates_and_times(self):
+        rate = {"meter": "input_tokens", "amount": "1", "per": 1000000, "quantity_unit": "tokens"}
+        start = "2026-12-06T00:00:01Z"
+        for changes, timestamp, hold_reason in (
+            ({"rates": [{**rate, "per": 3000000}]}, start, "rate_precision"),
+            ({"rates": [{**rate, "quantity_unit": "characters"}]}, start, "incompatible_quantity_unit"),
+            ({"rates": [{**rate, "amount": str(2**256)}]}, start, "rate_range"),
+            ({"effective_from": "2026-12-06T00:00:00.000001Z"}, start, "timestamp_precision"),
+            ({"effective_from": start}, "2026-12-06T00:00:00.000001Z", "timestamp_precision"),
+            ({"effective_until": "2026-12-06T00:00:00Z"}, start, "invalid_effective_period"),
+        ):
+            with self.subTest(reason=hold_reason, changes=changes):
+                row = {"evidence_ref": "price", "rates": [rate], **changes}
+                result = normalize_prices("example-ai", "default", "Example/Model", [("Global", "USD", [row])],
+                                          {"price": {"effectiveFrom": timestamp}})
+                self.assertEqual(result, ([], hold_reason))

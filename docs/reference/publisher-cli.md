@@ -50,13 +50,18 @@ the independently approved release record.
 
 Normalization keeps case-sensitive provider and deployed model identifiers.
 It maps rates onto one unambiguous USD scope and requires a complete,
-contiguous context-tier ladder with supported meters. It holds observations
-with native units, multiple possible invoice scopes, unqualified conditions or
-calendar boundaries without an exact time. Missing numeric context and output
-limits stay absent. Provider evidence is narrowed to its deployment and the
-report maps each resulting ID to its editorial source. The compiler never
-signs or activates data. Pass its result to `catalog:artifacts build` for the
-pinned runtime check.
+contiguous context-tier ladder with supported meters. Compatible denominators
+are converted with exact decimal arithmetic. Price periods and evidence times
+use canonical UTC spellings at millisecond precision. The report holds prices
+with incompatible units, out-of-range amounts or context thresholds, inexact conversions,
+submillisecond timestamps, ambiguous invoice scopes, unqualified conditions
+or calendar boundaries without an exact time. Source observations retain
+their original quantities and timestamps. Metadata evidence with
+submillisecond timestamps produces a diagnostic for the source record.
+Missing numeric context and output limits stay absent. Provider evidence is
+narrowed to its deployment and the report maps each resulting ID to its
+editorial source. The compiler never signs or activates data. Pass its
+result to `catalog:artifacts build` for the pinned runtime check.
 
 ## Input files
 
