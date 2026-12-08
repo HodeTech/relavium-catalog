@@ -1,0 +1,12 @@
+{
+  "id": "deepseek-flash-version-2026-12-08",
+  "provider": "deepseek",
+  "appliesTo": "deepseek-flash",
+  "sourceUrl": "https://api-docs.deepseek.com/",
+  "retrievedAt": "2026-12-08T00:28:16Z",
+  "effectiveFrom": "2026-12-08T00:28:16Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

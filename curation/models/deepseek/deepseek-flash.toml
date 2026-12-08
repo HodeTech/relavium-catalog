@@ -1,5 +1,6 @@
 id = "deepseek-flash"
-name = "DeepSeek Flash"
+name = "DeepSeek V4.1 Flash"
+# The provider documents DeepSeek-V4.1-Flash-1017 behind this mutable API alias.
 kind = "chat"
 reasoning_evidence_ref = "deepseek-chat-controls"
 
