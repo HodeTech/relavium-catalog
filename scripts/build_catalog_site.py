@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text, tool_calling_status
+from normalize_catalog import streaming_qualified
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("styles.css", "app.js", "catalog.js", "favicon.png")
@@ -25,6 +26,14 @@ SVG_ATTRIBUTES = {
 }
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
 LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
+DISPLAY_FLAGS = {
+    "streaming": "streaming",
+    "parallel_tools": "parallelTools",
+    "vision": "vision",
+    "audio_input": "audioInput",
+    "structured_output": "structuredOutput",
+    "prompt_cache": "promptCache",
+}
 CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
 
 
@@ -115,6 +124,42 @@ def allowed_evidence(record, policy):
     return record["method"] == "published_documentation" and allowed_documentation(record["sourceUrl"], policy)
 
 
+def display_metadata(entry, evidence, policy, sources_used):
+    def public_reference(ref):
+        if ref in evidence and (policy is None or allowed_evidence(evidence[ref], policy)):
+            sources_used.add(ref)
+            return {"sourceRef": ref}
+        return {}
+
+    capabilities = entry["capabilities"]
+    tools = {"status": tool_calling_status(capabilities)}
+    if "tools" in capabilities:
+        tools.update(public_reference(capabilities.get("tools_source_ref", capabilities.get("evidence_ref"))))
+
+    flags = {name: capabilities[key] for key, name in DISPLAY_FLAGS.items() if key in capabilities}
+    capability_source = public_reference(capabilities.get("evidence_ref")) if flags else {}
+    display_capabilities = {"status": "unverified"}
+    if capability_source:
+        display_capabilities = {"status": capabilities["status"], **capability_source, **flags}
+    if streaming_qualified(entry, evidence):
+        display_capabilities["streaming"] = True
+        display_capabilities["streamingVerified"] = True
+
+    reasoning = entry["reasoning"]
+    reasoning_source = public_reference(entry.get("reasoning_evidence_ref"))
+    display_reasoning = {"status": "unverified"}
+    if reasoning_source:
+        controls = {key: reasoning[key] for key in ("effortValues", "effortAliases", "toggle") if key in reasoning}
+        if "budgetTokens" in reasoning:
+            controls["budgetTokens"] = {key: str(value) for key, value in reasoning["budgetTokens"].items()}
+        display_reasoning = {"status": reasoning["status"], **reasoning_source, **controls}
+
+    cache = entry["cache"]
+    cache_source = public_reference(cache.get("evidence_ref"))
+    display_cache = {"mode": cache["mode"] if cache_source else "unverified", **cache_source}
+    return {"toolCalling": tools, "capabilities": display_capabilities, "reasoning": display_reasoning, "cache": display_cache}
+
+
 def project_source(source, review=None):
     _summary, groups, evidence, provider_records, model_records = audit_source(source, include_all_evidence=True)
     prices = defaultdict(list)
@@ -199,13 +244,6 @@ def project_source(source, review=None):
             if policies is not None:
                 require(allowed_evidence(record, policy), path, f"Unreviewed {field} limit evidence")
             limit_sources[field] = ref
-        capabilities = entry["capabilities"]
-        tools = {"status": tool_calling_status(capabilities)}
-        tools_ref = capabilities.get("tools_source_ref", capabilities.get("evidence_ref"))
-        if ("tools" in capabilities and tools_ref in evidence and
-                (policies is None or allowed_evidence(evidence[tools_ref], policy))):
-            tools["sourceRef"] = tools_ref
-            sources_used.add(tools_ref)
         model_prices = prices[provider, route, model]
         row = {
             "provider": provider,
@@ -215,7 +253,7 @@ def project_source(source, review=None):
             "route": route,
             "limits": limits,
             "prices": model_prices,
-            "toolCalling": tools,
+            **display_metadata(entry, evidence, policy if policies is not None else None, sources_used),
         }
         if policies is not None:
             developer = developers.get((provider, model), policy.get("model_developer"))

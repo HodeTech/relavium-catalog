@@ -1,10 +1,9 @@
 # Catalog browser
 
-The browser explores provider and model routes, and shows the scope and
-evidence behind recorded tariffs. It runs as static HTML, CSS, JavaScript
-and one JSON projection. The application loads its data from the same
-origin and never calls provider endpoints. Provider documentation and
-price evidence links open only when selected.
+The browser shows model capabilities, token limits and published prices
+for each provider route. It runs as static HTML, CSS, JavaScript and one
+JSON projection. The application loads its data from the same origin.
+Provider documentation and evidence links open when selected.
 
 ## Run locally
 
@@ -21,27 +20,39 @@ python3 -m http.server 8896 --bind 127.0.0.1 --directory "$preview"
 
 Open `http://127.0.0.1:8896/catalog/`. Use `/` or Ctrl/Command+K to
 focus search. Search matches model names, IDs, developers and providers. The
-provider view matches words in any order across the provider name and ID. Select a
-table heading twice to reverse its sort, or use the sort controls on
-narrow screens. The footer offers 10, 25, 50 and 100 rows per page.
-Sort direction, page size and page position are carried in the URL.
+provider view matches words in any order across the provider name and ID.
+Each provider card links to its models and any approved documentation.
+Filter models by provider, tariff availability, tool calling, reasoning
+controls, image input, structured output or prompt caching. The verified
+tool filter requires a route-specific round trip. The listed support filters
+also include provider-reported claims. Open **Filters & sort** on narrow
+screens. Select a sortable table heading again to reverse the order.
+Known maximum output limits sort numerically in either direction,
+followed by unrecorded values. The footer offers 10, 25, 50 and 100 rows
+per page. Filters, sort direction, page size and page position travel in the URL.
 
-Select up to three routes for comparison. The comparison aligns context,
-output capacity, exact model IDs, comparable tariffs and their published
-scopes, protocol and route name. It highlights a largest exact context or
-lowest displayed tariff when at least two exact values differ. Open a model
-from comparison to check its evidence and tariff conditions. You can remove
-routes in either the selection tray or comparison. Model details and
-comparisons have copyable links that resolve against the catalog at that
-origin and path. An unavailable or ambiguous link displays a message and
-keeps any comparison routes it can resolve.
+Select up to three routes for comparison. The comparison aligns token
+limits, comparable tariffs and scopes, capabilities, and route details.
+**Differences only** hides matching rows. The table highlights the
+largest exact limits and lowest displayed comparable tariffs when at
+least two values differ. Open a model from comparison to check its evidence
+and tariff conditions. The back control restores the comparison. You
+can remove routes in either the selection tray or comparison. Model
+details and comparisons have copyable links that resolve against the
+catalog at that origin and path. An unavailable or ambiguous link displays
+a message and keeps any comparison routes it can resolve.
 
-Model details and comparisons also show route-specific tool calling
-evidence. A verified label requires a reviewed tool request and result
-round trip on the exact profile. Documented and provider-reported labels
-describe the source claim. Unverified includes routes with missing
-evidence or inconclusive checks. A linked provider source describes the
-claim while the curation records retain the conformance evidence.
+Model details include text streaming, tool calling, parallel tool calls,
+image and audio input, structured output, reasoning controls and prompt
+caching. Where recorded, reasoning shows the effort values accepted by
+the API, aliases, the thinking toggle and the reasoning token budget.
+Cache modes describe automatic and explicit use. Tariffs list separate
+cache and reasoning meters when recorded. A verified label for text
+streaming or tool calling requires checked conformance for the exact
+route profile. Documented and provider-reported labels describe source
+claims. Unverified covers missing, withheld or inconclusive evidence.
+The browser links approved source claims and exposes the resulting
+qualification label. Curation records retain the raw conformance evidence.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains

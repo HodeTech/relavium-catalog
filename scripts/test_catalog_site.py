@@ -68,7 +68,9 @@ class CatalogSiteTests(unittest.TestCase):
             lifecycle_refs = {model["lifecycle"]["evidenceRef"] for model in data["models"] if model.get("lifecycle")}
             tool_refs = {model["toolCalling"]["sourceRef"] for model in data["models"]
                          if "sourceRef" in model["toolCalling"]}
-            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs | tool_refs)
+            feature_refs = {model[field]["sourceRef"] for model in data["models"]
+                            for field in ("capabilities", "reasoning", "cache") if "sourceRef" in model[field]}
+            self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs | tool_refs | feature_refs)
             for provider in data["providers"]:
                 self.assertEqual(set(provider), {"id", "name", "docs", "routes"})
                 self.assertTrue(all(set(route) == {"id", "protocol"} for route in provider["routes"]))
@@ -169,11 +171,32 @@ class CatalogSiteTests(unittest.TestCase):
                 if "sourceRef" in calling:
                     self.assertIn(calling["sourceRef"], data["sources"])
             self.assertFalse(any("toolRoundTrip" in source for source in data["sources"].values()))
+            self.assertFalse(any("streamingConformance" in source for source in data["sources"].values()))
+            exact_model = {(model["provider"], model["route"], model["id"]): model for model in data["models"]}
+            qwen = exact_model["alibaba", "default", "qwen4-max"]["reasoning"]
+            self.assertEqual(qwen["effortValues"], ["none", "low", "high", "xhigh"])
+            self.assertEqual(qwen["effortAliases"]["max"], "xhigh")
+            self.assertIs(qwen["toggle"], True)
+            self.assertEqual(qwen["budgetTokens"], {"min": "1", "max": "262144"})
+            native = exact_model["openai", "responses", "gpt-6.1-sol"]
+            self.assertEqual(native["cache"]["mode"], "automatic_and_explicit")
+            self.assertIs(native["capabilities"]["promptCache"], True)
+            verified_stream = exact_model["evren", "default", "qwen3-vl-30b"]["capabilities"]
+            self.assertIs(verified_stream["streamingVerified"], True)
+            self.assertIs(verified_stream["vision"], True)
+            deepinfra = exact_model["deepinfra", "default", "deepseek-ai/DeepSeek-V4-Pro"]
+            self.assertEqual(deepinfra["capabilities"], {"status": "unverified"})
+            self.assertEqual(deepinfra["reasoning"], {"status": "unverified"})
             for model in data["models"]:
                 self.assertTrue(set(model["modelSources"]) <= data["sources"].keys())
                 self.assertTrue(model["modelSources"])
                 self.assertTrue({"context_tokens", "context_label"} & model["limits"].keys())
                 self.assertTrue(set(model.get("limitSources", {}).values()) <= data["sources"].keys())
+                for field in ("capabilities", "reasoning", "cache"):
+                    feature = model[field]
+                    if "sourceRef" in feature:
+                        self.assertIn(data["sources"][feature["sourceRef"]]["method"],
+                                      {"provider_api", "published_documentation"})
                 if "context_label" in model["limits"]:
                     self.assertNotIn("context_tokens", model["limits"])
                     self.assertIn("context", model["limitSources"])

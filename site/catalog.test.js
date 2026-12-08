@@ -127,6 +127,43 @@ test("shares page size and sort direction, and bounds unrecognized page sizes", 
   assert.equal(readState(new URL("?order=sideways", url)).order, "asc");
 });
 
+test("sorts exact output limits in either direction and leaves missing limits last", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const limits = { large: "9007199254740993", smaller: "9007199254740992", unknown: undefined };
+  const models = Object.entries(limits).map(([id, max]) => ({
+    provider: "lab", route: "default", id, name: id, prices: [], limits: { max_output_tokens: max },
+  }));
+  const data = prepare({ schema: 1, mode: "draft", providers, models, sources: {} });
+  const url = new URL("https://example.com/?sort=maxOutput");
+  const state = readState(url);
+  assert.equal(state.order, "desc");
+  assert.deepEqual(matchModels(data, state).map(row => row.id), ["large", "smaller", "unknown"]);
+  assert.deepEqual(matchModels(data, { ...state, order: "asc" }).map(row => row.id), ["smaller", "large", "unknown"]);
+});
+
+test("shares capability filters and distinguishes listed support from missing or unverified facts", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const base = { provider: "lab", route: "default", prices: [], limits: {} };
+  const models = [
+    { ...base, id: "verified", name: "Verified", toolCalling: { status: "verified" },
+      capabilities: { vision: true }, reasoning: { budgetTokens: { min: "0" } } },
+    { ...base, id: "reported", name: "Reported", toolCalling: { status: "advertised" },
+      capabilities: { vision: false, structuredOutput: true }, cache: { mode: "explicit" } },
+    { ...base, id: "unknown", name: "Unknown", toolCalling: { status: "unverified" } },
+  ];
+  const data = prepare({ schema: 1, mode: "draft", providers, models, sources: {} });
+  const url = new URL("https://example.com/?provider=lab&capability=verified-tools");
+  const state = readState(url);
+  assert.equal(stateUrl(state, url).search, url.search);
+  for (const [capability, expected] of [
+    ["verified-tools", ["verified"]], ["tools", ["reported", "verified"]], ["reasoning", ["verified"]],
+    ["vision", ["verified"]], ["structured", ["reported"]], ["cache", ["reported"]],
+  ]) {
+    assert.deepEqual(matchModels(data, { ...state, capability }).map(row => row.id), expected);
+  }
+  assert.equal(readState(new URL("?capability=invalid", url)).capability, "");
+});
+
 test("highlights values only when at least two exact values differ", () => {
   assert.deepEqual(comparisonLeaders(["1", undefined, "1.000"], false), []);
   assert.deepEqual(comparisonLeaders([undefined, "1"], false), []);

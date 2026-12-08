@@ -101,11 +101,25 @@ export const sorts = {
   name: "Model name",
   provider: "Provider name",
   context: "Context window",
+  maxOutput: "Maximum output",
   input: "Input price",
   output: "Output price",
 };
 
-export const defaultOrder = sort => sort === "context" ? "desc" : "asc";
+export const capabilityFilters = {
+  "verified-tools": ["Verified tool calling", model => model.toolCalling?.status === "verified"],
+  tools: ["Tool calling listed", model => ["verified", "documented", "advertised"].includes(model.toolCalling?.status)],
+  reasoning: ["Reasoning controls listed", model => {
+    const controls = model.reasoning;
+    return Boolean(controls?.effortValues?.length || controls?.toggle || controls?.budgetTokens);
+  }],
+  vision: ["Image input listed", model => model.capabilities?.vision === true],
+  structured: ["Structured outputs listed", model => model.capabilities?.structuredOutput === true],
+  cache: ["Prompt caching listed", model => model.capabilities?.promptCache === true ||
+    ["automatic", "explicit", "automatic_and_explicit"].includes(model.cache?.mode)],
+};
+
+export const defaultOrder = sort => sort === "context" || sort === "maxOutput" ? "desc" : "asc";
 
 export function readState(url) {
   const { searchParams: params } = url;
@@ -124,6 +138,7 @@ export function readState(url) {
     q: (params.get("q") ?? "").slice(0, 180),
     provider: params.get("provider") ?? "",
     price: Object.hasOwn(priceNames, params.get("price")) ? params.get("price") : "",
+    capability: Object.hasOwn(capabilityFilters, params.get("capability")) ? params.get("capability") : "",
     sort,
     order: order === "asc" || order === "desc" ? order : defaultOrder(sort),
     pageSize,
@@ -141,6 +156,7 @@ export function stateUrl(state, current) {
   if (state.comparing) params.set("compareOpen", "1");
   if (state.provider) params.set("provider", state.provider);
   if (state.price) params.set("price", state.price);
+  if (state.capability) params.set("capability", state.capability);
   if (state.q.trim()) params.set("q", state.q.trim());
   if (state.sort !== "name") params.set("sort", state.sort);
   if (state.order !== defaultOrder(state.sort)) params.set("order", state.order);
@@ -197,9 +213,11 @@ export function matchProviders(data, query) {
 
 export function matchModels(data, state) {
   const tokens = searchTokens(state.q);
+  const supports = capabilityFilters[state.capability]?.[1];
   const rows = [...data.models.values()].filter(model =>
     (!state.provider || state.provider === model.provider) &&
     (!state.price || state.price === model.price.status) &&
+    (!supports || supports(model)) &&
     tokens.every(token => model.search.includes(token)));
 
   const descending = (state.order ?? defaultOrder(state.sort)) === "desc";
@@ -212,6 +230,9 @@ export function matchModels(data, state) {
       ordering = decimalSort(a.limits.context_tokens, b.limits.context_tokens, descending) ||
         (!a.limits.context_tokens && !b.limits.context_tokens
           ? decimalSort(a.shorthandContext, b.shorthandContext, descending) : 0);
+    }
+    if (state.sort === "maxOutput") {
+      ordering = decimalSort(a.limits.max_output_tokens, b.limits.max_output_tokens, descending);
     }
     if (state.sort === "input" || state.sort === "output") {
       const index = state.sort === "input" ? 0 : 1;

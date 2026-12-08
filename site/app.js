@@ -1,6 +1,6 @@
 import {
-  comparisonLeaders, defaultOrder, matchModels, matchProviders, number, pageSizes, prepare, priceNames, readState, resolveState,
-  sorts, stateUrl,
+  capabilityFilters, comparisonLeaders, defaultOrder, matchModels, matchProviders, number, pageSizes, prepare,
+  priceNames, readState, resolveState, sorts, stateUrl,
 } from "./catalog.js";
 const brandMarks = [];
 const providerBrands = new Map(brandMarks.filter(mark => mark.provider).map(mark => [mark.provider, mark]));
@@ -20,6 +20,22 @@ const toolCallingLabels = {
   unsupported: "Unsupported on this route",
   unverified: "Unverified",
 };
+const shortToolLabels = {
+  verified: "Verified", documented: "Documented", advertised: "Reported",
+  unsupported: "Unsupported", unverified: "Unverified",
+};
+const capabilityNames = {
+  streaming: "Text streaming", parallelTools: "Parallel tool calls", vision: "Image input",
+  audioInput: "Audio input", structuredOutput: "Structured output",
+};
+const reasoningLabels = {
+  documented: "Documented", advertised: "Provider-reported", no_effort_control: "No adjustable effort",
+  unsupported: "Unsupported", unverified: "Unverified",
+};
+const cacheLabels = {
+  automatic: "Automatic", explicit: "Explicit", automatic_and_explicit: "Automatic and explicit",
+  unsupported: "Unsupported", unverified: "Unverified",
+};
 const meterNames = {
   input_tokens: "Input",
   output_tokens: "Output",
@@ -28,12 +44,17 @@ const meterNames = {
   cache_write_tokens: "Cache write",
   cache_storage: "Cache storage",
 };
+const meterOrder = new Map(Object.keys(meterNames).map((meter, index) => [meter, index]));
 let data;
 let state = readState(new URL(location.href));
 let linkNotices = [];
 let returnFocus;
 let dialogKey;
 let closingSelection;
+let differencesOnly = false;
+let comparisonOffset;
+let resultsKey;
+let trayKey;
 
 function el(tag, className, ...children) {
   const element = document.createElement(tag);
@@ -117,11 +138,12 @@ function setActive(tab, current) {
 }
 
 function showModel(model) {
-  update({ model: model.key }, { modal: true, openerFocus: `model:${model.key}` });
+  update({ model: model.key, comparing: false }, { modal: true, openerFocus: `model:${model.key}` });
 }
 
 function tabState(view) {
-  return { view, q: "", provider: "", price: "", sort: "name", order: "asc", page: 1, model: "", comparing: false };
+  return { view, q: "", provider: "", price: "", capability: "", sort: "name", order: "asc", page: 1,
+    model: "", comparing: false };
 }
 
 function setProvider(provider) {
@@ -142,23 +164,39 @@ function render() {
   setActive($("models-tab"), modelsView);
   setActive($("providers-tab"), !modelsView);
   if (search.value !== state.q) search.value = state.q;
-  search.placeholder = modelsView ? "Search models, providers, or developers" : "Search providers";
-  $("search-label").textContent = modelsView ? "Search models" : "Search providers";
-  for (const field of ["provider", "price", "sort"]) {
+  search.placeholder = modelsView ? "Search models" : "Search providers";
+  $("search-label").textContent = modelsView ? "Search by model, provider or developer" : "Search providers";
+  for (const field of ["provider", "price", "capability", "sort"]) {
     $(field).value = state[field];
     $(field).closest("label").hidden = !modelsView;
   }
   $("sort-order").closest(".sort-controls").hidden = !modelsView;
   $("sort-order").value = state.order;
+  const filterCount = [state.provider, state.price, state.capability].filter(Boolean).length +
+    Number(state.sort !== "name" || state.order !== "asc");
+  $("filter-toggle").hidden = !modelsView;
+  $("filter-toggle").textContent = `Filters & sort${filterCount ? ` (${filterCount})` : ""}`;
+  $("filter-fields").hidden = !modelsView;
   $("page-size").value = String(state.pageSize);
   $("price-basis").hidden = !modelsView;
-  $("clear").hidden = !state.q && (!modelsView ||
-    (!state.provider && !state.price && state.sort === "name" && state.order === "asc"));
   const active = document.activeElement;
+  $("clear").hidden = !state.q && (!modelsView ||
+    (!state.provider && !state.price && !state.capability && state.sort === "name" && state.order === "asc"));
   const control = active instanceof HTMLElement ? active.dataset.restoreFocus : null;
-  if (modelsView) renderModels();
-  else renderProviders();
-  renderTray();
+  const selection = JSON.stringify(state.selected);
+  const nextResultsKey = JSON.stringify(modelsView
+    ? [state.view, state.q, state.provider, state.price, state.capability, state.sort, state.order, state.page,
+      state.pageSize, selection]
+    : [state.view, state.q, selection]);
+  if (nextResultsKey !== resultsKey) {
+    if (modelsView) renderModels();
+    else renderProviders();
+    resultsKey = nextResultsKey;
+  }
+  if (selection !== trayKey) {
+    renderTray();
+    trayKey = selection;
+  }
   if (control && !active.isConnected) {
     const fromTray = control === "compare" || control === "clear-compare" || control.startsWith("remove:");
     (focusControl(control) ?? (fromTray ? tray.querySelector("button") : null) ?? search).focus();
@@ -213,6 +251,43 @@ function exactUsd(amount) {
   return `$${amount}`;
 }
 
+function toolFact(model, compact = false) {
+  const status = model.toolCalling?.status ?? "unverified";
+  return el("span", `fact-status ${status}`, compact ? shortToolLabels[status] : toolCallingLabels[status]);
+}
+
+function capabilityFact(model, key) {
+  const capabilities = model.capabilities;
+  if (key === "streaming" && capabilities?.streamingVerified) return "Verified on this route";
+  if (capabilities?.[key] === undefined) return "Unverified";
+  if (capabilities.status === "advertised") return capabilities[key] ? "Provider-reported" : "Provider reports no support";
+  return capabilities[key] ? "Documented" : "Unsupported";
+}
+
+function reasoningFact(model, compact = false) {
+  const controls = model.reasoning;
+  const status = reasoningLabels[controls?.status ?? "unverified"];
+  const values = controls?.effortValues;
+  const aliases = Object.entries(controls?.effortAliases ?? {});
+  const budget = controls?.budgetTokens;
+  const details = [
+    values?.length ? el("span", "effort-values", ...values.map(value => el("code", "", value))) : "",
+    controls?.toggle ? el("span", "feature-note", "Thinking toggle") : "",
+    budget ? el("span", "feature-note", budget.max !== undefined
+      ? `${format(budget.min)}–${format(budget.max)} reasoning tokens`
+      : `From ${format(budget.min)} reasoning tokens`) : "",
+    !compact && aliases.length ? el("span", "feature-note", "Accepted aliases",
+      el("span", "effort-values", ...aliases.map(([alias, value]) => el("code", "", `${alias} → ${value}`)))) : "",
+  ];
+  return el("span", "feature-value", status, ...details);
+}
+
+function cacheFact(model) {
+  const mode = model.cache?.mode ?? "unverified";
+  return mode !== "unverified" || model.capabilities?.promptCache === undefined
+    ? cacheLabels[mode] : capabilityFact(model, "promptCache");
+}
+
 function contextValue(model) {
   if (model.limits.context_tokens) return format(model.limits.context_tokens);
   if (model.limits.context_label) {
@@ -226,7 +301,8 @@ function contextValue(model) {
 function comparisonToggle(model, compact = false) {
   const selected = state.selected.includes(model.key);
   const full = !selected && state.selected.length >= 3;
-  const button = action(compact ? (selected ? "✓" : "+") : (selected ? "Remove from comparison" : "Add to comparison"),
+  const button = action(compact ? el("span", "compare-symbol", selected ? "✓" : "+")
+    : (selected ? "Remove from comparison" : "Add to comparison"),
     compact ? "select-model" : "button secondary", () => {
       if (full) {
         announce("Comparison is full. Remove a model to add another.");
@@ -241,6 +317,7 @@ function comparisonToggle(model, compact = false) {
     const provider = data.providers.get(model.provider);
     const route = provider.routes.length > 1 ? `, ${model.route} route` : "";
     button.setAttribute("aria-label", `Compare ${model.name} from ${provider.name}${route}`);
+    button.append(el("span", "compare-action-label", selected ? "Selected" : "Compare"));
   }
   if (compact) button.title = selected ? "Remove from comparison" : full ? "Comparison is full" : "Add to comparison";
   button.setAttribute("aria-pressed", String(selected));
@@ -250,7 +327,7 @@ function comparisonToggle(model, compact = false) {
 
 function modelRow(model) {
   const provider = data.providers.get(model.provider);
-  const link = internal(model.name, "model-link", { model: model.key }, () => showModel(model));
+  const link = internal(model.name, "model-link", { model: model.key, comparing: false }, () => showModel(model));
   link.dataset.restoreFocus = `model:${model.key}`;
   const id = el("code", "model-id", model.id);
   const providerLink = internal(provider.name, "provider-link",
@@ -265,10 +342,14 @@ function modelRow(model) {
     el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, status))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
+  const maxOutput = model.limits.max_output_tokens;
+  const outputLimitCell = td("Max output", maxOutput ? format(maxOutput) : el("span", "muted", "Unknown"),
+    "numeric max-output-col");
+  const toolsCell = td("Tool calling", toolFact(model, true), "tools-col");
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
     : el("span", "price-status", priceNames[model.price.status]), "numeric input-col");
   const outputCell = td("Output", model.price.pair ? exactUsd(model.price.pair[1]) : el("span", "muted", "—"), "numeric output-col");
-  const row = el("tr", "", modelCell, providerCell, contextCell, inputCell, outputCell,
+  const row = el("tr", "", modelCell, providerCell, contextCell, outputLimitCell, toolsCell, inputCell, outputCell,
     td("Compare", comparisonToggle(model, true), "select-col"));
   row.setAttribute("role", "row");
   return row;
@@ -276,10 +357,10 @@ function modelRow(model) {
 
 function modelTable(rows) {
   const headers = [
-    ["Model", "name"], ["Provider", "provider"], ["Context", "context"],
+    ["Model", "name"], ["Provider", "provider"], ["Context", "context"], ["Max output", "maxOutput"], ["Tools", null],
     ["Input", "input"], ["Output", "output"], ["Compare", null],
   ].map(([heading, key]) => {
-    const cell = el("th", key ? "" : "select-head");
+    const cell = el("th", heading === "Compare" ? "select-head" : "");
     cell.scope = "col";
     cell.setAttribute("role", "columnheader");
     if (!key) {
@@ -302,7 +383,7 @@ function modelTable(rows) {
   const head = el("thead", "", heading);
   const body = el("tbody", "", ...rows.map(modelRow));
   const table = el("table", "model-table", el("caption", "visually-hidden",
-    "Model routes and comparable USD prices per million tokens"), head, body);
+    "Model routes, token limits, tool calling and comparable USD prices per million tokens"), head, body);
   // Responsive cards change the table's display values. Keep the native
   // table relationships available when browsers derive roles from layout.
   heading.setAttribute("role", "row");
@@ -320,8 +401,8 @@ function renderModels() {
   const offset = (page - 1) * pageSize;
   const visible = all.slice(offset, offset + pageSize);
   $("results-count").textContent = all.length > pageSize
-    ? `${number.format(offset + 1)}–${number.format(offset + visible.length)} of ${number.format(all.length)} models`
-    : `${format(all.length)} ${all.length === 1 ? "model" : "models"}`;
+    ? `${number.format(offset + 1)}–${number.format(offset + visible.length)} of ${number.format(all.length)} routes`
+    : `${format(all.length)} model ${all.length === 1 ? "route" : "routes"}`;
   results.replaceChildren(all.length ? modelTable(visible) : empty("No matching models", "Try a different search or clear your filters."));
   const navigation = $("pagination");
   $("table-footer").hidden = all.length === 0;
@@ -350,9 +431,12 @@ function renderProviders() {
   results.replaceChildren(providers.length ? el("div", "provider-grid", ...providers.map(provider => {
     const link = internal(provider.name, "model-link", { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
     const count = provider.models.length;
+  const browse = internal(`Browse ${format(count)} ${count === 1 ? "model" : "models"} →`, "browse-models",
+      { ...tabState("models"), provider: provider.id }, () => setProvider(provider.id));
+    browse.setAttribute("aria-label", `Browse ${format(count)} models from ${provider.name}`);
     return el("article", "provider-card", el("div", "provider-card-title", providerMark(provider),
       el("div", "", el("h2", "", link), el("p", "muted", provider.id))),
-    el("div", "provider-card-foot", el("span", "", `${format(count)} ${count === 1 ? "model" : "models"}`),
+    el("div", "provider-card-foot", browse,
       external(provider.docs, "Documentation")));
   })) : empty("No matching providers", "Try a different provider name."));
 }
@@ -380,8 +464,11 @@ function renderTray() {
     chip.dataset.restoreFocus = `remove:${key}`;
     return chip;
   });
-  const compare = action("Compare models", "button primary", () =>
-    update({ comparing: true, model: "" }, { modal: true, openerFocus: "compare" }));
+  const compare = action("Compare models", "button primary", () => {
+    differencesOnly = false;
+    comparisonOffset = undefined;
+    update({ comparing: true, model: "" }, { modal: true, openerFocus: "compare" });
+  });
   compare.disabled = state.selected.length < 2;
   compare.dataset.restoreFocus = "compare";
   const clear = action("Clear", "text-button", () => update({ selected: [] }, { focus: () => search.focus() }));
@@ -413,7 +500,9 @@ function tariff(observation, index) {
   const source = Object.hasOwn(data.sources, observation.evidence_ref) ? data.sources[observation.evidence_ref] : null;
   const detail = el("details", "tariff");
   detail.open = index === 0;
-  const rates = observation.rates.map(rate => term(meterNames[rate.meter] ?? rate.meter, el("span", "",
+  const orderedRates = [...observation.rates].sort((a, b) =>
+    (meterOrder.get(a.meter) ?? meterOrder.size) - (meterOrder.get(b.meter) ?? meterOrder.size));
+  const rates = orderedRates.map(rate => term(meterNames[rate.meter] ?? rate.meter, el("span", "",
     el("strong", "", `${rate.amount} ${observation.unit}`), ` / ${format(rate.per)} ${rate.quantity_unit.replaceAll("_", " ")}`,
     rate.condition ? el("span", "rate-condition", rate.condition) : "")));
   const qualifiers = conditions(observation);
@@ -454,55 +543,95 @@ async function copy(value, label, button) {
   }
 }
 
+function setDialogMark(mark) {
+  const target = $("detail-mark");
+  target.hidden = !mark || !brandMarks.length;
+  target.replaceChildren(target.hidden ? "" : brandFrame(mark));
+}
+
+function factSource(ref, label) {
+  return external(data.sources[ref]?.sourceUrl, label);
+}
+
+function modelSection(title, text, content) {
+  return el("section", "detail-section", el("div", "section-title", el("h3", "", title), text), content);
+}
+
 function showDetail(model) {
   const provider = data.providers.get(model.provider);
   const route = provider.routes.find(item => item.id === model.route);
-  $("detail-kicker").textContent = provider.name;
+  $("detail-kicker").textContent = [provider.name, provider.routes.length > 1 ? route.id : ""].filter(Boolean).join(" · ");
   $("detail-title").textContent = model.name;
-  const limitReferences = new Set(Object.values(model.limitSources ?? {}));
+  setDialogMark(developerBrands.get(model.developer));
+  const limitSources = model.limitSources ?? {};
   const lifecycleRef = model.lifecycle?.evidenceRef;
   const toolSource = model.toolCalling?.sourceRef;
-  const records = (model.modelSources ?? []).filter(ref => !limitReferences.has(ref) && ref !== lifecycleRef && ref !== toolSource)
-    .map(ref => data.sources[ref]).filter(Boolean);
-  const modelSources = records.map(record => el("li", "",
+  const capSource = model.capabilities?.sourceRef;
+  const reasoningSource = model.reasoning?.sourceRef;
+  const cacheSource = model.cache?.sourceRef ?? (model.capabilities?.promptCache !== undefined ? capSource : undefined);
+  const cited = new Set([limitSources.context, limitSources.output, lifecycleRef, toolSource, capSource,
+    reasoningSource, cacheSource]);
+  const records = (model.modelSources ?? []).filter(ref => !cited.has(ref)).map(ref => data.sources[ref]).filter(Boolean);
+  const modelSources = records.filter(record => record.sourceUrl).map(record => el("li", "",
     external(record.sourceUrl, new URL(record.sourceUrl).hostname),
     record.retrievedAt ? el("span", "muted", ` · Observed ${record.retrievedAt.slice(0, 10)}`) : ""));
+  const detailTerm = (label, value, ref) => term(label,
+    el("span", "feature-value", value, factSource(ref, `${label} source`)));
+  const overview = el("dl", "overview-metrics",
+    detailTerm("Context window", contextValue(model), limitSources.context),
+    detailTerm("Maximum output", format(model.limits.max_output_tokens), limitSources.output),
+    ...(model.price.pair ? [
+      term("Input / 1M tokens", exactUsd(model.price.pair[0])),
+      term("Output / 1M tokens", exactUsd(model.price.pair[1])),
+    ] : [term("Pricing", priceNames[model.price.status])]));
+  const features = el("dl", "detail-facts capability-facts",
+    detailTerm("Tool calling", toolFact(model), toolSource),
+    ...Object.entries(capabilityNames).map(([key, label]) => term(label, capabilityFact(model, key))),
+    detailTerm("Reasoning controls", reasoningFact(model), reasoningSource),
+    detailTerm("Prompt caching", cacheFact(model), cacheSource));
+  const capabilitySources = capSource ? el("p", "section-source", factSource(capSource, "Source for capability claims")) : "";
+  const prices = model.prices.length ? model.prices.map(tariff) :
+    model.pricingIncomplete ? [] : [el("p", "muted", "No price has been recorded for this route.")];
+  const billing = modelSection("Pricing",
+    el("p", "muted", model.pricingIncomplete ? "Some tariff evidence is pending publication review."
+      : model.prices.length ? "Rates are listed by tariff scope and unit." : ""),
+    el("div", "tariffs", ...prices));
+  const priceHeading = billing.querySelector("h3");
+  priceHeading.tabIndex = -1;
   return [
+    overview,
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
       action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
-    el("dl", "facts", model.developer ? term("Model developer", model.developer) : "",
-      term("Provider route", route.id), term("API protocol", route.protocol),
-      term("Context window", contextValue(model)), term("Maximum output", format(model.limits.max_output_tokens)),
-      term("Tool calling", el("span", "lifecycle-fact",
-        toolCallingLabels[model.toolCalling?.status] ?? toolCallingLabels.unverified,
-        external(data.sources[toolSource]?.sourceUrl, "Provider source"))),
-      model.lifecycle ? term("Provider-reported lifecycle", el("span", "lifecycle-fact",
-        lifecycleLabels[model.lifecycle.status], external(data.sources[lifecycleRef]?.sourceUrl, "Lifecycle source"))) : ""),
-    ...(model.limits.context_label ? [el("p", "limit-sources muted", "The provider reports a rounded context limit.")] : []),
-    ...(limitReferences.size ? [el("p", "limit-sources", ...[...limitReferences].map(ref =>
-      external(data.sources[ref]?.sourceUrl, ref === model.limitSources.context ?
-        (ref === model.limitSources.output ? "Token limits source" : "Context source") : "Maximum output source")))] : []),
     el("div", "detail-actions", comparisonToggle(model),
       action("Copy link", "button secondary", event => copy(stateUrl({ ...state, ...tabState("models"),
         model: model.key, selected: [] }, location.href).href, "Model link", event.currentTarget)),
-      external(provider.docs, "Provider documentation")),
-    ...(modelSources.length ? [el("section", "detail-sources", el("h3", "", "Model sources"),
-      el("ul", "", ...modelSources))] : []),
-    el("section", "detail-prices", el("h3", "", "Prices and evidence"),
-      model.pricingIncomplete ? el("p", "muted", "Some tariff evidence is pending publication review.") : "",
-      ...(model.prices.length ? model.prices.map(tariff) : model.pricingIncomplete ? [] :
-        [el("p", "muted", "No price has been recorded for this route.")])),
+      model.prices.length ? action("View tariffs ↓", "text-button", () => {
+        priceHeading.scrollIntoView({ block: "start" });
+        priceHeading.focus({ preventScroll: true });
+      }) : ""),
+    modelSection("Capabilities", "", el("div", "", features, capabilitySources)),
+    billing,
+    modelSection("Route and sources", external(provider.docs, "Provider documentation"),
+      el("div", "", el("dl", "detail-facts route-facts",
+        model.developer ? term("Model developer", model.developer) : "",
+        term("Route", route.id), term("API protocol", route.protocol),
+        model.lifecycle ? detailTerm("Provider-reported lifecycle", lifecycleLabels[model.lifecycle.status], lifecycleRef) : ""),
+      modelSources.length ? el("ul", "model-sources", ...modelSources) : "")),
   ];
 }
 
 function comparison() {
   const selected = state.selected.map(key => data.models.get(key));
-  $("detail-kicker").textContent = `${selected.length} model routes`;
+  $("detail-kicker").textContent = `${selected.length} routes selected`;
   $("detail-title").textContent = "Compare models";
+  setDialogMark();
   const headings = selected.map((model, index) => {
     const provider = data.providers.get(model.provider);
-    const open = action(model.name, "model-link", () => update({ comparing: false, model: model.key },
-      { modal: true, parentDialog: "compare" }));
+    const open = action(model.name, "model-link", () => {
+      const surface = $("detail-content").querySelector(".comparison-scroll");
+      comparisonOffset = { top: surface.scrollTop, left: surface.scrollLeft };
+      update({ comparing: false, model: model.key }, { modal: true, parentDialog: "compare" });
+    });
     open.dataset.restoreFocus = `dialog-model:${model.key}`;
     const remove = action("Remove", "text-button", () => {
       const keys = state.selected.filter(key => key !== model.key);
@@ -515,53 +644,79 @@ function comparison() {
       announce(`${model.name} removed from comparison.`);
     });
     remove.setAttribute("aria-label", `Remove ${model.name} from the ${provider.name} comparison column`);
-    const heading = el("th", "comparison-model", open, el("span", "comparison-provider",
+    const heading = el("th", "comparison-model", brandFrame(developerBrands.get(model.developer)), open,
+      el("span", "comparison-provider",
       provider.routes.length > 1 ? `${provider.name} · ${model.route}` : provider.name), remove);
     heading.scope = "col";
     return heading;
   });
   const first = el("th", "comparison-key", "Model");
   first.scope = "col";
-  const priceValue = index => model => model.price.pair ? exactUsd(model.price.pair[index]) :
-    el("span", "muted", priceNames[model.price.status]);
-  const fields = [
-    { label: "API model ID", value: model => el("code", "model-id", model.id) },
-    ...(selected.some(model => model.developer) ? [{ label: "Model developer", value: model => model.developer ?? "Unknown" }] : []),
-    { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens,
-      leader: "Largest exact", descending: true },
-    { label: "Maximum output", value: model => format(model.limits.max_output_tokens) },
-    { label: "Tool calling",
-      value: model => toolCallingLabels[model.toolCalling?.status] ?? toolCallingLabels.unverified },
-    ...(selected.some(model => model.lifecycle) ? [{ label: "Provider-reported lifecycle",
-      value: model => lifecycleLabels[model.lifecycle?.status] ?? "Not recorded" }] : []),
+  const priceValue = index => model => {
+    if (model.price.pair) return exactUsd(model.price.pair[index]);
+    const dash = el("span", "muted", "—");
+    dash.setAttribute("aria-label", "No comparable USD rate");
+    return dash;
+  };
+  const priceFields = selected.some(model => model.price.pair) ? [
     { label: "Input / 1M tokens", value: priceValue(0), amount: model => model.price.pair?.[0], leader: "Lowest shown" },
     { label: "Output / 1M tokens", value: priceValue(1), amount: model => model.price.pair?.[1], leader: "Lowest shown" },
-    ...(selected.some(model => model.price.scopes?.length) ? [{ label: "Published tariff scope", value: model =>
+  ] : [];
+  const groups = [["Token limits", [
+    { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens,
+      leader: "Largest exact", descending: true },
+    { label: "Maximum output", value: model => format(model.limits.max_output_tokens),
+      amount: model => model.limits.max_output_tokens, leader: "Largest exact", descending: true },
+  ]], ["Pricing", [
+    ...priceFields,
+    { label: "Published tariff scope", value: model =>
       model.price.scopes?.length ? el("ul", "comparison-scopes", ...model.price.scopes.map(scope => el("li", "", scope)))
-        : el("span", "muted", "See model tariffs") }] : []),
+        : el("span", "price-status", priceNames[model.price.status]) },
+  ]], ["Capabilities", [
+    { label: "Tool calling", value: model => toolFact(model) },
+    ...Object.entries(capabilityNames).map(([key, label]) => ({ label, value: model => capabilityFact(model, key) })),
+    { label: "Reasoning controls", value: model => reasoningFact(model, true) },
+    { label: "Prompt caching", value: cacheFact },
+  ]], ["Route details", [
+    { label: "API model ID", value: model => el("code", "model-id", model.id) },
+    ...(selected.some(model => model.developer) ? [{ label: "Model developer", value: model => model.developer ?? "Unknown" }] : []),
     { label: "Provider route", value: model => model.route },
-    { label: "Protocol", value: model => data.providers.get(model.provider).routes.find(route => route.id === model.route).protocol },
-  ];
-  const rows = fields.map(({ label, value, amount, leader, descending = false }) => {
-    const rowHeading = el("th", "comparison-key", label);
-    rowHeading.scope = "row";
-    const leaders = amount ? comparisonLeaders(selected.map(amount), descending) : [];
-    const cells = selected.map((model, index) => el("td", leaders.includes(index) ? "comparison-leader" : "",
-      value(model), leaders.includes(index) ? el("span", "leader-label", leader) : ""));
-    return el("tr", "", rowHeading, ...cells);
+    { label: "API protocol", value: model => data.providers.get(model.provider).routes.find(route => route.id === model.route).protocol },
+    ...(selected.some(model => model.lifecycle) ? [{ label: "Provider-reported lifecycle",
+      value: model => lifecycleLabels[model.lifecycle?.status] ?? "Not recorded" }] : []),
+  ]]];
+  const sections = groups.map(([name, fields]) => {
+    const sectionHeading = el("th", "", el("span", "", name));
+    sectionHeading.colSpan = selected.length + 1;
+    sectionHeading.scope = "rowgroup";
+    const rows = fields.map(({ label, value, amount, leader, descending = false }) => {
+      const rowHeading = el("th", "comparison-key", label);
+      rowHeading.scope = "row";
+      const values = selected.map(value);
+      const amounts = amount ? selected.map(amount) : [];
+      const leaders = comparisonLeaders(amounts, descending);
+      const cells = values.map((item, index) => el("td", leaders.includes(index) ? "comparison-leader" : "",
+        item, leaders.includes(index) ? el("span", "leader-label", leader) : ""));
+      const row = el("tr", "", rowHeading, ...cells);
+      const same = new Set(values.map((item, index) => amounts[index]?.replace(/(\.\d*?)0+$/u, "$1").replace(/\.$/u, "")
+        ?? (typeof item === "string" ? item : item.textContent))).size === 1;
+      return { row, same };
+    });
+    const body = el("tbody", "", el("tr", "comparison-section", sectionHeading), ...rows.map(item => item.row));
+    return { body, rows };
   });
   const matrix = el("table", "comparison-matrix",
-    el("caption", "visually-hidden", "Selected model routes, limits and comparable token prices"),
-    el("thead", "", el("tr", "", first, ...headings)), el("tbody", "", ...rows));
+    el("caption", "visually-hidden", "Selected model routes, token limits, pricing and capabilities"),
+    el("thead", "", el("tr", "", first, ...headings)), ...sections.map(section => section.body));
   const scroll = el("div", "comparison-scroll", matrix);
   scroll.dataset.count = String(selected.length);
-  if (selected.length === 3) {
-    scroll.tabIndex = 0;
-    scroll.setAttribute("role", "region");
-    scroll.setAttribute("aria-label", "Comparison columns");
-    scroll.addEventListener("focusin", event => {
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute("aria-label", "Model comparison table");
+  scroll.addEventListener("focusin", event => {
+    requestAnimationFrame(() => {
       const column = event.target.closest(".comparison-model");
-      if (!column || scroll.scrollWidth <= scroll.clientWidth) return;
+      if (!column || !column.contains(document.activeElement) || scroll.scrollWidth <= scroll.clientWidth) return;
       const regionLeft = scroll.getBoundingClientRect().left + scroll.clientLeft;
       const visibleLeft = regionLeft + first.offsetWidth;
       const visibleRight = regionLeft + scroll.clientWidth;
@@ -569,14 +724,34 @@ function comparison() {
       if (box.left < visibleLeft) scroll.scrollLeft += Math.floor(box.left - visibleLeft);
       else if (box.right > visibleRight) scroll.scrollLeft += Math.ceil(box.right - visibleRight);
     });
-  }
+  });
+  const noDifferences = el("p", "empty-differences muted", "All displayed fields match.");
+  const refreshDifferences = () => {
+    let any = false;
+    for (const { body, rows } of sections) {
+      for (const { row, same } of rows) row.hidden = differencesOnly && same;
+      body.hidden = rows.every(({ row }) => row.hidden);
+      any ||= !body.hidden;
+    }
+    noDifferences.hidden = any;
+  };
+  const toggle = el("input");
+  toggle.type = "checkbox";
+  toggle.checked = differencesOnly;
+  toggle.addEventListener("change", () => {
+    differencesOnly = toggle.checked;
+    refreshDifferences();
+    announce(differencesOnly ? "Showing fields with different displayed values." : "Showing all compared fields.");
+  });
+  refreshDifferences();
   return [
-    el("p", "comparison-intro", "USD rates apply to the listed tariff scopes. Open a model for conditions and sources."),
+    el("div", "comparison-controls",
+      el("label", "check-label", toggle, "Differences only"),
+      action("Copy comparison link", "button secondary", event => copy(stateUrl({
+        ...state, ...tabState("models"), comparing: true,
+      }, location.href).href, "Comparison link", event.currentTarget))),
     ...(selected.length === 3 ? [el("p", "compare-scroll-hint", "Scroll sideways to see all models.")] : []),
-    scroll,
-    el("div", "detail-actions", action("Copy comparison link", "button secondary", event => copy(stateUrl({
-      ...state, ...tabState("models"), comparing: true,
-    }, location.href).href, "Comparison link", event.currentTarget))),
+    scroll, noDifferences,
   ];
 }
 
@@ -587,7 +762,6 @@ function renderDialog() {
     if (dialog.open) {
       dialog.close();
       $("detail-announcement").textContent = "";
-      (focusControl(returnFocus) ?? search).focus();
     }
     dialogKey = undefined;
     return;
@@ -618,7 +792,13 @@ function renderDialog() {
     dialog.showModal();
   }
   const choice = comparing && previous?.startsWith("model:") ? focusControl(`dialog-model:${previous.slice(6)}`) : null;
-  (choice ?? $("detail-title")).focus();
+  if (choice && comparisonOffset) {
+    content.querySelector(".comparison-scroll").scrollTo(comparisonOffset);
+    comparisonOffset = undefined;
+    choice.focus({ preventScroll: true });
+  } else {
+    (choice ?? $("detail-title")).focus();
+  }
 }
 
 function closeDetail(selected = state.selected) {
@@ -642,8 +822,12 @@ function installHandlers() {
     go($(`${view}-tab`), () => update(tabState(view)));
   }
   $("filters").addEventListener("submit", event => event.preventDefault());
+  $("filter-toggle").addEventListener("click", event => {
+    const toggle = event.currentTarget;
+    toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") === "false"));
+  });
   search.addEventListener("input", () => update({ q: search.value, page: 1 }, { replace: true }));
-  for (const filter of ["provider", "price"]) {
+  for (const filter of ["provider", "price", "capability"]) {
     $(filter).addEventListener("change", event => update({ [filter]: event.target.value, page: 1 }));
   }
   $("sort").addEventListener("change", event => {
@@ -679,6 +863,9 @@ function installHandlers() {
     event.preventDefault();
     closeDetail();
   });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) (focusControl(returnFocus) ?? search).focus();
+  });
 }
 
 async function load() {
@@ -698,20 +885,21 @@ async function load() {
       attribution.hidden = false;
     }
     if (data.mode === "public") {
-      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn}. Account access and Relavium support vary by route.`;
+      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn} · Access varies by route`;
       $("public-notice").hidden = false;
       $("corrections").hidden = false;
     }
     $("stats").replaceChildren(...[
       [data.models.size, "model routes"],
       [data.providers.size, "providers"],
-      [[...data.models.values()].filter(model => model.prices.length).length, "with price evidence"],
-    ].map(([count, label]) => el("div", "hero-stat", el("strong", "", format(count)), el("span", "", label))));
+    ].map(([count, label]) => el("div", "hero-stat", el("dt", "", label), el("dd", "", format(count)))));
     $("stats").hidden = false;
     configureOptions($("provider"), "All providers", [...data.providers.values()]
       .sort((a, b) => a.name.localeCompare(b.name, "en"))
       .map(provider => [provider.id, provider.name]));
-    configureOptions($("price"), "All price records", Object.entries(priceNames));
+    configureOptions($("price"), "All pricing", Object.entries(priceNames));
+    configureOptions($("capability"), "All capabilities",
+      Object.entries(capabilityFilters).map(([value, [label]]) => [value, label]));
     $("sort").replaceChildren(...Object.entries(sorts).map(([value, label]) => new Option(label, value)));
     $("page-size").replaceChildren(...pageSizes.map(size => new Option(String(size))));
     installHandlers();

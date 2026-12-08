@@ -1,8 +1,8 @@
 # First editorial browser release. See docs/reference/catalog-browser.md.
 reviewed_on = "2026-12-08"
 review_owner = "Relavium Catalog maintainers"
-# Includes model lifecycle and route-scoped tool calling evidence.
-projection_sha256 = "7ed51beb0ffb9707ab00ada4adff5a1ef983c7908148a94712424a5d5a3d09c8"
+# Includes public route capabilities, reasoning controls and prompt caching.
+projection_sha256 = "13facb0b73924d7e7e9b691ceedb8a585f182f5347a8dd22df0c16f33bf30321"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"

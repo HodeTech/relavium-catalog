@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Browse model routes, compare token prices and inspect the evidence behind each catalog entry.">
+  <meta name="description" content="Explore AI model routes, capabilities, token limits and provider pricing in the Relavium Catalog.">
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Relavium Catalog</title>
@@ -24,18 +24,19 @@
       <div class="shell hero-inner">
         <div class="hero-content">
           <h1>Model catalog</h1>
-          <p>Explore model limits, providers and route-specific prices.</p>
-          <div class="hero-stats" id="stats" hidden aria-label="Catalog inventory"></div>
+          <p>Find and compare model capabilities, token limits, and pricing by provider.</p>
         </div>
-        <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
+        <dl class="hero-stats" id="stats" hidden aria-label="Catalog inventory"></dl>
       </div>
     </section>
     <div class="shell workspace" id="catalog" tabindex="-1">
-      <nav class="tabs" aria-label="Catalog views">
-        <a id="models-tab" href="./" aria-current="page">Models</a>
-        <a id="providers-tab" href="?view=providers">Providers</a>
-      </nav>
-      <p class="public-notice" id="public-notice" hidden></p>
+      <div class="workspace-header">
+        <nav class="tabs" aria-label="Catalog views">
+          <a id="models-tab" href="./" aria-current="page">Models</a>
+          <a id="providers-tab" href="?view=providers">Providers</a>
+        </nav>
+        <p class="public-notice" id="public-notice" hidden></p>
+      </div>
       <p class="link-notice" id="link-notice" role="status" hidden></p>
       <form class="filters" id="filters" role="search" hidden>
         <label class="search">
@@ -44,20 +45,25 @@
           <input type="search" id="search" maxlength="180" aria-labelledby="search-label" placeholder="Search models, providers, or developers" autocomplete="off" spellcheck="false">
           <kbd aria-hidden="true">/</kbd>
         </label>
-        <label class="filter"><span class="visually-hidden">Provider</span><select id="provider"></select></label>
-        <label class="filter"><span class="visually-hidden">Price availability</span><select id="price"></select></label>
-        <div class="sort-controls">
-          <label class="filter"><span class="visually-hidden">Sort models by</span><select id="sort"></select></label>
-          <label class="filter"><span class="visually-hidden">Sort direction</span><select id="sort-order">
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-          </select></label>
+        <button type="button" id="filter-toggle" class="button secondary filter-toggle"
+          aria-controls="filter-fields" aria-expanded="false">Filters &amp; sort</button>
+        <div class="filter-fields" id="filter-fields">
+          <label class="filter"><span class="visually-hidden">Provider</span><select id="provider"></select></label>
+          <label class="filter"><span class="visually-hidden">Price availability</span><select id="price"></select></label>
+          <label class="filter"><span class="visually-hidden">Model capabilities</span><select id="capability"></select></label>
+          <div class="sort-controls">
+            <label class="filter"><span class="visually-hidden">Sort models by</span><select id="sort"></select></label>
+            <label class="filter"><span class="visually-hidden">Sort direction</span><select id="sort-order">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select></label>
+          </div>
         </div>
       </form>
       <p id="loading" class="notice" role="status">Loading the catalog…</p>
       <div class="result-bar" id="result-bar" hidden>
         <p role="status" id="results-count"></p>
-        <p id="price-basis">Input and output in USD per 1M tokens</p>
+        <p id="price-basis">Prices in USD / 1M tokens when comparable</p>
         <button type="button" id="clear" class="text-button" hidden>Clear filters</button>
       </div>
       <div id="results" tabindex="-1" role="region" aria-label="Catalog results"></div>
@@ -80,7 +86,9 @@
   </footer>
   <dialog id="detail" aria-labelledby="detail-title">
     <div class="dialog-header">
-      <div><p class="dialog-kicker" id="detail-kicker"></p><h2 id="detail-title" tabindex="-1"></h2></div>
+      <div class="dialog-identity"><span id="detail-mark" hidden></span><div>
+        <p class="dialog-kicker" id="detail-kicker"></p><h2 id="detail-title" tabindex="-1"></h2>
+      </div></div>
       <button type="button" class="icon-button" id="close-detail" aria-label="Close dialog">×</button>
     </div>
     <p class="link-notice dialog-link-notice" id="dialog-link-notice" role="status" hidden></p>
