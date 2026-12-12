@@ -72,6 +72,7 @@ export function prepare(data) {
   const providers = new Map(data.providers.map(provider => [provider.id, { ...provider, models: [] }]));
   const models = new Map();
   const legacyKeys = new Map();
+  const names = new Map();
   for (const row of data.models) {
     const provider = providers.get(row.provider);
     const key = modelKey(row);
@@ -80,6 +81,18 @@ export function prepare(data) {
     }
     const price = row.pricingIncomplete ? { status: "incomplete", pair: null } : summarizePrice(row.prices);
     const model = { ...row, key, price, shorthandContext: shorthandContext(row.limits.context_label) };
+    // Older public projections retain some source claims after withholding
+    // the source itself. Exact conformance is independent of public links.
+    const tools = row.toolCalling;
+    if (data.mode === "public" && tools && tools.status !== "verified" &&
+        (!tools.sourceRef || !Object.hasOwn(data.sources, tools.sourceRef))) {
+      model.toolCalling = { status: "unverified" };
+    }
+    const nameKey = JSON.stringify([row.provider, row.route, row.name]);
+    const previous = names.get(nameKey);
+    model.comparisonName = previous ? row.id : row.name;
+    if (previous) previous.comparisonName = previous.id;
+    names.set(nameKey, model);
     model.search = [row.name, row.id, key, row.developer, provider.name].join(" ").toLowerCase();
     provider.models.push(model);
     models.set(key, model);

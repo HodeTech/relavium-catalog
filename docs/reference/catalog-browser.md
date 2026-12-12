@@ -42,6 +42,12 @@ details and comparisons have copyable links that resolve against the
 catalog at that origin and path. An unavailable or ambiguous link displays
 a message and keeps any comparison routes it can resolve.
 
+If two models on the same provider route share a display name, the tray
+and comparison headings show the exact API IDs. Browser Back, Escape and
+Close preserve changes to the comparison selection when returning from
+a detail page opened in the catalog. On short screens the column headers
+scroll with the data.
+
 Model details include text streaming, tool calling, parallel tool calls,
 image and audio input, structured output, reasoning controls and prompt
 caching. Where recorded, reasoning shows the effort values accepted by
@@ -53,6 +59,9 @@ route profile. Documented and provider-reported labels describe source
 claims. Unverified covers missing, withheld or inconclusive evidence.
 The browser links approved source claims and exposes the resulting
 qualification label. Curation records retain the raw conformance evidence.
+When reading a public projection the browser treats an unlinked tool
+claim as unverified, including in filters. Independently verified tool
+round trips retain their own qualification.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains

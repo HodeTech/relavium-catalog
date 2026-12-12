@@ -221,6 +221,13 @@ dialog::backdrop { background: #253c4aa0; }
 .comparison-key { width: clamp(6rem, 25%, 10rem); position: sticky; left: 0; z-index: 1; font-size: .84rem; }
 .comparison-matrix thead th { position: sticky; top: 0; z-index: 2; }
 .comparison-matrix thead .comparison-key { z-index: 3; }
+@media (max-height: 40rem) {
+  .comparison-matrix thead th { top: auto; }
+}
+@media (max-height: 28rem) {
+  .comparison-dialog .dialog-content { overflow-y: auto; }
+  .comparison-scroll { flex: none; }
+}
 .comparison-model .brand-frame { margin-bottom: .45rem; }
 .comparison-section th { background: #dfecf0; color: var(--accent); font-size: .82rem; }
 .comparison-section span { position: sticky; left: .55rem; }

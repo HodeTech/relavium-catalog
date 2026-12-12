@@ -141,6 +141,24 @@ test("sorts exact output limits in either direction and leaves missing limits la
   assert.deepEqual(matchModels(data, { ...state, order: "asc" }).map(row => row.id), ["smaller", "large", "unknown"]);
 });
 
+test("distinguishes same-name models on one route and hides withheld public tool claims", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "responses" }] }];
+  const base = { provider: "lab", name: "Same", route: "responses", limits: {}, prices: [] };
+  const models = [
+    { ...base, id: "global.lab", toolCalling: { status: "advertised" } },
+    { ...base, id: "us.lab", toolCalling: { status: "documented", sourceRef: "private" } },
+    { ...base, id: "eu.lab", toolCalling: { status: "documented", sourceRef: "public" } },
+    { ...base, id: "other", name: "Other", toolCalling: { status: "verified" } },
+  ];
+  const data = prepare({ schema: 1, mode: "public", providers, models, sources: { public: {} } });
+  const rows = [...data.models.values()];
+  assert.deepEqual(rows.map(row => row.comparisonName), ["global.lab", "us.lab", "eu.lab", "Other"]);
+  assert.deepEqual(rows.map(row => row.toolCalling.status), ["unverified", "unverified", "documented", "verified"]);
+  const state = readState(new URL("https://example.com/?capability=tools"));
+  assert.deepEqual(matchModels(data, state).map(row => row.id).sort(), ["eu.lab", "other"]);
+  assert.equal(models[0].toolCalling.status, "advertised");
+});
+
 test("shares capability filters and distinguishes listed support from missing or unverified facts", () => {
   const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
   const base = { provider: "lab", route: "default", prices: [], limits: {} };

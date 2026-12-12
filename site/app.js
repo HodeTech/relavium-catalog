@@ -51,6 +51,7 @@ let linkNotices = [];
 let returnFocus;
 let dialogKey;
 let closingSelection;
+let modalParent = history.state?.modalParent;
 let differencesOnly = false;
 let comparisonOffset;
 let resultsKey;
@@ -119,10 +120,12 @@ function update(changes, { replace = false, focus, modal = false, parentDialog, 
   if (url.href !== location.href) {
     const entry = {
       catalogModal: modal || (replace && Boolean(history.state?.catalogModal)),
+      modalParent: modal ? location.search : replace ? history.state?.modalParent : undefined,
       parentDialog: parentDialog ?? (replace ? history.state?.parentDialog : undefined),
       openerFocus: openerFocus ?? (replace ? history.state?.openerFocus : undefined),
     };
     history[replace ? "replaceState" : "pushState"](entry, "", url);
+    modalParent = entry.modalParent;
   }
   render();
   focus?.();
@@ -310,13 +313,13 @@ function comparisonToggle(model, compact = false) {
       }
       const keys = selected ? state.selected.filter(key => key !== model.key) : [...state.selected, model.key];
       update({ selected: keys }, { replace: dialog.open });
-      announce(`${model.name} ${selected ? "removed from" : "added to"} comparison. ${keys.length} of 3 selected.`);
+      announce(`${model.comparisonName} ${selected ? "removed from" : "added to"} comparison. ${keys.length} of 3 selected.`);
     });
   button.dataset.restoreFocus = `toggle:${model.key}`;
   if (compact) {
     const provider = data.providers.get(model.provider);
     const route = provider.routes.length > 1 ? `, ${model.route} route` : "";
-    button.setAttribute("aria-label", `Compare ${model.name} from ${provider.name}${route}`);
+    button.setAttribute("aria-label", `Compare ${model.comparisonName} from ${provider.name}${route}`);
     button.append(el("span", "compare-action-label", selected ? "Selected" : "Compare"));
   }
   if (compact) button.title = selected ? "Remove from comparison" : full ? "Comparison is full" : "Add to comparison";
@@ -328,6 +331,7 @@ function comparisonToggle(model, compact = false) {
 function modelRow(model) {
   const provider = data.providers.get(model.provider);
   const link = internal(model.name, "model-link", { model: model.key, comparing: false }, () => showModel(model));
+  if (model.comparisonName !== model.name) link.setAttribute("aria-label", `${model.name} · ${model.id}`);
   link.dataset.restoreFocus = `model:${model.key}`;
   const id = el("code", "model-id", model.id);
   const providerLink = internal(provider.name, "provider-link",
@@ -449,8 +453,8 @@ function renderTray() {
     const model = data.models.get(key);
     const definition = data.providers.get(model.provider);
     const provider = definition.routes.length > 1 ? `${definition.name} · ${model.route}` : definition.name;
-    const name = `${model.name} · ${provider}`;
-    const chip = action(el("span", "tray-chip-label", el("strong", "", model.name), el("small", "", provider)), "tray-chip", () => {
+    const name = `${model.comparisonName} · ${provider}`;
+    const chip = action(el("span", "tray-chip-label", el("strong", "", model.comparisonName), el("small", "", provider)), "tray-chip", () => {
       const index = state.selected.indexOf(key);
       const selected = state.selected.filter(value => value !== key);
       const adjacent = selected[Math.min(index, selected.length - 1)];
@@ -627,7 +631,7 @@ function comparison() {
   setDialogMark();
   const headings = selected.map((model, index) => {
     const provider = data.providers.get(model.provider);
-    const open = action(model.name, "model-link", () => {
+    const open = action(model.comparisonName, "model-link", () => {
       const surface = $("detail-content").querySelector(".comparison-scroll");
       comparisonOffset = { top: surface.scrollTop, left: surface.scrollLeft };
       update({ comparing: false, model: model.key }, { modal: true, parentDialog: "compare" });
@@ -641,9 +645,9 @@ function comparison() {
         update({ selected: keys }, { replace: true,
           focus: () => focusControl(`dialog-model:${keys[Math.min(index, keys.length - 1)]}`)?.focus() });
       }
-      announce(`${model.name} removed from comparison.`);
+      announce(`${model.comparisonName} removed from comparison.`);
     });
-    remove.setAttribute("aria-label", `Remove ${model.name} from the ${provider.name} comparison column`);
+    remove.setAttribute("aria-label", `Remove ${model.comparisonName} from the ${provider.name} comparison column`);
     const heading = el("th", "comparison-model", brandFrame(developerBrands.get(model.developer)), open,
       el("span", "comparison-provider",
       provider.routes.length > 1 ? `${provider.name} · ${model.route}` : provider.name), remove);
@@ -849,6 +853,10 @@ function installHandlers() {
     }
   });
   window.addEventListener("popstate", () => {
+    // Browser Back from a modal must keep the same edits as Close or Escape.
+    // Forward and unrelated history entries still own their URL selections.
+    if (dialog.open && modalParent === location.search) closingSelection ??= state.selected;
+    modalParent = history.state?.modalParent;
     loadStateFromUrl();
     if (closingSelection) {
       const selected = closingSelection;
