@@ -9,7 +9,8 @@ import unittest
 
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
                              compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
-                             review_bundles, snapshot)
+                             field_changes, native_inventory, review_bundles, snapshot)
+from native_floor import compare_native, flat_rates
 
 
 class CatalogComparisonTest(unittest.TestCase):
@@ -25,6 +26,7 @@ class CatalogComparisonTest(unittest.TestCase):
         cls.pages = checked_fixture("pages.json.gz", cls.pins["pagesSha256"])
         cls.public = checked_fixture("providers.json", cls.pins["providersSha256"])
         cls.current = snapshot(ROOT / "curation")
+        _, cls.native = native_inventory(cls.pins)
         repeated = snapshot(ROOT / "curation")
         if cls.current != repeated:
             raise AssertionError("Independent source snapshots differ")
@@ -78,6 +80,70 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(self.reviews[0]["normalized"]["sha256"],
                          "9880d16dcef3d35d09d9afc991297d8cce8e83dfb54cc75b8505996260bf960d")
         self.assertEqual(report["build"]["normalized"]["sha256"], self.pins["browserUpdate"]["normalizedSha256"])
+
+    def test_the_shipped_native_floor_is_larger_than_the_selection(self):
+        report = self.report()
+        self.assertIn("native_floor", report["holds"])
+        floor = report["nativeFloor"]
+        self.assertEqual(floor["coverage"], {"absent": 55, "named_only": 12, "default": 17})
+        self.assertEqual(len(floor["rows"]), 84)
+        starters = {row["deployment"][0]: row for row in floor["rows"] if row["starter"]}
+        self.assertEqual(set(starters), {"anthropic", "gemini", "openai", "deepseek"})
+        self.assertIn("limits", starters["anthropic"]["holds"])
+        self.assertIn("missing_rates", starters["gemini"]["holds"])
+        self.assertIn("reasoning", starters["deepseek"]["holds"])
+        self.assertEqual(starters["openai"]["deployment"], ["openai", "default", "gpt-5.4-mini"])
+        self.assertEqual(starters["openai"]["holds"], ["named_only"])
+        alternative, = starters["openai"]["alternatives"]
+        self.assertEqual(alternative["route"], "responses")
+        self.assertEqual(alternative["protocol"], "openai-responses")
+        carbon = next(row for row in floor["rows"] if row["deployment"][2] == "gemini-4-carbon")
+        self.assertIn("limits", carbon["holds"])
+        self.assertIn("rate_difference", carbon["holds"])
+        self.assertEqual(carbon["snapshotRates"]["input_tokens"], 200_000_000)
+        self.assertEqual(carbon["candidateRates"]["input_tokens"], 400_000_000)
+        self.assertIn({"field": "limits.max_output_tokens", "before": 32768, "after": 65536},
+                      carbon["changes"])
+
+    def test_native_floor_requires_the_exact_recipient_and_all_meters(self):
+        current = copy.deepcopy(self.current)
+        gemini = next(row for row in current["bundle"]["providers"] if row["id"] == "gemini")
+        gemini["base_url"] += "/changed"
+        price = next(row for row in current["bundle"]["prices"] if row["model"] == "gemini-4-neon")
+        price["rates"] = [rate for rate in price["rates"] if rate["meter"] != "cache_read_tokens"]
+        report = self.report(current)
+        changed = next(row for row in report["nativeFloor"]["rows"] if row["deployment"][2] == price["model"])
+        self.assertEqual(changed["holds"], ["recipient", "rate_difference"])
+        self.assertEqual(changed["changes"][0]["field"], "recipient.base_url")
+        self.assertNotIn("cache_read_tokens", changed["candidateRates"])
+        self.assertIn("cache_read_tokens", changed["snapshotRates"])
+
+    def test_native_prices_compare_exact_integer_amounts_only_on_simple_token_schedules(self):
+        rate = {"meter": "input_tokens", "quantityUnit": "tokens", "per": 1_000_000, "amount": "0.00000001"}
+        price = {"unit": "USD", "scale": 8, "rates": [rate]}
+        self.assertEqual(flat_rates([price]), ({"input_tokens": 1}, None))
+        for prices, reason in [
+            ([], "missing_rates"),
+            ([price, price], "schedule_review"),
+            ([{**price, "effectiveUntil": "2026-12-10T00:00:00Z"}], "schedule_review"),
+            ([{**price, "contextTiers": [{}]}], "schedule_review"),
+            ([{**price, "unit": "credits"}], "unit_review"),
+            ([{**price, "scale": 9}], "unit_review"),
+            ([{**price, "rates": [rate, rate]}], "meter_review"),
+            ([{**price, "rates": [{**rate, "per": 1}]}], "meter_review"),
+            ([{**price, "rates": [{**rate, "quantityUnit": "images"}]}], "meter_review"),
+            ([{**price, "rates": [{**rate, "amount": "0.000000001"}]}], "precision_review"),
+        ]:
+            with self.subTest(prices=prices):
+                self.assertEqual(flat_rates(prices), (None, reason))
+
+    def test_native_inventory_rejects_changed_exports_and_missing_starters(self):
+        with self.assertRaises(CatalogError):
+            native_inventory({**self.pins, "nativeSha256": "0" * 64})
+        providers, models = native_inventory(self.pins)
+        del models["openai", "default", providers["openai"]["starterModel"]]
+        with self.assertRaisesRegex(CatalogError, "Every starter"):
+            compare_native(providers, models, {}, field_changes)
 
     def test_astra_routes_keep_route_limits_and_price_boundaries(self):
         inventory = index(self.current["inventory"])
@@ -212,9 +278,9 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["changes"], self.report()["changes"])
         for scope in ("draft", "setup"):
             self.assertIn("openai.routes.default.base_url", [row["field"] for row in report["connectionChanges"][scope]])
-        seed = {"bundle": self.current["bundle"], "profiles": self.reviews[1]["profiles"],
+        seed = {"verifiedAt": "2026-12-13T00:00:00Z", "bundle": self.current["bundle"], "profiles": self.reviews[1]["profiles"],
                 "identity": {}, "descriptor": {}, "revocations": []}
-        diff = compare_seed(seed, changed, self.reviews[1]["profiles"])
+        diff = compare_seed(seed, changed, self.reviews[1]["profiles"], self.native)
         self.assertEqual(diff["connectionChanges"][0]["field"], "openai.routes.default.base_url")
         plain = {"providers": [{"id": "discovery", "base_url": "https://example.org"}]}
         self.assertEqual(deployments(plain, []), {})
@@ -225,9 +291,9 @@ class CatalogComparisonTest(unittest.TestCase):
         provider["billing"] = {"class": "metered", "unit": "USD"}
         review = review_bundles(self.folder, self.command, [changed["bundle"]])[0]
         original = self.reviews[1]["profiles"]
-        seed = {"bundle": self.current["bundle"], "profiles": original,
+        seed = {"verifiedAt": "2026-12-13T00:00:00Z", "bundle": self.current["bundle"], "profiles": original,
                 "identity": {}, "descriptor": {}, "revocations": []}
-        seed_diff = compare_seed(seed, changed, review["profiles"])
+        seed_diff = compare_seed(seed, changed, review["profiles"], self.native)
         report = self.report(changed, [self.reviews[0], review, review, self.reviews[3]])
         self.assertTrue(report["unreviewed"])
         for changes in (report["changes"], report["setupChanges"], seed_diff["changes"]):
@@ -239,7 +305,7 @@ class CatalogComparisonTest(unittest.TestCase):
                                  {"billing.class", "billing.unit"})
 
         provider["billing"] = {"class": "credits", "description": "Public label"}
-        display = compare_seed(seed, changed, original)["changes"]
+        display = compare_seed(seed, changed, original, self.native)["changes"]
         self.assertEqual(len(display), 5)
         self.assertTrue(all(row["kind"] == "display" and not row["dependentProofs"] for row in display))
 
@@ -283,7 +349,8 @@ class CatalogComparisonTest(unittest.TestCase):
         clock = "data:text/javascript,Date.now=()=>Date.parse('2026-12-06T12:00:00Z')"
         command = [self.command[0], "--import", clock, *self.command[1:], "--seed", fixture / "offline.json"]
         seed = json.loads(subprocess.check_output([*command, fixture / "roots.json", "0.2.0"]))
-        comparison = compare_seed(seed, self.current, self.reviews[1]["profiles"])
+        comparison = compare_seed(seed, self.current, self.reviews[1]["profiles"], self.native)
+        self.assertEqual(comparison["verifiedAt"], "2026-12-06T12:00:00.000Z")
         self.assertEqual(comparison["identity"]["manifestSha256"],
                          "3ed719646e8bb5fdc9d5a7b9d1735af12ea966be64a4763fa6329d9006ebcd4a")
         self.assertTrue(comparison["changes"])
@@ -298,7 +365,7 @@ class CatalogComparisonTest(unittest.TestCase):
             {"provider": "openrouter", "route": "default", "model": "openai/gpt-6.3-astra"},
             {"provider": "openai", "route": "responses", "model": "gpt-6.3-astra"},
         ]}
-        seed = {"bundle": self.current["bundle"], "profiles": profiles,
+        seed = {"verifiedAt": "2026-12-13T00:00:00Z", "bundle": self.current["bundle"], "profiles": profiles,
                 "identity": {"channel": "stable"}, "descriptor": {}, "revocations": [
                     {"kind": "model", "id": "openrouter/default/OpenAI/gpt-6.3-astra"},
                     {"kind": "model", "id": "openrouter/default/openai"},
@@ -306,7 +373,7 @@ class CatalogComparisonTest(unittest.TestCase):
                     {"kind": "model", "id": "openai/default/gpt-6.3-astra"},
                     {"kind": "provider", "id": "amazon-bedrock"},
                 ]}
-        defaults = compare_seed(seed, snapshot, profiles)
+        defaults = compare_seed(seed, snapshot, profiles, self.native)
         self.assertEqual(defaults["affectedWithdrawals"], [])
         self.assertEqual(defaults["withdrawnDefaults"], [
             {"deployment": ["openai", "responses", "gpt-6.3-astra"], "scopes": ["route", "model"]},
@@ -314,7 +381,7 @@ class CatalogComparisonTest(unittest.TestCase):
         seed["revocations"].extend([{"kind": "model", "id": "openrouter/default/openai/gpt-6.3-astra"},
                                     {"kind": "provider", "id": "openai"},
                                     {"kind": "route", "id": "openai/responses"}])
-        comparison = compare_seed(seed, snapshot, profiles)
+        comparison = compare_seed(seed, snapshot, profiles, self.native)
         self.assertEqual(comparison["changes"], [])
         self.assertEqual(comparison["affectedWithdrawals"], [
             {"deployment": ["openai", "responses", "gpt-6.3-astra"], "scopes": ["provider", "route"]},
@@ -327,24 +394,47 @@ class CatalogComparisonTest(unittest.TestCase):
         snapshot = {**self.current, "selection": [
             {"provider": "amazon-bedrock", "route": "responses", "model": model},
         ]}
-        seed = {"bundle": self.current["bundle"], "profiles": profiles,
+        seed = {"verifiedAt": "2026-12-13T00:00:00Z", "bundle": self.current["bundle"], "profiles": profiles,
                 "identity": {"channel": "stable"}, "descriptor": {},
                 "revocations": [{"kind": "model", "id": "amazon-bedrock/default/" + model}]}
-        self.assertEqual(compare_seed(seed, snapshot, profiles)["withdrawnDefaults"], [])
+        self.assertEqual(compare_seed(seed, snapshot, profiles, self.native)["withdrawnDefaults"], [])
         seed["revocations"].append({"kind": "route", "id": "amazon-bedrock/default"})
-        self.assertEqual(compare_seed(seed, snapshot, profiles)["withdrawnDefaults"], [
+        self.assertEqual(compare_seed(seed, snapshot, profiles, self.native)["withdrawnDefaults"], [
             {"deployment": ["amazon-bedrock", "responses", model], "scopes": ["route"]},
         ])
 
+    def test_seed_checks_unlisted_native_withdrawals_and_the_verification_clock(self):
+        bundle = copy.deepcopy(self.current["bundle"])
+        profiles = self.reviews[1]["profiles"]
+        seed = {"bundle": bundle, "profiles": profiles, "identity": {"channel": "stable"}, "descriptor": {},
+                "revocations": [{"kind": "model", "id": "anthropic/default/claude-haiku-4-5"}]}
+        price = next(row for row in bundle["prices"] if row["model"] == "gemini-4-neon")
+        price.update(effectiveFrom="2026-12-10T00:00:00Z", effectiveUntil="2026-12-11T00:00:00Z")
+        for time, gap in [("2026-12-09T23:59:59.999Z", True), ("2026-12-10T00:00:00Z", False),
+                          ("2026-12-10T23:59:59.999Z", False), ("2026-12-11T00:00:00Z", True)]:
+            with self.subTest(time=time):
+                diff = compare_seed({**seed, "verifiedAt": time}, self.current, profiles, self.native)
+                self.assertEqual(diff["affectedWithdrawals"], [])
+                self.assertEqual(diff["nativeWithdrawals"], [
+                    {"deployment": ["anthropic", "default", "claude-haiku-4-5"], "scopes": ["model"]},
+                ])
+                self.assertEqual(diff["nativeRateGaps"], [["gemini", "default", "gemini-4-neon"]] if gap else [])
+
     def test_readiness_depends_on_all_review_observations(self):
         seed = {"status": "verified_exchange", "changes": [], "connectionChanges": [],
-                "identity": {"channel": "stable"}, "affectedWithdrawals": [], "withdrawnDefaults": []}
+                "identity": {"channel": "stable"}, "affectedWithdrawals": [], "withdrawnDefaults": [],
+                "nativeWithdrawals": [], "nativeRateGaps": []}
         ready = {"unreviewed": [], "setupChanges": [], "connectionChanges": {"setup": []},
+                 "nativeFloor": {"rows": [{}], "holds": {}},
                  "summary": {"selected": 1, "rates": {"normalized_candidate_only": 1}},
                  "seed": seed}
         self.assertEqual(evaluate_readiness(ready)["promotion"], "ready_for_review")
         for change, reason in [
             ({"unreviewed": ["different limits"]}, "unreviewed_changes"),
+            ({"nativeFloor": {"rows": [], "holds": {}}}, "native_floor"),
+            ({"nativeFloor": {"rows": [{}], "holds": {"absent": 1}}}, "native_floor"),
+            ({"seed": {**seed, "nativeWithdrawals": ["one"]}}, "seed_native_withdrawals"),
+            ({"seed": {**seed, "nativeRateGaps": ["one"]}}, "seed_native_rate_gap"),
             ({"browserOnlyAdditions": [["provider", "default", "draft"]]}, "browser_only_additions"),
             ({"setupChanges": ["tools"]}, "setup_mismatch"),
             ({"connectionChanges": {"setup": ["billing"]}}, "setup_connection_mismatch"),

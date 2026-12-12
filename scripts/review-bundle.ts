@@ -13,9 +13,11 @@ wireCheck(contract.review, 'The pinned contract lacks deployment review cases');
 if (files[0] === '--seed') {
   const [, exchange, roots, version] = files;
   wireCheck(exchange && roots && version && files.length === 4, 'Supply an exchange, root pins and reader version');
-  const verified = readVerifiedExchange(await boundedRead(exchange, MAX_OFFLINE_BYTES),
-    await readPolicy(roots, version, contract));
+  const bytes = await boundedRead(exchange, MAX_OFFLINE_BYTES);
+  const policy = await readPolicy(roots, version, contract);
+  const verified = readVerifiedExchange(bytes, policy);
   process.stdout.write(JSON.stringify({
+    verifiedAt: new Date(policy.now).toISOString(),
     identity: verified.identity, descriptor: verified.descriptor, revocations: verified.revocations,
     bundle: verified.bundle, profiles: verified.profiles,
   }) + '\n');

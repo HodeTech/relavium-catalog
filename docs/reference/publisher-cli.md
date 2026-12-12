@@ -29,7 +29,7 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 | --- | --- | --- |
 | `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
 | `normalize_catalog.py` | Converts audited editorial facts to the v1 candidate shape. With `--report`, emits omitted prices, model limits, tool statuses and per-provider coverage. | Normalized bundle JSON or a review report. |
-| `compare_catalog.py` | Checks the previous review, current draft, public selection, directories, CLI setup and optional verified seed. | One [comparison report](#compare-a-candidate-with-the-client). |
+| `compare_catalog.py` | Checks the previous review, current draft, public selection, directories, CLI setup, built-in snapshot and optional verified seed. | One [comparison report](#compare-a-candidate-with-the-client). |
 | `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
 | `catalog:rotation-fixture` | Verifies two checked-in generations under independent fixture roots and builds a cumulative rotation subtree. See the [rotation rehearsal](../runbooks/rehearse-pages-delivery.md#rehearse-a-key-and-generation-rotation). | `site` with the publishable subtree, `phase`, `manifest` with the announced sequence, and `keys` with the announced key version. |
 | `build` | Validates the wire and runtime record semantics of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence`, `contractSha256` and `bundle`. |
@@ -107,6 +107,15 @@ and continues to test its pinned transfer golden separately.
   change affects every deployment of that provider. `directoryChanges`
   and `evidenceChanges` show independent drift. A V1 model override applies
   across every matching route. Requalify all affected deployments.
+- `nativeFloor.rows` starts from every built-in model shipped by the pinned
+  client. Filter by `starter` for first-run defaults. `absent` means the pair
+  has no public match. `named_only` lists alternative protocols and routes.
+  A named Responses price cannot cover Chat Completions on `default`.
+  For each matching default, inspect recipient, bounds, reasoning and
+  meter changes. `snapshotRates` and comparable `candidateRates` use integer
+  microcents per million tokens. Omitted meters remain absent. Non-flat,
+  bounded and conditional prices require review. Counts under `holds` overlap.
+  A row without a hold still needs independent operation and billing evidence.
 - `seed.status` defaults to `absent`. Supply `--seed` with an independently
   authorized exchange, trusted root file and reader version for a verified
   generation, withdrawals and field comparison with the draft. Verification
@@ -125,8 +134,14 @@ absence from the bundled setup. The four existing tool proofs are unchanged.
 The `--require-ready` check exits 1 while any item appears in `holds`.
 A comparison is `ready_for_review` only with no unreviewed changes, browser-only
 additions or setup changes (including connection-only drift), a matching verified
-`stable` seed and a nonempty selection with a normalized rate candidate for
-each row. `seed_channel` holds rehearsals. `seed_withdrawals` points to
+`stable` seed, a reconciled native inventory and a nonempty selection with
+a normalized rate candidate for each row. `native_floor` protects the
+existing offline inventory even if every selected row has a rate.
+`seed_native_withdrawals` covers every shipped default, including unlisted
+models. `seed_native_rate_gap` records candidate schedules with no current
+period at `seed.verifiedAt`, using the verifier's clock and an exclusive
+end time. Inspect `nativeWithdrawals` and `nativeRateGaps` under `seed`.
+`seed_channel` holds rehearsals. `seed_withdrawals` points to
 `seed.affectedWithdrawals` for selected deployments under a withdrawn provider,
 route or exact model. `seed_default_withdrawals` points to `seed.withdrawnDefaults`
 for named deployments that depend on the implicit default for setup or on
@@ -141,9 +156,14 @@ signing or publication.
 
 1. Follow the [contract build](../tutorials/rehearse-a-catalog-release.md#build-a-contract-qualified-fixture)
    twice on the pinned Relavium revision. Compare all files byte for byte.
-   The validator and `client-review-v1.json` use gzip for fixture storage.
-   Verify the expanded asset digests. The client file contains the packaged
-   setup and local directory, separate from the executable contract.
+   Reproduce the historical validator and `client-review-v1.json` at
+   `clientCommit`. Reproduce `native-review-v1.json` at `nativeCommit` with
+   the same export command. All three use gzip for fixture storage. Verify
+   the expanded digests including `nativeSha256`. The two JSON files supply
+   review inputs only. The first contains the packaged setup and local
+   directory. The second carries native defaults, wire metadata, controls,
+   token bounds and the shipped snapshot rates. Review both exports
+   together when either client inventory changes.
 2. At the Pages commit in the pins, take `catalog/providers.json` and
    `catalog/assets/9de71c3cad3513d12f0b5be5/catalog.json` from the asset
    directory referenced by that revision's index. The latter is stored as

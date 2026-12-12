@@ -12,8 +12,9 @@ import tempfile
 import tomllib
 
 from build_catalog_site import ROOT, json_bytes, project_source
-from catalog_prices import CatalogError, audit_source, read_record, require, unique_object
+from catalog_prices import CatalogError, audit_source, read_record, require, unique_object, utc
 from normalize_catalog import normalize
+from native_floor import compare_native
 
 FIXTURES = ROOT / "test/fixtures"
 REVIEW = FIXTURES / "catalog-comparison-v1"
@@ -191,6 +192,14 @@ def directory(providers, selected, *, published_only=False):
             for item in providers if not published_only or counts[item["id"]]}
 
 
+def native_inventory(pins):
+    native = checked_fixture("native-review-v1.json.gz", pins["nativeSha256"])
+    providers = index(native["providers"], lambda p: p["id"])
+    require(native["version"] == 1 and providers.keys() == NATIVE_PROVIDERS, "native",
+            "Check the native providers against the withdrawal policy")
+    return providers, index(native["models"])
+
+
 def compare(previous, current, client, pages, public_directory, reviews, pins):
     base, candidate, repeated, setup_review = reviews
     require(candidate == repeated, "build", "Independent reader, normalized or compressed results differ")
@@ -308,6 +317,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                     "exactToolProofs": len(verified), "heldDeclarations": len(additions),
                     "rates": Counter(row["evidence"]["priceCandidate"] for row in selected.values())},
         "coverage": coverage, "qualification": qualification, "changes": changed,
+        "nativeFloor": compare_native(*native_inventory(pins), selected, field_changes),
         "connectionChanges": connection_changes, "directoryChanges": directories,
         "evidenceChanges": source_changes, "setupChanges": drift, "unreviewed": blockers,
         "browserOnlyAdditions": browser_only,
@@ -345,7 +355,7 @@ def affected_withdrawals(revocations, selection):
     return matches, dependencies
 
 
-def compare_seed(seed, snapshot, profiles):
+def compare_seed(seed, snapshot, profiles, native_models):
     def projected(bundle, resolved):
         rows = deployments(bundle, resolved)
         for row in rows.values():
@@ -361,8 +371,19 @@ def compare_seed(seed, snapshot, profiles):
     baseline = projected(seed["bundle"], seed["profiles"])
     draft = projected(snapshot["bundle"], profiles)
     affected_rows, dependencies = affected_withdrawals(seed["revocations"], snapshot["selection"])
+    native_withdrawals, _ = affected_withdrawals(seed["revocations"], native_models.values())
+    verified_at = utc(seed["verifiedAt"])
+    rate_gaps = []
+    for key in sorted(native_models):
+        rates = baseline.get(key, {}).get("tariff", [])
+        if rates and not any(utc(price["effectiveFrom"]) <= verified_at and
+                             ("effectiveUntil" not in price or verified_at < utc(price["effectiveUntil"]))
+                             for price in rates):
+            rate_gaps.append(list(key))
     return {"status": "verified_exchange", "identity": seed["identity"], "descriptor": seed["descriptor"],
             "affectedWithdrawals": affected_rows, "withdrawnDefaults": dependencies,
+            "nativeWithdrawals": native_withdrawals, "verifiedAt": seed["verifiedAt"],
+            "nativeRateGaps": rate_gaps,
             "revocations": seed["revocations"], "changes": affected(baseline, draft),
             "connectionChanges": field_changes(connections(seed["bundle"]), connections(snapshot["bundle"])),
             "remedy": "Check withdrawals, shipped route coverage and admissible offline prices before cutover."}
@@ -379,6 +400,9 @@ def evaluate_readiness(report):
         holds.append("setup_mismatch")
     if report["connectionChanges"]["setup"]:
         holds.append("setup_connection_mismatch")
+    native = report["nativeFloor"]
+    if not native["rows"] or native["holds"]:
+        holds.append("native_floor")
     seed = report["seed"]
     if seed["status"] != "verified_exchange":
         holds.append("missing_verified_seed")
@@ -389,6 +413,10 @@ def evaluate_readiness(report):
             holds.append("seed_withdrawals")
         if seed["withdrawnDefaults"]:
             holds.append("seed_default_withdrawals")
+        if seed["nativeWithdrawals"]:
+            holds.append("seed_native_withdrawals")
+        if seed["nativeRateGaps"]:
+            holds.append("seed_native_rate_gap")
         if seed["changes"] or seed["connectionChanges"]:
             holds.append("seed_mismatch")
     summary = report["summary"]
@@ -417,7 +445,8 @@ def run(root, pins, seed=None):
         report = compare(previous, current, client, pages, public_directory, reviews, pins)
         if seed:
             verified = subprocess.run([*command, "--seed", *seed], stdout=subprocess.PIPE, check=True)
-            report["seed"] = compare_seed(json.loads(verified.stdout), current, reviews[1]["profiles"])
+            _, native = native_inventory(pins)
+            report["seed"] = compare_seed(json.loads(verified.stdout), current, reviews[1]["profiles"], native)
         return evaluate_readiness(report)
 
 
