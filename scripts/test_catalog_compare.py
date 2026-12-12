@@ -10,7 +10,7 @@ import unittest
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
                              compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
                              field_changes, native_inventory, review_bundles, snapshot)
-from native_floor import compare_native, flat_rates
+from native_floor import compare_native, control_changes, flat_rates
 
 
 class CatalogComparisonTest(unittest.TestCase):
@@ -157,6 +157,58 @@ class CatalogComparisonTest(unittest.TestCase):
             {"field": "capabilities." + name, "before": None if name == "streaming" else True, "after": False}
             for name in sorted(restrictions)
         ])
+
+    def test_native_profile_follows_the_readers_resolved_settings(self):
+        def flash(report):
+            return next(row for row in report["nativeFloor"]["rows"]
+                        if row["deployment"] == ["deepseek", "default", "deepseek-flash"])
+
+        original = flash(self.report())
+        self.assertIn("profile_review", original["holds"])
+        self.assertIn({"field": "profile.compat.usage_layout", "before": "deepseek", "after": "openai"},
+                      original["changes"])
+        current = copy.deepcopy(self.current)
+        bundle = current["bundle"]
+        provider = next(row for row in bundle["providers"] if row["id"] == "deepseek")
+        provider["preset"] = "deepseek-chat-v1"
+        provider["compat"] = {"stream_usage": "include_usage"}
+        review, = review_bundles(self.folder, self.command, [bundle])
+        exact = flash(self.report(current, [self.reviews[0], review, review, self.reviews[3]]))
+        self.assertNotIn("profile_review", exact["holds"])
+        self.assertIn("reasoning", exact["holds"])
+        self.assertIn("missing_rates", exact["holds"])
+
+    def test_openai_default_cannot_silently_inherit_generic_chat_settings(self):
+        bundle = copy.deepcopy(self.current["bundle"])
+        provider = next(row for row in bundle["providers"] if row["id"] == "openai")
+        model = next(row for row in provider["models"] if row["id"] == "gpt-5.4-mini")
+        del model["route"]
+        price = next(row for row in bundle["prices"] if row["provider"] == "openai" and row["model"] == model["id"])
+        price["route"] = "default"
+        for evidence in bundle["evidence"]:
+            if evidence["appliesTo"] == "openai/responses/gpt-5.4-mini":
+                evidence["appliesTo"] = "openai/default/gpt-5.4-mini"
+        official = copy.deepcopy(bundle)
+        next(row for row in official["providers"] if row["id"] == "openai")["preset"] = "openai-official-chat-v1"
+        reviews = review_bundles(self.folder, self.command, [bundle, official])
+        providers, models = native_inventory(self.pins)
+        key = ("openai", "default", model["id"])
+        for candidate, review, expected in zip([bundle, official], reviews, [["profile_review"], []], strict=True):
+            selected = deployments(candidate, review["profiles"])[key]
+            selected.update(tariff=[price], evidence={"priceCandidate": "normalized_candidate_only"})
+            floor = compare_native(providers, models, {key: selected}, field_changes)
+            item = next(row for row in floor["rows"] if row["deployment"] == list(key))
+            self.assertEqual(item["holds"], expected)
+            if expected:
+                self.assertIn({"field": "profile.compat.output_field", "before": "max_completion_tokens",
+                               "after": "max_tokens"}, item["changes"])
+
+    def test_native_reasoning_distinguishes_absence_and_an_empty_descriptor(self):
+        for snapshot, supported in [({}, False), ({"reasoning": {}}, True)]:
+            self.assertEqual(control_changes(snapshot, {"capabilities": {"reasoning": supported}}), [])
+            self.assertEqual(control_changes(snapshot, {"capabilities": {"reasoning": not supported}}),
+                             [{"field": "capabilities.reasoning", "before": supported, "after": not supported}])
+            self.assertEqual(control_changes(snapshot, {}), [])
 
     def test_native_inventory_rejects_changed_exports_and_missing_starters(self):
         with self.assertRaises(CatalogError):

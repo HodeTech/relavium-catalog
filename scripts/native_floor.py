@@ -38,8 +38,8 @@ def control_changes(snapshot, model):
     native = {"tools": restrictions.get("toolCall", True),
               "structured_output": restrictions.get("structuredOutput", True),
               "vision": restrictions.get("attachment", True)}
-    if snapshot.get("reasoning") is not None:
-        native["reasoning"] = True
+    # An empty descriptor means reasoning with no adjustable control.
+    native["reasoning"] = snapshot.get("reasoning") is not None
     return [{"field": "capabilities." + field, "before": native.get(field), "after": value}
             for field, value in sorted(model.get("capabilities", {}).items())
             if (value is False and native.get(field) is not False)
@@ -58,8 +58,11 @@ def compare_default(provider, snapshot, row, field_changes):
     holds = [field for field in expected if expected[field] != observed[field]]
     if model.get("kind") != "chat" or model.get("status", "active") != "active" or model.get("retires_at"):
         holds.append("lifecycle_review")
-    if row["override"] or route.get("compat") or route.get("preset") or route.get("limits"):
+    effective = {key: row["profile"][key] for key in ("preset", "compat")}
+    profile_changes = field_changes(provider["profile"], effective, "profile")
+    if profile_changes or route.get("limits"):
         holds.append("profile_review")
+        changes.extend(profile_changes)
     controls = control_changes(snapshot, model)
     if controls or snapshot.get("requestCapabilities"):
         holds.append("request_controls_review")
@@ -97,6 +100,9 @@ def compare_native(providers, models, selected, field_changes):
         scope = "default" if key in selected else "named_only" if alternatives else "absent"
         item = {"deployment": list(key), "protocol": owner["protocol"], "coverage": scope,
                 "starter": model == owner["starterModel"], "alternatives": alternatives,
+                "snapshotPreset": owner["profile"]["preset"],
+                "snapshotControls": snapshot.get("requestCapabilities", {}),
+                "snapshotTiers": snapshot["contextTiers"],
                 "snapshotRates": rates, "holds": [scope]}
         if key in selected:
             item.update(compare_default(owner, snapshot, selected[key], field_changes))

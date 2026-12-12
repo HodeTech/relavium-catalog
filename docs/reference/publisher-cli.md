@@ -112,9 +112,13 @@ and continues to test its pinned transfer golden separately.
   has no public match. `named_only` lists alternative protocols and routes.
   A named Responses price cannot cover Chat Completions on `default`.
   For each matching default, inspect recipient, bounds, reasoning and
-  meter changes. Explicit capability restrictions enter review even when
+  meter changes. Compare the effective preset and its resolved settings
+  after all overrides, including when a generic preset was inferred.
+  `snapshotControls` gives the native request restrictions. An empty
+  native reasoning descriptor still means the model can reason.
+  Explicit capability restrictions enter review even when
   the native snapshot has no corresponding parameter. A missing fact stays
-  unknown except for the client's documented request parameter defaults.
+  unknown except for the client's documented request and reasoning defaults.
   `snapshotRates` and comparable `candidateRates` use integer
   microcents per million tokens. Omitted meters remain absent. Non-flat,
   bounded and conditional prices, including UTC time rules, require review.
