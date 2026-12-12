@@ -90,6 +90,11 @@ and continues to test its pinned transfer golden separately.
   provider and route. An omitted route means `default`. Inspect each exclusion,
   limit, stream and tool status, evidence digest and normalized rate or hold.
   Only a recorded tool round trip contributes an exact proof.
+  `distribution` distinguishes `packaged`, `browser_only`, `source_only`
+  and any packaged row `removed_from_selection`. Compare `packagedToolClaim`
+  and `packagedToolProof` with the current source claims. `qualification`
+  counts source records by distribution. A stream record, tool proof and
+  rate candidate each cover a different question. None authorizes a send.
 - `changes` identifies the affected deployments, display or runtime fields
   and dependent proofs against the previous draft. `setupChanges` compares
   the published selection against the packaged setup. `connectionChanges`
@@ -116,8 +121,12 @@ absence from the bundled setup. The four existing tool proofs are unchanged.
 
 The `--require-ready` check exits 1 while any item appears in `holds`.
 A comparison is `ready_for_review` only with no unreviewed changes, browser-only
-additions or setup changes, a matching verified seed and a nonempty selection
-with a normalized rate candidate for each row. Independent review checks
+additions or setup changes (including connection-only drift), a matching verified
+`stable` seed and a nonempty selection with a normalized rate candidate for
+each row. `seed_channel` holds rehearsals. `seed_withdrawals` points to
+`seed.affectedWithdrawals` for selected deployments under a withdrawn provider,
+route or exact model. Inspect the full list under `seed.revocations` for other
+withdrawals, including earlier releases. Independent review checks
 withdrawal scope, actual tariffs, shipped routes and production ownership. Keep the CLI
 setup and offline price floor unchanged. The comparison cannot authorize
 signing or publication.

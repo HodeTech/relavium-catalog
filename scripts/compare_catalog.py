@@ -275,9 +275,21 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
             or browser_only != (update["additions"] if update else [])):
         blockers.append("Reconcile setup drift against the held tool declarations and browser additions.")
     coverage = []
+    qualification = defaultdict(Counter)
     for key, row in sorted(rows.items()):
         item = row["evidence"]
-        coverage.append({"deployment": list(key), "selected": row["selected"],
+        packaged_row = packaged.get(key)
+        lane = ("packaged" if row["selected"] else "removed_from_selection") if packaged_row else (
+            "browser_only" if row["selected"] else "source_only")
+        counts = qualification[lane]
+        counts["deployments"] += 1
+        counts["streamRecords"] += int(item["textStreamQualification"] == "conformance_recorded")
+        counts["toolProofs"] += int(bool(row["profile"]["toolProof"]))
+        counts["rateCandidates"] += int(item["priceCandidate"] == "normalized_candidate_only")
+        coverage.append({"deployment": list(key), "selected": row["selected"], "distribution": lane,
+                         "packagedToolClaim": (packaged_row["model"].get("capabilities", {}).get("tools")
+                                               if packaged_row else None),
+                         "packagedToolProof": packaged_row["profile"]["toolProof"] if packaged_row else None,
                          "exclusion": None if row["selected"] else "outside_reviewed_public_selection",
                          "protocol": row["profile"]["protocol"], "preset": row["profile"]["preset"],
                          "source": item["sourceFile"], "limits": item["limits"],
@@ -294,11 +306,24 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                     "candidateTools": sum(row["model"].get("capabilities", {}).get("tools") is True for row in selected.values()),
                     "exactToolProofs": len(verified), "heldDeclarations": len(additions),
                     "rates": Counter(row["evidence"]["priceCandidate"] for row in selected.values())},
-        "coverage": coverage, "changes": changed, "connectionChanges": connection_changes, "directoryChanges": directories,
+        "coverage": coverage, "qualification": qualification, "changes": changed,
+        "connectionChanges": connection_changes, "directoryChanges": directories,
         "evidenceChanges": source_changes, "setupChanges": drift, "unreviewed": blockers,
         "browserOnlyAdditions": browser_only,
         "seed": {"status": "absent", "remedy": "Keep the client offline floor until signed seed parity is verified."},
     })
+
+
+def affected_withdrawals(revocations, selection):
+    """Match exact selected deployments. An upstream model may contain slashes."""
+    withdrawn = {(item["kind"], item["id"]) for item in revocations}
+    matches = []
+    for key in sorted(index(selection)):
+        scopes = [("provider", key[0]), ("route", "/".join(key[:2])), ("model", "/".join(key))]
+        kinds = [kind for kind, identity in scopes if (kind, identity) in withdrawn]
+        if kinds:
+            matches.append({"deployment": list(key), "scopes": kinds})
+    return matches
 
 
 def compare_seed(seed, snapshot, profiles):
@@ -317,6 +342,7 @@ def compare_seed(seed, snapshot, profiles):
     baseline = projected(seed["bundle"], seed["profiles"])
     draft = projected(snapshot["bundle"], profiles)
     return {"status": "verified_exchange", "identity": seed["identity"], "descriptor": seed["descriptor"],
+            "affectedWithdrawals": affected_withdrawals(seed["revocations"], snapshot["selection"]),
             "revocations": seed["revocations"], "changes": affected(baseline, draft),
             "connectionChanges": field_changes(connections(seed["bundle"]), connections(snapshot["bundle"])),
             "remedy": "Check withdrawals, shipped route coverage and admissible offline prices before cutover."}
@@ -331,11 +357,18 @@ def evaluate_readiness(report):
         holds.append("browser_only_additions")
     if report["setupChanges"]:
         holds.append("setup_mismatch")
+    if report["connectionChanges"]["setup"]:
+        holds.append("setup_connection_mismatch")
     seed = report["seed"]
     if seed["status"] != "verified_exchange":
         holds.append("missing_verified_seed")
-    elif seed["changes"] or seed["connectionChanges"]:
-        holds.append("seed_mismatch")
+    else:
+        if seed["identity"]["channel"] != "stable":
+            holds.append("seed_channel")
+        if seed["affectedWithdrawals"]:
+            holds.append("seed_withdrawals")
+        if seed["changes"] or seed["connectionChanges"]:
+            holds.append("seed_mismatch")
     summary = report["summary"]
     if not summary["selected"] or summary["rates"].get("normalized_candidate_only", 0) != summary["selected"]:
         holds.append("price_coverage")

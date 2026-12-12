@@ -63,6 +63,13 @@ class CatalogComparisonTest(unittest.TestCase):
                                                  "exactToolProofs")], [40, 85, 44, 4])
         self.assertEqual(summary["rates"]["normalized_candidate_only"], 31)
         self.assertEqual(sum(summary["rates"].values()), 111)
+        self.assertEqual(report["qualification"]["packaged"],
+                         {"deployments": 107, "rateCandidates": 31, "streamRecords": 5, "toolProofs": 4})
+        self.assertEqual(report["qualification"]["source_only"]["deployments"], 38)
+        self.assertEqual([row["deployment"] for row in report["coverage"] if row["distribution"] == "browser_only"],
+                         report["browserOnlyAdditions"])
+        self.assertEqual(sum(row["packagedToolClaim"] is True for row in report["coverage"]), 40)
+        self.assertEqual(sum(bool(row["packagedToolProof"]) for row in report["coverage"]), 4)
         self.assertEqual(len(report["setupChanges"]), 48)
         self.assertEqual([item for item in report["setupChanges"] if item["changes"][0]["field"] == "deployment"],
                          report["changes"])
@@ -248,21 +255,51 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(comparison["identity"]["manifestSha256"],
                          "3ed719646e8bb5fdc9d5a7b9d1735af12ea966be64a4763fa6329d9006ebcd4a")
         self.assertTrue(comparison["changes"])
+        self.assertIn("seed_channel", evaluate_readiness({**self.report(), "seed": comparison})["holds"])
         wrong = subprocess.run([*command, FIXTURES / "signed-v1/roots.json", "0.2.0"], capture_output=True)
         self.assertNotEqual(wrong.returncode, 0)
         self.assertEqual(wrong.stdout, b"")
 
+    def test_withdrawals_are_scoped_to_selected_deployments_even_with_slashes(self):
+        profiles = self.reviews[1]["profiles"]
+        snapshot = {**self.current, "selection": [
+            {"provider": "openrouter", "route": "default", "model": "openai/gpt-6.3-astra"},
+            {"provider": "openai", "route": "responses", "model": "gpt-6.3-astra"},
+        ]}
+        seed = {"bundle": self.current["bundle"], "profiles": profiles,
+                "identity": {"channel": "stable"}, "descriptor": {}, "revocations": [
+                    {"kind": "model", "id": "openrouter/default/OpenAI/gpt-6.3-astra"},
+                    {"kind": "model", "id": "openrouter/default/openai"},
+                    {"kind": "route", "id": "openai/default"},
+                    {"kind": "provider", "id": "amazon-bedrock"},
+                ]}
+        self.assertEqual(compare_seed(seed, snapshot, profiles)["affectedWithdrawals"], [])
+        seed["revocations"].extend([{"kind": "model", "id": "openrouter/default/openai/gpt-6.3-astra"},
+                                    {"kind": "provider", "id": "openai"},
+                                    {"kind": "route", "id": "openai/responses"}])
+        comparison = compare_seed(seed, snapshot, profiles)
+        self.assertEqual(comparison["changes"], [])
+        self.assertEqual(comparison["affectedWithdrawals"], [
+            {"deployment": ["openai", "responses", "gpt-6.3-astra"], "scopes": ["provider", "route"]},
+            {"deployment": ["openrouter", "default", "openai/gpt-6.3-astra"], "scopes": ["model"]},
+        ])
+
     def test_readiness_depends_on_all_review_observations(self):
-        ready = {"unreviewed": [], "setupChanges": [],
+        seed = {"status": "verified_exchange", "changes": [], "connectionChanges": [],
+                "identity": {"channel": "stable"}, "affectedWithdrawals": []}
+        ready = {"unreviewed": [], "setupChanges": [], "connectionChanges": {"setup": []},
                  "summary": {"selected": 1, "rates": {"normalized_candidate_only": 1}},
-                 "seed": {"status": "verified_exchange", "changes": [], "connectionChanges": []}}
+                 "seed": seed}
         self.assertEqual(evaluate_readiness(ready)["promotion"], "ready_for_review")
         for change, reason in [
             ({"unreviewed": ["different limits"]}, "unreviewed_changes"),
             ({"browserOnlyAdditions": [["provider", "default", "draft"]]}, "browser_only_additions"),
             ({"setupChanges": ["tools"]}, "setup_mismatch"),
+            ({"connectionChanges": {"setup": ["billing"]}}, "setup_connection_mismatch"),
             ({"seed": {"status": "absent"}}, "missing_verified_seed"),
-            ({"seed": {"status": "verified_exchange", "changes": ["rate"]}}, "seed_mismatch"),
+            ({"seed": {**seed, "changes": ["rate"]}}, "seed_mismatch"),
+            ({"seed": {**seed, "identity": {"channel": "staging"}}}, "seed_channel"),
+            ({"seed": {**seed, "affectedWithdrawals": ["one"]}}, "seed_withdrawals"),
             ({"summary": {"selected": 0, "rates": {}}}, "price_coverage"),
         ]:
             result = evaluate_readiness({**ready, **change})
