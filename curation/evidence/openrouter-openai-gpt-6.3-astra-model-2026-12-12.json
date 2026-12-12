@@ -1,0 +1,12 @@
+{
+  "id": "openrouter-openai-gpt-6.3-astra-model-2026-12-12",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6.3-astra",
+  "sourceUrl": "https://openrouter.ai/openai/gpt-6.3-astra",
+  "retrievedAt": "2026-12-12T20:21:40Z",
+  "effectiveFrom": "2026-12-12T20:21:40Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

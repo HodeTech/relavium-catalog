@@ -1,0 +1,58 @@
+id = "global.openai.gpt-6.3-astra"
+name = "GPT-6.3 Astra"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+route = "responses"
+
+[capabilities]
+status = "documented"
+tools_status = "unverified"
+evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+streaming = true
+vision = true
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+max_output_tokens = 130000
+output_evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), global cross-Region inference (Global CRIS), Standard on-demand"
+max_input_tokens = 272000
+notes = ["Above 272,000 input tokens long-context rates apply to the entire request. Cache writes retain the prefix for 30 minutes."]
+rates = [
+  { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), global cross-Region inference (Global CRIS), Standard on-demand"
+min_input_tokens = 272001
+notes = ["Above 272,000 input tokens long-context rates apply to the entire request. Cache writes retain the prefix for 30 minutes."]
+rates = [
+  { meter = "input_tokens", amount = "16", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.80", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "20", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

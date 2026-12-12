@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
-                             compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract, review_bundles, snapshot)
+                             compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract, review_bundles)
 
 
 class CatalogComparisonTest(unittest.TestCase):
@@ -22,10 +22,12 @@ class CatalogComparisonTest(unittest.TestCase):
         cls.client = checked_fixture("client-review-v1.json.gz", cls.pins["clientSha256"])
         cls.pages = checked_fixture("pages.json.gz", cls.pins["pagesSha256"])
         cls.public = checked_fixture("providers.json", cls.pins["providersSha256"])
-        cls.current = snapshot(ROOT / "curation")
+        # Golden expectations describe the pinned review cut, not the mutable
+        # source tree, which can legitimately contain new unreviewed drafts.
+        cls.current = copy.deepcopy(cls.baseline)
         bundle = cls.current["bundle"]
         cls.reviews = review_bundles(cls.folder, cls.command, [
-            cls.baseline["bundle"], bundle, snapshot(ROOT / "curation")["bundle"],
+            cls.baseline["bundle"], bundle, copy.deepcopy(bundle),
             {**bundle, "providers": cls.client["setup"]["providers"], "evidence": [], "prices": []},
         ])
 

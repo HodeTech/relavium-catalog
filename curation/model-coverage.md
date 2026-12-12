@@ -1,5 +1,27 @@
 # Direct and hosted model coverage
 
+## GPT-6.3 Astra update — 2026-12-12
+
+The catalog stages GPT-6.3 Astra on the existing [OpenAI Responses](models/openai/gpt-6.3-astra.toml),
+[OpenRouter Chat Completions](models/openrouter/openai-gpt-6.3-astra.toml), and
+Bedrock Runtime Responses routes, using separate [US geographic](models/amazon-bedrock/us.openai.gpt-6.3-astra.toml)
+and [global](models/amazon-bedrock/global.openai.gpt-6.3-astra.toml) inference profiles.
+The OpenRouter quote is an inspection-only listing, and Bedrock profiles have
+different routing geographies and prices. Above 272,000 input tokens, OpenAI
+and Bedrock apply their long-context rates to the whole request.
+The OpenAI and Bedrock additions remain outside the previously reviewed public
+browser projection until that projection is reviewed and its digest updated;
+OpenRouter is already outside that publication's provider scope.
+
+The [OpenAI model card](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+lists a 128,000-token output limit and audio input on Responses. The
+[Bedrock model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html)
+instead lists 130,000 output tokens and no audio input. These are independent
+provider claims; access, live conformance and billing still need qualification.
+OpenAI also lists the model on Google Cloud, but this tree's `gemini` provider
+is the Gemini API, not Google Cloud's partner-model service, so no Gemini route
+is inferred. [Google Cloud partner models](https://docs.cloud.google.com/gemini/platform/models/partner-models/use-partner-models)
+
 > Sources reviewed on 2026-12-06.
 
 The [initial shortlist](initial-catalog.md) prioritized continuity for four

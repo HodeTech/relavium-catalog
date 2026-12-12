@@ -1,0 +1,61 @@
+id = "gpt-6.3-astra"
+name = "GPT-6.3 Astra"
+kind = "chat"
+route = "responses"
+reasoning_evidence_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+tools_source_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+evidence_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+tools = true
+streaming = true
+vision = true
+audio_input = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+max_output_tokens = 128000
+output_evidence_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+
+[[price_observations]]
+evidence_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+route = "responses"
+unit = "USD"
+scope = "OpenAI Responses, Standard processing, global API endpoint"
+max_input_tokens = 272000
+notes = ["Above 272,000 input tokens the long-context rates apply to the entire request. Audio input and tools may have separate billing rules."]
+rates = [
+  { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+  { meter = "cache_write_tokens", amount = "20", per = 1000000, quantity_unit = "tokens", condition = "12-hour retention" },
+]
+
+[[price_observations]]
+evidence_ref = "openai-gpt-6.3-astra-model-2026-12-12"
+route = "responses"
+unit = "USD"
+scope = "OpenAI Responses, Standard processing, global API endpoint"
+min_input_tokens = 272001
+notes = ["Above 272,000 input tokens the long-context rates apply to the entire request. Audio input and tools may have separate billing rules."]
+rates = [
+  { meter = "input_tokens", amount = "16", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.80", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "20", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+  { meter = "cache_write_tokens", amount = "40", per = 1000000, quantity_unit = "tokens", condition = "12-hour retention" },
+]

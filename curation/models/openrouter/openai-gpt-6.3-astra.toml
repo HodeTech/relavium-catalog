@@ -1,0 +1,41 @@
+id = "openai/gpt-6.3-astra"
+name = "GPT-6.3 Astra"
+kind = "chat"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+tools = true
+structured_output = true
+vision = true
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+max_output_tokens = 128000
+output_evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+
+[[price_observations]]
+evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public routed model listing; no upstream pinned"
+
+observation_only = true
+notes = ["Listing rates are observations; charges and context pricing depend on the selected endpoint, routing and request. Additional tool or modality charges may apply."]
+rates = [
+  { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens" },
+]

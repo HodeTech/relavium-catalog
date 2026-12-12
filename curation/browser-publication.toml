@@ -10,6 +10,7 @@ documentation = ["www.alibabacloud.com"]
 
 [providers.amazon-bedrock]
 documentation = ["aws.amazon.com", "docs.aws.amazon.com"]
+excluded_models = ["global.openai.gpt-6.3-astra", "us.openai.gpt-6.3-astra"]
 public_feeds = [
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261204184017/us-west-2/index.json",
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
@@ -107,6 +108,7 @@ excluded_models = ["nvidia/nemotron-3-super-120b-a12b"]
 [providers.openai]
 model_developer = "OpenAI"
 documentation = ["developers.openai.com"]
+excluded_models = ["gpt-6.3-astra"]
 
 [providers.subq]
 model_developer = "SubQ"
