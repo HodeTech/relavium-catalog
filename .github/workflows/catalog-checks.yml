@@ -33,7 +33,7 @@ jobs:
           corepack pnpm test
       - name: Qualify signed records with the Relavium runtime contract
         env:
-          CATALOG_RUNTIME_CONTRACT_SHA256: 37b9f98941a2ffa64f57f31030d316ae2b0724d97b47039508f8f13c5e778951
+          CATALOG_RUNTIME_CONTRACT_SHA256: 770673fe3c26791a0ad2ba3c4f257b825b4c26b5840e4c217d7eff21bc98d79d
         run: |
           set -euo pipefail
           fixture="test/fixtures/runtime-contract-v1"
@@ -41,8 +41,21 @@ jobs:
           cp "$fixture/contract.json" "$fixture/catalog-bundle-v1.schema.json" "$fixture/catalog-bundle-v1.cases.json" "$artifact/"
           gzip -dc "$fixture/catalog-contract-v1.mjs.gz" > "$artifact/catalog-contract-v1.mjs"
           CATALOG_RUNTIME_CONTRACT_DIR="$artifact" node --experimental-strip-types --test scripts/verify-offline.test.ts
+          python3 -B scripts/compare_catalog.py curation > "$artifact/comparison.json" || {
+            cat "$artifact/comparison.json"
+            exit 1
+          }
           python3 -B scripts/normalize_catalog.py curation staging 1 1 > "$artifact/normalized.json"
-          corepack pnpm --silent catalog:artifacts build "$artifact/normalized.json" "$artifact/curation.json.gz" gzip --contract "$artifact" --contract-sha256 "$CATALOG_RUNTIME_CONTRACT_SHA256"
+          corepack pnpm --silent catalog:artifacts build "$artifact/normalized.json" "$artifact/curation.json.gz" gzip --contract "$artifact" --contract-sha256 "$CATALOG_RUNTIME_CONTRACT_SHA256" > "$artifact/artifact.json"
+          python3 - "$artifact" <<'PYTHON'
+          import json, pathlib, sys
+          work = pathlib.Path(sys.argv[1])
+          review = json.loads((work / "comparison.json").read_text())
+          artifact = json.loads((work / "artifact.json").read_text())
+          if artifact["contractSha256"] != review["revisions"]["contractSha256"] or artifact["bundle"] != review["build"]["gzip"]:
+              raise SystemExit("Unexpected Linux validator or compressed transfer identity")
+          print(json.dumps({key: review[key] for key in ("build", "summary", "seed", "setupChanges", "action")}, indent=2))
+          PYTHON
       - name: Validate fixture and curation layout
         run: |
           corepack pnpm --silent catalog:check-layout test/fixtures/example-catalog > /dev/null

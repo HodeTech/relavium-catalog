@@ -15,6 +15,7 @@ JSON Schema, standalone runtime validator and positive and negative cases.
 ```text
 pnpm --silent catalog:check-layout <source-directory>
 python3 -B scripts/normalize_catalog.py <source-directory> <staging|stable> <epoch> <sequence> [--report]
+python3 -B scripts/compare_catalog.py <source-directory> [--seed <offline.json> <root-pins.json> <client-version>] [--require-ready]
 pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:rotation-fixture <existing-output-directory> <baseline|immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none> <contract-flags>
@@ -28,6 +29,7 @@ pnpm --silent catalog:artifacts check-publication <offline.json> <root-pins.json
 | --- | --- | --- |
 | `catalog:check-layout` | Inventories regular, portably named files and requires at least one model per provider. | One JSON object with sorted relative paths in `providers`, `models` and `evidence`. |
 | `normalize_catalog.py` | Converts audited editorial facts to the v1 candidate shape. With `--report`, emits omitted prices, model limits, tool statuses and per-provider coverage. | Normalized bundle JSON or a review report. |
+| `compare_catalog.py` | Checks the previous review, current draft, public selection, directories, CLI setup and optional verified seed. | One [comparison report](#compare-a-candidate-with-the-client). |
 | `catalog:pages-fixture` | Verifies the checked-in synthetic staging fixture at a fixed test time and builds one cumulative site snapshot inside an existing output directory. See the [Pages rehearsal](../runbooks/rehearse-pages-delivery.md). | `site` containing the path to the publishable directory, and `phase` containing the selected deployment phase. |
 | `catalog:rotation-fixture` | Verifies two checked-in generations under independent fixture roots and builds a cumulative rotation subtree. See the [rotation rehearsal](../runbooks/rehearse-pages-delivery.md#rehearse-a-key-and-generation-rotation). | `site` with the publishable subtree, `phase`, `manifest` with the announced sequence, and `keys` with the announced key version. |
 | `build` | Validates the wire and runtime record semantics of pre-normalized v1 JSON and writes deterministic transfer bytes. The signer receives the resulting descriptor. | `channel`, `epoch`, `sequence`, `contractSha256` and `bundle`. |
@@ -42,7 +44,7 @@ normalized records and cross-record evidence. The synthetic
 versioned runtime contract cases exercise normalized records and withdrawal scopes.
 The [publisher compatibility gate](../../.github/workflows/catalog-checks.yml)
 loads the actual validator captured from Relavium commit
-`0bd71bfac8e3a213ae227fc3871ba2e0afc47e3f`. Its expected manifest
+`99ae82afad5cb5cfd6594d123fa70569934473ee`. Its expected manifest
 digest is pinned in CI. Replace the captured module, cases, JSON Schema and
 manifest together after reviewing the runtime change. The captured fixture
 qualifies local CI. A production publisher compares its artifact digest with
@@ -62,6 +64,88 @@ Missing numeric context and output limits stay absent. Provider evidence is
 narrowed to its deployment and the report maps each resulting ID to its
 editorial source. The compiler never signs or activates data. Pass its
 result to `catalog:artifacts build` for the pinned runtime check.
+
+## Compare a candidate with the client
+
+Run the comparison from the catalog checkout with Python 3.11 or newer.
+Keep the JSON report for review even on exit 1.
+
+```bash
+review="$(mktemp -d)"
+python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
+```
+
+The comparison verifies the [pinned contract](../../test/fixtures/runtime-contract-v1/contract.json)
+and all positive and negative cases before normalization. It rebuilds the draft
+twice in memory, compares canonical bytes and compressed descriptors, and uses
+the client's resolver to compute effective controls on every matching route.
+The Linux job checks the resulting gzip descriptor against the artifact CLI
+and continues to test its pinned transfer golden separately.
+
+- `revisions` records [immutable inputs](../../test/fixtures/catalog-comparison-v1/pins.json),
+  the setup source, per-deployment qualification overlays and current content
+  digests. The CLI's local directory cites an earlier projection. Its counts
+  include unpublished drafts. Public directory counts cover published rows only.
+- `coverage` covers every deployment. Compare exact model spelling on the same
+  provider and route. An omitted route means `default`. Inspect each exclusion,
+  limit, stream and tool status, evidence digest and normalized rate or hold.
+  Only a recorded tool round trip contributes an exact proof.
+- `changes` identifies the affected deployments, display or runtime fields
+  and dependent proofs against the previous draft. `setupChanges` compares
+  the published selection against the packaged setup. `directoryChanges`
+  and `evidenceChanges` show independent drift. A V1 model override applies
+  across every matching route. Requalify all affected deployments.
+- `seed.status` defaults to `absent`. Supply `--seed` with an independently
+  authorized exchange, trusted root file and reader version for a verified
+  generation, withdrawals and field comparison with the draft. Verification
+  uses the current clock and the same policy as `verify`. A synthetic staging
+  exchange cannot establish shipped offline price coverage.
+
+Exit 0 reproduces the comparison baseline. Exit 1 means review is required.
+Exit 2 means a fixture, source, exchange or build check failed. The current
+107 selected deployments match Pages and the CLI, with 38 drafts excluded.
+The comparison pins the exact 44 held tool declarations and four existing
+proofs. Any change to the held set requires review, even at the same count.
+The `--require-ready` check exits 1 while any item appears in `holds`.
+A comparison is `ready_for_review` only with no unreviewed or setup changes,
+a matching verified seed and a nonempty selection with a normalized rate
+candidate for each row. Independent review still checks withdrawal scope,
+actual tariffs, shipped routes and production ownership. Keep the CLI
+setup and offline price floor unchanged. The comparison cannot authorize
+signing or publication.
+
+### Reproduce the pinned inputs
+
+1. Follow the [contract build](../tutorials/rehearse-a-catalog-release.md#build-a-contract-qualified-fixture)
+   twice on the pinned Relavium revision. Compare all files byte for byte.
+   The validator and `client-review-v1.json` use gzip for fixture storage.
+   Verify the expanded asset digests. The client file contains the packaged
+   setup and local directory, separate from the executable contract.
+2. At the Pages commit in the pins, take `catalog/providers.json` and
+   `catalog/assets/9de71c3cad3513d12f0b5be5/catalog.json` from the asset
+   directory referenced by that revision's index. The latter is stored as
+   `pages.json.gz`. Compare their expanded SHA-256 values with the pins.
+3. Point `source` at the pinned baseline commit's clean curation directory.
+   The following command recreates the expanded draft fixture in scratch
+   space. Compare it with the retained snapshot.
+
+```bash
+PYTHONPATH=scripts python3 -B - "$source" > "$review/baseline.json" <<'PYTHON'
+import sys
+from pathlib import Path
+from compare_catalog import json_bytes, snapshot
+sys.stdout.buffer.write(json_bytes(snapshot(Path(sys.argv[1]))))
+PYTHON
+gzip -dc test/fixtures/catalog-comparison-v1/baseline.json.gz | cmp - "$review/baseline.json"
+```
+
+Review source, profile, selection, display and price changes independently
+before updating fixtures, the contract digest in CI or the held set digest.
+The profile and held set digests cover the reader's previous-source
+profiles and the report's ordered `setupChanges` using the same `json_bytes`
+encoding. The publisher retains the comparison and source evidence. Stable
+custodians, a backup, source-use clearance, origin qualification and the
+operating trial remain open under the [integration prerequisites](../README.md#integration-prerequisites).
 
 ## Input files
 

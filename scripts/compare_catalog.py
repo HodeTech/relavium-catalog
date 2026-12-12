@@ -1,0 +1,331 @@
+"""Compare a draft against the pinned source, Pages selection and Relavium reader."""
+
+import argparse
+from collections import Counter, defaultdict
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+from build_catalog_site import ROOT, json_bytes, project_source
+from catalog_prices import CatalogError, audit_source, read_record, require, unique_object
+from normalize_catalog import normalize
+
+FIXTURES = ROOT / "test/fixtures"
+REVIEW = FIXTURES / "catalog-comparison-v1"
+CONTRACT = FIXTURES / "runtime-contract-v1"
+MAX_BYTES = 24 * 1024 * 1024
+
+
+def digest(value):
+    return sha256(json_bytes(value)).hexdigest()
+
+
+def checked_fixture(name, expected):
+    path = REVIEW / name
+    with (gzip.open(path) if path.suffix == ".gz" else path.open("rb")) as stream:
+        data = stream.read(MAX_BYTES + 1)
+    require(len(data) <= MAX_BYTES and sha256(data).hexdigest() == expected, name, "Check the reviewed fixture digest")
+    return json.loads(data, object_pairs_hook=unique_object)
+
+
+def deployment(row):
+    return (row["provider"], row.get("route", "default"), row["model"] if "model" in row else row["id"])
+
+
+def index(rows, key=deployment):
+    result = {}
+    for row in rows:
+        identity = key(row)
+        require(identity not in result, identity, "Duplicate review identity")
+        result[identity] = row
+    return result
+
+
+def snapshot(root):
+    bundle, report = normalize(root, "staging", 1, 1)
+    policy = read_record(root, root / "browser-publication.toml", tomllib.loads)
+    browser = project_source(root, policy)
+    # Retain digests for held observations and conformance details absent from the wire.
+    # Private source notes and URLs with review-only parameters stay in curation.
+    _, _, evidence, _, models = audit_source(root, include_all_evidence=True)
+    rows = index(report["deploymentInventory"])
+    for path, provider, model, route, raw in models:
+        item = rows[provider, route, model]
+        references = set(report["metadataEvidenceRefs"]["/".join((provider, route, model))].values())
+        references.update(item["priceEvidenceRefs"])
+        references.update(value for field, value in item["limits"].items() if field.endswith("_evidence_ref"))
+        item["evidence"] = {ref: digest(evidence[ref]) for ref in references}
+        item["observations"] = digest(raw.get("price_observations", []))
+        item["sourceFile"] = path.as_posix()
+    selection = [{"provider": row["provider"], "route": row["route"], "model": row["id"]}
+                 for row in browser["models"]]
+    return {"bundle": bundle, "inventory": list(rows.values()), "selection": selection,
+            "projection": digest(browser), "approvedProjection": policy["projection_sha256"],
+            "policy": digest(policy), "evidence": {key: digest(row) for key, row in evidence.items()}}
+
+
+def prepare_contract(directory, expected):
+    for name in ("contract.json", "catalog-bundle-v1.schema.json", "catalog-bundle-v1.cases.json"):
+        (directory / name).write_bytes((CONTRACT / name).read_bytes())
+    with gzip.open(CONTRACT / "catalog-contract-v1.mjs.gz") as compressed:
+        (directory / "catalog-contract-v1.mjs").write_bytes(compressed.read(1024 * 1024 + 1))
+    command = ["node", "--experimental-strip-types", str(ROOT / "scripts/review-bundle.ts"), str(directory), expected]
+    # Verify hashes, schema and every positive and negative case before normalization.
+    subprocess.run(command, check=True)
+    return command
+
+
+def review_bundles(directory, command, bundles):
+    files = []
+    for number, bundle in enumerate(bundles):
+        path = directory / f"candidate-{number}.json"
+        path.write_bytes(json_bytes(bundle))
+        files.append(path)
+    reviewed = subprocess.run([*command, *files], check=True, stdout=subprocess.PIPE)
+    return [json.loads(line) for line in reviewed.stdout.splitlines()]
+
+
+def deployments(bundle, profiles):
+    resolved = index(profiles)
+    result = {}
+    for provider in bundle["providers"]:
+        routes = {"default": provider, **index(provider.get("routes", []), lambda row: row["id"])}
+        patches = index(provider.get("model_overrides", []), lambda row: row["model"])
+        for model in provider["models"]:
+            route = model.get("route", "default")
+            key = (provider["id"], route, model["id"])
+            require(key not in result, key, "Duplicate deployment")
+            target = routes[route]
+            result[key] = {
+                "profile": dict(resolved[key]),
+                "route": {field: target.get(field) for field in
+                          ("protocol", "auth", "base_url", "limits", "discovery", "compat", "preset")},
+                "override": patches.get(model["id"]),
+                "model": {k: v for k, v in model.items() if k not in ("name", "route")},
+                "display": {"name": model.get("name"), "provider": provider["name"],
+                            **{k: provider.get(k) for k in ("description", "operator", "links")}},
+            }
+    require(result.keys() == resolved.keys(), "profiles", "Expected a profile for every exact deployment")
+    return result
+
+
+def field_changes(before, after, path=""):
+    if before is None and isinstance(after, dict) and after:
+        before = {}
+    if after is None and isinstance(before, dict) and before:
+        after = {}
+    if isinstance(before, dict) and isinstance(after, dict):
+        return [item for key in sorted(before.keys() | after.keys())
+                for item in field_changes(before.get(key), after.get(key), f"{path}.{key}" if path else key)]
+    if before == after:
+        return []
+    return [{"field": path, "before": before, "after": after}]
+
+
+def affected(before, after):
+    changes = []
+    for key in sorted(before.keys() | after.keys()):
+        old, new = before.get(key), after.get(key)
+        if old is None or new is None:
+            diff = [{"field": "deployment", "before": old is not None, "after": new is not None}]
+        else:
+            diff = field_changes(old, new)
+        if diff:
+            display_only = all(item["field"].startswith("display.") for item in diff)
+            changes.append({"deployment": list(key), "changes": diff,
+                            "dependentProofs": [] if display_only else sorted({ref for row in (old, new) if row is not None
+                                                       for ref in [row.get("profile", {}).get("toolProof"),
+                                                                   row.get("evidence", {}).get("capabilities", {}).get("streaming_evidence_ref")]
+                                                       if ref}),
+                            "kind": "display" if display_only else "runtime"})
+    return changes
+
+
+def draft_view(data, review):
+    rows = deployments(data["bundle"], review["profiles"])
+    inventory = index(data["inventory"])
+    selection = index(data["selection"])
+    require(rows.keys() == inventory.keys() and selection.keys() <= rows.keys(),
+            "selection", "Inventory and public selection must resolve to existing deployments")
+    prices = defaultdict(list)
+    for price in data["bundle"]["prices"]:
+        prices[deployment(price)].append(price)
+    for key, row in rows.items():
+        row.update(selected=key in selection, evidence=inventory[key], tariff=prices[key])
+    return rows
+
+
+def directory(providers, selected, *, published_only=False):
+    counts = Counter(key[0] for key in selected)
+    return {item["id"]: {"id": item["id"], "name": item["name"],
+                          "modelCount": counts[item["id"]] if published_only else len(item["models"]),
+                          "publishedModels": counts[item["id"]]}
+            for item in providers if not published_only or counts[item["id"]]}
+
+
+def compare(previous, current, client, pages, public_directory, reviews, pins):
+    base, candidate, repeated, setup_review = reviews
+    require(candidate == repeated, "build", "Independent reader, normalized or compressed results differ")
+    require(digest(base["profiles"]) == pins["profilesSha256"], "reader",
+            "Review the effective profiles produced by the new reader for the previous source")
+    before, rows = draft_view(previous, base), draft_view(current, candidate)
+    setup = client["setup"]
+    packaged = deployments(setup, setup_review["profiles"])
+    selected = {key: value for key, value in rows.items() if value["selected"]}
+    published = index(pages["models"])
+    proofs = index(setup["toolQualifications"])
+    require(set(published) == set(packaged) and set(proofs) <= set(packaged),
+            "client", "The reviewed Pages and bundled selections disagree")
+    require(setup["publicationCommit"] == pins["pagesCommit"], "client", "Check the pinned Pages revision")
+    providers = current["bundle"]["providers"]
+
+    def by_id(row):
+        return row["id"]
+
+    directories = {
+        "public": field_changes(index(public_directory["providers"], by_id),
+                                directory(providers, selected, published_only=True)),
+        "client": field_changes(index(client["directory"], by_id), directory(providers, selected)),
+    }
+    changed = affected(before, rows)
+    source_changes = field_changes(previous["evidence"], current["evidence"])
+    # The setup proposal contains no prices. Compare only fields it can carry.
+    cli_candidate = {key: {k: v for k, v in row.items() if k not in ("selected", "evidence", "tariff")}
+                     for key, row in selected.items()}
+    for key, row in packaged.items():
+        if key in proofs:
+            require(row["model"].get("capabilities", {}).get("tools") is True, key,
+                    "Packaged proof must match a declared tool deployment")
+            row["profile"]["toolProof"] = "tool-round-trip-" + sha256("/".join(key).encode()).hexdigest()
+    drift = affected(packaged, cli_candidate)
+    additions = [item["deployment"] for item in drift
+                 if item["changes"] == [{"field": "model.capabilities.tools", "before": None, "after": True}]]
+    verified = {key for key, row in selected.items() if row["profile"]["toolProof"]}
+    blockers = []
+    if changed or source_changes or base["normalized"] != candidate["normalized"]:
+        blockers.append("Review changed source, effective profiles, evidence and rates against the pinned baseline.")
+    if current["projection"] != current["approvedProjection"] or current["policy"] != previous["policy"]:
+        blockers.append("Review browser selection policy and public projection.")
+    if selected.keys() != published.keys() or any(directories.values()):
+        blockers.append("Reconcile the Pages selection, public directory and packaged directory.")
+    if verified != proofs.keys() or len(verified) != 4:
+        blockers.append("Requalify changed exact tool proofs.")
+    if digest(drift) != pins["heldSetupChangesSha256"] or len(additions) != len(drift):
+        blockers.append("Reconcile setup drift against the held tool declarations.")
+    coverage = []
+    for key, row in sorted(rows.items()):
+        item = row["evidence"]
+        coverage.append({"deployment": list(key), "selected": row["selected"],
+                         "exclusion": None if row["selected"] else "outside_reviewed_public_selection",
+                         "protocol": row["profile"]["protocol"], "preset": row["profile"]["preset"],
+                         "source": item["sourceFile"], "limits": item["limits"],
+                         "toolClaim": item["toolCallingStatus"], "toolProof": row["profile"]["toolProof"],
+                         "stream": item["textStreamQualification"], "price": item["priceCandidate"],
+                         "tariffSha256": digest(row["tariff"]), "evidenceSha256": item["evidence"]})
+    return evaluate_readiness({
+        "version": 1, "revisions": {**pins, "source": setup["sourceCommit"],
+            "overlay": setup["toolQualifications"], "candidate": digest(current), "projection": current["projection"]},
+        "build": {"normalized": candidate["normalized"], "gzip": candidate["gzip"]},
+        "summary": {"draft": len(rows), "pages": len(published), "setup": len(packaged),
+                    "selected": len(selected), "excluded": len(rows) - len(selected),
+                    "reviewedTools": sum(row["model"].get("capabilities", {}).get("tools") is True for row in packaged.values()),
+                    "candidateTools": sum(row["model"].get("capabilities", {}).get("tools") is True for row in selected.values()),
+                    "exactToolProofs": len(verified), "heldDeclarations": len(additions),
+                    "rates": Counter(row["evidence"]["priceCandidate"] for row in selected.values())},
+        "coverage": coverage, "changes": changed, "directoryChanges": directories,
+        "evidenceChanges": source_changes, "setupChanges": drift, "unreviewed": blockers,
+        "seed": {"status": "absent", "remedy": "Keep the client offline floor until signed seed parity is verified."},
+    })
+
+
+def compare_seed(seed, snapshot, profiles):
+    def projected(bundle, resolved):
+        rows = deployments(bundle, resolved)
+        for row in rows.values():
+            row.update(tariff=[], wireEvidence=[])
+        for price in bundle["prices"]:
+            rows[deployment(price)]["tariff"].append(price)
+        for evidence in bundle["evidence"]:
+            target = tuple(evidence["appliesTo"].split("/", 2))
+            if target in rows:
+                rows[target]["wireEvidence"].append(digest(evidence))
+        return rows
+
+    baseline = projected(seed["bundle"], seed["profiles"])
+    draft = projected(snapshot["bundle"], profiles)
+    return {"status": "verified_exchange", "identity": seed["identity"], "descriptor": seed["descriptor"],
+            "revocations": seed["revocations"], "changes": affected(baseline, draft),
+            "remedy": "Check withdrawals, shipped route coverage and admissible offline prices before cutover."}
+
+
+def evaluate_readiness(report):
+    """Review readiness is an evidence check. Signing always requires separate approval."""
+    holds = []
+    if report["unreviewed"]:
+        holds.append("unreviewed_changes")
+    if report["setupChanges"]:
+        holds.append("setup_mismatch")
+    seed = report["seed"]
+    if seed["status"] != "verified_exchange":
+        holds.append("missing_verified_seed")
+    elif seed["changes"]:
+        holds.append("seed_mismatch")
+    summary = report["summary"]
+    if not summary["selected"] or summary["rates"].get("normalized_candidate_only", 0) != summary["selected"]:
+        holds.append("price_coverage")
+    report["holds"] = holds
+    report["promotion"] = "held" if holds else "ready_for_review"
+    report["action"] = ("Review the listed changes, seed and price holds before updating the client."
+                        if holds else "Submit the comparison for independent review. No publication is authorized.")
+    return report
+
+
+def run(root, pins, seed=None):
+    with tempfile.TemporaryDirectory(prefix="catalog-review-") as temporary:
+        directory_path = Path(temporary)
+        command = prepare_contract(directory_path, pins["contractSha256"])
+        client = checked_fixture("client-review-v1.json.gz", pins["clientSha256"])
+        pages = checked_fixture("pages.json.gz", pins["pagesSha256"])
+        public_directory = checked_fixture("providers.json", pins["providersSha256"])
+        previous = checked_fixture("baseline.json.gz", pins["baselineSha256"])
+        current = snapshot(root)
+        repeated = snapshot(root)
+        require(json_bytes(current) == json_bytes(repeated), "build", "Independent draft normalizations differ")
+        setup = {**current["bundle"], "providers": client["setup"]["providers"], "evidence": [], "prices": []}
+        reviews = review_bundles(directory_path, command, [previous["bundle"], current["bundle"], repeated["bundle"], setup])
+        report = compare(previous, current, client, pages, public_directory, reviews, pins)
+        if seed:
+            verified = subprocess.run([*command, "--seed", *seed], stdout=subprocess.PIPE, check=True)
+            report["seed"] = compare_seed(json.loads(verified.stdout), current, reviews[1]["profiles"])
+        return evaluate_readiness(report)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--seed", nargs=3, metavar=("EXCHANGE", "ROOTS", "VERSION"),
+                        help="verify and compare an independently supplied offline seed against the draft")
+    parser.add_argument("--require-ready", action="store_true", help="also fail for the recorded setup and verified seed gaps")
+    args = parser.parse_args()
+    try:
+        pins = json.loads((REVIEW / "pins.json").read_bytes(), object_pairs_hook=unique_object)
+        report = run(args.source, pins, args.seed)
+        print(json.dumps(report, indent=2, sort_keys=True))
+        for message in report["unreviewed"]:
+            print(message, file=sys.stderr)
+        if args.require_ready and report["promotion"] == "held":
+            print(report["action"], report["seed"]["remedy"], file=sys.stderr)
+            return 1
+        return int(bool(report["unreviewed"]))
+    except (CatalogError, OSError, EOFError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+        print(error, file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

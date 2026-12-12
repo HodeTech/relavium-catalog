@@ -733,6 +733,10 @@
                   "type": "string",
                   "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
                 },
+                "local_execution": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "limits": {
                   "type": "object",
                   "properties": {

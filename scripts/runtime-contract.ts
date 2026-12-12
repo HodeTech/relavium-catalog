@@ -1,11 +1,12 @@
 import { join } from 'node:path';
-import { digest, sha256, shape, type JsonRecord } from './catalog-bundle.ts';
+import { digest, jsonRecords, sha256, shape, type JsonRecord } from './catalog-bundle.ts';
 import { boundedRead } from './catalog-files.ts';
 import { CatalogWireError, parseWireJson, wireCheck } from './wire-json.ts';
 
 export interface RuntimeContract {
   readonly sha256: string;
   readonly validate: (payload: JsonRecord) => void;
+  readonly review?: (payload: JsonRecord) => readonly JsonRecord[];
   readonly validateRevocations: (payload: unknown) => void;
 }
 
@@ -40,22 +41,37 @@ export async function loadRuntimeContract(directory: string, expected: string): 
 
   try {
     const imported: unknown = await import('data:text/javascript;base64,' + validator.toString('base64'));
-    const { describeCatalogV1: describe, validateCatalogV1: validate, validateCatalogRevocations: revocations } = shape(imported, [
+    const { describeCatalogV1: describe, validateCatalogV1: validate, validateCatalogRevocations: revocations, reviewCatalogV1: review } = shape(imported, [
       'describeCatalogV1', 'validateCatalogV1', 'validateCatalogRevocations',
-    ]);
+    ], ['reviewCatalogV1']);
+    wireCheck(review === undefined || typeof review === 'function', 'Invalid catalog review function');
     wireCheck(typeof describe === 'function' && typeof validate === 'function' && typeof revocations === 'function', 'Incomplete runtime contract module');
     const described: unknown = Reflect.apply(describe, undefined, []);
     wireCheck(JSON.stringify(described) === JSON.stringify(schema), 'Runtime contract schema differs from its module');
     const results = new Set<string>();
     for (const sample of examples) {
       const { payload, valid, name, subject } = shape(sample, ['name', 'payload', 'valid', 'subject']);
-      wireCheck((subject === 'bundle' || subject === 'revocations') && typeof name === 'string' &&
-        typeof valid === 'boolean' && Reflect.apply(subject === 'bundle' ? validate : revocations, undefined, [payload]) === valid,
+      wireCheck(typeof name === 'string' && typeof valid === 'boolean', 'Malformed runtime contract case');
+      const test = subject === 'bundle' ? validate : subject === 'revocations' ? revocations
+        : subject === 'review' ? review : undefined;
+      wireCheck(typeof test === 'function', 'Unknown runtime contract case');
+      const result: unknown = Reflect.apply(test, undefined, [payload]);
+      wireCheck((subject === 'review' ? (valid ? Array.isArray(result) : result === null) : result === valid),
         'Runtime contract case result mismatch');
-      results.add(subject + ':' + String(valid));
+      results.add(String(subject) + ':' + String(valid));
     }
-    wireCheck(results.size === 4, 'Runtime contract needs positive and negative bundle and withdrawal cases');
+    for (const subject of review === undefined ? ['bundle', 'revocations'] : ['bundle', 'revocations', 'review']) {
+      wireCheck(results.has(subject + ':true') && results.has(subject + ':false'),
+        'Runtime contract needs positive and negative cases for every subject');
+    }
     return {
+      ...(review === undefined ? {} : {
+        review(payload: JsonRecord) {
+          const rows: unknown = Reflect.apply(review, undefined, [payload]);
+          wireCheck(rows !== null, 'Stale tool proof or invalid effective deployment profile');
+          return jsonRecords(rows, 25_000);
+        },
+      }),
       sha256: expected,
       validate(payload) {
         try {

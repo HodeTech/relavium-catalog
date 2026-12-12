@@ -23,7 +23,13 @@ pnpm test
 pnpm --silent catalog:check-layout test/fixtures/example-catalog
 pnpm --silent catalog:check-layout curation
 python3 -B scripts/catalog_prices.py curation
+review="$(mktemp -d)"
+python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
 ```
+
+The [reader comparison](docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
+lists changes, exact tool proofs, excluded deployments and price holds. The
+current setup additions and missing verified seed keep promotion on hold.
 
 The layout check prints a JSON inventory of the supplied source tree. Follow the
 [release rehearsal](docs/tutorials/rehearse-a-catalog-release.md) to verify a signed

@@ -248,6 +248,9 @@ function readManifest(
 /** Verify all artifacts before exposing any data to the publisher. */
 export function readVerifiedExchange(bytes: Uint8Array, policy: VerificationPolicy): {
   identity: Watermark;
+  bundle: JsonRecord;
+  revocations: unknown;
+  profiles: readonly JsonRecord[] | undefined;
   manifest: JsonRecord;
   keySets: readonly { version: number; envelope: JsonRecord }[];
   descriptor: BundleDescriptor;
@@ -275,8 +278,9 @@ export function readVerifiedExchange(bytes: Uint8Array, policy: VerificationPoli
   const { identity: bundle, value } = readBundle(expanded, descriptor.expandedBytes);
   wireCheck(bundle.channel === identity.channel && bundle.epoch === identity.epoch && bundle.sequence === identity.sequence, 'Bundle generation mismatch');
   policy.contract?.validate(value);
+  const profiles = policy.contract?.review?.(value);
   const keySets = [...keys.all.values()].map(({ version, envelope }) => ({ version, envelope }));
-  return { identity, manifest, keySets, descriptor, transfer };
+  return { identity, manifest, keySets, descriptor, transfer, bundle: value, revocations: row.revocations, profiles };
 }
 
 /** Read and verify an offline exchange without changing trust, network, files or catalog state. */

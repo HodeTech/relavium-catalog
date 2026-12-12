@@ -1,0 +1,13 @@
+{
+  "clientCommit": "99ae82afad5cb5cfd6594d123fa70569934473ee",
+  "contractSha256": "770673fe3c26791a0ad2ba3c4f257b825b4c26b5840e4c217d7eff21bc98d79d",
+  "clientSha256": "c78652c9f45bdff6f560219c9e43b30fb0c2a9bd8de6803c5f7f6d88589b0b9b",
+  "clientDirectoryProjectionSha256": "ec31cefc5acdf1ac43b82846fe7170318278a6a87b45ded0657bb01ee3b0c6fa",
+  "pagesCommit": "b38fcc4c794099f6d454ee831498ed2eff615150",
+  "pagesSha256": "8077413e4efd0f54ef3f7a1766f8a7d51b8c78738b97b91501fb9194796517dd",
+  "providersSha256": "785d039c69d8fd7b1cbd453bbaa32974ac337077dcba4e831faa6ddaac641406",
+  "baselineCommit": "994643bced5496e4b4cba4ce95d5c0760c91de66",
+  "baselineSha256": "5f01507d5be8c01967f82e499b73dd6b9a6f06920b1d215703b63f98d98b5a24",
+  "profilesSha256": "70718f42baf8503a864c9e56259eec02d673f6f41c2fef273c7dbdb0b691747d",
+  "heldSetupChangesSha256": "46e5492cfa2683b403a9b0e8bb08cc6777fa8a42981a8f8b1d1daa542d0af903"
+}

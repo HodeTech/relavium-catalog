@@ -4,27 +4,14 @@ import {
   MAX_OFFLINE_BYTES,
   MAX_TRANSFER_BYTES,
   buildBundle,
-  channel,
-  shape,
 } from './catalog-bundle.ts';
 import { boundedRead, writeArtifact } from './catalog-files.ts';
+import { readPolicy } from './catalog-policy.ts';
 import { checkPublication, preparePublication } from './catalog-publication.ts';
 import { ENVELOPE_RULES } from './catalog-signatures.ts';
-import { loadRuntimeContract, type RuntimeContract } from './runtime-contract.ts';
-import { KEY_SET_LIST_RULES, MAX_KEY_SETS, verifyOffline, type VerificationPolicy } from './verify-offline.ts';
+import { loadRuntimeContract } from './runtime-contract.ts';
+import { KEY_SET_LIST_RULES, MAX_KEY_SETS, verifyOffline } from './verify-offline.ts';
 import { CatalogWireError, parseWireJson, wireCheck } from './wire-json.ts';
-
-async function readPolicy(path: string, clientVersion: string, contract: RuntimeContract): Promise<VerificationPolicy> {
-  const policy = shape(parseWireJson(await boundedRead(path, MAX_ENVELOPE_BYTES), MAX_ENVELOPE_BYTES), [
-    'channel', 'publicRoots',
-  ]);
-  wireCheck(
-    Array.isArray(policy.publicRoots) && policy.publicRoots.length === 3 &&
-      policy.publicRoots.every((root: unknown): root is string => typeof root === 'string'),
-    'Invalid root pins',
-  );
-  return { channel: channel(policy.channel), publicRoots: policy.publicRoots, clientVersion, now: Date.now(), contract };
-}
 
 async function run(args: readonly string[]): Promise<void> {
   const [directoryFlag, directory, digestFlag, contractSha256] = args.slice(-4);
@@ -40,7 +27,10 @@ async function run(args: readonly string[]): Promise<void> {
         (compression === 'gzip' || compression === 'none'),
       'Usage: pnpm catalog:artifacts build <normalized.json> <output> <gzip|none>',
     );
-    const bundle = buildBundle(await boundedRead(source, MAX_EXPANDED_BYTES), compression, contract.validate);
+    const bundle = buildBundle(await boundedRead(source, MAX_EXPANDED_BYTES), compression, (payload) => {
+      contract.validate(payload);
+      contract.review?.(payload);
+    });
     await writeArtifact(output, bundle.bytes);
     process.stdout.write(JSON.stringify({ ...bundle.identity, contractSha256, bundle: bundle.descriptor }) + '\n');
     return;

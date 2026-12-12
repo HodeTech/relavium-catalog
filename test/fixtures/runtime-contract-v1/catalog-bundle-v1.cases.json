@@ -1,5 +1,667 @@
 [
   {
+    "name": "same exact model on Chat and Responses",
+    "subject": "bundle",
+    "valid": true,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "capabilities": {
+                "tools": true,
+                "streaming": true
+              }
+            },
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "route": "responses"
+            }
+          ],
+          "routes": [
+            {
+              "id": "responses",
+              "protocol": "openai-responses",
+              "base_url": "https://responses.example.test/v1",
+              "auth": {
+                "mode": "bearer"
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "duplicate deployment on one route",
+    "subject": "bundle",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              }
+            },
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "route": "default"
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "incompatible cross-protocol model patch",
+    "subject": "bundle",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "capabilities": {
+                "tools": true,
+                "streaming": true
+              }
+            },
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "route": "responses"
+            }
+          ],
+          "routes": [
+            {
+              "id": "responses",
+              "protocol": "openai-responses",
+              "base_url": "https://responses.example.test/v1",
+              "auth": {
+                "mode": "bearer"
+              }
+            }
+          ],
+          "model_overrides": [
+            {
+              "model": "Lab/Model",
+              "compat": {
+                "output_field": "max_tokens"
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "unknown required behavior",
+    "subject": "bundle",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1,
+      "requiredFeatures": [
+        "unsupported"
+      ]
+    }
+  },
+  {
+    "name": "proof on the exact qualified deployment",
+    "subject": "review",
+    "valid": true,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        },
+        {
+          "id": "tool-round-trip-2ae66a586045db2d6a2c8aad93d62e82a0c1299c01d11caa13f9668101d0ba66",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "contract"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "capabilities": {
+                "tools": true,
+                "streaming": true
+              }
+            },
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "route": "responses"
+            }
+          ],
+          "routes": [
+            {
+              "id": "responses",
+              "protocol": "openai-responses",
+              "base_url": "https://responses.example.test/v1",
+              "auth": {
+                "mode": "bearer"
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "stale tool proof moved to a different route",
+    "subject": "review",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        },
+        {
+          "id": "tool-round-trip-2ae66a586045db2d6a2c8aad93d62e82a0c1299c01d11caa13f9668101d0ba66",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/responses/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "contract"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "default",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "capabilities": {
+                "tools": true,
+                "streaming": true
+              }
+            },
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "route": "responses"
+            }
+          ],
+          "routes": [
+            {
+              "id": "responses",
+              "protocol": "openai-responses",
+              "base_url": "https://responses.example.test/v1",
+              "auth": {
+                "mode": "bearer"
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "price moved across routes with unchanged evidence",
+    "subject": "bundle",
+    "valid": false,
+    "payload": {
+      "changes": [],
+      "channel": "staging",
+      "epoch": 1,
+      "evidence": [
+        {
+          "id": "fixture-rate",
+          "provider": "catalog-fixture",
+          "appliesTo": "catalog-fixture/default/Lab/Model",
+          "sourceUrl": "https://inference.example.test/prices",
+          "retrievedAt": "2026-12-06T00:00:00Z",
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "method": "published_documentation"
+        }
+      ],
+      "prices": [
+        {
+          "provider": "catalog-fixture",
+          "route": "responses",
+          "model": "Lab/Model",
+          "unit": "USD",
+          "scale": 8,
+          "effectiveFrom": "2026-12-06T00:00:00Z",
+          "rates": [
+            {
+              "meter": "input_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            },
+            {
+              "meter": "output_tokens",
+              "amount": "0.1",
+              "per": 1000000,
+              "quantityUnit": "tokens"
+            }
+          ],
+          "evidenceRef": "fixture-rate",
+          "contextTiers": []
+        }
+      ],
+      "providers": [
+        {
+          "schema_version": 1,
+          "id": "catalog-fixture",
+          "name": "Catalog fixture",
+          "protocol": "openai-chat",
+          "base_url": "https://inference.example.test/v1",
+          "auth": {
+            "mode": "bearer"
+          },
+          "models": [
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "capabilities": {
+                "tools": true,
+                "streaming": true
+              }
+            },
+            {
+              "id": "Lab/Model",
+              "kind": "chat",
+              "limits": {
+                "context_tokens": 8192,
+                "max_output_tokens": 512
+              },
+              "route": "responses"
+            }
+          ],
+          "routes": [
+            {
+              "id": "responses",
+              "protocol": "openai-responses",
+              "base_url": "https://responses.example.test/v1",
+              "auth": {
+                "mode": "bearer"
+              }
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "sequence": 1
+    }
+  },
+  {
+    "name": "route withdrawal cannot include a model",
+    "subject": "revocations",
+    "valid": false,
+    "payload": [
+      {
+        "kind": "route",
+        "id": "catalog-fixture/default/Lab/Model",
+        "reason": "security"
+      }
+    ]
+  },
+  {
     "name": "reviewed deployment and rate",
     "subject": "bundle",
     "valid": true,
