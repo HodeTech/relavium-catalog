@@ -15,7 +15,8 @@ def flat_rates(prices):
     if not prices:
         return None, "missing_rates"
     price = prices[0]
-    if len(prices) != 1 or price.get("effectiveUntil") is not None or price.get("contextTiers"):
+    if (len(prices) != 1 or price.get("effectiveUntil") is not None
+            or price.get("contextTiers") or price.get("timeRules")):
         return None, "schedule_review"
     if price["unit"] != "USD" or price["scale"] != 8:
         return None, "unit_review"
@@ -29,6 +30,20 @@ def flat_rates(prices):
             return None, "precision_review"
         amounts[meter] = scaled.numerator
     return amounts, None
+
+
+def control_changes(snapshot, model):
+    """Only native request parameters default to accepted. Other missing facts stay unknown."""
+    restrictions = snapshot.get("requestCapabilities", {})
+    native = {"tools": restrictions.get("toolCall", True),
+              "structured_output": restrictions.get("structuredOutput", True),
+              "vision": restrictions.get("attachment", True)}
+    if snapshot.get("reasoning") is not None:
+        native["reasoning"] = True
+    return [{"field": "capabilities." + field, "before": native.get(field), "after": value}
+            for field, value in sorted(model.get("capabilities", {}).items())
+            if (value is False and native.get(field) is not False)
+            or (value is True and native.get(field) is False)]
 
 
 def compare_default(provider, snapshot, row, field_changes):
@@ -45,8 +60,10 @@ def compare_default(provider, snapshot, row, field_changes):
         holds.append("lifecycle_review")
     if row["override"] or route.get("compat") or route.get("preset") or route.get("limits"):
         holds.append("profile_review")
-    if snapshot.get("requestCapabilities"):
+    controls = control_changes(snapshot, model)
+    if controls or snapshot.get("requestCapabilities"):
         holds.append("request_controls_review")
+        changes.extend(controls)
     if row["billing"]:
         holds.append("billing_review")
     if snapshot["contextTiers"]:

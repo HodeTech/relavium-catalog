@@ -137,6 +137,27 @@ class CatalogComparisonTest(unittest.TestCase):
             with self.subTest(prices=prices):
                 self.assertEqual(flat_rates(prices), (None, reason))
 
+    def test_native_default_surfaces_denials_and_time_rules_accepted_by_the_wire_reader(self):
+        current = copy.deepcopy(self.current)
+        bundle = current["bundle"]
+        gemini = next(row for row in bundle["providers"] if row["id"] == "gemini")
+        target = next(row for row in gemini["models"] if row["id"] == "gemini-4-neon")
+        restrictions = {"tools": False, "reasoning": False, "structured_output": False,
+                        "vision": False, "streaming": False}
+        target["capabilities"].update(restrictions)
+        price = next(row for row in bundle["prices"] if row["model"] == target["id"])
+        price["timeRules"] = [{"weekdaysUtc": [1], "startUtc": "01:00", "endUtc": "02:00",
+                               "meters": ["input_tokens"], "multiplier": "3", "evidenceRef": price["evidenceRef"]}]
+        review, = review_bundles(self.folder, self.command, [bundle])
+        report = self.report(current, [self.reviews[0], review, review, self.reviews[3]])
+        item = next(row for row in report["nativeFloor"]["rows"] if row["deployment"][2] == target["id"])
+        self.assertEqual(item["holds"], ["request_controls_review", "schedule_review"])
+        self.assertIsNone(item["candidateRates"])
+        self.assertEqual(item["changes"], [
+            {"field": "capabilities." + name, "before": None if name == "streaming" else True, "after": False}
+            for name in sorted(restrictions)
+        ])
+
     def test_native_inventory_rejects_changed_exports_and_missing_starters(self):
         with self.assertRaises(CatalogError):
             native_inventory({**self.pins, "nativeSha256": "0" * 64})

@@ -112,9 +112,13 @@ and continues to test its pinned transfer golden separately.
   has no public match. `named_only` lists alternative protocols and routes.
   A named Responses price cannot cover Chat Completions on `default`.
   For each matching default, inspect recipient, bounds, reasoning and
-  meter changes. `snapshotRates` and comparable `candidateRates` use integer
+  meter changes. Explicit capability restrictions enter review even when
+  the native snapshot has no corresponding parameter. A missing fact stays
+  unknown except for the client's documented request parameter defaults.
+  `snapshotRates` and comparable `candidateRates` use integer
   microcents per million tokens. Omitted meters remain absent. Non-flat,
-  bounded and conditional prices require review. Counts under `holds` overlap.
+  bounded and conditional prices, including UTC time rules, require review.
+  Counts under `holds` overlap.
   A row without a hold still needs independent operation and billing evidence.
 - `seed.status` defaults to `absent`. Supply `--seed` with an independently
   authorized exchange, trusted root file and reader version for a verified
