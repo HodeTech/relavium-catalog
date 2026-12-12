@@ -120,7 +120,8 @@ function update(changes, { replace = false, focus, modal = false, parentDialog, 
   if (url.href !== location.href) {
     const entry = {
       catalogModal: modal || (replace && Boolean(history.state?.catalogModal)),
-      modalParent: modal ? location.search : replace ? history.state?.modalParent : undefined,
+      catalogPosition: (history.state?.catalogPosition ?? 0) + (replace ? 0 : 1),
+      modalParent: modal ? (history.state?.catalogPosition ?? 0) : replace ? history.state?.modalParent : undefined,
       parentDialog: parentDialog ?? (replace ? history.state?.parentDialog : undefined),
       openerFocus: openerFocus ?? (replace ? history.state?.openerFocus : undefined),
     };
@@ -301,6 +302,13 @@ function contextValue(model) {
   return el("span", "muted", "Unknown");
 }
 
+function accessibleModel(model) {
+  const provider = data.providers.get(model.provider);
+  const route = provider.routes.length > 1 ? `, ${model.route} route` : "";
+  const label = model.name === model.comparisonName ? model.name : `${model.name} · ${model.id}`;
+  return `${label} from ${provider.name}${route}`;
+}
+
 function comparisonToggle(model, compact = false) {
   const selected = state.selected.includes(model.key);
   const full = !selected && state.selected.length >= 3;
@@ -313,13 +321,11 @@ function comparisonToggle(model, compact = false) {
       }
       const keys = selected ? state.selected.filter(key => key !== model.key) : [...state.selected, model.key];
       update({ selected: keys }, { replace: dialog.open });
-      announce(`${model.comparisonName} ${selected ? "removed from" : "added to"} comparison. ${keys.length} of 3 selected.`);
+      announce(`${accessibleModel(model)} ${selected ? "removed from" : "added to"} comparison. ${keys.length} of 3 selected.`);
     });
   button.dataset.restoreFocus = `toggle:${model.key}`;
   if (compact) {
-    const provider = data.providers.get(model.provider);
-    const route = provider.routes.length > 1 ? `, ${model.route} route` : "";
-    button.setAttribute("aria-label", `Compare ${model.comparisonName} from ${provider.name}${route}`);
+    button.setAttribute("aria-label", `${selected ? "Selected" : "Compare"} ${accessibleModel(model)}`);
     button.append(el("span", "compare-action-label", selected ? "Selected" : "Compare"));
   }
   if (compact) button.title = selected ? "Remove from comparison" : full ? "Comparison is full" : "Add to comparison";
@@ -331,7 +337,7 @@ function comparisonToggle(model, compact = false) {
 function modelRow(model) {
   const provider = data.providers.get(model.provider);
   const link = internal(model.name, "model-link", { model: model.key, comparing: false }, () => showModel(model));
-  if (model.comparisonName !== model.name) link.setAttribute("aria-label", `${model.name} · ${model.id}`);
+  link.setAttribute("aria-label", accessibleModel(model));
   link.dataset.restoreFocus = `model:${model.key}`;
   const id = el("code", "model-id", model.id);
   const providerLink = internal(provider.name, "provider-link",
@@ -566,6 +572,7 @@ function showDetail(model) {
   const route = provider.routes.find(item => item.id === model.route);
   $("detail-kicker").textContent = [provider.name, provider.routes.length > 1 ? route.id : ""].filter(Boolean).join(" · ");
   $("detail-title").textContent = model.name;
+  $("detail-title").setAttribute("aria-label", accessibleModel(model));
   setDialogMark(developerBrands.get(model.developer));
   const limitSources = model.limitSources ?? {};
   const lifecycleRef = model.lifecycle?.evidenceRef;
@@ -628,15 +635,17 @@ function comparison() {
   const selected = state.selected.map(key => data.models.get(key));
   $("detail-kicker").textContent = `${selected.length} routes selected`;
   $("detail-title").textContent = "Compare models";
+  $("detail-title").removeAttribute("aria-label");
   setDialogMark();
   const headings = selected.map((model, index) => {
     const provider = data.providers.get(model.provider);
     const open = action(model.comparisonName, "model-link", () => {
       const surface = $("detail-content").querySelector(".comparison-scroll");
-      comparisonOffset = { top: surface.scrollTop, left: surface.scrollLeft };
+      comparisonOffset = { top: surface.scrollTop, left: surface.scrollLeft, outer: $("detail-content").scrollTop };
       update({ comparing: false, model: model.key }, { modal: true, parentDialog: "compare" });
     });
     open.dataset.restoreFocus = `dialog-model:${model.key}`;
+    open.setAttribute("aria-label", accessibleModel(model));
     const remove = action("Remove", "text-button", () => {
       const keys = state.selected.filter(key => key !== model.key);
       if (keys.length < 2) {
@@ -645,7 +654,7 @@ function comparison() {
         update({ selected: keys }, { replace: true,
           focus: () => focusControl(`dialog-model:${keys[Math.min(index, keys.length - 1)]}`)?.focus() });
       }
-      announce(`${model.comparisonName} removed from comparison.`);
+      announce(`${accessibleModel(model)} removed from comparison.`);
     });
     remove.setAttribute("aria-label", `Remove ${model.comparisonName} from the ${provider.name} comparison column`);
     const heading = el("th", "comparison-model", brandFrame(developerBrands.get(model.developer)), open,
@@ -674,7 +683,9 @@ function comparison() {
   ]], ["Pricing", [
     ...priceFields,
     { label: "Published tariff scope", value: model =>
-      model.price.scopes?.length ? el("ul", "comparison-scopes", ...model.price.scopes.map(scope => el("li", "", scope)))
+      model.price.scopes?.length ? el("div", "",
+        model.price.status === "scoped" ? el("span", "price-status", "Scope varies · open model for rates") : "",
+        el("ul", "comparison-scopes", ...model.price.scopes.map(scope => el("li", "", scope))))
         : el("span", "price-status", priceNames[model.price.status]) },
   ]], ["Capabilities", [
     { label: "Tool calling", value: model => toolFact(model) },
@@ -797,9 +808,11 @@ function renderDialog() {
   }
   const choice = comparing && previous?.startsWith("model:") ? focusControl(`dialog-model:${previous.slice(6)}`) : null;
   if (choice && comparisonOffset) {
+    content.scrollTop = comparisonOffset.outer;
     content.querySelector(".comparison-scroll").scrollTo(comparisonOffset);
     comparisonOffset = undefined;
     choice.focus({ preventScroll: true });
+    choice.scrollIntoView({ block: "nearest", inline: "nearest" });
   } else {
     (choice ?? $("detail-title")).focus();
   }
@@ -822,6 +835,10 @@ function loadStateFromUrl() {
 }
 
 function installHandlers() {
+  tray.addEventListener("focusin", event => {
+    if (event.target instanceof HTMLElement && event.target.matches(".tray-chip:focus-visible"))
+      event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
   for (const view of ["models", "providers"]) {
     go($(`${view}-tab`), () => update(tabState(view)));
   }
@@ -855,11 +872,17 @@ function installHandlers() {
   window.addEventListener("popstate", () => {
     // Browser Back from a modal must keep the same edits as Close or Escape.
     // Forward and unrelated history entries still own their URL selections.
-    if (dialog.open && modalParent === location.search) closingSelection ??= state.selected;
+    if (dialog.open && modalParent === (history.state?.catalogPosition ?? 0)) closingSelection ??= state.selected;
     modalParent = history.state?.modalParent;
     loadStateFromUrl();
     if (closingSelection) {
       const selected = closingSelection;
+      // Removing a column in nested details may leave too few models
+      // for the parent comparison. Return to the original list entry.
+      if (state.comparing && selected.length < 2 && history.state?.catalogModal && modalParent !== undefined) {
+        history.back();
+        return;
+      }
       closingSelection = undefined;
       update({ selected, comparing: state.comparing && selected.length >= 2 }, { replace: true });
     } else {

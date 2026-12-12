@@ -15,6 +15,13 @@ function prices(input = "0", output = "2") {
   };
 }
 
+test("retains conditional scope differences without ranking tiered prices", () => {
+  const tier = { ...prices(), max_input_tokens: "272000", scope: "Global" };
+  assert.deepEqual(summarizePrice([tier, tier, {...tier, scope: "US"}]), {
+    status: "scoped", pair: null, scopes: ["Global", "US"],
+  });
+});
+
 test("summarizes exact USD token pairs without erasing zero", () => {
   const other = { ...prices(), scope: "Other scope" };
   const held = { ...prices(), scope: "Unqualified scope", observation_only: true };

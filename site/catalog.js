@@ -57,7 +57,7 @@ export function summarizePrice(prices) {
   const candidates = textRates.map(price => bounded.some(field => price[field] !== undefined) ? null : pricePair(price));
   const [first] = candidates;
   if (!first || !candidates.every(pair => pair?.[0] === first[0] && pair?.[1] === first[1])) {
-    return { status: "scoped", pair: null };
+    return { status: "scoped", pair: null, scopes: [...new Set(textRates.map(price => price.scope).filter(Boolean))] };
   }
   const scopes = [...new Set(textRates.map(price => price.scope))];
   return { status: "comparable", pair: first, scopes };
