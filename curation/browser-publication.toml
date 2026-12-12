@@ -1,8 +1,8 @@
-# First editorial browser release. See docs/reference/catalog-browser.md.
-reviewed_on = "2026-12-08"
+# Editorial browser release. See docs/reference/catalog-browser.md.
+reviewed_on = "2026-12-12"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "13facb0b73924d7e7e9b691ceedb8a585f182f5347a8dd22df0c16f33bf30321"
+projection_sha256 = "e5ac08609a5778cb992d08a930345d37e32664dd0cd56ab1f96dbd3948330ded"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -10,7 +10,6 @@ documentation = ["www.alibabacloud.com"]
 
 [providers.amazon-bedrock]
 documentation = ["aws.amazon.com", "docs.aws.amazon.com"]
-excluded_models = ["global.openai.gpt-6.3-astra", "us.openai.gpt-6.3-astra"]
 public_feeds = [
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261204184017/us-west-2/index.json",
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
@@ -32,6 +31,7 @@ public_feeds = [
 "Moonshot AI" = ["us.moonshotai.kimi-k3.1", "us.moonshotai.kimi-k3"]
 "NVIDIA" = ["nvidia.nemotron-super-3-120b"]
 "OpenAI" = [
+  "global.openai.gpt-6.3-astra",
   "openai.gpt-oss-120b-1:0",
   "openai.gpt-oss-20b-1:0",
   "us.openai.gpt-5.6-terra",
@@ -39,6 +39,7 @@ public_feeds = [
   "us.openai.gpt-6-luna",
   "us.openai.gpt-6-sol",
   "us.openai.gpt-6.1-sol",
+  "us.openai.gpt-6.3-astra",
 ]
 "xAI" = ["us.xai.grok-4.7"]
 "Z.ai" = ["us.zai.glm-5.3", "us.zai.glm-5.4"]
@@ -108,7 +109,15 @@ excluded_models = ["nvidia/nemotron-3-super-120b-a12b"]
 [providers.openai]
 model_developer = "OpenAI"
 documentation = ["developers.openai.com"]
-excluded_models = ["gpt-6.3-astra"]
+
+# Only the reviewed model page and single-model lookup are in scope.
+[providers.openrouter]
+documentation = ["openrouter.ai"]
+included_models = ["openai/gpt-6.3-astra"]
+public_feeds = ["https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra"]
+
+[providers.openrouter.models_by_developer]
+"OpenAI" = ["openai/gpt-6.3-astra"]
 
 [providers.subq]
 model_developer = "SubQ"

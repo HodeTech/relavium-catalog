@@ -105,16 +105,20 @@ and continues to test its pinned transfer golden separately.
   uses the current clock and the same policy as `verify`. A synthetic staging
   exchange cannot establish shipped offline price coverage.
 
-Exit 0 reproduces the comparison baseline. Exit 1 means review is required.
-Exit 2 means a fixture, source, exchange or build check failed. The current
-107 selected deployments match Pages and the CLI, with 38 drafts excluded.
-The comparison pins the exact 44 held tool declarations and four existing
-proofs. Any change to the held set requires review, even at the same count.
+Exit 0 reproduces the reviewed comparison, including any pinned holds.
+Exit 1 means review is required. Exit 2 means a fixture, source, exchange
+or build check failed. The public browser selects 111 of 149 deployments.
+The pinned historical Pages and CLI fixtures contain 107 each. The four
+[GPT-6.3 Astra routes](../../curation/model-coverage.md) appear in
+`changes`, `browserOnlyAdditions` and `setupChanges`. The last also contains
+44 held tool declarations. `connectionChanges.setup` records OpenRouter's
+absence from the bundled setup. The four existing tool proofs are unchanged.
+
 The `--require-ready` check exits 1 while any item appears in `holds`.
-A comparison is `ready_for_review` only with no unreviewed or setup changes,
-a matching verified seed and a nonempty selection with a normalized rate
-candidate for each row. Independent review still checks withdrawal scope,
-actual tariffs, shipped routes and production ownership. Keep the CLI
+A comparison is `ready_for_review` only with no unreviewed changes, browser-only
+additions or setup changes, a matching verified seed and a nonempty selection
+with a normalized rate candidate for each row. Independent review checks
+withdrawal scope, actual tariffs, shipped routes and production ownership. Keep the CLI
 setup and offline price floor unchanged. The comparison cannot authorize
 signing or publication.
 
@@ -143,11 +147,21 @@ PYTHON
 gzip -dc test/fixtures/catalog-comparison-v1/baseline.json.gz | cmp - "$review/baseline.json"
 ```
 
+The optional `browserUpdate` pins identify exact provider, route and model
+additions to the historical selection. They cover the full candidate snapshot
+(`revisions.candidate`), the normalized bundle (`build.normalized.sha256`),
+the public projection (`revisions.projection`), the candidate reader profiles,
+the parsed browser policy, `directoryChanges` and `connectionChanges.setup`.
+Use `compare_catalog.digest` for the last four. Existing deployment records,
+provider connections in the draft and runtime prices must stay unchanged.
+Browser additions remain visible and block client promotion until reconciled
+with a new reviewed client and baseline.
+
 Review source, profile, selection, display and price changes independently
 before updating fixtures, the contract digest in CI or the held set digest.
 The profile and held set digests cover the reader's previous-source
-profiles and the report's ordered `setupChanges` using the same `json_bytes`
-encoding. The publisher retains the comparison and source evidence. Stable
+profiles and the ordered `setupChanges` for previously packaged deployments
+using the same `json_bytes` encoding. The publisher retains the comparison and source evidence. Stable
 custodians, a backup, source-use clearance, origin qualification and the
 operating trial remain open under the [integration prerequisites](../README.md#integration-prerequisites).
 

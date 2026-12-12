@@ -2,27 +2,40 @@
 
 ## GPT-6.3 Astra update — 2026-12-12
 
-The catalog stages GPT-6.3 Astra on the existing [OpenAI Responses](models/openai/gpt-6.3-astra.toml),
-[OpenRouter Chat Completions](models/openrouter/openai-gpt-6.3-astra.toml), and
-Bedrock Runtime Responses routes, using separate [US geographic](models/amazon-bedrock/us.openai.gpt-6.3-astra.toml)
-and [global](models/amazon-bedrock/global.openai.gpt-6.3-astra.toml) inference profiles.
-The OpenRouter quote is an inspection-only listing, and Bedrock profiles have
-different routing geographies and prices. Above 272,000 input tokens, OpenAI
-and Bedrock apply their long-context rates to the whole request.
-The OpenAI and Bedrock additions remain outside the previously reviewed public
-browser projection until that projection is reviewed and its digest updated;
-OpenRouter is already outside that publication's provider scope.
+All four public routes have a 1,050,000-token context window. Each record uses the
+limits and features of its serving platform.
 
-The [OpenAI model card](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
-lists a 128,000-token output limit and audio input on Responses. The
-[Bedrock model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html)
-instead lists 130,000 output tokens and no audio input. These are independent
-provider claims; access, live conformance and billing still need qualification.
-OpenAI also lists the model on Google Cloud, but this tree's `gemini` provider
-is the Gemini API, not Google Cloud's partner-model service, so no Gemini route
-is inferred. [Google Cloud partner models](https://docs.cloud.google.com/gemini/platform/models/partner-models/use-partner-models)
+| Provider and route | Model ID | Maximum output | Audio input |
+| --- | --- | ---: | --- |
+| OpenAI Responses | [`gpt-6.3-astra`](models/openai/gpt-6.3-astra.toml) | 128,000 | Yes |
+| OpenRouter Chat Completions | [`openai/gpt-6.3-astra`](models/openrouter/openai-gpt-6.3-astra.toml) | 128,000 | Advertised |
+| Bedrock Runtime Responses, US | [`us.openai.gpt-6.3-astra`](models/amazon-bedrock/us.openai.gpt-6.3-astra.toml) | 130,000 | No |
+| Bedrock Runtime Responses, global | [`global.openai.gpt-6.3-astra`](models/amazon-bedrock/global.openai.gpt-6.3-astra.toml) | 130,000 | No |
 
-> Sources reviewed on 2026-12-06.
+- [OpenAI](https://developers.openai.com/api/docs/models/gpt-6.3-astra) caps input
+  at 922,000 tokens. The v1 contract carries context and output limits only.
+  Omit fixed effort when using persistent reasoning. Responses supports
+  [automatic and explicit caching](https://developers.openai.com/api/docs/guides/prompt-caching).
+- The [OpenRouter model record](https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra) advertises
+  five effort levels and audio input. The [routed offer](https://openrouter.ai/openai/gpt-6.3-astra)
+  can use different upstream endpoints. Confirm features for the selected endpoint.
+- [Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html)
+  requires a cross-Region profile on Runtime. From Oregon, the US profile
+  routes to Oregon, Ohio or N. Virginia. The global profile permits worldwide
+  routing. AWS documents JSON Schema for non-streaming calls. The
+  [Responses guide](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html)
+  describes client-side tools generally. Exact tool support and effort values
+  remain unverified for these profiles.
+
+The [tariff review](pricing-observations.md#gpt-63-astra) covers
+both context tiers. The [browser policy](browser-publication.toml) includes
+these four deployments, bringing the public selection to 111. Account access,
+live conformance and billing still need qualification before client activation.
+Google Cloud lists GPT-6.3 Astra among its
+[partner models](https://docs.cloud.google.com/gemini/platform/models/partner-models/use-partner-models).
+That service uses separate endpoints from the catalog's [Gemini API](providers/gemini.toml).
+
+## Initial expansion — 2026-12-06
 
 The [initial shortlist](initial-catalog.md) prioritized continuity for four
 built-in providers and the EVREN qualification case. This expansion adds
@@ -63,7 +76,7 @@ and the individual model cards in the evidence records.
 | --- | --- | --- |
 | `default` | Runtime Chat Completions at `/openai/v1`. Ergo, gpt-oss, Grok, Kimi, GLM, Nemotron, MiniMax, Qwen3 Coder 480B, DeepSeek V3.2 and Mistral models. | Bearer Bedrock API key. Preserve Ergo's global profile and use the documented US profile or in-Region ID for each new model. [Chat Completions API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html) |
 | `messages` | Runtime Anthropic Messages at `/anthropic/v1`. Fable 5.2 and Claude Opus, Sonnet and Haiku 5.5. | A Bedrock API key in the `x-api-key` header and the Anthropic API version header. Each model uses its US geographic inference profile. Confirm Claude account access. [Messages API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html) |
-| `responses` | Runtime OpenAI Responses at `/openai/v1`. GPT‑6.1 Sol, GPT‑6 Astra, Sol and Luna, and GPT‑5.6 Terra. | Bearer Bedrock API key and US geographic inference profiles. Qualify stateless requests with `store: false`, tool continuation and final usage. AWS enables response storage by default. [Responses API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html) |
+| `responses` | Runtime OpenAI Responses at `/openai/v1`. GPT‑6.3 Astra, GPT‑6.1 Sol, GPT‑6 Astra, Sol and Luna, and GPT‑5.6 Terra. | Bearer Bedrock API key and US geographic inference profiles. GPT‑6.3 Astra also has a separate global profile. Qualify stateless requests with `store: false`, tool continuation and final usage. AWS enables response storage by default. [Responses API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html) |
 | `mantle-openai-chat` | Mantle Chat Completions at `/openai/v1`. Gemma 4 31B and 26B-A4B use this prefix in Oregon. | Bearer Bedrock API key and the Mantle service origin. Review project access, quotas and retention on the selected endpoint. [Gemma 4 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-31b.html) |
 | `mantle-chat` | Mantle Chat Completions at `/v1`. Qwen3 Coder Next uses Mantle in Oregon. | Bearer Bedrock API key. The Oregon Runtime endpoint lacks this model. Qualify the Mantle base path and service permissions. [Qwen3 Coder Next model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-next.html) |
 
@@ -109,7 +122,7 @@ Gemma, DeepSeek, Mistral, Qwen and Nemotron models on
 [Together AI](models/togetherai/deepseek-ai-deepseek-v4.1-flash.toml),
 [Fireworks AI](models/fireworks-ai/accounts-fireworks-models-deepseek-v4p1-flash.toml)
 and [DeepInfra](models/deepinfra/deepseek-ai-deepseek-v4.1-flash.toml).
-The [OpenRouter inventory](https://openrouter.ai/api/v1/models) and
+The [OpenRouter model record](https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra) and
 [DeepInfra inventory](https://api.deepinfra.com/models/list) were read
 without credentials. Together AI and Fireworks AI entries use their own
 published serverless inventories and per-model IDs. Keep each

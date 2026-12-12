@@ -59,6 +59,40 @@ invalid baseline and the reason so a repair can still pass current-source
 validation. Review that repair using the Git diff. The report supports price
 review before the versioned publisher applies the runtime billing contract.
 
+## GPT-6.3 Astra
+
+The 2026-12-12 update adds eight observations across four deployments. The
+draft now has 259 observations covering 141 of 149 deployments. Each pair
+below gives USD per million tokens for up to 272,000 input tokens and for
+272,001 or more, in that order.
+
+| Serving scope | Input | Output | Cache read | Cache write, 30 min | Cache write, 12 h |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [OpenAI Standard](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | 8 / 16 | 40 / 60 | 0.40 / 0.80 | 10 / 20 | 20 / 40 |
+| [Bedrock Standard, US](models/amazon-bedrock/us.openai.gpt-6.3-astra.toml) | 8.80 / 17.60 | 44 / 66 | 0.44 / 0.88 | 11 / 22 | — |
+| [Bedrock Standard, global](models/amazon-bedrock/global.openai.gpt-6.3-astra.toml) | 8 / 16 | 40 / 60 | 0.40 / 0.80 | 10 / 20 | — |
+
+OpenAI applies the selected tier to the entire request. The observations cover
+Standard processing on the global endpoint. [Other processing tiers and regional premiums](https://developers.openai.com/api/docs/pricing)
+have separate terms. A minute of [audio input](https://developers.openai.com/api/docs/guides/audio-understanding)
+occupies about 600 context tokens and counts as 1,200 billable input tokens.
+The billable count already includes the multiplier.
+
+The [AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html)
+defines both context tiers and lists only 30-minute cache writes. The
+[Oregon price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261212000453/us-west-2/index.json)
+corroborates all 16 meter prices. Confirm tier settlement against usage before
+admission. Cache retention conditions keep the direct and Bedrock rates out
+of v1 billing.
+
+The [OpenRouter model record](https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra) quotes the
+same input, output and cache read amounts as OpenAI Standard. Its listed
+cache write costs 10 / 20 USD per million tokens. The
+[override threshold](https://openrouter.ai/docs/guides/overview/models#pricing-overrides)
+is exclusive. Both observations stay inspection-only because the upstream
+is unpinned. The [listing](https://openrouter.ai/openai/gpt-6.3-astra) also
+quotes USD 0.01 per web search call.
+
 ## Coverage on 2026-12-06
 
 The review found 248 tariff observations across 137 of the 145 exact

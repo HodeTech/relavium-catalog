@@ -11,6 +11,7 @@ tools_status = "unverified"
 evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
 streaming = true
 vision = true
+# AWS documents JSON Schema for non-streaming Runtime requests.
 structured_output = true
 audio_input = false
 reasoning = true
@@ -35,7 +36,10 @@ route = "responses"
 unit = "USD"
 scope = "Bedrock Runtime from us-west-2 (Oregon), global cross-Region inference (Global CRIS), Standard on-demand"
 max_input_tokens = 272000
-notes = ["Above 272,000 input tokens long-context rates apply to the entire request. Cache writes retain the prefix for 30 minutes."]
+notes = [
+  "AWS Price List SKUs for short context in Oregon, input AR3EN6QG3PM6CGU7, output DQ2T8FB2H8GBVYAV, cache read A9AJDKKVBNW8WRPF, 30-minute cache write MP6WTKY8XDABD98D.",
+  "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261212000453/us-west-2/index.json",
+]
 rates = [
   { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
@@ -49,7 +53,10 @@ route = "responses"
 unit = "USD"
 scope = "Bedrock Runtime from us-west-2 (Oregon), global cross-Region inference (Global CRIS), Standard on-demand"
 min_input_tokens = 272001
-notes = ["Above 272,000 input tokens long-context rates apply to the entire request. Cache writes retain the prefix for 30 minutes."]
+notes = [
+  "AWS Price List SKUs for long context in Oregon, input 57V2H9TGPVU56VUW, output RRE9SK4GFGJW37GJ, cache read J8E7MFMU6T8KJHRH, 30-minute cache write WBXQ7NYJC59TB7C5.",
+  "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261212000453/us-west-2/index.json",
+]
 rates = [
   { meter = "input_tokens", amount = "16", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "60", per = 1000000, quantity_unit = "tokens" },

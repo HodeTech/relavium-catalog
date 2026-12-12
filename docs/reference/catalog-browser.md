@@ -165,6 +165,16 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
+The 2026-12-12 review covers 111 routes across 20 providers, with 202
+tariff observations on 102 routes. The four [GPT-6.3 Astra routes](../../curation/model-coverage.md)
+use OpenAI Responses, Bedrock Runtime Responses (US and global) and OpenRouter
+Chat Completions. OpenRouter's `included_models` list limits publication to
+this ID. The review covers the [individual listing](https://openrouter.ai/openai/gpt-6.3-astra)
+and [single-model lookup](https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra).
+The full model feed remains outside the browser selection. Routed quotes are
+observation-only. The provider mark comes from the [OpenRouter brand kit](https://openrouter.ai/brand).
+Browser inclusion leaves the signed runtime and packaged CLI setup unchanged.
+
 The Relavium Catalog maintainers approved the 2026-12-06 browser
 publication of factual model identifiers, published limits and dated
 tariffs with first-party attribution. The [review record](../../curation/browser-publication.toml)

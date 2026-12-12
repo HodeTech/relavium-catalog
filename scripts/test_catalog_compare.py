@@ -4,10 +4,12 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
-                             compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract, review_bundles)
+                             compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
+                             review_bundles, snapshot)
 
 
 class CatalogComparisonTest(unittest.TestCase):
@@ -22,12 +24,13 @@ class CatalogComparisonTest(unittest.TestCase):
         cls.client = checked_fixture("client-review-v1.json.gz", cls.pins["clientSha256"])
         cls.pages = checked_fixture("pages.json.gz", cls.pins["pagesSha256"])
         cls.public = checked_fixture("providers.json", cls.pins["providersSha256"])
-        # Golden expectations describe the pinned review cut, not the mutable
-        # source tree, which can legitimately contain new unreviewed drafts.
-        cls.current = copy.deepcopy(cls.baseline)
+        cls.current = snapshot(ROOT / "curation")
+        repeated = snapshot(ROOT / "curation")
+        if cls.current != repeated:
+            raise AssertionError("Independent source snapshots differ")
         bundle = cls.current["bundle"]
         cls.reviews = review_bundles(cls.folder, cls.command, [
-            cls.baseline["bundle"], bundle, copy.deepcopy(bundle),
+            cls.baseline["bundle"], bundle, repeated["bundle"],
             {**bundle, "providers": cls.client["setup"]["providers"], "evidence": [], "prices": []},
         ])
 
@@ -38,21 +41,94 @@ class CatalogComparisonTest(unittest.TestCase):
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
         self.assertEqual(report["unreviewed"], [])
-        self.assertEqual(report["changes"], [])
+        self.assertEqual(report["browserOnlyAdditions"], [
+            ["amazon-bedrock", "responses", "global.openai.gpt-6.3-astra"],
+            ["amazon-bedrock", "responses", "us.openai.gpt-6.3-astra"],
+            ["openai", "responses", "gpt-6.3-astra"],
+            ["openrouter", "default", "openai/gpt-6.3-astra"],
+        ])
+        self.assertEqual([item["deployment"] for item in report["changes"]], report["browserOnlyAdditions"])
+        self.assertIn("browser_only_additions", report["holds"])
+        self.assertEqual(report["revisions"]["projection"], self.pins["browserUpdate"]["projectionSha256"])
+        self.assertEqual(report["connectionChanges"]["draft"], [])
+        self.assertTrue(report["connectionChanges"]["setup"])
+        self.assertTrue(all(row["field"].startswith("openrouter.") for row in report["connectionChanges"]["setup"]))
+        self.assertEqual(self.current["bundle"]["prices"], self.baseline["bundle"]["prices"])
         self.assertEqual(report["seed"]["status"], "absent")
         self.assertEqual(report["promotion"], "held")
         summary = report["summary"]
         self.assertEqual([summary[key] for key in ("draft", "selected", "pages", "setup", "excluded")],
-                         [145, 107, 107, 107, 38])
+                         [149, 111, 107, 107, 38])
         self.assertEqual([summary[key] for key in ("reviewedTools", "candidateTools", "heldDeclarations",
-                                                 "exactToolProofs")], [40, 84, 44, 4])
+                                                 "exactToolProofs")], [40, 85, 44, 4])
         self.assertEqual(summary["rates"]["normalized_candidate_only"], 31)
-        self.assertEqual(sum(summary["rates"].values()), 107)
-        self.assertEqual(len(report["setupChanges"]), 44)
-        self.assertTrue(all(item["changes"] == [{"field": "model.capabilities.tools", "before": None,
-                                                  "after": True}] for item in report["setupChanges"]))
-        self.assertEqual(report["build"]["normalized"]["sha256"],
+        self.assertEqual(sum(summary["rates"].values()), 111)
+        self.assertEqual(len(report["setupChanges"]), 48)
+        self.assertEqual([item for item in report["setupChanges"] if item["changes"][0]["field"] == "deployment"],
+                         report["changes"])
+        self.assertEqual(sum(item["changes"] == [{"field": "model.capabilities.tools", "before": None,
+                                                 "after": True}] for item in report["setupChanges"]), 44)
+        self.assertEqual(self.reviews[0]["normalized"]["sha256"],
                          "9880d16dcef3d35d09d9afc991297d8cce8e83dfb54cc75b8505996260bf960d")
+        self.assertEqual(report["build"]["normalized"]["sha256"], self.pins["browserUpdate"]["normalizedSha256"])
+
+    def test_astra_routes_keep_route_limits_and_price_boundaries(self):
+        inventory = index(self.current["inventory"])
+        for deployment in self.report()["browserOnlyAdditions"]:
+            with self.subTest(deployment=deployment):
+                provider, route, model = deployment
+                row = inventory[provider, route, model]
+                self.assertEqual(row["limits"]["context_tokens"], 1_050_000)
+                self.assertEqual(row["limits"]["max_output_tokens"], 130_000 if provider == "amazon-bedrock" else 128_000)
+                self.assertEqual(row["capabilities"]["audio_input"], provider != "amazon-bedrock")
+                self.assertEqual(row["textStreamQualification"], "missing")
+                routed = provider == "openrouter"
+                self.assertEqual(row["priceCandidate"], "observation_only" if routed else "unqualified_billing_condition")
+                source = tomllib.loads((ROOT / "curation" / row["sourceFile"]).read_text())
+                short, long = source["price_observations"]
+                self.assertEqual(short["max_input_tokens"], 272_000)
+                self.assertEqual(long["min_input_tokens"], 272_001)
+                self.assertEqual(short["scope"], long["scope"])
+                for tier in (short, long):
+                    self.assertEqual(tier["route"], route)
+                    self.assertEqual(tier.get("observation_only", False), routed)
+
+    def test_original_review_still_requires_its_exact_baseline_without_browser_update(self):
+        pins = dict(self.pins)
+        del pins["browserUpdate"]
+        base, _, _, setup = self.reviews
+        original = compare(self.baseline, self.baseline, self.client, self.pages, self.public,
+                           [base, base, base, setup], pins)
+        self.assertEqual(original["changes"], [])
+        self.assertEqual(original["unreviewed"], [])
+        self.assertEqual(original["browserOnlyAdditions"], [])
+        self.assertEqual(original["summary"]["draft"], 145)
+        rollback = self.report(self.baseline, [base, base, base, setup])
+        self.assertTrue(rollback["unreviewed"])
+
+    def test_browser_additions_require_exact_source_profiles_and_directory(self):
+        for field in ("observations", "policy", "profile", "directory", "missing_pin"):
+            with self.subTest(field=field):
+                current = copy.deepcopy(self.current)
+                reviews = copy.deepcopy(self.reviews)
+                client = copy.deepcopy(self.client)
+                pins = copy.deepcopy(self.pins)
+                if field == "observations":
+                    index(current["inventory"])["openai", "responses", "gpt-6.3-astra"]["observations"] = "0" * 64
+                elif field == "policy":
+                    current["policy"] = "0" * 64
+                elif field == "profile":
+                    for review in reviews[1:3]:
+                        index(review["profiles"])["openai", "responses", "gpt-6.3-astra"]["preset"] = "changed"
+                elif field == "directory":
+                    next(row for row in client["directory"] if row["id"] == "openai")["modelCount"] += 1
+                else:
+                    del pins["browserUpdate"]
+                report = compare(self.baseline, current, client, self.pages, self.public, reviews, pins)
+                self.assertTrue(report["unreviewed"])
+                self.assertIn("unreviewed_changes", report["holds"])
+                if field in ("observations", "profile", "directory"):
+                    self.assertEqual(len(report["unreviewed"]), 1)
 
     def test_tampering_duplicate_tuples_and_compression_drift_fail(self):
         with self.assertRaisesRegex(CatalogError, "digest"):
@@ -94,9 +170,9 @@ class CatalogComparisonTest(unittest.TestCase):
         provider["base_url"] = "https://other.example.org/v1"
         report = self.report(changed)
         self.assertTrue(report["unreviewed"])
-        self.assertEqual(report["changes"], [])
+        self.assertEqual(report["changes"], self.report()["changes"])
         for scope in ("draft", "setup"):
-            self.assertEqual(report["connectionChanges"][scope][0]["field"], "openai.routes.default.base_url")
+            self.assertIn("openai.routes.default.base_url", [row["field"] for row in report["connectionChanges"][scope]])
         seed = {"bundle": self.current["bundle"], "profiles": self.reviews[1]["profiles"],
                 "identity": {}, "descriptor": {}, "revocations": []}
         diff = compare_seed(seed, changed, self.reviews[1]["profiles"])
@@ -183,6 +259,7 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(evaluate_readiness(ready)["promotion"], "ready_for_review")
         for change, reason in [
             ({"unreviewed": ["different limits"]}, "unreviewed_changes"),
+            ({"browserOnlyAdditions": [["provider", "default", "draft"]]}, "browser_only_additions"),
             ({"setupChanges": ["tools"]}, "setup_mismatch"),
             ({"seed": {"status": "absent"}}, "missing_verified_seed"),
             ({"seed": {"status": "verified_exchange", "changes": ["rate"]}}, "seed_mismatch"),

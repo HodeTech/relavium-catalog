@@ -178,6 +178,11 @@ def project_source(source, review=None):
         require(policies and policies.keys() <= provider_records.keys(), "Browser source review", "Unknown provider")
         exact_models = {(provider, model) for _path, provider, model, _route, _entry in model_records}
         for provider, policy in policies.items():
+            if "included_models" in policy:
+                included = policy["included_models"]
+                require(isinstance(included, list) and included and "excluded_models" not in policy
+                        and all(text(model) and (provider, model) in exact_models for model in included)
+                        and len(set(included)) == len(included), provider, "Invalid public model selection")
             for developer, model_ids in policy.get("models_by_developer", {}).items():
                 require(text(developer) and isinstance(model_ids, list), provider, "Invalid model developer group")
                 for model in model_ids:
@@ -209,7 +214,8 @@ def project_source(source, review=None):
         default_evidence_routes = [] if len(model_routes[provider, model]) > 1 else [route]
         if policies is not None:
             policy = policies.get(provider)
-            if policy is None or model in policy.get("excluded_models", []):
+            if (policy is None or model in policy.get("excluded_models", [])
+                    or ("included_models" in policy and model not in policy["included_models"])):
                 continue
             model_refs = [ref for ref in model_sources[provider, model]
                           if route in evidence[ref].get("metadataRoutes", default_evidence_routes)]

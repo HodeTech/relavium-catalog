@@ -9,5 +9,36 @@
   "baselineCommit": "994643bced5496e4b4cba4ce95d5c0760c91de66",
   "baselineSha256": "5f01507d5be8c01967f82e499b73dd6b9a6f06920b1d215703b63f98d98b5a24",
   "profilesSha256": "70718f42baf8503a864c9e56259eec02d673f6f41c2fef273c7dbdb0b691747d",
-  "heldSetupChangesSha256": "46e5492cfa2683b403a9b0e8bb08cc6777fa8a42981a8f8b1d1daa542d0af903"
+  "heldSetupChangesSha256": "46e5492cfa2683b403a9b0e8bb08cc6777fa8a42981a8f8b1d1daa542d0af903",
+  "browserUpdate": {
+    "candidateSha256": "73dec2a03bada364223fe6398b4cd09b7c21845d94347598ec647677ca3473e5",
+    "normalizedSha256": "3be1a920761bc80cf39f7cde6976e160f49b6b4609cc6b839698f065e8bb380a",
+    "profilesSha256": "128ff1b8203058e43c355b429c3f104211594816befd5b57cac6641f5b7b4a9c",
+    "policySha256": "f4c0917cc0dccd8b7693536d26441651749f3509098274f72344808f02d80b48",
+    "projectionSha256": "e5ac08609a5778cb992d08a930345d37e32664dd0cd56ab1f96dbd3948330ded",
+    "directoryChangesSha256": "ab592d24dddc81efb36572b81e5e2d3acaa98efd99c292b9283715f0a26084ff",
+    "setupConnectionsSha256": "69cf5da1e22ff9bc5f8e3d2881d8b67cc90065c745e6cf561e6523349ee09a61",
+    "additions": [
+      [
+        "amazon-bedrock",
+        "responses",
+        "global.openai.gpt-6.3-astra"
+      ],
+      [
+        "amazon-bedrock",
+        "responses",
+        "us.openai.gpt-6.3-astra"
+      ],
+      [
+        "openai",
+        "responses",
+        "gpt-6.3-astra"
+      ],
+      [
+        "openrouter",
+        "default",
+        "openai/gpt-6.3-astra"
+      ]
+    ]
+  }
 }

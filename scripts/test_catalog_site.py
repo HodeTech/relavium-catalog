@@ -153,7 +153,23 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertNotEqual(provider_marks["amazon-bedrock"]["file"], developer_marks["Amazon"]["file"])
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
-            self.assertTrue(all(model["provider"] != "openrouter" for model in data["models"]))
+            self.assertEqual(len(data["providers"]), 20)
+            self.assertEqual(len(data["models"]), 111)
+            self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
+                             ["openai/gpt-6.3-astra"])
+            self.assertNotIn("https://openrouter.ai/api/v1/models",
+                             {source["sourceUrl"] for source in data["sources"].values()})
+            astra = [model for model in data["models"] if model["name"] == "GPT-6.3 Astra"]
+            self.assertEqual(len(astra), 4)
+            for model in astra:
+                self.assertEqual(model["developer"], "OpenAI")
+                self.assertEqual(len(model["prices"]), 2)
+                self.assertEqual(model["capabilities"]["audioInput"], model["provider"] != "amazon-bedrock")
+                self.assertNotIn("streamingVerified", model["capabilities"])
+                if model["provider"] == "openrouter":
+                    self.assertTrue(all(price["observation_only"] for price in model["prices"]))
+                    self.assertEqual(model["reasoning"]["status"], "advertised")
+                    self.assertEqual(model["toolCalling"]["status"], "advertised")
             self.assertTrue(all(model["developer"] for model in data["models"]))
             hosted = next(model for model in data["models"] if model["provider"] == "amazon-bedrock"
                           and model["id"] == "us.anthropic.claude-opus-5-5")
@@ -206,7 +222,7 @@ class CatalogSiteTests(unittest.TestCase):
                                         for price in model["prices"]))
             lifecycle = [model for model in data["models"] if model.get("lifecycle")]
             self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock"})
-            self.assertEqual(len(lifecycle), 26)
+            self.assertEqual(len(lifecycle), 28)
             self.assertEqual({model["id"] for model in lifecycle if model["lifecycle"]["status"] == "deprecated"},
                              {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
             for model in lifecycle:

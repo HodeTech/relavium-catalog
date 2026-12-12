@@ -231,19 +231,49 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
     additions = [item["deployment"] for item in drift
                  if item["changes"] == [{"field": "model.capabilities.tools", "before": None, "after": True}]]
     verified = {key for key, row in selected.items() if row["profile"]["toolProof"]}
+    # Keep the historical Pages/CLI pair intact. A reviewed browser release
+    # can add display rows without authorizing new setup routes or prices.
+    candidate_digest = digest(current)
+    update = pins.get("browserUpdate")
+    browser_only = []
+    if update is None:
+        source_drift = bool(changed or source_changes or base["normalized"] != candidate["normalized"])
+        policy_drift = current["policy"] != previous["policy"]
+        directory_drift = selected.keys() != published.keys() or any(directories.values())
+        setup_connections_drift = bool(connection_changes["setup"])
+    else:
+        extra = set(map(tuple, update["additions"]))
+        # An addition's field diff only says "added". Pin the full snapshot,
+        # including held observations, and the reader's effective profiles.
+        source_drift = not (
+            extra and rows.keys() - before.keys() == extra
+            and all(rows.get(key) == value for key, value in before.items())
+            and current["bundle"]["prices"] == previous["bundle"]["prices"]
+            and candidate_digest == update["candidateSha256"]
+            and candidate["normalized"]["sha256"] == update["normalizedSha256"]
+            and digest(candidate["profiles"]) == update["profilesSha256"]
+        )
+        policy_drift = (current["policy"] != update["policySha256"]
+                        or current["projection"] != update["projectionSha256"])
+        directory_drift = (selected.keys() != published.keys() | extra
+                           or digest(directories) != update["directoryChangesSha256"])
+        setup_connections_drift = digest(connection_changes["setup"]) != update["setupConnectionsSha256"]
+        browser_only = [list(key) for key in sorted(selected.keys() - packaged.keys())]
     blockers = []
-    if any(connection_changes.values()):
+    if connection_changes["draft"] or setup_connections_drift:
         blockers.append("Review provider billing, destinations, authentication and discovery across all routes.")
-    if changed or source_changes or base["normalized"] != candidate["normalized"]:
+    if source_drift:
         blockers.append("Review changed source, effective profiles, evidence and rates against the pinned baseline.")
-    if current["projection"] != current["approvedProjection"] or current["policy"] != previous["policy"]:
+    if current["projection"] != current["approvedProjection"] or policy_drift:
         blockers.append("Review browser selection policy and public projection.")
-    if selected.keys() != published.keys() or any(directories.values()):
+    if directory_drift:
         blockers.append("Reconcile the Pages selection, public directory and packaged directory.")
     if verified != proofs.keys() or len(verified) != 4:
         blockers.append("Requalify changed exact tool proofs.")
-    if digest(drift) != pins["heldSetupChangesSha256"] or len(additions) != len(drift):
-        blockers.append("Reconcile setup drift against the held tool declarations.")
+    existing = [item for item in drift if tuple(item["deployment"]) in packaged]
+    if (digest(existing) != pins["heldSetupChangesSha256"] or len(additions) != len(existing)
+            or browser_only != (update["additions"] if update else [])):
+        blockers.append("Reconcile setup drift against the held tool declarations and browser additions.")
     coverage = []
     for key, row in sorted(rows.items()):
         item = row["evidence"]
@@ -256,7 +286,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                          "tariffSha256": digest(row["tariff"]), "evidenceSha256": item["evidence"]})
     return evaluate_readiness({
         "version": 1, "revisions": {**pins, "source": setup["sourceCommit"],
-            "overlay": setup["toolQualifications"], "candidate": digest(current), "projection": current["projection"]},
+            "overlay": setup["toolQualifications"], "candidate": candidate_digest, "projection": current["projection"]},
         "build": {"normalized": candidate["normalized"], "gzip": candidate["gzip"]},
         "summary": {"draft": len(rows), "pages": len(published), "setup": len(packaged),
                     "selected": len(selected), "excluded": len(rows) - len(selected),
@@ -266,6 +296,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                     "rates": Counter(row["evidence"]["priceCandidate"] for row in selected.values())},
         "coverage": coverage, "changes": changed, "connectionChanges": connection_changes, "directoryChanges": directories,
         "evidenceChanges": source_changes, "setupChanges": drift, "unreviewed": blockers,
+        "browserOnlyAdditions": browser_only,
         "seed": {"status": "absent", "remedy": "Keep the client offline floor until signed seed parity is verified."},
     })
 
@@ -296,6 +327,8 @@ def evaluate_readiness(report):
     holds = []
     if report["unreviewed"]:
         holds.append("unreviewed_changes")
+    if report.get("browserOnlyAdditions"):
+        holds.append("browser_only_additions")
     if report["setupChanges"]:
         holds.append("setup_mismatch")
     seed = report["seed"]

@@ -168,6 +168,15 @@ source = "https://openai.com/favicon.svg"
 sha256 = "db0b11e0e53bb2042dd7d19248de54a5afa62c631992f08870a0696d41870651"
 
 [[marks]]
+file = "openrouter.svg"
+owner = "OpenRouter"
+provider = "openrouter"
+provider_name = "OpenRouter"
+reference = "https://openrouter.ai/brand"
+source = "https://openrouter.ai/brand/logos/transparent/glyph/svg/glyph-grape.svg"
+sha256 = "5b49593d44e6aa41011be377e182cd89e57473f1948e0dfb128f99a92adfc68d"
+
+[[marks]]
 file = "subq.png"
 owner = "SubQ"
 provider = "subq"

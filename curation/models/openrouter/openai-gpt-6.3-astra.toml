@@ -1,19 +1,22 @@
 id = "openai/gpt-6.3-astra"
 name = "GPT-6.3 Astra"
 kind = "chat"
+reasoning_evidence_ref = "openrouter-openai-gpt-6.3-astra-inventory-2026-12-12"
 
 [capabilities]
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+evidence_ref = "openrouter-openai-gpt-6.3-astra-inventory-2026-12-12"
 tools = true
 structured_output = true
 vision = true
+audio_input = true
 reasoning = true
 prompt_cache = true
 
 [reasoning]
-status = "unverified"
+status = "advertised"
+effortValues = ["max", "xhigh", "high", "medium", "low"]
 
 [cache]
 mode = "automatic_and_explicit"
@@ -26,16 +29,35 @@ max_output_tokens = 128000
 output_evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
 
 [[price_observations]]
-evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+evidence_ref = "openrouter-openai-gpt-6.3-astra-inventory-2026-12-12"
 route = "default"
 unit = "USD"
-scope = "OpenRouter public routed model listing; no upstream pinned"
-
+scope = "OpenRouter public model listing, standard routing with no upstream pinned"
+max_input_tokens = 272000
 observation_only = true
-notes = ["Listing rates are observations; charges and context pricing depend on the selected endpoint, routing and request. Additional tool or modality charges may apply."]
+notes = [
+  "Actual charges depend on the selected endpoint, routing and request. The listing also quotes web_search at USD 0.01 per call.",
+]
 rates = [
   { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.4", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-openai-gpt-6.3-astra-inventory-2026-12-12"
+route = "default"
+unit = "USD"
+scope = "OpenRouter public model listing, standard routing with no upstream pinned"
+min_input_tokens = 272001
+observation_only = true
+notes = [
+  "OpenRouter applies the price override when prompt tokens exceed 272,000. The web_search price remains USD 0.01 per call.",
+]
+rates = [
+  { meter = "input_tokens", amount = "16", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "20", per = 1000000, quantity_unit = "tokens" },
 ]
