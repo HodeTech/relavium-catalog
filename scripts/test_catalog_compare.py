@@ -139,6 +139,18 @@ class CatalogComparisonTest(unittest.TestCase):
                 if field in ("observations", "profile", "directory"):
                     self.assertEqual(len(report["unreviewed"]), 1)
 
+    def test_removed_selection_preserves_source_and_packaged_proof(self):
+        current = copy.deepcopy(self.current)
+        key = ("evren", "default", "deepseek-v4.1-flash")
+        current["selection"].remove(index(current["selection"])[key])
+        report = self.report(current)
+        self.assertEqual(report["removedFromSource"], [])
+        removed, = [row for row in report["coverage"] if row["distribution"] == "removed_from_selection"]
+        self.assertEqual(removed["deployment"], list(key))
+        self.assertTrue(removed["packagedToolProof"])
+        self.assertEqual(report["qualification"]["removed_from_selection"]["toolProofs"], 1)
+        self.assertEqual(report["qualification"]["packaged"]["deployments"], 106)
+
     def test_removed_source_retains_packaged_proof(self):
         current = copy.deepcopy(self.current)
         key = ("evren", "default", "deepseek-v4.1-flash")
@@ -307,6 +319,21 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(comparison["affectedWithdrawals"], [
             {"deployment": ["openai", "responses", "gpt-6.3-astra"], "scopes": ["provider", "route"]},
             {"deployment": ["openrouter", "default", "openai/gpt-6.3-astra"], "scopes": ["model"]},
+        ])
+
+    def test_custom_named_route_depends_on_default_setup_but_not_default_model(self):
+        profiles = self.reviews[1]["profiles"]
+        model = "global.openai.gpt-6.3-astra"
+        snapshot = {**self.current, "selection": [
+            {"provider": "amazon-bedrock", "route": "responses", "model": model},
+        ]}
+        seed = {"bundle": self.current["bundle"], "profiles": profiles,
+                "identity": {"channel": "stable"}, "descriptor": {},
+                "revocations": [{"kind": "model", "id": "amazon-bedrock/default/" + model}]}
+        self.assertEqual(compare_seed(seed, snapshot, profiles)["withdrawnDefaults"], [])
+        seed["revocations"].append({"kind": "route", "id": "amazon-bedrock/default"})
+        self.assertEqual(compare_seed(seed, snapshot, profiles)["withdrawnDefaults"], [
+            {"deployment": ["amazon-bedrock", "responses", model], "scopes": ["route"]},
         ])
 
     def test_readiness_depends_on_all_review_observations(self):
