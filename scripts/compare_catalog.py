@@ -19,6 +19,8 @@ FIXTURES = ROOT / "test/fixtures"
 REVIEW = FIXTURES / "catalog-comparison-v1"
 CONTRACT = FIXTURES / "runtime-contract-v1"
 MAX_BYTES = 24 * 1024 * 1024
+# The pinned client's native protocols resolve on default even for named listings.
+NATIVE_PROVIDERS = frozenset({"anthropic", "deepseek", "gemini", "openai"})
 
 
 def digest(value):
@@ -235,7 +237,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
     # can add display rows without authorizing new setup routes or prices.
     candidate_digest = digest(current)
     update = pins.get("browserUpdate")
-    browser_only = []
+    browser_only = [list(key) for key in sorted(selected.keys() - packaged.keys())]
     if update is None:
         source_drift = bool(changed or source_changes or base["normalized"] != candidate["normalized"])
         policy_drift = current["policy"] != previous["policy"]
@@ -258,7 +260,6 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         directory_drift = (selected.keys() != published.keys() | extra
                            or digest(directories) != update["directoryChangesSha256"])
         setup_connections_drift = digest(connection_changes["setup"]) != update["setupConnectionsSha256"]
-        browser_only = [list(key) for key in sorted(selected.keys() - packaged.keys())]
     blockers = []
     if connection_changes["draft"] or setup_connections_drift:
         blockers.append("Review provider billing, destinations, authentication and discovery across all routes.")
@@ -310,6 +311,12 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         "connectionChanges": connection_changes, "directoryChanges": directories,
         "evidenceChanges": source_changes, "setupChanges": drift, "unreviewed": blockers,
         "browserOnlyAdditions": browser_only,
+        "removedFromSource": [
+            {"deployment": list(key),
+             "packagedToolClaim": packaged[key]["model"].get("capabilities", {}).get("tools"),
+             "packagedToolProof": packaged[key]["profile"]["toolProof"]}
+            for key in sorted(packaged.keys() - rows.keys())
+        ],
         "seed": {"status": "absent", "remedy": "Keep the client offline floor until signed seed parity is verified."},
     })
 
@@ -318,12 +325,24 @@ def affected_withdrawals(revocations, selection):
     """Match exact selected deployments. An upstream model may contain slashes."""
     withdrawn = {(item["kind"], item["id"]) for item in revocations}
     matches = []
+    dependencies = []
     for key in sorted(index(selection)):
         scopes = [("provider", key[0]), ("route", "/".join(key[:2])), ("model", "/".join(key))]
         kinds = [kind for kind, identity in scopes if (kind, identity) in withdrawn]
         if kinds:
             matches.append({"deployment": list(key), "scopes": kinds})
-    return matches
+        # Named routes still require the implicit base for setup. The native
+        # transport additionally honors exact default-model withdrawals.
+        provider, route, model = key
+        if route != "default":
+            default_scopes = []
+            if ("route", provider + "/default") in withdrawn:
+                default_scopes.append("route")
+            if provider in NATIVE_PROVIDERS and ("model", provider + "/default/" + model) in withdrawn:
+                default_scopes.append("model")
+            if default_scopes:
+                dependencies.append({"deployment": list(key), "scopes": default_scopes})
+    return matches, dependencies
 
 
 def compare_seed(seed, snapshot, profiles):
@@ -341,8 +360,9 @@ def compare_seed(seed, snapshot, profiles):
 
     baseline = projected(seed["bundle"], seed["profiles"])
     draft = projected(snapshot["bundle"], profiles)
+    affected_rows, dependencies = affected_withdrawals(seed["revocations"], snapshot["selection"])
     return {"status": "verified_exchange", "identity": seed["identity"], "descriptor": seed["descriptor"],
-            "affectedWithdrawals": affected_withdrawals(seed["revocations"], snapshot["selection"]),
+            "affectedWithdrawals": affected_rows, "withdrawnDefaults": dependencies,
             "revocations": seed["revocations"], "changes": affected(baseline, draft),
             "connectionChanges": field_changes(connections(seed["bundle"]), connections(snapshot["bundle"])),
             "remedy": "Check withdrawals, shipped route coverage and admissible offline prices before cutover."}
@@ -367,6 +387,8 @@ def evaluate_readiness(report):
             holds.append("seed_channel")
         if seed["affectedWithdrawals"]:
             holds.append("seed_withdrawals")
+        if seed["withdrawnDefaults"]:
+            holds.append("seed_default_withdrawals")
         if seed["changes"] or seed["connectionChanges"]:
             holds.append("seed_mismatch")
     summary = report["summary"]

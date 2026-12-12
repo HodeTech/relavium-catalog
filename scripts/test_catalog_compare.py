@@ -134,8 +134,28 @@ class CatalogComparisonTest(unittest.TestCase):
                 report = compare(self.baseline, current, client, self.pages, self.public, reviews, pins)
                 self.assertTrue(report["unreviewed"])
                 self.assertIn("unreviewed_changes", report["holds"])
+                self.assertIn("browser_only_additions", report["holds"])
+                self.assertEqual(len(report["browserOnlyAdditions"]), 4)
                 if field in ("observations", "profile", "directory"):
                     self.assertEqual(len(report["unreviewed"]), 1)
+
+    def test_removed_source_retains_packaged_proof(self):
+        current = copy.deepcopy(self.current)
+        key = ("evren", "default", "deepseek-v4.1-flash")
+        for section in ("selection", "inventory"):
+            current[section].remove(index(current[section])[key])
+        bundle = current["bundle"]
+        provider = next(row for row in bundle["providers"] if row["id"] == key[0])
+        provider["models"] = [row for row in provider["models"] if row["id"] != key[2]]
+        bundle["prices"] = [row for row in bundle["prices"] if row["model"] != key[2] or row["provider"] != key[0]]
+        bundle["evidence"] = [row for row in bundle["evidence"] if row["appliesTo"] != "/".join(key)]
+        review = review_bundles(self.folder, self.command, [bundle])[0]
+        report = self.report(current, [self.reviews[0], review, review, self.reviews[3]])
+        self.assertIn("setup_mismatch", report["holds"])
+        removed, = report["removedFromSource"]
+        self.assertEqual(removed["deployment"], list(key))
+        self.assertTrue(removed["packagedToolClaim"])
+        self.assertTrue(removed["packagedToolProof"])
 
     def test_tampering_duplicate_tuples_and_compression_drift_fail(self):
         with self.assertRaisesRegex(CatalogError, "digest"):
@@ -271,9 +291,14 @@ class CatalogComparisonTest(unittest.TestCase):
                     {"kind": "model", "id": "openrouter/default/OpenAI/gpt-6.3-astra"},
                     {"kind": "model", "id": "openrouter/default/openai"},
                     {"kind": "route", "id": "openai/default"},
+                    {"kind": "model", "id": "openai/default/gpt-6.3-astra"},
                     {"kind": "provider", "id": "amazon-bedrock"},
                 ]}
-        self.assertEqual(compare_seed(seed, snapshot, profiles)["affectedWithdrawals"], [])
+        defaults = compare_seed(seed, snapshot, profiles)
+        self.assertEqual(defaults["affectedWithdrawals"], [])
+        self.assertEqual(defaults["withdrawnDefaults"], [
+            {"deployment": ["openai", "responses", "gpt-6.3-astra"], "scopes": ["route", "model"]},
+        ])
         seed["revocations"].extend([{"kind": "model", "id": "openrouter/default/openai/gpt-6.3-astra"},
                                     {"kind": "provider", "id": "openai"},
                                     {"kind": "route", "id": "openai/responses"}])
@@ -286,7 +311,7 @@ class CatalogComparisonTest(unittest.TestCase):
 
     def test_readiness_depends_on_all_review_observations(self):
         seed = {"status": "verified_exchange", "changes": [], "connectionChanges": [],
-                "identity": {"channel": "stable"}, "affectedWithdrawals": []}
+                "identity": {"channel": "stable"}, "affectedWithdrawals": [], "withdrawnDefaults": []}
         ready = {"unreviewed": [], "setupChanges": [], "connectionChanges": {"setup": []},
                  "summary": {"selected": 1, "rates": {"normalized_candidate_only": 1}},
                  "seed": seed}
@@ -300,6 +325,7 @@ class CatalogComparisonTest(unittest.TestCase):
             ({"seed": {**seed, "changes": ["rate"]}}, "seed_mismatch"),
             ({"seed": {**seed, "identity": {"channel": "staging"}}}, "seed_channel"),
             ({"seed": {**seed, "affectedWithdrawals": ["one"]}}, "seed_withdrawals"),
+            ({"seed": {**seed, "withdrawnDefaults": ["one"]}}, "seed_default_withdrawals"),
             ({"summary": {"selected": 0, "rates": {}}}, "price_coverage"),
         ]:
             result = evaluate_readiness({**ready, **change})

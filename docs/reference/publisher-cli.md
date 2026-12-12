@@ -95,6 +95,9 @@ and continues to test its pinned transfer golden separately.
   and `packagedToolProof` with the current source claims. `qualification`
   counts source records by distribution. A stream record, tool proof and
   rate candidate each cover a different question. None authorizes a send.
+  `removedFromSource` retains the packaged claim and proof when the entire
+  source record disappears. Compare `browserOnlyAdditions` against the review
+  pins even when the additions have yet to be approved.
 - `changes` identifies the affected deployments, display or runtime fields
   and dependent proofs against the previous draft. `setupChanges` compares
   the published selection against the packaged setup. `connectionChanges`
@@ -125,7 +128,10 @@ additions or setup changes (including connection-only drift), a matching verifie
 `stable` seed and a nonempty selection with a normalized rate candidate for
 each row. `seed_channel` holds rehearsals. `seed_withdrawals` points to
 `seed.affectedWithdrawals` for selected deployments under a withdrawn provider,
-route or exact model. Inspect the full list under `seed.revocations` for other
+route or exact model. `seed_default_withdrawals` points to `seed.withdrawnDefaults`
+for named deployments that depend on the implicit default for setup or on
+a native default model for execution. Check the native provider set against
+the client when updating pins. Inspect `seed.revocations` for other
 withdrawals, including earlier releases. Independent review checks
 withdrawal scope, actual tariffs, shipped routes and production ownership. Keep the CLI
 setup and offline price floor unchanged. The comparison cannot authorize
