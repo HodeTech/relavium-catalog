@@ -294,9 +294,6 @@ dialog::backdrop { background: #253c4aa0; }
   .tray-chips { flex-wrap: nowrap; width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: thin; }
   .tray-chip { flex: 0 0 auto; max-width: 77%; padding-inline: .44rem; gap: .3rem; }
 }
-@media (max-height: 22rem) {
-  .compare-tray { position: static; }
-}
 @media (max-width: 650px) {
   .filter select { font-size: .83rem; }
   .compare-tray { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
@@ -313,8 +310,17 @@ dialog::backdrop { background: #253c4aa0; }
   .comparison-scroll[data-count="3"] .comparison-matrix { min-width: 32rem; }
   .comparison-scroll[data-count="3"] .comparison-key { width: 6.25rem; }
 }
-@container (max-width: 32rem) {
-  .compare-scroll-hint { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+@media (max-height: 22rem) {
+  .compare-tray { display: flex; bottom: .25rem; gap: .35rem; padding: .28rem .5rem; }
+  .tray-count { display: none; }
+  .tray-chip { max-width: 96%; }
+}
+@container (max-width: 32.2rem) {
+  .compare-scroll-hint { font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+  .compare-scroll-hint.count-3 { display: block; }
+}
+@container (max-width: 20.2rem) {
+  .compare-scroll-hint.count-2 { display: block; }
 }
 @media (max-width: 490px) {
   .search { flex-basis: 55%; }

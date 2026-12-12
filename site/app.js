@@ -765,7 +765,7 @@ function comparison() {
       action("Copy comparison link", "button secondary", event => copy(stateUrl({
         ...state, ...tabState("models"), comparing: true,
       }, location.href).href, "Comparison link", event.currentTarget))),
-    ...(selected.length === 3 ? [el("p", "compare-scroll-hint", "Scroll sideways to see all models.")] : []),
+    el("p", `compare-scroll-hint count-${selected.length}`, "Scroll sideways to see all models."),
     scroll, noDifferences,
   ];
 }
@@ -782,6 +782,9 @@ function renderDialog() {
     return;
   }
   const key = comparing ? `compare:${state.selected.join("|")}` : `model:${model.key}`;
+  const returnToCompare = !comparing && state.selected.length >= 2 && history.state?.parentDialog === "compare";
+  $("close-detail").setAttribute("aria-label", returnToCompare ? "Back to comparison" : "Close dialog");
+  $("close-detail").textContent = returnToCompare ? "←" : "×";
   if (dialogKey === key) {
     if (!comparing) {
       const current = $("detail-content").querySelector('[data-restore-focus]');
@@ -799,9 +802,6 @@ function renderDialog() {
   const content = $("detail-content");
   content.replaceChildren(...(comparing ? comparison() : showDetail(model)));
   if (!comparing || !previous?.startsWith("compare:")) content.scrollTop = 0;
-  const returnToCompare = !comparing && history.state?.parentDialog === "compare";
-  $("close-detail").setAttribute("aria-label", returnToCompare ? "Back to comparison" : "Close dialog");
-  $("close-detail").textContent = returnToCompare ? "←" : "×";
   if (!dialog.open) {
     returnFocus = history.state?.openerFocus ?? document.activeElement?.dataset.restoreFocus;
     dialog.showModal();
@@ -836,8 +836,12 @@ function loadStateFromUrl() {
 
 function installHandlers() {
   tray.addEventListener("focusin", event => {
-    if (event.target instanceof HTMLElement && event.target.matches(".tray-chip:focus-visible"))
-      event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (!(event.target instanceof HTMLElement && event.target.matches(".tray-chip:focus-visible"))) return;
+    const row = event.target.parentElement;
+    const bounds = row.getBoundingClientRect();
+    const chip = event.target.getBoundingClientRect();
+    if (chip.left < bounds.left) row.scrollLeft += chip.left - bounds.left - 3;
+    else if (chip.right > bounds.right) row.scrollLeft += chip.right - bounds.right + 3;
   });
   for (const view of ["models", "providers"]) {
     go($(`${view}-tab`), () => update(tabState(view)));
@@ -880,6 +884,8 @@ function installHandlers() {
       // Removing a column in nested details may leave too few models
       // for the parent comparison. Return to the original list entry.
       if (state.comparing && selected.length < 2 && history.state?.catalogModal && modalParent !== undefined) {
+        history.replaceState({ catalogPosition: history.state.catalogPosition }, "",
+          stateUrl({ ...state, selected, comparing: false, model: "" }, location.href));
         history.back();
         return;
       }
@@ -895,7 +901,11 @@ function installHandlers() {
     closeDetail();
   });
   dialog.addEventListener("close", () => {
-    if (!dialog.open) (focusControl(returnFocus) ?? search).focus();
+    if (!dialog.open) {
+      const remaining = state.selected.length ? focusControl(`remove:${state.selected[0]}`) : undefined;
+      const target = focusControl(returnFocus) ?? remaining ?? search;
+      target.focus({ preventScroll: tray.contains(target) });
+    }
   });
 }
 
