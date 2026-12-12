@@ -90,24 +90,45 @@ def review_bundles(directory, command, bundles):
     return [json.loads(line) for line in reviewed.stdout.splitlines()]
 
 
+def billing(provider):
+    # Price eligibility applies across every route, including a route with no model yet.
+    return {k: v for k, v in provider.get("billing", {}).items() if k != "description"}
+
+
+def connections(bundle, providers=None):
+    # Project every approved destination independently from the model list.
+    result = {}
+    for provider_id, row in index(bundle["providers"], lambda p: p["id"]).items():
+        if providers is not None and provider_id not in providers:
+            continue
+        routes = index(row.get("routes", []), lambda route: route["id"])
+        default = {field: row[field] for field in ("protocol", "auth", "base_url", "limits",
+                   "discovery", "compat", "preset") if field in row}
+        result[provider_id] = {"billing": billing(row), "routes": {"default": default, **routes},
+                               "overrides": index(row.get("model_overrides", []), lambda model: model["model"])}
+    return result
+
+
 def deployments(bundle, profiles):
     resolved = index(profiles)
     result = {}
     for provider in bundle["providers"]:
         routes = {"default": provider, **index(provider.get("routes", []), lambda row: row["id"])}
         patches = index(provider.get("model_overrides", []), lambda row: row["model"])
-        for model in provider["models"]:
+        for model in provider.get("models", []):
             route = model.get("route", "default")
             key = (provider["id"], route, model["id"])
             require(key not in result, key, "Duplicate deployment")
             target = routes[route]
             result[key] = {
                 "profile": dict(resolved[key]),
+                "billing": billing(provider),
                 "route": {field: target.get(field) for field in
                           ("protocol", "auth", "base_url", "limits", "discovery", "compat", "preset")},
                 "override": patches.get(model["id"]),
                 "model": {k: v for k, v in model.items() if k not in ("name", "route")},
                 "display": {"name": model.get("name"), "provider": provider["name"],
+                            "billing": provider.get("billing", {}).get("description"),
                             **{k: provider.get(k) for k in ("description", "operator", "links")}},
             }
     require(result.keys() == resolved.keys(), "profiles", "Expected a profile for every exact deployment")
@@ -193,6 +214,10 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         "client": field_changes(index(client["directory"], by_id), directory(providers, selected)),
     }
     changed = affected(before, rows)
+    connection_changes = {
+        "draft": field_changes(connections(previous["bundle"]), connections(current["bundle"])),
+        "setup": field_changes(connections(setup), connections(current["bundle"], {k[0] for k in selected})),
+    }
     source_changes = field_changes(previous["evidence"], current["evidence"])
     # The setup proposal contains no prices. Compare only fields it can carry.
     cli_candidate = {key: {k: v for k, v in row.items() if k not in ("selected", "evidence", "tariff")}
@@ -207,6 +232,8 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                  if item["changes"] == [{"field": "model.capabilities.tools", "before": None, "after": True}]]
     verified = {key for key, row in selected.items() if row["profile"]["toolProof"]}
     blockers = []
+    if any(connection_changes.values()):
+        blockers.append("Review provider billing, destinations, authentication and discovery across all routes.")
     if changed or source_changes or base["normalized"] != candidate["normalized"]:
         blockers.append("Review changed source, effective profiles, evidence and rates against the pinned baseline.")
     if current["projection"] != current["approvedProjection"] or current["policy"] != previous["policy"]:
@@ -237,7 +264,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                     "candidateTools": sum(row["model"].get("capabilities", {}).get("tools") is True for row in selected.values()),
                     "exactToolProofs": len(verified), "heldDeclarations": len(additions),
                     "rates": Counter(row["evidence"]["priceCandidate"] for row in selected.values())},
-        "coverage": coverage, "changes": changed, "directoryChanges": directories,
+        "coverage": coverage, "changes": changed, "connectionChanges": connection_changes, "directoryChanges": directories,
         "evidenceChanges": source_changes, "setupChanges": drift, "unreviewed": blockers,
         "seed": {"status": "absent", "remedy": "Keep the client offline floor until signed seed parity is verified."},
     })
@@ -260,6 +287,7 @@ def compare_seed(seed, snapshot, profiles):
     draft = projected(snapshot["bundle"], profiles)
     return {"status": "verified_exchange", "identity": seed["identity"], "descriptor": seed["descriptor"],
             "revocations": seed["revocations"], "changes": affected(baseline, draft),
+            "connectionChanges": field_changes(connections(seed["bundle"]), connections(snapshot["bundle"])),
             "remedy": "Check withdrawals, shipped route coverage and admissible offline prices before cutover."}
 
 
@@ -273,7 +301,7 @@ def evaluate_readiness(report):
     seed = report["seed"]
     if seed["status"] != "verified_exchange":
         holds.append("missing_verified_seed")
-    elif seed["changes"]:
+    elif seed["changes"] or seed["connectionChanges"]:
         holds.append("seed_mismatch")
     summary = report["summary"]
     if not summary["selected"] or summary["rates"].get("normalized_candidate_only", 0) != summary["selected"]:

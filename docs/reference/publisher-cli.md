@@ -92,7 +92,11 @@ and continues to test its pinned transfer golden separately.
   Only a recorded tool round trip contributes an exact proof.
 - `changes` identifies the affected deployments, display or runtime fields
   and dependent proofs against the previous draft. `setupChanges` compares
-  the published selection against the packaged setup. `directoryChanges`
+  the published selection against the packaged setup. `connectionChanges`
+  also compares billing eligibility, default and named destinations, model
+  overrides and discovery even on routes with no models. Review the same
+  section under `seed` before retiring offline coverage. A billing policy
+  change affects every deployment of that provider. `directoryChanges`
   and `evidenceChanges` show independent drift. A V1 model override applies
   across every matching route. Requalify all affected deployments.
 - `seed.status` defaults to `absent`. Supply `--seed` with an independently

@@ -85,6 +85,47 @@ class CatalogComparisonTest(unittest.TestCase):
                         {"mode": "none"} if field == "auth" else "https://alternate.example.net")
                 self.assertTrue(self.report(current, reviews)["unreviewed"])
 
+    def test_default_and_discovery_only_destinations_survive_without_any_attached_model(self):
+        changed = copy.deepcopy(self.current)
+        provider = next(p for p in changed["bundle"]["providers"] if p["id"] == "openai")
+        self.assertTrue(all(model["route"] == "responses" for model in provider["models"]))
+        provider["base_url"] = "https://other.example.org/v1"
+        report = self.report(changed)
+        self.assertTrue(report["unreviewed"])
+        self.assertEqual(report["changes"], [])
+        for scope in ("draft", "setup"):
+            self.assertEqual(report["connectionChanges"][scope][0]["field"], "openai.routes.default.base_url")
+        seed = {"bundle": self.current["bundle"], "profiles": self.reviews[1]["profiles"],
+                "identity": {}, "descriptor": {}, "revocations": []}
+        diff = compare_seed(seed, changed, self.reviews[1]["profiles"])
+        self.assertEqual(diff["connectionChanges"][0]["field"], "openai.routes.default.base_url")
+        plain = {"providers": [{"id": "discovery", "base_url": "https://example.org"}]}
+        self.assertEqual(deployments(plain, []), {})
+
+    def test_billing_applies_to_all_routes_in_setup_draft_and_verified_seed(self):
+        changed = copy.deepcopy(self.current)
+        provider = next(p for p in changed["bundle"]["providers"] if p["id"] == "evren")
+        provider["billing"] = {"class": "metered", "unit": "USD"}
+        review = review_bundles(self.folder, self.command, [changed["bundle"]])[0]
+        original = self.reviews[1]["profiles"]
+        seed = {"bundle": self.current["bundle"], "profiles": original,
+                "identity": {}, "descriptor": {}, "revocations": []}
+        seed_diff = compare_seed(seed, changed, review["profiles"])
+        report = self.report(changed, [self.reviews[0], review, review, self.reviews[3]])
+        self.assertTrue(report["unreviewed"])
+        for changes in (report["changes"], report["setupChanges"], seed_diff["changes"]):
+            impacted = [item for item in changes if item["deployment"][0] == "evren"]
+            self.assertEqual(len(impacted), 5)
+            for row in impacted:
+                self.assertEqual(row["kind"], "runtime")
+                self.assertEqual({c["field"] for c in row["changes"] if c["field"].startswith("billing.")},
+                                 {"billing.class", "billing.unit"})
+
+        provider["billing"] = {"class": "credits", "description": "Public label"}
+        display = compare_seed(seed, changed, original)["changes"]
+        self.assertEqual(len(display), 5)
+        self.assertTrue(all(row["kind"] == "display" and not row["dependentProofs"] for row in display))
+
     def test_shared_patch_changes_two_routes_but_leaves_case_variant_and_prices_alone(self):
         samples = json.loads((CONTRACT / "catalog-bundle-v1.cases.json").read_bytes())
         original = next(row["payload"] for row in samples if row["subject"] == "review" and row["valid"])
@@ -136,7 +177,7 @@ class CatalogComparisonTest(unittest.TestCase):
     def test_readiness_depends_on_all_review_observations(self):
         ready = {"unreviewed": [], "setupChanges": [],
                  "summary": {"selected": 1, "rates": {"normalized_candidate_only": 1}},
-                 "seed": {"status": "verified_exchange", "changes": []}}
+                 "seed": {"status": "verified_exchange", "changes": [], "connectionChanges": []}}
         self.assertEqual(evaluate_readiness(ready)["promotion"], "ready_for_review")
         for change, reason in [
             ({"unreviewed": ["different limits"]}, "unreviewed_changes"),
