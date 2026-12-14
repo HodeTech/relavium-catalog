@@ -8,6 +8,11 @@ directory and the signed client feed have separate publication procedures.
 See [the catalog browser reference](../reference/catalog-browser.md) for
 the review that controls which records appear in the public build.
 
+`https://catalog.relavium.com/` redirects permanently to the browser on
+`catalog.relavium.ai`. Other paths redirect to the same path on the canonical
+hostname. Query strings are preserved, including on the short URL. Clients
+that fetch catalog files should use `catalog.relavium.ai` directly.
+
 ## Order the instance and reserve the hostname
 
 | Hetzner resource | Initial selection |
@@ -39,6 +44,9 @@ stays behind the operator CIDR.
 Add an `A` record for `catalog.relavium.ai` at the authoritative DNS provider
 and point it to the VM IPv4. Use a short TTL during migration if offered.
 If `AAAA` is configured, verify both protocols before production deployment.
+Caddy also expects separate DNS records for the `catalog.relavium.com` alias
+and the `catalog-staging.relavium.ai` rehearsal hostname. Point each to the
+same origin when using this configuration.
 Caddy obtains and renews the public certificate automatically once DNS and
 the HTTP/HTTPS firewall rules are in place.
 [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https)
@@ -134,8 +142,10 @@ allow time for older cached pages before pruning their assets.
 ## Qualify the signed feed separately
 
 The Caddy config serves `/v1/` from a separate operator-owned directory.
-Use the same config on an isolated staging hostname or local listener
-with `CATALOG_HOST` and `CATALOG_WIRE_ROOT` set for that environment.
+The public rehearsal hostname `catalog-staging.relavium.ai` has its own
+operator-owned root at `/srv/relavium-catalog-wire/staging` and a no-index
+header. Use it only for synthetic fixtures. Keep test roots and offline
+exchanges outside the served directory.
 Use the existing synthetic rotation builder to stage a baseline and two
 generations. Put its `v1/` directory under the staging wire root and advance
 the phases at the same hostname. Follow the repository's
@@ -165,6 +175,24 @@ atomic rename after public readback of the preceding step. Keep the previous
 generation's immutable paths at the same URLs. When automating this flow,
 use a separate writer and GitHub environment for the signed feed. The
 signer and trust roots stay in their independent custody.
+
+### Hosted rehearsal on 2026-12-14
+
+The staging host served synthetic generations 1 and 2 from the CLI test
+publisher. The CLI downloader and installer were exercised with test trust
+roots and a temporary SQLite store at Relavium checkout `33340cdcb`.
+The first generation remained installed while generation 2's immutable
+files and then its new key set became available. Updating the manifest
+installed generation 2. A subsequent conditional refresh retained it.
+
+All four views were read back byte for byte from the operator network and
+from a [GitHub-hosted runner](https://github.com/HodeTech/relavium-catalog/actions/runs/49283554454).
+Both networks checked pointer revalidation, direct `404` responses,
+long-lived caching for immutable files, and identity transport for the gzip
+objects. A controlled missing-object exercise on staging left generation 1
+installed. Replacing the exact gzip bytes allowed the same test reader to
+install generation 2. The fixture signatures expire on 2026-12-20.
+These results cover the synthetic test environment only.
 
 The main site and portal can use separate hostnames and services as they
 become ready. Choose the portal's compute, database and backup arrangement
