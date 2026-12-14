@@ -1,0 +1,25 @@
+name: Hetzner staging network rehearsal
+
+on:
+  push:
+    branches: [codex/hetzner-staging-network-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read baseline
+        run: python3 .github/staging-rehearsal/probe.py baseline
+      - name: Read immutable files
+        run: python3 .github/staging-rehearsal/probe.py immutable
+      - name: Read advanced key pointer
+        run: python3 .github/staging-rehearsal/probe.py keys-pointer
+      - name: Read advanced manifest
+        run: python3 .github/staging-rehearsal/probe.py manifest-pointer
