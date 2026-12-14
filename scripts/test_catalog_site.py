@@ -42,8 +42,13 @@ class CatalogSiteTests(unittest.TestCase):
             expected = {Path("index.html"), *(Path("assets", assets.name, name)
                         for name in (*ASSETS, "catalog.json"))}
             self.assertEqual({p.relative_to(first) for p in first.rglob("*") if p.is_file()}, expected)
-            self.assertIn(f"./assets/{assets.name}/app.js", (first / "index.html").read_text())
-            self.assertIn(f"./assets/{assets.name}/favicon.png", (first / "index.html").read_text())
+            index = (first / "index.html").read_text()
+            self.assertIn(f"./assets/{assets.name}/app.js", index)
+            self.assertIn(f' href="./assets/{assets.name}/favicon.png"', index)
+            self.assertIn(f' href="./assets/{assets.name}/apple-touch-icon.png"', index)
+            self.assertIn(f' src="./assets/{assets.name}/catalog-mark.png"', index)
+            for name in ("favicon.png", "catalog-mark.png", "apple-touch-icon.png"):
+                self.assertEqual((assets / name).read_bytes(), (ROOT / ASSETS[name]).read_bytes())
             for name in expected:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
             self.assertEqual(demo["mode"], "demo")
