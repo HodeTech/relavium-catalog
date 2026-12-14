@@ -1,0 +1,49 @@
+{$CATALOG_HOST:catalog.relavium.ai} {
+	log
+
+	@home path / /catalog
+	redir @home /catalog/ 302
+
+	handle /catalog/assets/* {
+		uri strip_prefix /catalog
+		root * {$CATALOG_ROOT:/srv/relavium-catalog}
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server {
+			disable_canonical_uris
+		}
+	}
+
+	@browser path /catalog/ /catalog/index.html /catalog/providers.json
+	handle @browser {
+		uri strip_prefix /catalog
+		root * {$CATALOG_ROOT:/srv/relavium-catalog}/current
+		header Cache-Control "public, no-cache, must-revalidate"
+		file_server
+	}
+
+	handle /v1/* {
+		root * {$CATALOG_WIRE_ROOT:/srv/relavium-catalog-wire/stable}
+		@pointer path_regexp ^/v1/(staging|stable)/(keys/latest|manifest)\.json$
+		@immutable path_regexp ^/v1/(objects/[a-f0-9]{64}\.json(\.gz)?|(staging|stable)/keys/[0-9]+\.json|snapshots/(staging|stable)/[0-9]+/[0-9]+/manifest\.json)$
+		@gzip path /v1/objects/*.json.gz
+		route {
+			header Cache-Control "no-store, no-transform"
+			header @pointer Cache-Control "public, no-cache, must-revalidate, no-transform"
+			header @immutable Cache-Control "public, max-age=31536000, immutable, no-transform"
+			header @gzip Content-Type application/gzip
+			file_server {
+				disable_canonical_uris
+			}
+		}
+	}
+
+	handle {
+		error 404
+	}
+
+	handle_errors {
+		header Cache-Control no-store
+		header Content-Type "text/plain; charset=utf-8"
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+}
