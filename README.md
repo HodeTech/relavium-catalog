@@ -52,6 +52,7 @@ snapshots and reports price changes against the base commit with a read-only tok
 | Consume the candidate directory or inspect `release.json` | [Prepared publication format](docs/reference/prepared-publication.md) |
 | Rehearse a promotion, resume a partial upload or investigate an incident | [Promote and recover a catalog](docs/runbooks/promote-and-recover-a-catalog.md) |
 | Test delivery of signed fixture files on GitHub Pages | [Rehearse static delivery](docs/runbooks/rehearse-pages-delivery.md) |
+| Set up Hetzner and deploy the reviewed catalog browser | [Operate catalog hosting on Hetzner](docs/runbooks/deploy-catalog-to-hetzner.md) |
 
 The signed fixtures are synthetic. The curated records are draft inputs to
 the signed feed. The publisher consumes the independently pinned
