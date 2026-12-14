@@ -13,10 +13,27 @@ import tempfile
 
 ROOT = Path("/srv/relavium-catalog")
 MAX_ARCHIVE = 16 * 1024 * 1024
-ROOT_FILES = {"index.html", "providers.json"}
+INDEX = "index.html"
+ROOT_FILES = {INDEX, "providers.json"}
 ASSET_FILES = {"app.js", "catalog.js", "catalog.json", "favicon.png", "styles.css"}
 ASSET_PATH = re.compile(r"assets/([0-9a-f]{24})/([\w-]+\.(?:js|json|css|png|svg))", re.ASCII)
 ASSET_DIR = re.compile(r"assets(?:/[0-9a-f]{24})?")
+
+
+def stage_file(archive, entry, stage, archive_size):
+    name = entry.name
+    asset = ASSET_PATH.fullmatch(name)
+    if entry.type not in (tarfile.REGTYPE, tarfile.AREGTYPE) or (name not in ROOT_FILES and not asset):
+        raise ValueError(f"Unexpected archive entry {name!r}")
+    if entry.issparse() or not 0 <= entry.size <= archive_size:
+        raise ValueError("Invalid catalog file size")
+    content = archive.extractfile(entry).read()
+    if len(content) != entry.size:
+        raise ValueError("Truncated catalog file")
+    path = stage / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+    return asset[1] if asset else None
 
 
 def unpack(data, stage):
@@ -30,19 +47,9 @@ def unpack(data, stage):
             visited.add(name)
             if entry.isdir() and ASSET_DIR.fullmatch(name):
                 continue
-            asset = ASSET_PATH.fullmatch(name)
-            if entry.type not in (tarfile.REGTYPE, tarfile.AREGTYPE) or (name not in ROOT_FILES and not asset):
-                raise ValueError(f"Unexpected archive entry {name!r}")
-            if entry.issparse() or not 0 <= entry.size <= len(data):
-                raise ValueError("Invalid catalog file size")
-            if asset:
-                versions.add(asset[1])
-            path = stage / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            content = archive.extractfile(entry).read()
-            if len(content) != entry.size:
-                raise ValueError("Truncated catalog file")
-            path.write_bytes(content)
+            version = stage_file(archive, entry, stage, len(data))
+            if version:
+                versions.add(version)
     if not ROOT_FILES <= visited or len(versions) != 1:
         raise ValueError("Expected index, provider directory and one asset version")
     version = versions.pop()
@@ -51,14 +58,14 @@ def unpack(data, stage):
         raise ValueError("Missing browser assets")
     if json.loads((assets / "catalog.json").read_bytes()).get("mode") != "public":
         raise ValueError("Expected the public projection")
-    html = (stage / "index.html").read_text()
+    html = (stage / INDEX).read_text()
     if any(f"./assets/{version}/{name}" not in html for name in ("app.js", "styles.css", "favicon.png")):
         raise ValueError("Catalog index must reference this asset version")
     return assets
 
 
 def activate(root, release, scratch):
-    if not (root / "releases" / release / "index.html").is_file():
+    if not (root / "releases" / release / INDEX).is_file():
         raise ValueError("Release is missing")
     pointer = scratch / "pointer"
     pointer.symlink_to(Path("releases") / release)
@@ -93,7 +100,6 @@ def publish(root, data):
 
 
 def main():
-    os.umask(0o022)
     if os.environ.get("SSH_ORIGINAL_COMMAND") == "publish" and len(sys.argv) == 1:
         release = publish(ROOT, sys.stdin.buffer.read(MAX_ARCHIVE + 1))
         print(f"Published {release}", flush=True)

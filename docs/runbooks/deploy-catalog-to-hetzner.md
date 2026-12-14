@@ -54,8 +54,9 @@ Copy the files in `infra/hetzner/` from the reviewed commit to the operator's
 working directory on the VM. Run the following commands there on initial setup.
 
 ```sh
-sudo useradd --system --shell /bin/sh --no-create-home catalog-deploy
-sudo install -d -o catalog-deploy -g catalog-deploy -m 0755 \
+sudo useradd --system --user-group --shell /bin/sh --no-create-home catalog-deploy
+sudo usermod -aG catalog-deploy caddy
+sudo install -d -o catalog-deploy -g catalog-deploy -m 0750 \
   /srv/relavium-catalog /srv/relavium-catalog/assets /srv/relavium-catalog/releases
 sudo install -d -o root -g root -m 0755 /srv/relavium-catalog-wire/stable
 sudo install -D -m 0644 catalog-deploy.py /usr/local/libexec/catalog-deploy.py
@@ -63,7 +64,7 @@ sudo install -m 0644 catalog-deploy-sshd.conf /etc/ssh/catalog-deploy-sshd.conf
 sudo install -m 0644 catalog-deploy-sshd.service /etc/systemd/system/
 sudo install -m 0644 Caddyfile /etc/caddy/Caddyfile
 sudo caddy validate --config /etc/caddy/Caddyfile
-sudo systemctl reload caddy
+sudo systemctl restart caddy
 ```
 
 Generate a dedicated Ed25519 CI key in operator custody. Install the public
@@ -97,9 +98,9 @@ them as an environment reviewer if they should also approve releases.
 
 Once the workflow is in the default branch and TLS is verified, open
 **Deploy catalog browser to Hetzner** in GitHub Actions, select
-`development`, run it and approve the production job. The uploader stages the build, keeps the older
-versioned assets available for open pages and switches the live release in
-one filesystem operation. The workflow fetches every published file over
+`development`, run it and approve the production job. The uploader stages
+the build, keeps the older versioned assets available for open pages and
+switches the live release in one filesystem operation. The workflow fetches every published file over
 the public hostname, checks for direct HTTP 200, and compares its bytes
 against the artifact. Keep the GitHub Pages URL available while checking
 the new site and any consumers that use the existing provider-directory URL.
