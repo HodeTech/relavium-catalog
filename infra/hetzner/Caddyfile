@@ -1,3 +1,32 @@
+(catalog-wire) {
+	handle /v1/* {
+		root * {args[0]}
+		@pointer path_regexp ^/v1/(staging|stable)/(keys/latest|manifest)\.json$
+		@immutable path_regexp ^/v1/(objects/[a-f0-9]{64}\.json(\.gz)?|(staging|stable)/keys/[0-9]+\.json|snapshots/(staging|stable)/[0-9]+/[0-9]+/manifest\.json)$
+		@gzip path /v1/objects/*.json.gz
+		route {
+			header Cache-Control "no-store, no-transform"
+			header @pointer Cache-Control "public, no-cache, must-revalidate, no-transform"
+			header @immutable Cache-Control "public, max-age=31536000, immutable, no-transform"
+			header @gzip Content-Type application/gzip
+			file_server {
+				disable_canonical_uris
+			}
+		}
+	}
+}
+
+(catalog-errors) {
+	handle {
+		error 404
+	}
+	handle_errors {
+		header Cache-Control no-store
+		header Content-Type "text/plain; charset=utf-8"
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+}
+
 {$CATALOG_HOST:catalog.relavium.ai} {
 	log
 
@@ -21,29 +50,27 @@
 		file_server
 	}
 
-	handle /v1/* {
-		root * {$CATALOG_WIRE_ROOT:/srv/relavium-catalog-wire/stable}
-		@pointer path_regexp ^/v1/(staging|stable)/(keys/latest|manifest)\.json$
-		@immutable path_regexp ^/v1/(objects/[a-f0-9]{64}\.json(\.gz)?|(staging|stable)/keys/[0-9]+\.json|snapshots/(staging|stable)/[0-9]+/[0-9]+/manifest\.json)$
-		@gzip path /v1/objects/*.json.gz
-		route {
-			header Cache-Control "no-store, no-transform"
-			header @pointer Cache-Control "public, no-cache, must-revalidate, no-transform"
-			header @immutable Cache-Control "public, max-age=31536000, immutable, no-transform"
-			header @gzip Content-Type application/gzip
-			file_server {
-				disable_canonical_uris
-			}
-		}
-	}
+	import catalog-wire {$CATALOG_WIRE_ROOT:/srv/relavium-catalog-wire/stable}
+	import catalog-errors
+}
 
-	handle {
-		error 404
-	}
-
-	handle_errors {
+{$CATALOG_STAGING_HOST:catalog-staging.relavium.ai} {
+	log
+	header X-Robots-Tag "noindex, nofollow"
+	@landing path /
+	handle @landing {
+		root * {$CATALOG_STAGING_ROOT:/srv/relavium-catalog-wire/staging}
 		header Cache-Control no-store
-		header Content-Type "text/plain; charset=utf-8"
-		respond "{err.status_code} {err.status_text}" {err.status_code}
+		file_server
+	}
+	import catalog-wire {$CATALOG_STAGING_ROOT:/srv/relavium-catalog-wire/staging}
+	import catalog-errors
+}
+
+{$CATALOG_REDIRECT_HOST:catalog.relavium.com} {
+	@home path /
+	route {
+		rewrite @home /catalog/
+		redir https://catalog.relavium.ai{uri} 301
 	}
 }
