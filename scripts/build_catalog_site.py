@@ -15,7 +15,14 @@ from catalog_prices import CatalogError, audit_source, positive, public_https, r
 from normalize_catalog import streaming_qualified
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ("styles.css", "app.js", "catalog.js", "favicon.png")
+ASSETS = {
+    "styles.css": "site/styles.css",
+    "app.js": "site/app.js",
+    "catalog.js": "site/catalog.js",
+    "favicon.png": "site/favicon.png",
+    "catalog-mark.png": "assets/brand/png/relavium-catalog-64.png",
+    "apple-touch-icon.png": "assets/brand/png/relavium-catalog-180.png",
+}
 BRAND_MARKS_DECLARATION = b"const brandMarks = [];"
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 SVG_TAGS = {"svg", "g", "defs", "clipPath", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"}
@@ -357,7 +364,7 @@ def build(output, source=None, *, public_review=None):
         digest = hashlib.sha256(projection).hexdigest()
         require(digest == review["projection_sha256"], "Browser source review",
                 f"Projection changed; review the public facts before recording their digest ({digest})")
-    payloads = {name: (ROOT / "site" / name).read_bytes() for name in ASSETS}
+    payloads = {name: (ROOT / path).read_bytes() for name, path in ASSETS.items()}
     images, marks = brand_assets(data)
     app = payloads["app.js"]
     require(app.count(BRAND_MARKS_DECLARATION) == 1, "Browser app", "Expected one brand mark declaration")

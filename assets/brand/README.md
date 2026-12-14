@@ -8,7 +8,7 @@
 | App and touch icons | [64](png/relavium-catalog-64.png), [96](png/relavium-catalog-96.png), [128](png/relavium-catalog-128.png), [180](png/relavium-catalog-180.png), [192](png/relavium-catalog-192.png), [256](png/relavium-catalog-256.png) px |
 | High-resolution use | [512](png/relavium-catalog-512.png), [1024](png/relavium-catalog-1024.png) px |
 
-The catalog build uses the [32 px copy](../../site/favicon.png). To regenerate the exports, run these commands from the repository root on macOS.
+The catalog build uses the [32 px favicon](../../site/favicon.png), the [64 px header mark](png/relavium-catalog-64.png) and the [180 px Apple touch icon](png/relavium-catalog-180.png). To regenerate the exports, run these commands from the repository root on macOS.
 
 ```sh
 for size in 16 20 24 32 40 48 64 96 128 180 192 256 512 1024; do

@@ -8,6 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Relavium Catalog</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/CATALOG_ASSET_VERSION/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/CATALOG_ASSET_VERSION/apple-touch-icon.png">
   <link rel="stylesheet" href="./assets/CATALOG_ASSET_VERSION/styles.css">
   <script type="module" src="./assets/CATALOG_ASSET_VERSION/app.js"></script>
 </head>
@@ -15,7 +16,10 @@
   <a class="skip" href="#catalog">Skip to catalog</a>
   <header class="header">
     <div class="shell header-inner">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Relavium <span class="brand-secondary">Catalog</span></span></a>
+      <a class="brand" href="./">
+        <img class="brand-mark" src="./assets/CATALOG_ASSET_VERSION/catalog-mark.png" width="32" height="32" alt="">
+        <span>Relavium <span class="brand-secondary">Catalog</span></span>
+      </a>
       <span id="dataset" class="dataset" hidden></span>
     </div>
   </header>
