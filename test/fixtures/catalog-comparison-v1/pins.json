@@ -11,5 +11,18 @@
   "baselineCommit": "a4c31a835762d62941dd4dceabe39bc7c9c9b3c2",
   "baselineSha256": "78ac30f241fa759c2c23cc6b2f6cc67f3b38864ae0b95138ea9dd3a9c6ef0893",
   "profilesSha256": "ddfec2d863570762f9a88cfa53d31d323a96b8d0689647f12887f8a703371e10",
-  "heldSetupChangesSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  "heldSetupChangesSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "browserUpdate": {
+    "candidateSha256": "a66866956a616ab5bde6061457d796f144cd7f7c5963ad2241456995d73e7230",
+    "normalizedSha256": "d8f2e4c0b93775173cb05279784bee56067ea095d651473c1953698847719e78",
+    "profilesSha256": "5f24f55b3e43290784553740152aea5b4f5577cc357b125a84d2a5e713d340cf",
+    "policySha256": "98e2663f8cac4fb28fdf47a7ee4f3ca7645fff48baccad7dca35aa3cdaf15033",
+    "projectionSha256": "71b023ca88325ce8ea7c05e7f4066f4318e223a8b2c1c66f9dbb175c9f9fa63f",
+    "directoryChangesSha256": "c39ae89f082ce5ba3b3ff70f23679966e9aa124cb33ed33083f32a71d6a02313",
+    "setupConnectionsSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "additions": [
+      ["openrouter", "default", "juice/juice-1"],
+      ["openrouter", "default", "qwen/qwen3.8-flash-next"]
+    ]
+  }
 }

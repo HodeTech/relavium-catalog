@@ -1,0 +1,12 @@
+{
+  "id": "openrouter-qwen-qwen3.8-flash-next-model-2026-12-15",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen3.8-flash-next",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen3.8-flash-next",
+  "retrievedAt": "2026-12-15T22:14:59Z",
+  "effectiveFrom": "2026-12-15T22:14:59Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ]
+}

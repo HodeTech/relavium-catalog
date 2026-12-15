@@ -6,7 +6,7 @@ bytes, verify signed exchanges and prepare files for static distribution. Start 
 the [publication architecture](docs/architecture/publication-flow.md) to see how
 the publisher and Relavium client fit together.
 
-The [December 15 inventory review](curation/model-coverage.md#provider-review-2026-12-15)
+The [December 15 inventory review](curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
 describes the local release candidate. The hosted browser changes only after deployment.
 
 ## Start locally

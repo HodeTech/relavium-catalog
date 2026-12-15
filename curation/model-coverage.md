@@ -1,5 +1,63 @@
 # Direct and hosted model coverage
 
+## Public inventory follow-up 2026-12-15
+
+At 22:15 UTC on December 15 (December 16 in Istanbul), the local browser
+candidate covered **138 deployments from 20 providers**. Two OpenRouter
+listings appeared after the 15:20 UTC review. The candidate retains all
+136 prior deployments. The [comparison pins](../test/fixtures/catalog-comparison-v1/pins.json)
+keep the two additions separate from the historical client and the
+[stable 1/3 release](../releases/stable/README.md). The full draft has
+176 rows, including 38 outside the selection.
+
+| OpenRouter deployment | Context | Maximum output | Advertised inputs and controls |
+| --- | ---: | ---: | --- |
+| [Qwen3.8 Flash Next](https://openrouter.ai/api/v1/model/qwen/qwen3.8-flash-next) | 262,144 | 32,768 | Text, image and video input, structured output and reasoning. The listing indicates optional reasoning with a token budget but gives no effort list or budget range. |
+| [Juice 1](https://openrouter.ai/api/v1/model/juice/juice-1) | 32,000 | 28,800 | Text and image input. [MagicPath's design model](https://openrouter.ai/juice/juice-1) returns an HTML page. |
+
+Both listings omit tools from their supported parameters. Tool calling,
+streaming and cache controls remain unverified on these routes. The
+[reasoning guide](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
+explains OpenRouter's controls. Keep EVREN's Qwen tool proof and effort
+aliases specific to EVREN. The [prices](pricing-observations.md#december-15-follow-up)
+are routed observations. A third listing,
+[ScaleDown Toolcall Fast](https://openrouter.ai/scaledown/toolcall-fast:free),
+only returns tool calls. It cannot generate a text reply.
+
+### Checks across all 20 providers
+
+The [offline inventory checker](../scripts/check_public_inventory.py)
+matched 471 fields across 5 EVREN, 13 DeepInfra and 6 OpenRouter deployments
+using fresh public responses. The [capture procedure](#provider-review-2026-12-15)
+keeps bulk data outside the repository. The remaining checks used public
+model cards, documentation, release notes or listings. They cover the
+selected routes. They cannot establish account access, runtime conformance
+or every provider's effective rate. No authenticated requests or inference
+calls were made for this follow-up.
+
+| Provider | Observations |
+| --- | --- |
+| [Alibaba](https://www.alibabacloud.com/help/en/model-studio/qwen-code) | The Singapore Token Plan example still names all three selected Qwen IDs. |
+| [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html) | All 28 IDs appear on the linked model cards. Devstral 2 and Qwen3 Coder 480B remain legacy models, recorded as deprecated. |
+| [Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations) | The lifecycle table includes all eight IDs. The [latest changes](https://platform.claude.com/docs/en/release-notes/overview) concern tracing and managed agents. |
+| [DeepInfra](https://api.deepinfra.com/models/list) | All 13 selected IDs remain listed without deprecation or replacement. HappyWan generates video and Nemotron 3.5 Decision scores options. |
+| [DeepSeek](https://api-docs.deepseek.com/updates/) | The current Flash 1214 checkpoint still uses `deepseek-flash`. Both selected IDs appear in [pricing](https://api-docs.deepseek.com/quick_start/pricing/). |
+| [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) | The five concrete chat and vision chat IDs remain listed. The `auto` alias stays outside the selection. |
+| [Fireworks](https://docs.fireworks.ai/serverless/pricing) | The four selected deployments still have individual model pages. The separate gpt-oss route remains excluded. |
+| [Gemini](https://aistudio.google.com/docs/models) | All seven selected IDs remain listed. [Decision 2 and Lyria 4](https://aistudio.google.com/docs/changelog) serve decision scoring and music generation. |
+| [Meta](https://dev.meta.ai/docs/choose-a-model) | All six selected Muse IDs appear. The December 16 contributor-mode cutoff concerns separate variants. |
+| [MiniMax](https://platform.minimax.io/docs/guides/text-models-matrix) | The text model comparison covers all five selected IDs. |
+| [Moonshot AI](https://platform.kimi.ai/docs/pricing/chat) | The three K3 routes remain listed. The announced retirement concerns K2. |
+| [NVIDIA](https://integrate.api.nvidia.com/v1/models) | The three selected IDs remain listed. The excluded Nemotron 3 Super is absent. [Decision 8B](https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/) scores alternatives. |
+| [OpenAI](https://developers.openai.com/api/docs/models/all) | All 13 IDs appear. GPT-6.3 Astra remains the latest general release in the [changelog](https://developers.openai.com/api/docs/changelog). |
+| [OpenRouter](https://openrouter.ai/api/v1/models) | All 42 draft IDs appear with no expiration date. The browser publishes only the six individually reviewed lookups. |
+| [SubQ](https://docs.subq.ai/using-the-api/models/) | Savant 1.4 remains the selected chat model. |
+| [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130079) | The protocol matrix names all four selected IDs, including the direct-supply DeepSeek alias. |
+| [Together AI](https://docs.together.ai/docs/serverless/models) | Twelve IDs remain in the serverless list. [Qwen3.8 Flash and Qwen4 Max](https://docs.together.ai/docs/deprecations) are already marked deprecated for December 18 removal. |
+| [xAI](https://docs.grok.com/developers/models) | All six Grok IDs still have individual model pages. |
+| [Xiaomi](https://mimo.mi.com/docs/en-US/api/chat/openai-api-post) | The chat documentation names the three MiMo V2.6 IDs. |
+| [Z.ai](https://docs.z.ai/guides/overview/pricing) | All four selected GLM IDs and their listed input, cache-read and output rates match. |
+
 ## Provider review 2026-12-15
 
 The reviewed build has 20 providers and 136 deployments. A deployment

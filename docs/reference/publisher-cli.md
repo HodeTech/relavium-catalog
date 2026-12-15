@@ -70,7 +70,9 @@ result to `catalog:artifacts build` for the pinned runtime check.
 Read the [stable release record](../../releases/stable/README.md) and
 check the most recent confirmed manifest before choosing a sequence.
 For the next update in epoch 1, use a previously unused number greater
-than the recorded maximum. Allocate a new empty workspace.
+than the recorded maximum. The [current browser additions](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+block this command until the reviewed client and comparison baseline
+include those deployments. Once reconciled, allocate a new empty workspace.
 
 ```bash
 review="$(mktemp -d)"
@@ -159,10 +161,11 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#provider-review-2026-12-15)
-covers 136 of 174 deployments. The pinned browser build and the client
-setup export match that selection. There are no pending setup or connection
-changes. Four tool round trips and five stream records are separate from
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+covers 138 of 176 deployments. The pinned historical browser build and
+client setup export contain 136. Two additional OpenRouter deployments
+appear under `browserOnlyAdditions` and `setupChanges`. Provider connections
+are unchanged. Four tool round trips and five stream records are separate from
 provider capability declarations. Only 31 selected rows have normalized
 rate candidates. The native inventory, verified recovery seed and rate
 coverage remain separate promotion requirements.

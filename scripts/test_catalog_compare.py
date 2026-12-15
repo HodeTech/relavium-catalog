@@ -42,22 +42,32 @@ class CatalogComparisonTest(unittest.TestCase):
         return compare(self.baseline, current or self.current, self.client, self.pages,
                        self.public, copy.deepcopy(reviews or self.reviews), self.pins)
 
+    def stable_report(self):
+        # Reproduce the historical release against its pinned source and client.
+        # The browser additions must remain outside that signed generation.
+        pins = {key: value for key, value in self.pins.items() if key != "browserUpdate"}
+        reviews = [self.reviews[0]] * 3 + [self.reviews[3]]
+        return compare(self.baseline, self.baseline, self.client, self.pages,
+                       self.public, copy.deepcopy(reviews), pins)
+
     def test_stable_setup_contains_only_approved_metadata(self):
         evidence = []
-        current = snapshot(ROOT / "curation", metadata_evidence=evidence)
-        report = evaluate_readiness(self.report(current))
-        bundle = setup_metadata(current, self.client, report, 3, evidence)
+        snapshot(ROOT / "curation", metadata_evidence=evidence)
+        report = self.stable_report()
+        self.assertEqual(report["unreviewed"], [])
+        bundle = setup_metadata(self.baseline, self.client, report, 3, evidence)
         self.assertEqual(report["promotion"], "held")
         self.assertEqual(bundle["prices"], [])
         self.assertEqual(bundle["changes"], [])
-        ids = {"/".join((row["provider"], row["route"], row["model"])) for row in current["selection"]}
+        ids = {"/".join((row["provider"], row["route"], row["model"])) for row in self.baseline["selection"]}
         self.assertEqual(len(ids), 136)
         self.assertEqual({row["appliesTo"] for row in bundle["evidence"]}, ids)
         self.assertEqual(len({row["id"] for row in bundle["evidence"]}), 353)
         self.assertEqual(len([row for row in bundle["evidence"] if row["provider"] == "evren"
                               and row["sourceUrl"] == "https://api.ssyz.org.tr/api/v1/public/llm-stats"]), 5)
         self.assertEqual(len([row for row in bundle["evidence"] if row["id"].startswith("tool-")]), 4)
-        self.assertEqual(len(self.reviews[1]["profiles"]), 174)
+        self.assertEqual(len(self.reviews[0]["profiles"]), 174)
+        self.assertEqual(len(self.reviews[1]["profiles"]), 176)
         self.assertEqual(len(review_bundles(self.folder, self.command, [bundle])[0]["profiles"]), len(ids))
         archive = json.loads((ROOT / "releases/stable/1-3/offline.json").read_bytes())
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))), bundle)
@@ -65,36 +75,45 @@ class CatalogComparisonTest(unittest.TestCase):
     def test_stable_setup_fails_closed_on_unreviewed_scope_or_changed_connection(self):
         evidence = []
         current = snapshot(ROOT / "curation", metadata_evidence=evidence)
-        report = evaluate_readiness(self.report(current))
+        with self.assertRaisesRegex(CatalogError, "Resolve all selection"):
+            setup_metadata(current, self.client, self.report(current), 4, evidence)
+        report = self.stable_report()
         for hold in ("unreviewed_changes", "setup_mismatch", "browser_only_additions", "seed_withdrawals"):
             with self.subTest(hold=hold), self.assertRaisesRegex(CatalogError, "Resolve all selection"):
-                setup_metadata(current, self.client, {"holds": [hold]}, 1, evidence)
+                setup_metadata(self.baseline, self.client, {"holds": [hold]}, 1, evidence)
         with self.assertRaisesRegex(CatalogError, "Invalid sequence"):
-            setup_metadata(current, self.client, report, 0, evidence)
-        changed = copy.deepcopy(self.current)
+            setup_metadata(self.baseline, self.client, report, 0, evidence)
+        changed = copy.deepcopy(self.baseline)
         changed["bundle"]["providers"][0]["base_url"] = "https://other.example.test/v1"
         with self.assertRaisesRegex(CatalogError, "Setup differs"):
             setup_metadata(changed, self.client, report, 2, evidence)
         with self.assertRaisesRegex(CatalogError, "Missing deployment evidence"):
-            setup_metadata(current, self.client, report, 2, [])
+            setup_metadata(self.baseline, self.client, report, 2, [])
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
         self.assertEqual(report["unreviewed"], [])
-        self.assertEqual(report["browserOnlyAdditions"], [])
-        self.assertEqual(report["changes"], [])
-        self.assertEqual(report["revisions"]["projection"], self.pins["clientDirectoryProjectionSha256"])
+        self.assertEqual(report["browserOnlyAdditions"], [
+            ["openrouter", "default", "juice/juice-1"],
+            ["openrouter", "default", "qwen/qwen3.8-flash-next"],
+        ])
+        self.assertEqual([item["deployment"] for item in report["changes"]], report["browserOnlyAdditions"])
+        self.assertIn("browser_only_additions", report["holds"])
+        self.assertIn("setup_mismatch", report["holds"])
+        self.assertEqual(report["revisions"]["projection"], self.pins["browserUpdate"]["projectionSha256"])
         self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
         self.assertEqual(self.current["bundle"]["prices"], self.baseline["bundle"]["prices"])
         self.assertEqual(report["seed"]["status"], "absent")
         self.assertEqual(report["promotion"], "held")
         summary = report["summary"]
         self.assertEqual([summary[key] for key in ("draft", "selected", "pages", "setup", "excluded")],
-                         [174, 136, 136, 136, 38])
+                         [176, 138, 136, 136, 38])
         self.assertEqual([summary[key] for key in ("reviewedTools", "candidateTools", "heldDeclarations",
                                                  "exactToolProofs")], [106, 106, 0, 4])
         self.assertEqual(summary["rates"]["normalized_candidate_only"], 31)
-        self.assertEqual(sum(summary["rates"].values()), 136)
+        self.assertEqual(sum(summary["rates"].values()), 138)
+        self.assertEqual(report["qualification"]["browser_only"],
+                         {"deployments": 2, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
         self.assertEqual(report["qualification"]["packaged"],
                          {"deployments": 136, "rateCandidates": 31, "streamRecords": 5, "toolProofs": 4})
         self.assertEqual(report["qualification"]["source_only"]["deployments"], 38)
@@ -102,10 +121,10 @@ class CatalogComparisonTest(unittest.TestCase):
                          report["browserOnlyAdditions"])
         self.assertEqual(sum(row["packagedToolClaim"] is True for row in report["coverage"]), 106)
         self.assertEqual(sum(bool(row["packagedToolProof"]) for row in report["coverage"]), 4)
-        self.assertEqual(report["setupChanges"], [])
-        self.assertEqual(self.reviews[0]["normalized"], report["build"]["normalized"])
-        self.assertEqual(report["build"]["normalized"]["sha256"],
+        self.assertEqual(report["setupChanges"], report["changes"])
+        self.assertEqual(self.reviews[0]["normalized"]["sha256"],
                          "f866a6e047d1e6dc0c6d16263d8fd70b513a942d7dea38ae92b2ec2533bb4c6d")
+        self.assertEqual(report["build"]["normalized"]["sha256"], self.pins["browserUpdate"]["normalizedSha256"])
 
     def test_the_shipped_native_floor_is_larger_than_the_selection(self):
         report = self.report()
@@ -288,7 +307,7 @@ class CatalogComparisonTest(unittest.TestCase):
                 report = compare(self.baseline, current, client, self.pages, self.public, reviews, pins)
                 self.assertTrue(report["unreviewed"])
                 self.assertIn("unreviewed_changes", report["holds"])
-                self.assertEqual(report["browserOnlyAdditions"], [])
+                self.assertEqual(report["browserOnlyAdditions"], self.pins["browserUpdate"]["additions"])
 
     def test_seed_matches_the_selection_and_rejects_held_models_and_evidence(self):
         selected = index(self.current["selection"])
@@ -302,7 +321,12 @@ class CatalogComparisonTest(unittest.TestCase):
 
         self.assertEqual(len(diff()["changes"]), 38)
         seed["profiles"] = [v for k, v in index(profiles).items() if k in selected]
-        seed["bundle"] = {**bundle, "providers": self.client["setup"]["providers"]}
+        providers = copy.deepcopy(self.client["setup"]["providers"])
+        for provider in providers:
+            draft = next(row for row in bundle["providers"] if row["id"] == provider["id"])
+            provider["models"] = [model for model in draft["models"]
+                                  if (provider["id"], model.get("route", "default"), model["id"]) in selected]
+        seed["bundle"] = {**bundle, "providers": providers}
         self.assertIn("seed_mismatch", evaluate_readiness({**self.report(), "seed": diff()})["holds"])
         seed["bundle"]["evidence"] = [row for row in bundle["evidence"]
                                       if tuple(row["appliesTo"].split("/", 2)) in selected]
@@ -487,7 +511,7 @@ class CatalogComparisonTest(unittest.TestCase):
                                     {"kind": "provider", "id": "openai"},
                                     {"kind": "route", "id": "openai/responses"}])
         comparison = compare_seed(seed, snapshot, profiles, self.native)
-        self.assertEqual(len(comparison["changes"]), 172)
+        self.assertEqual(len(comparison["changes"]), len(profiles) - len(snapshot["selection"]))
         self.assertTrue(all(tuple(row["deployment"]) not in index(snapshot["selection"])
                             for row in comparison["changes"]))
         self.assertEqual(comparison["affectedWithdrawals"], [
