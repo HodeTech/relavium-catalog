@@ -63,16 +63,20 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))), bundle)
 
     def test_stable_setup_fails_closed_on_unreviewed_scope_or_changed_connection(self):
-        report = evaluate_readiness(self.report())
+        evidence = []
+        current = snapshot(ROOT / "curation", metadata_evidence=evidence)
+        report = evaluate_readiness(self.report(current))
         for hold in ("unreviewed_changes", "setup_mismatch", "browser_only_additions", "seed_withdrawals"):
-            with self.subTest(hold=hold), self.assertRaises(CatalogError):
-                setup_metadata(self.current, self.client, {"holds": [hold]}, 1, [])
-        with self.assertRaises(CatalogError):
-            setup_metadata(self.current, self.client, report, 0, [])
+            with self.subTest(hold=hold), self.assertRaisesRegex(CatalogError, "Resolve all selection"):
+                setup_metadata(current, self.client, {"holds": [hold]}, 1, evidence)
+        with self.assertRaisesRegex(CatalogError, "Invalid sequence"):
+            setup_metadata(current, self.client, report, 0, evidence)
         changed = copy.deepcopy(self.current)
         changed["bundle"]["providers"][0]["base_url"] = "https://other.example.test/v1"
-        with self.assertRaises(CatalogError):
-            setup_metadata(changed, self.client, report, 2, [])
+        with self.assertRaisesRegex(CatalogError, "Setup differs"):
+            setup_metadata(changed, self.client, report, 2, evidence)
+        with self.assertRaisesRegex(CatalogError, "Missing deployment evidence"):
+            setup_metadata(current, self.client, report, 2, [])
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
