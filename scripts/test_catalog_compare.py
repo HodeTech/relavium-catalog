@@ -119,6 +119,9 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(bundle["prices"], [])
         self.assertEqual(len(bundle["evidence"]), 355)
         self.assertEqual(len({row["appliesTo"] for row in bundle["evidence"]}), 138)
+        archive = json.loads((ROOT / "releases/stable/1-4/offline.json").read_bytes())
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))),
+                         {**bundle, "sequence": 4})
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()

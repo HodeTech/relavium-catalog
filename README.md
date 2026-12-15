@@ -7,7 +7,7 @@ the [publication architecture](docs/architecture/publication-flow.md) to see how
 the publisher and Relavium client fit together.
 
 The [December 15 inventory review](curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
-describes the local release candidate. The hosted browser changes only after deployment.
+covers the 138 deployments in the hosted browser and signed setup 1/4.
 
 ## Start locally
 
@@ -32,9 +32,9 @@ python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
 
 The [reader comparison](docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
 lists reviewed setup, tool proofs, excluded deployments and price holds.
-The first [signed setup release](releases/stable/README.md) covers the
-pinned 136 deployments. The [browser selection](docs/reference/catalog-browser.md)
-now includes two additional deployments. Full seed migration still requires native coverage,
+The [signed setup release](releases/stable/README.md) and
+[browser selection](docs/reference/catalog-browser.md) cover the same 138 deployments.
+Rebuild older development clients before updating to 1/4. Full seed migration still requires native coverage,
 a verified baseline and rate evidence.
 
 The layout check prints a JSON inventory of the supplied source tree. Follow the

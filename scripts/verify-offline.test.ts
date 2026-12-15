@@ -444,7 +444,7 @@ test('verifies the fixed independently signed exchange', async () => {
   assert.equal(verified.keySetVersion, 1);
 });
 
-test('reproduces the stable bootstrap receipt with the signed bytes, reviewed roots and client contract', {
+test('reproduces each stable receipt with the signed bytes, reviewed roots and client contract', {
   skip: contractDirectory === undefined && contractDigest === undefined ? 'Runtime contract artifact was not supplied.' : false,
 }, async (context) => {
   assert.ok(contractDirectory && contractDigest);
@@ -462,6 +462,7 @@ test('reproduces the stable bootstrap receipt with the signed bytes, reviewed ro
     ['1-1', '91c47dabc06301056e1e334ac5928060febeff40af8f390f1e14b402ff6b8f3b'],
     ['1-2', '57d609a0bc28db7822d106b6eace30f0b0b58e6d19d30ee29d523e12951d83a8'],
     ['1-3', 'b1c26cfdbccdbbc6c9da0a58c418bbfce2e1241ececc54d39bc357a0a7616f6f'],
+    ['1-4', 'f1b996f3379c125d90ee71d90777d305475aec1bbf7e53e099b1579de0c26c9b'],
   ] as const) {
     const exchange = await readFile(new URL(directory + '/offline.json', release));
     const identity = verifyOffline(exchange, historical);
@@ -470,7 +471,9 @@ test('reproduces the stable bootstrap receipt with the signed bytes, reviewed ro
     const candidate = await preparePublication(exchange, historical, root, previous);
     assert.deepEqual(await checkPublication(exchange, historical, candidate.directory, previous),
       JSON.parse(await readFile(new URL(directory + '/release.json', release), 'utf8')));
-    refusal(() => verifyOffline(exchange, { ...historical, now: Date.parse('2027-01-14T17:36:00Z') }),
+    const expiry = Date.parse(directory === '1-4' ? '2027-01-14T23:36:00Z' : '2027-01-14T17:36:00Z');
+    assert.deepEqual(verifyOffline(exchange, { ...historical, now: expiry - 1 }), identity);
+    refusal(() => verifyOffline(exchange, { ...historical, now: expiry }),
       'Manifest outside its validity interval');
     previous = candidate.directory;
   }

@@ -1,8 +1,8 @@
 # Catalog price observations
 
 The model TOML files retain dated public tariff observations for their exact
-provider, model ID and route. The publisher currently verifies synthetic
-signed fixtures. Runtime rates remain subject to the versioned Relavium
+provider, model ID and route. The publisher verifies signed setup releases and
+synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
@@ -10,8 +10,8 @@ protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relav
 
 The [later inventory review](model-coverage.md#public-inventory-follow-up-2026-12-15)
 adds two OpenRouter observations. The draft now has 307 observations for
-168 of 176 deployments. The browser candidate includes 250 observations
-for 129 of 138 deployments. The signed setup release remains unchanged.
+168 of 176 deployments. The public browser includes 250 observations
+for 129 of 138 deployments. Signed setup 1/4 contains zero price rows.
 
 | Routed listing | USD per million input tokens | USD per million output tokens | USD per million cached input tokens |
 | --- | ---: | ---: | ---: |

@@ -5,9 +5,10 @@
 At 22:15 UTC on December 15 (December 16 in Istanbul), the local browser
 candidate covered **138 deployments from 20 providers**. Two OpenRouter
 listings appeared after the 15:20 UTC review. The candidate retains all
-136 prior deployments. The [comparison pins](../test/fixtures/catalog-comparison-v1/pins.json)
+136 prior deployments. The [historical comparison pins](../test/fixtures/catalog-comparison-v1/1-3/pins.json)
 keep the two additions separate from the historical client and the
-[stable 1/3 release](../releases/stable/README.md). The full draft has
+[stable 1/3 release](../releases/stable/README.md). Stable 1/4 includes
+both additions in the reviewed setup. The full draft has
 176 rows, including 38 outside the selection.
 
 | OpenRouter deployment | Context | Maximum output | Advertised inputs and controls |
