@@ -52,7 +52,8 @@ def review(provider, row, live):
         params = live["supported_parameters"]
         for feature in ("tools", "reasoning"):
             check(feature, feature in params, caps.get(feature, False))
-        for feature, modality in (("vision", "image"), ("audio_input", "audio")):
+        check("structured_output", "structured_outputs" in params, caps.get("structured_output", False))
+        for feature, modality in (("vision", "image"), ("audio_input", "audio"), ("video_input", "video")):
             check(feature, modality in live["architecture"]["input_modalities"], caps.get(feature, False))
         check("context", live["context_length"], limits["context_tokens"])
         check("output", live["top_provider"]["max_completion_tokens"], limits["max_output_tokens"])
@@ -91,6 +92,9 @@ def review(provider, row, live):
     if provider == "evren":
         check("tiers", len(observations), 2)
     for i, observation in enumerate(observations):
+        check("currency", observation.get("unit"), "evren:CR" if provider == "evren" else "USD")
+        for rate in observation["rates"]:
+            check("quantity", rate.get("quantity_unit"), "tokens")
         rates = {r["meter"]: Decimal(r["amount"]) / r["per"] for r in observation["rates"]}
         if provider == "evren":
             check("unit", (prices["currency"], prices["unit"]), ("CR", "1M_tokens"))
