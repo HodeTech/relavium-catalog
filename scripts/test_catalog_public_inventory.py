@@ -28,6 +28,17 @@ class PublicInventoryTest(unittest.TestCase):
         remote["tags"] = []
         self.assertEqual(review("deepinfra", row, remote)[1], ["tools", "output"])
 
+    def test_openrouter_prices_change_after_the_published_cutoff(self):
+        row = {"capabilities": {}, "limits": {"context_tokens": 1000000, "max_output_tokens": 4096},
+               "price_observations": [{"max_input_tokens": 272000, "rates": []},
+                                      {"min_input_tokens": 272001, "rates": []}]}
+        live = {"supported_parameters": [], "architecture": {"input_modalities": ["text"]},
+                "context_length": 1000000, "top_provider": {"max_completion_tokens": 4096},
+                "pricing": {"overrides": [{"min_prompt_tokens": 272000}]}}
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        live["pricing"]["overrides"][0]["min_prompt_tokens"] -= 1
+        self.assertEqual(review("openrouter", row, live)[1], ["cutoff", "start"])
+
     def test_public_false_and_unreported_media_are_distinct(self):
         row = {"capabilities": {"tools": True, "vision": True, "video_input": False,
                                 "structured_output": True, "reasoning": True},

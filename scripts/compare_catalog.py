@@ -202,6 +202,11 @@ def native_inventory(pins):
 
 def packaged_features(row):
     result = {name: row[name] for name in ("provider", "route", "id")}
+    result["prices"] = row["prices"]
+    if "pricingIncomplete" in row:
+        result["pricingIncomplete"] = row["pricingIncomplete"]
+    if "context_label" in row["limits"]:
+        result["contextLabel"] = row["limits"]["context_label"]
     result.update(tools=row["toolCalling"]["status"], reasoning=row["reasoning"]["status"],
                   cache=row["cache"]["mode"])
     for section, keys in (("capabilities", ("streaming", "vision", "videoInput", "audioInput", "structuredOutput")),

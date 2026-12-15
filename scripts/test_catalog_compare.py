@@ -52,22 +52,22 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["promotion"], "held")
         summary = report["summary"]
         self.assertEqual([summary[key] for key in ("draft", "selected", "pages", "setup", "excluded")],
-                         [149, 111, 111, 111, 38])
+                         [174, 136, 136, 136, 38])
         self.assertEqual([summary[key] for key in ("reviewedTools", "candidateTools", "heldDeclarations",
-                                                 "exactToolProofs")], [84, 84, 0, 4])
+                                                 "exactToolProofs")], [106, 106, 0, 4])
         self.assertEqual(summary["rates"]["normalized_candidate_only"], 31)
-        self.assertEqual(sum(summary["rates"].values()), 111)
+        self.assertEqual(sum(summary["rates"].values()), 136)
         self.assertEqual(report["qualification"]["packaged"],
-                         {"deployments": 111, "rateCandidates": 31, "streamRecords": 5, "toolProofs": 4})
+                         {"deployments": 136, "rateCandidates": 31, "streamRecords": 5, "toolProofs": 4})
         self.assertEqual(report["qualification"]["source_only"]["deployments"], 38)
         self.assertEqual([row["deployment"] for row in report["coverage"] if row["distribution"] == "browser_only"],
                          report["browserOnlyAdditions"])
-        self.assertEqual(sum(row["packagedToolClaim"] is True for row in report["coverage"]), 84)
+        self.assertEqual(sum(row["packagedToolClaim"] is True for row in report["coverage"]), 106)
         self.assertEqual(sum(bool(row["packagedToolProof"]) for row in report["coverage"]), 4)
         self.assertEqual(report["setupChanges"], [])
         self.assertEqual(self.reviews[0]["normalized"], report["build"]["normalized"])
         self.assertEqual(report["build"]["normalized"]["sha256"],
-                         "e3837cacd5c1569a49f322b006fb6708341786a19bd9dc183c0a0fc1c1e8306e")
+                         "f866a6e047d1e6dc0c6d16263d8fd70b513a942d7dea38ae92b2ec2533bb4c6d")
 
     def test_the_shipped_native_floor_is_larger_than_the_selection(self):
         report = self.report()
@@ -280,7 +280,7 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(removed["deployment"], list(key))
         self.assertTrue(removed["packagedToolProof"])
         self.assertEqual(report["qualification"]["removed_from_selection"]["toolProofs"], 1)
-        self.assertEqual(report["qualification"]["packaged"]["deployments"], 110)
+        self.assertEqual(report["qualification"]["packaged"]["deployments"], 135)
 
     def test_removed_source_retains_packaged_proof(self):
         current = copy.deepcopy(self.current)
@@ -449,7 +449,7 @@ class CatalogComparisonTest(unittest.TestCase):
                                     {"kind": "provider", "id": "openai"},
                                     {"kind": "route", "id": "openai/responses"}])
         comparison = compare_seed(seed, snapshot, profiles, self.native)
-        self.assertEqual(len(comparison["changes"]), 147)
+        self.assertEqual(len(comparison["changes"]), 172)
         self.assertTrue(all(tuple(row["deployment"]) not in index(snapshot["selection"])
                             for row in comparison["changes"]))
         self.assertEqual(comparison["affectedWithdrawals"], [
