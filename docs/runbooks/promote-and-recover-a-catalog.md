@@ -7,6 +7,29 @@ hosting and a protected release pipeline. The main Relavium
 [operating runbook](https://github.com/HodeTech/Relavium/blob/development/docs/runbooks/operate-the-model-catalog.md)
 owns the product qualification requirements.
 
+## Manual stable setup
+
+The maintainer approved the restricted single-operator mode for the
+[first stable release](../../releases/stable/README.md). Use the
+[manual setup projection](../reference/publisher-cli.md#prepare-a-manual-setup-update).
+Only an approved publisher signs a routine successor using the current
+root-authorized key set. The signing input is DSSE pre-authentication
+encoding of the exact manifest bytes with the v1 manifest type. Keep the
+key set envelope and signed payload bytes intact. Include the next
+sequence, dates, compatible client floor, exact transfer descriptor,
+and all retained withdrawals. Check that the publisher remains valid
+throughout the intended publication window. Use the next key set and
+two distinct root signatures when rotating publishers. Never place
+private keys or signing credentials on the origin.
+
+Rebuild the trusted comparison baseline in an empty directory from the
+saved candidate or verified exchange and its matching contract. Use
+`prepare` and `check-publication` with `--against` that baseline.
+Serve only the five types of wire artifacts described below. Keep receipts,
+operator notes and offline exchanges out of the HTTP tree. If a renewal
+is missed, issue a fresh higher sequence. Never extend the old manifest
+by editing it or by turning back the verification clock.
+
 ## Establish custody and inputs
 
 - Identify the publisher owner, backup, root custodians and those authorized

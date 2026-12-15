@@ -15,7 +15,7 @@ JSON Schema, standalone runtime validator and positive and negative cases.
 ```text
 pnpm --silent catalog:check-layout <source-directory>
 python3 -B scripts/normalize_catalog.py <source-directory> <staging|stable> <epoch> <sequence> [--report]
-python3 -B scripts/compare_catalog.py <source-directory> [--seed <offline.json> <root-pins.json> <client-version>] [--require-ready]
+python3 -B scripts/compare_catalog.py <source-directory> [--seed <offline.json> <root-pins.json> <client-version>] [--require-ready] [--metadata <new-file> --sequence <number>]
 pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:rotation-fixture <existing-output-directory> <baseline|immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none> <contract-flags>
@@ -64,6 +64,33 @@ Missing numeric context and output limits stay absent. Provider evidence is
 narrowed to its deployment and the report maps each resulting ID to its
 editorial source. The compiler never signs or activates data. Pass its
 result to `catalog:artifacts build` for the pinned runtime check.
+
+## Prepare a manual setup update
+
+Read the [stable release record](../../releases/stable/README.md) and
+check the most recent confirmed manifest before choosing a sequence.
+For the next update in epoch 1, use a previously unused number greater
+than the recorded maximum. Allocate a new empty workspace.
+
+```bash
+review="$(mktemp -d)"
+python3 -B scripts/compare_catalog.py curation \
+  --metadata "$review/setup.json" --sequence 4 > "$review/comparison.json"
+```
+
+The flags are a pair. The output path must be new. The command requires
+the exact public selection, a matching reviewed client setup, evidence
+for every included deployment and a successful runtime contract review.
+The unsigned output omits prices, unselected deployments and editorial
+notes. `manualSetup.sha256` covers the JSON file including the final
+newline. Use the descriptor from `catalog:artifacts build` for the
+compressed transfer. Keep the full promotion holds visible in the report.
+`--require-ready` still checks the complete seed and pricing scope.
+
+Review the selection, route identities, sources, withdrawals and transfer.
+Use an authorized external signer and verify the exchange with the approved
+stable public roots. Follow [promotion and recovery](../runbooks/promote-and-recover-a-catalog.md)
+and retain the previous candidate for both `--against` checks.
 
 ## Compare a candidate with the client
 

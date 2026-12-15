@@ -31,10 +31,10 @@ python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
 ```
 
 The [reader comparison](docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
-lists changes, exact tool proofs, excluded deployments and price holds. The
-four [GPT-6.3 Astra routes](curation/model-coverage.md) appear in the public
-browser. Their absence from the pinned CLI setup, other setup differences,
-missing verified seed and incomplete price coverage keep promotion on hold.
+lists reviewed setup, tool proofs, excluded deployments and price holds.
+The first [signed setup release](releases/stable/README.md) covers the
+public selection. Full seed migration still requires native coverage,
+a verified baseline and rate evidence.
 
 The layout check prints a JSON inventory of the supplied source tree. Follow the
 [release rehearsal](docs/tutorials/rehearse-a-catalog-release.md) to verify a signed
@@ -57,7 +57,8 @@ snapshots and reports price changes against the base commit with a read-only tok
 | Test delivery of signed fixture files on GitHub Pages | [Rehearse static delivery](docs/runbooks/rehearse-pages-delivery.md) |
 | Set up Hetzner and deploy the reviewed catalog browser | [Operate catalog hosting on Hetzner](docs/runbooks/deploy-catalog-to-hetzner.md) |
 
-The signed fixtures are synthetic. The curated records are draft inputs to
-the signed feed. The publisher consumes the independently pinned
-Relavium runtime contract. Production publication requires normalized and
-qualified source data, signer custody and operational acceptance. See the [integration prerequisites](docs/README.md#integration-prerequisites).
+Test fixtures use separate synthetic keys. Stable releases contain only
+public artifacts verified against the pinned Relavium runtime contract.
+Release signing happens outside the repository. The site deployment and
+the [signed publication procedure](docs/runbooks/promote-and-recover-a-catalog.md)
+are independent. See the [integration prerequisites](docs/README.md#integration-prerequisites).
