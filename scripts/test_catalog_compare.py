@@ -11,7 +11,7 @@ import unittest
 
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
                              compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
-                             field_changes, native_inventory, review_bundles, setup_metadata, snapshot)
+                             field_changes, native_inventory, recorded_sequence, review_bundles, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
 
 
@@ -55,7 +55,9 @@ class CatalogComparisonTest(unittest.TestCase):
         snapshot(ROOT / "curation", metadata_evidence=evidence)
         report = self.stable_report()
         self.assertEqual(report["unreviewed"], [])
-        bundle = setup_metadata(self.baseline, self.client, report, 3, evidence)
+        next_sequence = recorded_sequence(ROOT / "releases/stable") + 1
+        bundle = setup_metadata(self.baseline, self.client, report, next_sequence, evidence)
+        self.assertEqual(bundle["sequence"], next_sequence)
         self.assertEqual(report["promotion"], "held")
         self.assertEqual(bundle["prices"], [])
         self.assertEqual(bundle["changes"], [])
@@ -70,7 +72,8 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(len(self.reviews[1]["profiles"]), 176)
         self.assertEqual(len(review_bundles(self.folder, self.command, [bundle])[0]["profiles"]), len(ids))
         archive = json.loads((ROOT / "releases/stable/1-3/offline.json").read_bytes())
-        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))), bundle)
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))),
+                         {**bundle, "sequence": 3})
 
     def test_stable_setup_fails_closed_on_unreviewed_scope_or_changed_connection(self):
         evidence = []
@@ -83,12 +86,16 @@ class CatalogComparisonTest(unittest.TestCase):
                 setup_metadata(self.baseline, self.client, {"holds": [hold]}, 1, evidence)
         with self.assertRaisesRegex(CatalogError, "Invalid sequence"):
             setup_metadata(self.baseline, self.client, report, 0, evidence)
+        latest = recorded_sequence(ROOT / "releases/stable")
+        for sequence in (latest - 1, latest):
+            with self.assertRaisesRegex(CatalogError, "above all recorded"):
+                setup_metadata(self.baseline, self.client, report, sequence, evidence)
         changed = copy.deepcopy(self.baseline)
         changed["bundle"]["providers"][0]["base_url"] = "https://other.example.test/v1"
         with self.assertRaisesRegex(CatalogError, "Setup differs"):
-            setup_metadata(changed, self.client, report, 2, evidence)
+            setup_metadata(changed, self.client, report, latest + 1, evidence)
         with self.assertRaisesRegex(CatalogError, "Missing deployment evidence"):
-            setup_metadata(self.baseline, self.client, report, 2, [])
+            setup_metadata(self.baseline, self.client, report, latest + 1, [])
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
@@ -580,9 +587,20 @@ class CatalogComparisonTest(unittest.TestCase):
             self.assertEqual(result["holds"], [reason])
             self.assertEqual(result["promotion"], "held")
 
+    def test_sequence_includes_unfinished_slots_and_orders_numerically(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)
+            with self.assertRaisesRegex(CatalogError, "Missing stable"):
+                recorded_sequence(path)
+            for name in ("1-3", "1-10", "1-9"):
+                (path / name).mkdir()
+            self.assertEqual(recorded_sequence(path), 10)
+
     def test_readiness_gate_keeps_known_holds_out_of_promotion(self):
         result = subprocess.run([sys.executable, "-B", ROOT / "scripts/compare_catalog.py", ROOT / "curation",
-                                 "--require-ready"], capture_output=True)
+                                 "--require-ready", "--metadata", self.folder / "held.json",
+                                 "--sequence", "4"], capture_output=True)
+        self.assertFalse((self.folder / "held.json").exists())
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn(b"offline floor", result.stderr)
         self.assertEqual(json.loads(result.stdout)["promotion"], "held")

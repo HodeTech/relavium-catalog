@@ -33,7 +33,8 @@ python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
 The [reader comparison](docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
 lists reviewed setup, tool proofs, excluded deployments and price holds.
 The first [signed setup release](releases/stable/README.md) covers the
-public selection. Full seed migration still requires native coverage,
+pinned 136 deployments. The [browser selection](docs/reference/catalog-browser.md)
+now includes two additional deployments. Full seed migration still requires native coverage,
 a verified baseline and rate evidence.
 
 The layout check prints a JSON inventory of the supplied source tree. Follow the

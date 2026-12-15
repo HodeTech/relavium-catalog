@@ -490,11 +490,27 @@ def evaluate_readiness(report):
     return report
 
 
+def recorded_sequence(directory):
+    """Count both archived generations and any reserved epoch-one slots."""
+    slots = []
+    for path in directory.iterdir():
+        if not path.name.startswith("1-"):
+            continue
+        number = path.name[2:]
+        require(number.isascii() and number.isdecimal() and path.is_dir(),
+                "metadata", "Invalid stable release slot")
+        slots.append(int(number))
+    require(slots and max(slots) >= 3, "metadata", "Missing stable release history")
+    return max(slots)
+
+
 def setup_metadata(current, client, report, sequence, metadata_evidence):
     """ADR-0229. Project reviewed setup independently from full seed qualification."""
     require(not set(report["holds"]) - {"native_floor", "missing_verified_seed", "price_coverage"},
             "metadata", "Resolve all selection, connection and review holds first")
     require(type(sequence) is int and 0 < sequence <= 2**53 - 1, "metadata", "Invalid sequence")
+    require(sequence > recorded_sequence(ROOT / "releases/stable"),
+            "metadata", "Choose a sequence above all recorded stable releases")
     selected = set(index(current["selection"]))
     bundle = current["bundle"]
     providers = []
@@ -521,7 +537,7 @@ def setup_metadata(current, client, report, sequence, metadata_evidence):
             "providers": providers, "prices": [], "evidence": evidence, "changes": []}
 
 
-def run(root, pins, seed=None, metadata=None, sequence=None):
+def run(root, pins, seed=None, metadata=None, sequence=None, *, require_ready=False):
     with tempfile.TemporaryDirectory(prefix="catalog-review-") as temporary:
         directory_path = Path(temporary)
         command = prepare_contract(directory_path, pins["contractSha256"])
@@ -541,6 +557,8 @@ def run(root, pins, seed=None, metadata=None, sequence=None):
             _, native = native_inventory(pins)
             report["seed"] = compare_seed(json.loads(verified.stdout), current, reviews[1]["profiles"], native)
         evaluate_readiness(report)
+        if require_ready and report["promotion"] == "held":
+            return report
         if metadata is not None:
             candidate = setup_metadata(current, client, report, sequence, metadata_evidence)
             review_bundles(directory_path, command, [candidate])
@@ -563,7 +581,7 @@ def main():
         parser.error("Supply --metadata and --sequence together")
     try:
         pins = json.loads((REVIEW / "pins.json").read_bytes(), object_pairs_hook=unique_object)
-        report = run(args.source, pins, args.seed, args.metadata, args.sequence)
+        report = run(args.source, pins, args.seed, args.metadata, args.sequence, require_ready=args.require_ready)
         print(json.dumps(report, indent=2, sort_keys=True))
         for message in report["unreviewed"]:
             print(message, file=sys.stderr)

@@ -68,7 +68,12 @@ result to `catalog:artifacts build` for the pinned runtime check.
 ## Prepare a manual setup update
 
 Read the [stable release record](../../releases/stable/README.md) and
-check the most recent confirmed manifest before choosing a sequence.
+take the [channel writer](../runbooks/promote-and-recover-a-catalog.md#establish-custody-and-inputs)
+before choosing a sequence. Refresh the release record, check the latest
+confirmed manifest and include every in-progress promotion. Hold the writer
+through signing and publication or record the reserved slot before releasing
+it. Local comparison rejects numbers at or below any recorded epoch 1 slot.
+It cannot observe a concurrent writer in another checkout.
 For the next update in epoch 1, use a previously unused number greater
 than the recorded maximum. The [current browser additions](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
 block this command until the reviewed client and comparison baseline
@@ -87,7 +92,8 @@ The unsigned output omits prices, unselected deployments and editorial
 notes. `manualSetup.sha256` covers the JSON file including the final
 newline. Use the descriptor from `catalog:artifacts build` for the
 compressed transfer. Keep the full promotion holds visible in the report.
-`--require-ready` still checks the complete seed and pricing scope.
+`--require-ready` checks the complete seed and pricing scope before writing
+any metadata. A held comparison leaves the output path untouched.
 
 Review the selection, route identities, sources, withdrawals and transfer.
 Use an authorized external signer and verify the exchange with the approved

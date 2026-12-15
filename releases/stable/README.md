@@ -19,7 +19,7 @@ definitions and no prices.
 | 2 | Local signed candidate adding numerical limit evidence | [Receipt](1-2/release.json) |
 | 3 | First live generation, including the EVREN public inventory | [Receipt](1-3/release.json), [exchange](1-3/offline.json) |
 
-The public selection covers 20 providers and 136 deployments. Each of
+The signed selection covers 20 providers and 136 deployments. Each of
 the 136 has evidence in the signed bundle. The 353 entries include
 four verified tool round trips. No price rows were signed. The 38
 remaining draft deployments were excluded. The [browser](https://catalog.relavium.ai/catalog/)
