@@ -70,10 +70,17 @@ result to `catalog:artifacts build` for the pinned runtime check.
 Read the [stable release record](../../releases/stable/README.md) and
 take the [channel writer](../runbooks/promote-and-recover-a-catalog.md#establish-custody-and-inputs)
 before choosing a sequence. Refresh the release record, check the latest
-confirmed manifest and include every in-progress promotion. Hold the writer
-through signing and publication or record the reserved slot before releasing
-it. Local comparison rejects numbers at or below any recorded epoch 1 slot.
-It cannot observe a concurrent writer in another checkout.
+confirmed manifest and include every in-progress promotion. In the approved
+single-operator mode, run only one stable release attempt at a time, including
+across separate terminals and checkouts. Keep exclusive control from sequence
+selection through signing and publication. Before pausing or handing off an
+attempt, record its reserved sequence and status in the shared operator release
+record; reconcile that record and the origin before starting another attempt.
+If exclusive control or the current record cannot be established, stop before
+generating or signing a candidate. Local comparison rejects numbers at or below
+recorded epoch 1 slots, but does not allocate a sequence or detect concurrent
+writers. Multiple operators require a shared, atomic allocation mechanism before
+this procedure can be used concurrently.
 For the next update in epoch 1, use a previously unused number greater
 than the recorded maximum. The [current browser additions](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
 block this command until the reviewed client and comparison baseline
