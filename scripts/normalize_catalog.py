@@ -42,7 +42,9 @@ def model_for_wire(raw, evidence):
     if limits:
         model["limits"] = limits
     capabilities = raw["capabilities"]
-    flags = {}
+    # Interactive chat may attempt an undeclared standard feature. Preserve
+    # explicit restrictions even on inventory records without a paid probe.
+    flags = {name: False for name in ("tools", "streaming") if capabilities.get(name) is False}
     if capabilities["status"] == "documented":
         flags = {key: value for key, value in capabilities.items()
                  if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref", "tools_source_ref", "tools_status"}}

@@ -3,13 +3,13 @@ name = "GLM-5.4"
 kind = "chat"
 status = "active"
 lifecycle_evidence_ref = "amazon-bedrock-us-zai-glm-5-4-lifecycle-2026-12-07"
-reasoning_evidence_ref = "bedrock-glm-5-4-controls"
+reasoning_evidence_ref = "bedrock-glm-5-4-controls-2026-12-15"
 
 [capabilities]
 status = "documented"
 tools_status = "documented"
 tools_source_ref = "amazon-bedrock-us-zai-glm-5-4-tool-capability-2026-12-08"
-evidence_ref = "bedrock-glm-5-4-controls"
+evidence_ref = "bedrock-glm-5-4-controls-2026-12-15"
 reasoning = true
 streaming = true
 tools = true
@@ -18,11 +18,11 @@ prompt_cache = true
 
 [reasoning]
 status = "documented"
-effortValues = ["low", "high", "highest"]
+effortValues = ["low", "high", "max"]
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "bedrock-glm-5-4-controls"
+evidence_ref = "bedrock-glm-5-4-controls-2026-12-15"
 
 [limits]
 context_label = "1M"

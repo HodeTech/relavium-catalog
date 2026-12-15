@@ -26,7 +26,7 @@ context_tokens = 1048575
 context_evidence_ref = "togetherai-limits-b02be953dc6a7ba622"
 
 [[price_observations]]
-evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"
+evidence_ref = "togetherai-glm-5.3-pricing-2026-12-15"
 route = "default"
 unit = "USD"
 scope = "Together AI global Standard serverless Chat"
@@ -34,7 +34,7 @@ notes = [
   "Published by exact API model string in the global serverless chat table. Values omit US-only inference, batch, dedicated, reserved or approved custom rates, and separately priced modalities or features. A cache write rate is not listed.",
 ]
 rates = [
-  { meter = "input_tokens", amount = "1.40", per = 1000000, quantity_unit = "tokens" },
-  { meter = "output_tokens", amount = "4.40", per = 1000000, quantity_unit = "tokens" },
-  { meter = "cache_read_tokens", amount = "0.26", per = 1000000, quantity_unit = "tokens" },
+  { meter = "input_tokens", amount = "1.26", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.96", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.234", per = 1000000, quantity_unit = "tokens" },
 ]

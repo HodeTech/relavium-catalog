@@ -10,6 +10,11 @@ from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
 class NormalizeCatalogTest(unittest.TestCase):
+    def test_negative_inventory_declarations_survive_normalization(self):
+        model = {"capabilities": {"status": "advertised", "streaming": False, "tools": False},
+                 "reasoning": {"status": "unverified"}}
+        self.assertEqual(model_for_wire(model, {})["capabilities"], {"streaming": False, "tools": False})
+
     def test_keeps_every_curated_deployment_and_qualifies_only_representable_rates(self):
         source = Path(__file__).resolve().parents[1] / "curation"
         bundle, report = normalize(source, "staging", 1, 1)
@@ -76,7 +81,7 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertNotIn("none", models["gpt-6.2-sol"]["reasoning"]["effortValues"])
         bedrock = {row["id"]: row for row in providers["amazon-bedrock"]["models"]}
         self.assertEqual(bedrock["us.zai.glm-5.3"]["reasoning"]["effortValues"], ["low", "medium", "high", "xhigh", "max"])
-        self.assertEqual(bedrock["us.zai.glm-5.4"]["reasoning"]["effortValues"], ["low", "high", "highest"])
+        self.assertEqual(bedrock["us.zai.glm-5.4"]["reasoning"]["effortValues"], ["low", "high", "max"])
         self.assertFalse(any("reasoning" in row for row in providers["evren"]["models"]))
         self.assertFalse(any("reasoning" in row for row in providers["openrouter"]["models"]))
         for provider in providers.values():

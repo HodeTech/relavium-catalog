@@ -1,0 +1,12 @@
+{
+  "id": "bedrock-glm-5-4-controls-2026-12-15",
+  "provider": "amazon-bedrock",
+  "appliesTo": "amazon-bedrock",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-4.html",
+  "retrievedAt": "2026-12-15T14:46:05Z",
+  "effectiveFrom": "2026-12-15T14:46:05Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

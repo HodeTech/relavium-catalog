@@ -1,0 +1,9 @@
+{
+  "id": "togetherai-glm-5.3-pricing-2026-12-15",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models#chat-models",
+  "retrievedAt": "2026-12-15T14:46:05Z",
+  "effectiveFrom": "2026-12-15T14:46:05Z",
+  "method": "published_documentation"
+}
