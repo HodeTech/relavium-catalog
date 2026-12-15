@@ -1,0 +1,12 @@
+{
+  "id": "tencent-tokenhub-deepseek-deepseek-flash-rates-2026-12-15",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "deepseek/deepseek-flash",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/130055",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "tencent-tokenhub-minimax-m4-highspeed-model-2026-12-15",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "minimax-m4-highspeed",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/130051",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

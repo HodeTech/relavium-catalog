@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-minimaxai-minimax-m3-model-2026-12-15",
+  "provider": "deepinfra",
+  "appliesTo": "MiniMaxAI/MiniMax-M3",
+  "sourceUrl": "https://deepinfra.com/MiniMaxAI/MiniMax-M3",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

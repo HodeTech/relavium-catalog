@@ -42,10 +42,12 @@ def model_for_wire(raw, evidence):
     if limits:
         model["limits"] = limits
     capabilities = raw["capabilities"]
-    flags = {}
+    # Interactive chat may attempt an undeclared standard feature. Preserve
+    # explicit restrictions even on inventory records without a paid probe.
+    flags = {name: False for name in ("tools", "streaming") if capabilities.get(name) is False}
     if capabilities["status"] == "documented":
         flags = {key: value for key, value in capabilities.items()
-                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref", "tools_source_ref", "tools_status"}}
+                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref", "tools_source_ref", "tools_status", "video_input"}}
         if capabilities.get("streaming") is False:
             flags["streaming"] = False
     # A documented streaming API is a metadata fact. Relavium interprets a
@@ -60,7 +62,7 @@ def model_for_wire(raw, evidence):
     if flags:
         model["capabilities"] = flags
     if raw["reasoning"]["status"] == "documented":
-        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key not in {"status", "effortAliases"}}
+        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key not in {"status", "effortAliases", "effortForwarded"}}
     return model
 
 

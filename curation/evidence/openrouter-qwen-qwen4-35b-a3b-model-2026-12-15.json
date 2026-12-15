@@ -1,0 +1,12 @@
+{
+  "id": "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen4-35b-a3b",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen4-35b-a3b",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ]
+}

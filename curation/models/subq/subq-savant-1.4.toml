@@ -9,6 +9,7 @@ tools_status = "documented"
 evidence_ref = "subq-subq-savant-1.4-model"
 reasoning = true
 tools = true
+streaming = true
 vision = true
 structured_output = true
 
@@ -24,29 +25,31 @@ context_tokens = 4000000
 context_evidence_ref = "subq-limits-757773e815c0b0155a"
 
 [[price_observations]]
-evidence_ref = "subq-pricing-docs-subq-ai-7eb9df5112-2026-12-06"
+evidence_ref = "subq-savant-1.4-preview-pricing-2026-12-15"
 route = "default"
 unit = "USD"
+observation_only = true
 scope = "Direct API preview, text input tokens"
 notes = [
-  "Input rates apply by token modality, including when both modalities occur in one request. Rates are flat across prompt lengths. Reasoning is included in output tokens.",
+  "The public preview lists these meters as free. This observation does not establish an account tariff or future terms.",
 ]
 rates = [
-  { meter = "input_tokens", amount = "0.10", per = 1000000, quantity_unit = "tokens" },
-  { meter = "output_tokens", amount = "0.50", per = 1000000, quantity_unit = "tokens" },
-  { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
+  { meter = "input_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
 ]
 
 [[price_observations]]
-evidence_ref = "subq-pricing-docs-subq-ai-7eb9df5112-2026-12-06"
+evidence_ref = "subq-savant-1.4-preview-pricing-2026-12-15"
 route = "default"
 unit = "USD"
+observation_only = true
 scope = "Direct API preview, image input tokens"
 notes = [
-  "Input rates apply by token modality, including when both modalities occur in one request. Rates are flat across prompt lengths. Reasoning is included in output tokens.",
+  "The public preview lists these meters as free. This observation does not establish an account tariff or future terms.",
 ]
 rates = [
-  { meter = "input_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
-  { meter = "output_tokens", amount = "0.50", per = 1000000, quantity_unit = "tokens" },
-  { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
+  { meter = "input_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
 ]

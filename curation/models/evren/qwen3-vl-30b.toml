@@ -1,17 +1,19 @@
 id = "qwen3-vl-30b"
 name = "Qwen3 VL 30B"
 kind = "chat"
-reasoning_evidence_ref = "evren-model-inventory-capabilities"
+reasoning_evidence_ref = "evren-model-controls-2026-12-15"
 
 [capabilities]
 status = "advertised"
 tools_status = "verified"
-evidence_ref = "evren-model-inventory-capabilities"
+evidence_ref = "evren-model-controls-2026-12-15"
 streaming = true
 streaming_evidence_ref = "evren-qwen3-vl-30b-text-stream-2026-12-08"
 tools = true
 tools_evidence_ref = "evren-qwen3-vl-30b-tool-round-trip-2026-12-08"
 structured_output = true
+prompt_cache = true
+video_input = true
 reasoning = false
 vision = true
 
@@ -19,7 +21,8 @@ vision = true
 status = "unsupported"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "evren-chat-controls-2026-12-15"
 
 [limits]
 context_tokens = 262144

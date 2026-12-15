@@ -1,0 +1,79 @@
+id = "grok-4.3"
+name = "Grok 4.3"
+kind = "chat"
+reasoning_evidence_ref = "xai-grok-4.3-model-2026-12-15"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "xai-grok-4.3-model-2026-12-15"
+tools = true
+streaming = true
+vision = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "medium", "high", "xhigh"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "xai-prompt-cache-controls"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "xai-grok-4.3-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "xai-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Global API standard realtime, under 200K prompt tokens"
+observation_only = true
+max_input_tokens = 199999
+rates = [
+  { meter = "input_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xai-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Global API confirmed priority, under 200K prompt tokens"
+observation_only = true
+max_input_tokens = 199999
+rates = [
+  { meter = "input_tokens", amount = "2.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "5.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.40", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xai-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Global API standard realtime, at least 200K prompt tokens"
+observation_only = true
+min_input_tokens = 200000
+rates = [
+  { meter = "input_tokens", amount = "2.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "5.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.40", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xai-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Global API confirmed priority, at least 200K prompt tokens"
+observation_only = true
+min_input_tokens = 200000
+rates = [
+  { meter = "input_tokens", amount = "5.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "10.00", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.80", per = 1000000, quantity_unit = "tokens" },
+]

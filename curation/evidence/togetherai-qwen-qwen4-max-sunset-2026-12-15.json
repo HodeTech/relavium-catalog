@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-qwen-qwen4-max-sunset-2026-12-15",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen4-Max",
+  "sourceUrl": "https://docs.together.ai/docs/deprecations",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ],
+  "effectiveFrom": "2026-12-15T15:20:00Z"
+}

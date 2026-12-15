@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4-pro-model-2026-12-15",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4-Pro",
+  "sourceUrl": "https://deepinfra.com/deepseek-ai/DeepSeek-V4-Pro",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

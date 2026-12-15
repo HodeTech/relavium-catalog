@@ -1,0 +1,12 @@
+{
+  "id": "xai-grok-4.5-model-2026-12-15",
+  "provider": "xai",
+  "appliesTo": "grok-4.5",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.5.md",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

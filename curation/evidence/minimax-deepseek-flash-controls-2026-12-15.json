@@ -1,0 +1,12 @@
+{
+  "id": "minimax-deepseek-flash-controls-2026-12-15",
+  "provider": "minimax",
+  "appliesTo": "DeepSeek-Flash",
+  "sourceUrl": "https://platform.minimax.io/docs/guides/text-models-matrix",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

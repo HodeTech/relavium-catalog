@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-global-cache-2026-12-15",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://docs.deepinfra.com/chat/prompt-caching",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

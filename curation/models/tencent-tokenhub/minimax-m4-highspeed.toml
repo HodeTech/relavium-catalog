@@ -1,0 +1,33 @@
+id = "minimax-m4-highspeed"
+name = "MiniMax M4 Highspeed"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-model-2026-12-15"
+tools = true
+vision = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_label = "1M"
+context_evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-rates-2026-12-15"
+route = "default"
+unit = "CNY"
+scope = "Singapore international list"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "11.5145", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "44.6186", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.7197", per = 1000000, quantity_unit = "tokens" },
+]

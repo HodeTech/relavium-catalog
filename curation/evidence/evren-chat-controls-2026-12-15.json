@@ -1,0 +1,12 @@
+{
+  "id": "evren-chat-controls-2026-12-15",
+  "provider": "evren",
+  "appliesTo": "evren",
+  "sourceUrl": "https://evren.ssyz.org.tr/llm/models",
+  "retrievedAt": "2026-12-15T14:55:00Z",
+  "effectiveFrom": "2026-12-15T14:55:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

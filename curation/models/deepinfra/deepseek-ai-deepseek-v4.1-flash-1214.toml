@@ -1,0 +1,49 @@
+id = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+name = "DeepSeek V4.1 Flash 1214"
+kind = "chat"
+reasoning_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+
+[capabilities]
+reasoning = true
+status = "documented"
+tools_status = "documented"
+evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+tools = true
+vision = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "advertised"
+
+[cache]
+mode = "automatic"
+evidence_ref = "deepinfra-global-cache-2026-12-15"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard public list"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Promotional Standard with 51% discount, expiry unspecified"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.098", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.294", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.00294", per = 1000000, quantity_unit = "tokens" },
+]

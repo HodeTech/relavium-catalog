@@ -8,7 +8,10 @@ status = "documented"
 tools_status = "documented"
 tools = true
 tools_source_ref = "meta-muse-ember-1.0-tool-capability-2026-12-08"
-evidence_ref = "meta-reasoning-controls"
+evidence_ref = "meta-muse-ember-1.0-model-2026-12-15"
+streaming = true
+video_input = true
+structured_output = true
 reasoning = true
 vision = true
 audio_input = true
@@ -25,6 +28,8 @@ evidence_ref = "meta-prompt-cache"
 [limits]
 context_tokens = 1048576
 max_output_tokens = 524288
+context_evidence_ref = "meta-muse-ember-1.0-limits-2026-12-15"
+output_evidence_ref = "meta-muse-ember-1.0-limits-2026-12-15"
 
 [[price_observations]]
 evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"

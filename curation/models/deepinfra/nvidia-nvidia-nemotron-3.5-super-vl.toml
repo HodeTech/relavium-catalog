@@ -1,12 +1,15 @@
 id = "nvidia/NVIDIA-Nemotron-3.5-Super-VL"
 name = "Nemotron 3.5 Super VL"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-inventory-capabilities"
+reasoning_evidence_ref = "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-model-2026-12-15"
 
 [capabilities]
+prompt_cache = true
+video_input = true
+vision = true
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "deepinfra-inventory-capabilities"
+evidence_ref = "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-model-2026-12-15"
 tools = true
 structured_output = true
 reasoning = true
@@ -15,7 +18,8 @@ reasoning = true
 status = "advertised"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "deepinfra-global-cache-2026-12-15"
 
 [limits]
 context_tokens = 262144

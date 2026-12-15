@@ -9,3 +9,7 @@ mode = "bearer"
 
 [links]
 docs = "https://dev.meta.ai/docs/overview"
+
+[discovery]
+enabled = true
+shape = "openai-data"

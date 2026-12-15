@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-model-2026-12-15",
+  "provider": "deepinfra",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "sourceUrl": "https://deepinfra.com/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

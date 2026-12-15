@@ -272,11 +272,11 @@ def check_scope(rows, where):
 
 CAPABILITY_FIELDS = {
     "streaming", "tools", "parallel_tools", "vision", "audio_input",
-    "structured_output", "reasoning", "prompt_cache",
+    "structured_output", "reasoning", "prompt_cache", "video_input",
 }
 TOOL_METADATA_FIELDS = {"tools_status", "tools_source_ref", "tools_evidence_ref"}
 REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
-EDITORIAL_REASONING_FIELDS = {"effortAliases"}
+EDITORIAL_REASONING_FIELDS = {"effortAliases", "effortForwarded"}
 
 
 def tool_calling_status(capabilities):
@@ -396,6 +396,10 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
     require(isinstance(reason_status, str) and
             reason_status in {"documented", "advertised", "unverified", "unsupported", "no_effort_control"},
             path, "Use an explicit reasoning status")
+    forwarded = reasoning.get("effortForwarded", False)
+    if "effortForwarded" in reasoning:
+        require(forwarded is True and reason_status == "advertised" and "effortValues" not in reasoning,
+                path, "Forwarded levels cannot claim a fixed list")
     if reason_status == "unverified":
         require(not controls and reasoning_ref is None and "effortAliases" not in reasoning,
                 path, "Unverified reasoning must omit controls")
@@ -421,7 +425,9 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
             values = reasoning.get("effortValues", [])
             require(isinstance(aliases, dict) and 1 <= len(aliases) <= 16 and
                     all(text(alias) and len(alias.encode("utf-8")) <= 32 and
-                        alias not in values and target in values for alias, target in aliases.items()),
+                        alias not in values and ((forwarded and text(target) and len(target.encode("utf-8")) <= 32
+                                                  and target not in aliases) or target in values)
+                        for alias, target in aliases.items()),
                     path, "Each effort alias must target a distinct published wire value")
         if "toggle" in controls:
             require(reasoning["toggle"] is True, path, "A published thinking toggle must be supported")

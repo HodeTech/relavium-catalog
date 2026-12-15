@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-thinkingmachines-inkling-2-small-model-2026-12-15",
+  "provider": "togetherai",
+  "appliesTo": "thinkingmachines/Inkling-2-Small",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -9,3 +9,7 @@ mode = "bearer"
 
 [links]
 docs = "https://docs.grok.com/developers/rest-api-reference/inference"
+
+[discovery]
+enabled = true
+shape = "openai-data"

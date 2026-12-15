@@ -44,6 +44,7 @@ DISPLAY_FLAGS = {
     "parallel_tools": "parallelTools",
     "vision": "vision",
     "audio_input": "audioInput",
+    "video_input": "videoInput",
     "structured_output": "structuredOutput",
     "prompt_cache": "promptCache",
 }
@@ -133,7 +134,8 @@ def allowed_documentation(value, policy):
 
 def allowed_evidence(record, policy):
     if record["method"] == "provider_api":
-        return record["sourceUrl"] in policy.get("public_feeds", [])
+        return (record["sourceUrl"] in policy.get("public_feeds", []) or
+                record["sourceUrl"] in policy.get("authenticated_feeds", []))
     return record["method"] == "published_documentation" and allowed_documentation(record["sourceUrl"], policy)
 
 
@@ -149,6 +151,9 @@ def display_metadata(entry, evidence, policy, sources_used):
     if "tools" in capabilities:
         tools.update(public_reference(capabilities.get("tools_source_ref", capabilities.get("evidence_ref"))))
 
+    if policy is not None and tools["status"] != "verified" and not tools.get("sourceRef"):
+        tools = {"status": "unverified"}
+
     flags = {name: capabilities[key] for key, name in DISPLAY_FLAGS.items() if key in capabilities}
     capability_source = public_reference(capabilities.get("evidence_ref")) if flags else {}
     display_capabilities = {"status": "unverified"}
@@ -162,7 +167,7 @@ def display_metadata(entry, evidence, policy, sources_used):
     reasoning_source = public_reference(entry.get("reasoning_evidence_ref"))
     display_reasoning = {"status": "unverified"}
     if reasoning_source:
-        controls = {key: reasoning[key] for key in ("effortValues", "effortAliases", "toggle") if key in reasoning}
+        controls = {key: reasoning[key] for key in ("effortValues", "effortAliases", "effortForwarded", "toggle") if key in reasoning}
         if "budgetTokens" in reasoning:
             controls["budgetTokens"] = {key: str(value) for key, value in reasoning["budgetTokens"].items()}
         display_reasoning = {"status": reasoning["status"], **reasoning_source, **controls}
@@ -306,6 +311,10 @@ def project_source(source, review=None):
                for key in sorted(sources_used)}
     result = {"schema": 1, "mode": "draft", "providers": providers, "models": models, "sources": sources}
     if review is not None:
+        for key, source in sources.items():
+            policy = policies[evidence[key]["provider"]]
+            if source.get("sourceUrl") in policy.get("authenticated_feeds", []):
+                source["requiresAuthentication"] = True
         result.update(mode="public", reviewedOn=review["reviewed_on"], reviewOwner=review["review_owner"])
     return result
 

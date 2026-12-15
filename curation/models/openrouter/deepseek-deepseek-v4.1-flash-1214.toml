@@ -1,0 +1,51 @@
+id = "deepseek/deepseek-v4.1-flash-1214"
+name = "Deepseek V4.1 Flash 1214"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+tools = true
+vision = true
+structured_output = true
+parallel_tools = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "high", "low", "none"]
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+max_output_tokens = 393216
+output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Off peak including weekends"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Weekdays 01\u201304 and 06\u201310 UTC"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]

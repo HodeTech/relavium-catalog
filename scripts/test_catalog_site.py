@@ -160,16 +160,18 @@ class CatalogSiteTests(unittest.TestCase):
             developer_marks = {mark["developer"]: mark for mark in marks if "developer" in mark}
             self.assertEqual({key: mark["provider_name"] for key, mark in provider_marks.items()},
                              {provider["id"]: provider["name"] for provider in data["providers"]})
-            self.assertEqual(set(developer_marks), {model["developer"] for model in data["models"]})
+            self.assertEqual(set(developer_marks) | {"InclusionAI", "Thinking Machines"},
+                             {model["developer"] for model in data["models"]})
             self.assertNotEqual(provider_marks["tencent-tokenhub"]["file"], developer_marks["Tencent"]["file"])
             self.assertNotEqual(provider_marks["gemini"]["file"], developer_marks["Google"]["file"])
             self.assertNotEqual(provider_marks["amazon-bedrock"]["file"], developer_marks["Amazon"]["file"])
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 111)
+            self.assertEqual(len(data["models"]), 136)
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
-                             ["openai/gpt-6.3-astra"])
+                             ["deepseek/deepseek-v4.1-flash-1214", "meta/muse-ember-1.1:free",
+                              "openai/gpt-6.3-astra", "qwen/qwen4-35b-a3b"])
             self.assertNotIn("https://openrouter.ai/api/v1/models",
                              {source["sourceUrl"] for source in data["sources"].values()})
             astra = [model for model in data["models"] if model["name"] == "GPT-6.3 Astra"]
@@ -213,9 +215,23 @@ class CatalogSiteTests(unittest.TestCase):
             verified_stream = exact_model["evren", "default", "qwen3-vl-30b"]["capabilities"]
             self.assertIs(verified_stream["streamingVerified"], True)
             self.assertIs(verified_stream["vision"], True)
+            self.assertIs(verified_stream["videoInput"], True)
+            for model in evren:
+                row = exact_model["evren", "default", model]
+                self.assertEqual(row["cache"]["mode"], "automatic")
+                controls = row["reasoning"]
+                self.assertEqual(bool(controls.get("toggle")), model != "qwen3-vl-30b")
+                self.assertEqual(bool(controls.get("effortForwarded")),
+                                 model in {"glm-5.3", "deepseek-v4.1-flash", "qwen3.8-flash-next"})
+                self.assertNotIn("effortValues", controls)
+                if controls.get("effortForwarded"):
+                    self.assertEqual(controls["effortAliases"], {"high": "xhigh"} if model.startswith("qwen")
+                                     else {"medium": "high", "minimal": "low"})
             deepinfra = exact_model["deepinfra", "default", "deepseek-ai/DeepSeek-V4-Pro"]
-            self.assertEqual(deepinfra["capabilities"], {"status": "unverified"})
-            self.assertEqual(deepinfra["reasoning"], {"status": "unverified"})
+            self.assertTrue(deepinfra["capabilities"]["structuredOutput"])
+            self.assertEqual(deepinfra["reasoning"]["status"], "advertised")
+            self.assertTrue(data["sources"][verified_stream["sourceRef"]]["requiresAuthentication"])
+            self.assertIn("sourceRef", deepinfra["toolCalling"])
             for model in data["models"]:
                 self.assertTrue(set(model["modelSources"]) <= data["sources"].keys())
                 self.assertTrue(model["modelSources"])
@@ -234,10 +250,11 @@ class CatalogSiteTests(unittest.TestCase):
                     self.assertTrue(all(price["observation_only"] and price["unit"] == "evren:CR"
                                         for price in model["prices"]))
             lifecycle = [model for model in data["models"] if model.get("lifecycle")]
-            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock"})
-            self.assertEqual(len(lifecycle), 28)
+            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock", "togetherai"})
+            self.assertEqual(len(lifecycle), 30)
             self.assertEqual({model["id"] for model in lifecycle if model["lifecycle"]["status"] == "deprecated"},
-                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
+                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0",
+                              "Qwen/Qwen4-Max", "Qwen/Qwen3.8-Flash"})
             for model in lifecycle:
                 ref = model["lifecycle"]["evidenceRef"]
                 self.assertIn(ref, model["modelSources"])

@@ -43,43 +43,31 @@ class CatalogComparisonTest(unittest.TestCase):
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
         self.assertEqual(report["unreviewed"], [])
-        self.assertEqual(report["browserOnlyAdditions"], [
-            ["amazon-bedrock", "responses", "global.openai.gpt-6.3-astra"],
-            ["amazon-bedrock", "responses", "us.openai.gpt-6.3-astra"],
-            ["openai", "responses", "gpt-6.3-astra"],
-            ["openrouter", "default", "openai/gpt-6.3-astra"],
-        ])
-        self.assertEqual([item["deployment"] for item in report["changes"]], report["browserOnlyAdditions"])
-        self.assertIn("browser_only_additions", report["holds"])
-        self.assertEqual(report["revisions"]["projection"], self.pins["browserUpdate"]["projectionSha256"])
-        self.assertEqual(report["connectionChanges"]["draft"], [])
-        self.assertTrue(report["connectionChanges"]["setup"])
-        self.assertTrue(all(row["field"].startswith("openrouter.") for row in report["connectionChanges"]["setup"]))
+        self.assertEqual(report["browserOnlyAdditions"], [])
+        self.assertEqual(report["changes"], [])
+        self.assertEqual(report["revisions"]["projection"], self.pins["clientDirectoryProjectionSha256"])
+        self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
         self.assertEqual(self.current["bundle"]["prices"], self.baseline["bundle"]["prices"])
         self.assertEqual(report["seed"]["status"], "absent")
         self.assertEqual(report["promotion"], "held")
         summary = report["summary"]
         self.assertEqual([summary[key] for key in ("draft", "selected", "pages", "setup", "excluded")],
-                         [149, 111, 107, 107, 38])
+                         [174, 136, 136, 136, 38])
         self.assertEqual([summary[key] for key in ("reviewedTools", "candidateTools", "heldDeclarations",
-                                                 "exactToolProofs")], [40, 85, 44, 4])
+                                                 "exactToolProofs")], [106, 106, 0, 4])
         self.assertEqual(summary["rates"]["normalized_candidate_only"], 31)
-        self.assertEqual(sum(summary["rates"].values()), 111)
+        self.assertEqual(sum(summary["rates"].values()), 136)
         self.assertEqual(report["qualification"]["packaged"],
-                         {"deployments": 107, "rateCandidates": 31, "streamRecords": 5, "toolProofs": 4})
+                         {"deployments": 136, "rateCandidates": 31, "streamRecords": 5, "toolProofs": 4})
         self.assertEqual(report["qualification"]["source_only"]["deployments"], 38)
         self.assertEqual([row["deployment"] for row in report["coverage"] if row["distribution"] == "browser_only"],
                          report["browserOnlyAdditions"])
-        self.assertEqual(sum(row["packagedToolClaim"] is True for row in report["coverage"]), 40)
+        self.assertEqual(sum(row["packagedToolClaim"] is True for row in report["coverage"]), 106)
         self.assertEqual(sum(bool(row["packagedToolProof"]) for row in report["coverage"]), 4)
-        self.assertEqual(len(report["setupChanges"]), 48)
-        self.assertEqual([item for item in report["setupChanges"] if item["changes"][0]["field"] == "deployment"],
-                         report["changes"])
-        self.assertEqual(sum(item["changes"] == [{"field": "model.capabilities.tools", "before": None,
-                                                 "after": True}] for item in report["setupChanges"]), 44)
-        self.assertEqual(self.reviews[0]["normalized"]["sha256"],
-                         "9880d16dcef3d35d09d9afc991297d8cce8e83dfb54cc75b8505996260bf960d")
-        self.assertEqual(report["build"]["normalized"]["sha256"], self.pins["browserUpdate"]["normalizedSha256"])
+        self.assertEqual(report["setupChanges"], [])
+        self.assertEqual(self.reviews[0]["normalized"], report["build"]["normalized"])
+        self.assertEqual(report["build"]["normalized"]["sha256"],
+                         "f866a6e047d1e6dc0c6d16263d8fd70b513a942d7dea38ae92b2ec2533bb4c6d")
 
     def test_the_shipped_native_floor_is_larger_than_the_selection(self):
         report = self.report()
@@ -220,7 +208,9 @@ class CatalogComparisonTest(unittest.TestCase):
 
     def test_astra_routes_keep_route_limits_and_price_boundaries(self):
         inventory = index(self.current["inventory"])
-        for deployment in self.report()["browserOnlyAdditions"]:
+        astra = [key for key in index(self.current["selection"]) if key[2].endswith("gpt-6.3-astra")]
+        self.assertEqual(len(astra), 4)
+        for deployment in astra:
             with self.subTest(deployment=deployment):
                 provider, route, model = deployment
                 row = inventory[provider, route, model]
@@ -239,21 +229,8 @@ class CatalogComparisonTest(unittest.TestCase):
                     self.assertEqual(tier["route"], route)
                     self.assertEqual(tier.get("observation_only", False), routed)
 
-    def test_original_review_still_requires_its_exact_baseline_without_browser_update(self):
-        pins = dict(self.pins)
-        del pins["browserUpdate"]
-        base, _, _, setup = self.reviews
-        original = compare(self.baseline, self.baseline, self.client, self.pages, self.public,
-                           [base, base, base, setup], pins)
-        self.assertEqual(original["changes"], [])
-        self.assertEqual(original["unreviewed"], [])
-        self.assertEqual(original["browserOnlyAdditions"], [])
-        self.assertEqual(original["summary"]["draft"], 145)
-        rollback = self.report(self.baseline, [base, base, base, setup])
-        self.assertTrue(rollback["unreviewed"])
-
-    def test_browser_additions_require_exact_source_profiles_and_directory(self):
-        for field in ("observations", "policy", "profile", "directory", "missing_pin"):
+    def test_release_requires_exact_source_profiles_and_directory(self):
+        for field in ("observations", "policy", "profile", "directory", "features"):
             with self.subTest(field=field):
                 current = copy.deepcopy(self.current)
                 reviews = copy.deepcopy(self.reviews)
@@ -269,14 +246,29 @@ class CatalogComparisonTest(unittest.TestCase):
                 elif field == "directory":
                     next(row for row in client["directory"] if row["id"] == "openai")["modelCount"] += 1
                 else:
-                    del pins["browserUpdate"]
+                    index(client["setup"]["features"])["evren", "default", "glm-5.3"]["toggle"] = 1
                 report = compare(self.baseline, current, client, self.pages, self.public, reviews, pins)
                 self.assertTrue(report["unreviewed"])
                 self.assertIn("unreviewed_changes", report["holds"])
-                self.assertIn("browser_only_additions", report["holds"])
-                self.assertEqual(len(report["browserOnlyAdditions"]), 4)
-                if field in ("observations", "profile", "directory"):
-                    self.assertEqual(len(report["unreviewed"]), 1)
+                self.assertEqual(report["browserOnlyAdditions"], [])
+
+    def test_seed_matches_the_selection_and_rejects_held_models_and_evidence(self):
+        selected = index(self.current["selection"])
+        bundle = self.current["bundle"]
+        profiles = self.reviews[1]["profiles"]
+        seed = {"verifiedAt": "2026-12-13T00:00:00Z", "bundle": bundle, "profiles": profiles,
+                "identity": {"channel": "stable"}, "descriptor": {}, "revocations": []}
+
+        def diff():
+            return compare_seed(seed, self.current, profiles, self.native)
+
+        self.assertEqual(len(diff()["changes"]), 38)
+        seed["profiles"] = [v for k, v in index(profiles).items() if k in selected]
+        seed["bundle"] = {**bundle, "providers": self.client["setup"]["providers"]}
+        self.assertIn("seed_mismatch", evaluate_readiness({**self.report(), "seed": diff()})["holds"])
+        seed["bundle"]["evidence"] = [row for row in bundle["evidence"]
+                                      if tuple(row["appliesTo"].split("/", 2)) in selected]
+        self.assertNotIn("seed_mismatch", evaluate_readiness({**self.report(), "seed": diff()})["holds"])
 
     def test_removed_selection_preserves_source_and_packaged_proof(self):
         current = copy.deepcopy(self.current)
@@ -288,7 +280,7 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(removed["deployment"], list(key))
         self.assertTrue(removed["packagedToolProof"])
         self.assertEqual(report["qualification"]["removed_from_selection"]["toolProofs"], 1)
-        self.assertEqual(report["qualification"]["packaged"]["deployments"], 106)
+        self.assertEqual(report["qualification"]["packaged"]["deployments"], 135)
 
     def test_removed_source_retains_packaged_proof(self):
         current = copy.deepcopy(self.current)
@@ -379,6 +371,8 @@ class CatalogComparisonTest(unittest.TestCase):
 
         provider["billing"] = {"class": "credits", "description": "Public label"}
         display = compare_seed(seed, changed, original, self.native)["changes"]
+        self.assertEqual(sum(row["changes"][0]["field"] == "deployment" for row in display), 38)
+        display = [item for item in display if item["deployment"][0] == "evren"]
         self.assertEqual(len(display), 5)
         self.assertTrue(all(row["kind"] == "display" and not row["dependentProofs"] for row in display))
 
@@ -455,7 +449,9 @@ class CatalogComparisonTest(unittest.TestCase):
                                     {"kind": "provider", "id": "openai"},
                                     {"kind": "route", "id": "openai/responses"}])
         comparison = compare_seed(seed, snapshot, profiles, self.native)
-        self.assertEqual(comparison["changes"], [])
+        self.assertEqual(len(comparison["changes"]), 172)
+        self.assertTrue(all(tuple(row["deployment"]) not in index(snapshot["selection"])
+                            for row in comparison["changes"]))
         self.assertEqual(comparison["affectedWithdrawals"], [
             {"deployment": ["openai", "responses", "gpt-6.3-astra"], "scopes": ["provider", "route"]},
             {"deployment": ["openrouter", "default", "openai/gpt-6.3-astra"], "scopes": ["model"]},

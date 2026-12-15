@@ -1,0 +1,12 @@
+{
+  "id": "xai-grok-4.20-0309-non-reasoning-model-2026-12-15",
+  "provider": "xai",
+  "appliesTo": "grok-4.20-0309-non-reasoning",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.20-0309-non-reasoning.md",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

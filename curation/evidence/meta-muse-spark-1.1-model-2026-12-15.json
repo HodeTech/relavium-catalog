@@ -1,0 +1,12 @@
+{
+  "id": "meta-muse-spark-1.1-model-2026-12-15",
+  "provider": "meta",
+  "appliesTo": "muse-spark-1.1",
+  "sourceUrl": "https://dev.meta.ai/docs/muse-spark",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

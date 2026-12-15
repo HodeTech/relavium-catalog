@@ -6,9 +6,12 @@ bytes, verify signed exchanges and prepare files for static distribution. Start 
 the [publication architecture](docs/architecture/publication-flow.md) to see how
 the publisher and Relavium client fit together.
 
+The [December 15 inventory review](curation/model-coverage.md#provider-review-2026-12-15)
+describes the local release candidate. The hosted browser changes only after deployment.
+
 ## Start locally
 
-Open the [public catalog browser](https://hodetech.github.io/relavium-catalog/catalog/)
+Open the [public catalog browser](https://catalog.relavium.ai/catalog/)
 to explore reviewed provider facts and dated prices. The [browser reference](docs/reference/catalog-browser.md)
 documents the publication scope and shows how to browse the full draft locally.
 
