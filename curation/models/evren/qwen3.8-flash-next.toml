@@ -1,25 +1,31 @@
 id = "qwen3.8-flash-next"
 name = "Qwen 3.8 Flash Next"
 kind = "chat"
-reasoning_evidence_ref = "evren-model-inventory-capabilities"
+reasoning_evidence_ref = "evren-model-controls-2026-12-15"
 
 [capabilities]
 status = "advertised"
 tools_status = "verified"
-evidence_ref = "evren-model-inventory-capabilities"
+evidence_ref = "evren-model-controls-2026-12-15"
 streaming = true
 streaming_evidence_ref = "evren-qwen3.8-flash-next-text-stream-2026-12-08"
 tools = true
 tools_evidence_ref = "evren-qwen3.8-flash-next-tool-round-trip-2026-12-08"
 structured_output = true
+prompt_cache = true
+video_input = false
 reasoning = true
 vision = true
 
 [reasoning]
 status = "advertised"
+toggle = true
+effortForwarded = true
+effortAliases = { high = "xhigh" }
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "evren-chat-controls-2026-12-15"
 
 [limits]
 context_tokens = 262144

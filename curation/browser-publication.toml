@@ -2,7 +2,7 @@
 reviewed_on = "2026-12-15"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "0ae2a40e3c4d501845b2e2ef4965d0978195cbc67797837a85bc7883cfd6176d"
+projection_sha256 = "fb4bff81e74b643ec2b94a08d7d2d808bcbad41dcdd4a35bb635f1ad57f88032"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -67,7 +67,7 @@ documentation = ["api-docs.deepseek.com"]
 
 [providers.evren]
 documentation = ["evren.ssyz.org.tr"]
-public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats"]
+public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats", "https://evren-llmapi.ssyz.org.tr/v1/models"]
 inventory = "evren-public-model-inventory"
 
 [providers.evren.models_by_developer]

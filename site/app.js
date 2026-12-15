@@ -26,7 +26,7 @@ const shortToolLabels = {
 };
 const capabilityNames = {
   streaming: "Text streaming", parallelTools: "Parallel tool calls", vision: "Image input",
-  audioInput: "Audio input", structuredOutput: "Structured output",
+  audioInput: "Audio input", videoInput: "Video input", structuredOutput: "Structured output",
 };
 const reasoningLabels = {
   documented: "Documented", advertised: "Provider-reported", no_effort_control: "No adjustable effort",
@@ -277,6 +277,7 @@ function reasoningFact(model, compact = false) {
   const details = [
     values?.length ? el("span", "effort-values", ...values.map(value => el("code", "", value))) : "",
     controls?.toggle ? el("span", "feature-note", "Thinking toggle") : "",
+    controls?.effortForwarded ? el("span", "feature-note", "Effort forwarded to model · no fixed list") : "",
     budget ? el("span", "feature-note", budget.max !== undefined
       ? `${format(budget.min)}–${format(budget.max)} reasoning tokens`
       : `From ${format(budget.min)} reasoning tokens`) : "",

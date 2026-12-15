@@ -1,24 +1,30 @@
 id = "glm-5.3"
 name = "GLM-5.3"
 kind = "chat"
-reasoning_evidence_ref = "evren-model-inventory-capabilities"
+reasoning_evidence_ref = "evren-model-controls-2026-12-15"
 
 [capabilities]
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "evren-model-inventory-capabilities"
+evidence_ref = "evren-model-controls-2026-12-15"
 streaming = true
 streaming_evidence_ref = "evren-glm-5.3-text-stream-2026-12-08"
 tools = true
 structured_output = true
+prompt_cache = true
+video_input = false
 reasoning = true
 vision = false
 
 [reasoning]
 status = "advertised"
+toggle = true
+effortForwarded = true
+effortAliases = { medium = "high", minimal = "low" }
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "evren-chat-controls-2026-12-15"
 
 [limits]
 context_tokens = 524288

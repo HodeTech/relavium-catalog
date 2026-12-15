@@ -44,6 +44,7 @@ DISPLAY_FLAGS = {
     "parallel_tools": "parallelTools",
     "vision": "vision",
     "audio_input": "audioInput",
+    "video_input": "videoInput",
     "structured_output": "structuredOutput",
     "prompt_cache": "promptCache",
 }
@@ -162,7 +163,7 @@ def display_metadata(entry, evidence, policy, sources_used):
     reasoning_source = public_reference(entry.get("reasoning_evidence_ref"))
     display_reasoning = {"status": "unverified"}
     if reasoning_source:
-        controls = {key: reasoning[key] for key in ("effortValues", "effortAliases", "toggle") if key in reasoning}
+        controls = {key: reasoning[key] for key in ("effortValues", "effortAliases", "effortForwarded", "toggle") if key in reasoning}
         if "budgetTokens" in reasoning:
             controls["budgetTokens"] = {key: str(value) for key, value in reasoning["budgetTokens"].items()}
         display_reasoning = {"status": reasoning["status"], **reasoning_source, **controls}

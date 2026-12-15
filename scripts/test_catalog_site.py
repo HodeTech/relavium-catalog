@@ -213,6 +213,18 @@ class CatalogSiteTests(unittest.TestCase):
             verified_stream = exact_model["evren", "default", "qwen3-vl-30b"]["capabilities"]
             self.assertIs(verified_stream["streamingVerified"], True)
             self.assertIs(verified_stream["vision"], True)
+            self.assertIs(verified_stream["videoInput"], True)
+            for model in evren:
+                row = exact_model["evren", "default", model]
+                self.assertEqual(row["cache"]["mode"], "automatic")
+                controls = row["reasoning"]
+                self.assertEqual(bool(controls.get("toggle")), model != "qwen3-vl-30b")
+                self.assertEqual(bool(controls.get("effortForwarded")),
+                                 model in {"glm-5.3", "deepseek-v4.1-flash", "qwen3.8-flash-next"})
+                self.assertNotIn("effortValues", controls)
+                if controls.get("effortForwarded"):
+                    self.assertEqual(controls["effortAliases"], {"high": "xhigh"} if model.startswith("qwen")
+                                     else {"medium": "high", "minimal": "low"})
             deepinfra = exact_model["deepinfra", "default", "deepseek-ai/DeepSeek-V4-Pro"]
             self.assertEqual(deepinfra["capabilities"], {"status": "unverified"})
             self.assertEqual(deepinfra["reasoning"], {"status": "unverified"})
