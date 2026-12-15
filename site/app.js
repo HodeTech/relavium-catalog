@@ -933,7 +933,7 @@ async function load() {
     $("stats").replaceChildren(...[
       [data.models.size, "model routes"],
       [data.providers.size, "providers"],
-    ].map(([count, label]) => el("div", "hero-stat", el("dt", "", label), el("dd", "", format(count)))));
+    ].map(([count, label]) => el("div", "catalog-stat", el("dt", "", label), el("dd", "", format(count)))));
     $("stats").hidden = false;
     configureOptions($("provider"), "All providers", [...data.providers.values()]
       .sort((a, b) => a.name.localeCompare(b.name, "en"))

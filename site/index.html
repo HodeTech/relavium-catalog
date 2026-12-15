@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore AI model routes, capabilities, token limits and provider pricing in the Relavium Catalog.">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Relavium Catalog</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/CATALOG_ASSET_VERSION/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/CATALOG_ASSET_VERSION/apple-touch-icon.png">
@@ -17,53 +17,53 @@
   <header class="header">
     <div class="shell header-inner">
       <a class="brand" href="./">
-        <img class="brand-mark" src="./assets/CATALOG_ASSET_VERSION/catalog-mark.png" width="32" height="32" alt="">
+        <img class="brand-mark" src="./assets/CATALOG_ASSET_VERSION/catalog-mark.png" width="38" height="38" alt="">
         <span>Relavium <span class="brand-secondary">Catalog</span></span>
       </a>
-      <span id="dataset" class="dataset" hidden></span>
+      <a class="platform-link" href="https://relavium.ai/">Relavium.ai <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <main>
-    <section class="hero">
-      <div class="shell hero-inner">
-        <div class="hero-content">
-          <h1>Model catalog</h1>
-          <p>Find and compare model capabilities, token limits, and pricing by provider.</p>
-        </div>
-        <dl class="hero-stats" id="stats" hidden aria-label="Catalog inventory"></dl>
+    <section class="catalog-intro shell" aria-labelledby="catalog-title">
+      <div class="intro-copy">
+        <p id="dataset" class="dataset" hidden></p>
+        <h1 id="catalog-title">Model catalog<span aria-hidden="true">.</span></h1>
+        <p class="intro-description">Compare capabilities, token limits, and pricing.</p>
       </div>
+      <dl class="catalog-stats" id="stats" hidden aria-label="Catalog inventory"></dl>
+      <img class="intro-illustration" src="./assets/CATALOG_ASSET_VERSION/catalog-station.jpg"
+           width="900" height="600" loading="lazy" decoding="async" alt="">
     </section>
     <div class="shell workspace" id="catalog" tabindex="-1">
-      <div class="workspace-header">
+      <div class="catalog-toolbar">
         <nav class="tabs" aria-label="Catalog views">
           <a id="models-tab" href="./" aria-current="page">Models</a>
           <a id="providers-tab" href="?view=providers">Providers</a>
         </nav>
-        <p class="public-notice" id="public-notice" hidden></p>
+        <form class="filters" id="filters" role="search" hidden>
+          <label class="search">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="visually-hidden" id="search-label">Search models</span>
+            <input type="search" id="search" maxlength="180" aria-labelledby="search-label" placeholder="Search models" autocomplete="off" spellcheck="false">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <button type="button" id="filter-toggle" class="button secondary filter-toggle"
+            aria-controls="filter-fields" aria-expanded="false">Filters &amp; sort</button>
+          <div class="filter-fields" id="filter-fields">
+            <label class="filter"><span class="visually-hidden">Provider</span><select id="provider"></select></label>
+            <label class="filter"><span class="visually-hidden">Price availability</span><select id="price"></select></label>
+            <label class="filter"><span class="visually-hidden">Model capabilities</span><select id="capability"></select></label>
+            <div class="sort-controls">
+              <label class="filter"><span class="visually-hidden">Sort models by</span><select id="sort"></select></label>
+              <label class="filter"><span class="visually-hidden">Sort direction</span><select id="sort-order">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select></label>
+            </div>
+          </div>
+        </form>
       </div>
       <p class="link-notice" id="link-notice" role="status" hidden></p>
-      <form class="filters" id="filters" role="search" hidden>
-        <label class="search">
-          <span class="search-icon" aria-hidden="true"></span>
-          <span class="visually-hidden" id="search-label">Search models</span>
-          <input type="search" id="search" maxlength="180" aria-labelledby="search-label" placeholder="Search models, providers, or developers" autocomplete="off" spellcheck="false">
-          <kbd aria-hidden="true">/</kbd>
-        </label>
-        <button type="button" id="filter-toggle" class="button secondary filter-toggle"
-          aria-controls="filter-fields" aria-expanded="false">Filters &amp; sort</button>
-        <div class="filter-fields" id="filter-fields">
-          <label class="filter"><span class="visually-hidden">Provider</span><select id="provider"></select></label>
-          <label class="filter"><span class="visually-hidden">Price availability</span><select id="price"></select></label>
-          <label class="filter"><span class="visually-hidden">Model capabilities</span><select id="capability"></select></label>
-          <div class="sort-controls">
-            <label class="filter"><span class="visually-hidden">Sort models by</span><select id="sort"></select></label>
-            <label class="filter"><span class="visually-hidden">Sort direction</span><select id="sort-order">
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select></label>
-          </div>
-        </div>
-      </form>
       <p id="loading" class="notice" role="status">Loading the catalog…</p>
       <div class="result-bar" id="result-bar" hidden>
         <p role="status" id="results-count"></p>
@@ -81,7 +81,10 @@
   <footer class="shell footer">
     <p>Relavium Catalog</p>
     <a id="corrections" class="source-link" href="https://github.com/HodeTech/relavium-catalog/issues" hidden>Report a correction</a>
-    <p>Prices depend on the provider’s route, tariff and terms.</p>
+    <div class="source-notes">
+      <p id="public-notice" hidden></p>
+      <p>Prices depend on the provider’s route, tariff and terms.</p>
+    </div>
     <details id="mark-attribution" hidden>
       <summary>Brand sources</summary>
       <p>Marks belong to their respective owners.</p>

@@ -47,7 +47,10 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertIn(f' href="./assets/{assets.name}/favicon.png"', index)
             self.assertIn(f' href="./assets/{assets.name}/apple-touch-icon.png"', index)
             self.assertIn(f' src="./assets/{assets.name}/catalog-mark.png"', index)
-            for name in ("favicon.png", "catalog-mark.png", "apple-touch-icon.png"):
+            self.assertIn(f' src="./assets/{assets.name}/catalog-station.jpg"', index)
+            self.assertIn("font-src 'self'", index)
+            for name in ("favicon.png", "catalog-mark.png", "apple-touch-icon.png", "catalog-station.jpg",
+                         "dm-sans.woff2", "fraunces.woff2", "dm-sans-license.txt", "fraunces-license.txt"):
                 self.assertEqual((assets / name).read_bytes(), (ROOT / ASSETS[name]).read_bytes())
             for name in expected:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())

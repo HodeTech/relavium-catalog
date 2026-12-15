@@ -50,8 +50,10 @@ class HetznerBrowserRelease(unittest.TestCase):
 
     def test_new_release_and_rollback_keep_versioned_assets(self):
         version = "b" * 24
-        release = deploy.publish(self.root, bundle(version))
+        font = f"assets/{version}/fraunces.woff2"
+        release = deploy.publish(self.root, bundle(version, extra=font))
         self.assertEqual((self.root / "current").readlink(), Path("releases") / release)
+        self.assertTrue((self.root / font).is_file())
         for name in (self.version, version):
             self.assertTrue((self.root / "assets" / name / "app.js").is_file())
         with tempfile.TemporaryDirectory(dir=self.root) as scratch:
@@ -60,6 +62,7 @@ class HetznerBrowserRelease(unittest.TestCase):
 
     def test_rejects_feed_paths_and_existing_asset_conflicts_before_switch(self):
         for candidate in (bundle("b" * 24, extra="v1/stable/manifest.json"),
+                          bundle("b" * 24, extra=f"assets/{'b' * 24}/private.txt"),
                           bundle(self.version, script=b"changed")):
             with self.assertRaises(ValueError):
                 deploy.publish(self.root, candidate)

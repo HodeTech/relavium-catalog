@@ -22,6 +22,11 @@ ASSETS = {
     "favicon.png": "site/favicon.png",
     "catalog-mark.png": "assets/brand/png/relavium-catalog-64.png",
     "apple-touch-icon.png": "assets/brand/png/relavium-catalog-180.png",
+    "catalog-station.jpg": "assets/brand/catalog-station.jpg",
+    "dm-sans.woff2": "assets/brand/fonts/dm-sans.woff2",
+    "fraunces.woff2": "assets/brand/fonts/fraunces.woff2",
+    "dm-sans-license.txt": "assets/brand/fonts/dm-sans-license.txt",
+    "fraunces-license.txt": "assets/brand/fonts/fraunces-license.txt",
 }
 BRAND_MARKS_DECLARATION = b"const brandMarks = [];"
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
