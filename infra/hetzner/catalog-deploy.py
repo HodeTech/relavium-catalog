@@ -16,7 +16,11 @@ MAX_ARCHIVE = 16 * 1024 * 1024
 INDEX = "index.html"
 ROOT_FILES = {INDEX, "providers.json"}
 ASSET_FILES = {"app.js", "catalog.js", "catalog.json", "favicon.png", "styles.css"}
-ASSET_PATH = re.compile(r"assets/([0-9a-f]{24})/([\w-]+\.(?:js|json|css|png|svg))", re.ASCII)
+ASSET_PATH = re.compile(
+    r"assets/([0-9a-f]{24})/([\w-]+\.(?:js|json|css|png|svg)"
+    r"|catalog-station\.jpg|(?:dm-sans|fraunces)(?:\.woff2|-license\.txt))",
+    re.ASCII,
+)
 ASSET_DIR = re.compile(r"assets(?:/[0-9a-f]{24})?")
 
 

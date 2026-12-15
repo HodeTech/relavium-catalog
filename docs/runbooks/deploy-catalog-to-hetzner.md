@@ -104,6 +104,11 @@ them as an environment reviewer if they should also approve releases.
 | Environment variable `CATALOG_KNOWN_HOSTS` | Line in the form `[VM_IPV4]:2222 ssh-ed25519 AAAA...` using the public host key from `/etc/ssh/ssh_host_ed25519_key.pub`, obtained through the trusted console or operator session |
 | Environment secret `CATALOG_DEPLOY_KEY` | Dedicated CI private key |
 
+If a release adds file types to the browser artifact, install the matching
+`infra/hetzner/catalog-deploy.py` at `/usr/local/libexec/catalog-deploy.py`
+before dispatching the workflow. The catalog redesign requires this update
+to publish the station illustration, local fonts, and font licenses.
+
 Once the workflow is in the default branch and TLS is verified, open
 **Deploy catalog browser to Hetzner** in GitHub Actions, select
 `development`, run it and approve the production job. The uploader stages
