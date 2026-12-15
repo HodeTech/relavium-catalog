@@ -46,17 +46,20 @@ class CatalogComparisonTest(unittest.TestCase):
         evidence = []
         current = snapshot(ROOT / "curation", metadata_evidence=evidence)
         report = evaluate_readiness(self.report(current))
-        bundle = setup_metadata(current, self.client, report, 1, evidence)
+        bundle = setup_metadata(current, self.client, report, 3, evidence)
         self.assertEqual(report["promotion"], "held")
         self.assertEqual(bundle["prices"], [])
         self.assertEqual(bundle["changes"], [])
         ids = {"/".join((row["provider"], row["route"], row["model"])) for row in current["selection"]}
         self.assertEqual(len(ids), 136)
-        self.assertTrue(all(row["appliesTo"] in ids for row in bundle["evidence"]))
+        self.assertEqual({row["appliesTo"] for row in bundle["evidence"]}, ids)
+        self.assertEqual(len({row["id"] for row in bundle["evidence"]}), 353)
+        self.assertEqual(len([row for row in bundle["evidence"] if row["provider"] == "evren"
+                              and row["sourceUrl"] == "https://api.ssyz.org.tr/api/v1/public/llm-stats"]), 5)
         self.assertEqual(len([row for row in bundle["evidence"] if row["id"].startswith("tool-")]), 4)
         self.assertEqual(len(self.reviews[1]["profiles"]), 174)
         self.assertEqual(len(review_bundles(self.folder, self.command, [bundle])[0]["profiles"]), len(ids))
-        archive = json.loads((ROOT / "releases/stable/1-1/offline.json").read_bytes())
+        archive = json.loads((ROOT / "releases/stable/1-3/offline.json").read_bytes())
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))), bundle)
 
     def test_stable_setup_fails_closed_on_unreviewed_scope_or_changed_connection(self):

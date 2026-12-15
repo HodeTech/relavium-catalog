@@ -13,7 +13,7 @@ import tomllib
 
 from build_catalog_site import ROOT, json_bytes, project_source
 from catalog_prices import CatalogError, audit_source, read_record, require, unique_object, utc
-from normalize_catalog import normalize
+from normalize_catalog import normalize, wire_evidence
 from native_floor import compare_native
 
 FIXTURES = ROOT / "test/fixtures"
@@ -51,16 +51,33 @@ def index(rows, key=deployment):
 
 def snapshot(root, *, metadata_evidence=None):
     bundle, report = normalize(root, "staging", 1, 1)
-    if metadata_evidence is not None:
-        for row in bundle["evidence"]:
-            refs = report["metadataEvidenceRefs"][row["appliesTo"]].values()
-            if report["sourceEvidenceRefs"][row["id"]] in refs:
-                metadata_evidence.append(row)
     policy = read_record(root, root / "browser-publication.toml", tomllib.loads)
     browser = project_source(root, policy)
     # Retain digests for held observations and conformance details absent from the wire.
     # Private source notes and URLs with review-only parameters stay in curation.
     _, _, evidence, _, models = audit_source(root, include_all_evidence=True)
+    if metadata_evidence is not None:
+        selected = {}
+        for row in bundle["evidence"]:
+            refs = report["metadataEvidenceRefs"][row["appliesTo"]].values()
+            if report["sourceEvidenceRefs"][row["id"]] in refs:
+                selected[row["id"]] = row
+        # Include approved numeric limit sources. Editorial labels and
+        # prices are outside this exchange, including their evidence.
+        for model in browser["models"]:
+            scope = "/".join(deployment(model))
+            for kind, field in (("context", "context_tokens"), ("output", "max_output_tokens")):
+                ref = model.get("limitSources", {}).get(kind)
+                if ref and field in model.get("limits", {}):
+                    entry = wire_evidence(evidence, ref, scope)
+                    selected[entry["id"]] = entry
+            inventory = policy["providers"][model["provider"]].get("inventory")
+            if inventory and inventory in model.get("modelSources", []) and any(
+                field in model.get("limits", {}) for field in ("context_tokens", "max_output_tokens")
+            ):
+                entry = wire_evidence(evidence, inventory, scope)
+                selected[entry["id"]] = entry
+        metadata_evidence.extend(selected.values())
     rows = index(report["deploymentInventory"])
     for path, provider, model, route, raw in models:
         item = rows[provider, route, model]
@@ -499,11 +516,12 @@ def setup_metadata(current, client, report, sequence, metadata_evidence):
             "metadata", "Setup differs from reviewed client")
     scopes = {"/".join(key) for key in selected}
     evidence = [row for row in metadata_evidence if row["appliesTo"] in scopes]
+    require({row["appliesTo"] for row in evidence} == scopes, "metadata", "Missing deployment evidence")
     return {"schemaVersion": 1, "channel": "stable", "epoch": 1, "sequence": sequence,
             "providers": providers, "prices": [], "evidence": evidence, "changes": []}
 
 
-def run(root, pins, seed=None, metadata=None, sequence=1):
+def run(root, pins, seed=None, metadata=None, sequence=None):
     with tempfile.TemporaryDirectory(prefix="catalog-review-") as temporary:
         directory_path = Path(temporary)
         command = prepare_contract(directory_path, pins["contractSha256"])
@@ -539,8 +557,10 @@ def main():
                         help="verify and compare an independently supplied offline seed against the draft")
     parser.add_argument("--require-ready", action="store_true", help="also fail for the recorded setup and verified seed gaps")
     parser.add_argument("--metadata", type=Path, help="write a new unsigned stable setup candidate")
-    parser.add_argument("--sequence", type=int, default=1, help="epoch 1 setup sequence")
+    parser.add_argument("--sequence", type=int, help="required epoch 1 sequence for --metadata")
     args = parser.parse_args()
+    if (args.metadata is None) != (args.sequence is None):
+        parser.error("Supply --metadata and --sequence together")
     try:
         pins = json.loads((REVIEW / "pins.json").read_bytes(), object_pairs_hook=unique_object)
         report = run(args.source, pins, args.seed, args.metadata, args.sequence)

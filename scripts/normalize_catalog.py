@@ -177,6 +177,19 @@ def normalize_prices(provider, route, model, groups, evidence):
     return published, None
 
 
+def wire_evidence(editorial_evidence, ref, deployment, *, tool_round_trip=False):
+    evidence_id = ("tool-round-trip-" + sha256(deployment.encode()).hexdigest()
+                   if tool_round_trip else
+                   "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest())
+    source = {key: value for key, value in editorial_evidence[ref].items()
+              if key not in {"reviewUrl", "metadataRoutes", "streamingConformance", "toolRoundTrip"}}
+    for field in WIRE_EVIDENCE_TIMES:
+        timestamp = wire_timestamp(source[field])
+        require(timestamp is not None, ref, f"{field} cannot be represented at millisecond precision")
+        source[field] = timestamp
+    return {**source, "id": evidence_id, "appliesTo": deployment}
+
+
 def normalize(root, channel, epoch, sequence):
     require(channel in {"stable", "staging"}, "generation", "Use a supported channel")
     require(all(type(value) is int and 0 < value <= WIRE_SAFE_INTEGER for value in (epoch, sequence)),
@@ -198,16 +211,9 @@ def normalize(root, channel, epoch, sequence):
     deployment_inventory = []
 
     def record_evidence(ref, deployment, *, tool_round_trip=False):
-        evidence_id = ("tool-round-trip-" + sha256(deployment.encode()).hexdigest()
-                       if tool_round_trip else
-                       "deployment-" + sha256((ref + "\0" + deployment).encode()).hexdigest())
-        source = {key: value for key, value in editorial_evidence[ref].items()
-                  if key not in {"reviewUrl", "metadataRoutes", "streamingConformance", "toolRoundTrip"}}
-        for field in WIRE_EVIDENCE_TIMES:
-            timestamp = wire_timestamp(source[field])
-            require(timestamp is not None, ref, f"{field} cannot be represented at millisecond precision")
-            source[field] = timestamp
-        signed_evidence[evidence_id] = {**source, "id": evidence_id, "appliesTo": deployment}
+        entry = wire_evidence(editorial_evidence, ref, deployment, tool_round_trip=tool_round_trip)
+        evidence_id = entry["id"]
+        signed_evidence[evidence_id] = entry
         evidence_aliases[evidence_id] = ref
         return evidence_id
 
