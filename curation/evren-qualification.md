@@ -1,6 +1,16 @@
 # EVREN qualification
 
-> Public tariff and authorized account evidence rechecked on 2026-12-07.
+> Model controls and public price fields checked again on 2026-12-15.
+
+The [authenticated model list](evidence/evren-model-controls-2026-12-15.json)
+and [API schema](https://evren-llmapi.ssyz.org.tr/openapi.json) distinguish
+a thinking switch from forwarded effort. DeepSeek Flash, GLM and Qwen
+Flash Next accept effort forwarding. Preserve reported aliases and leave
+the accepted set open when the gateway lists no finite set. Gemma has a
+switch. Qwen VL has no reasoning control. All five expose tool support
+and automatic caching. Four have earlier tool round-trip evidence.
+GLM remains advertised. No paid inference was made for this review.
+Account restrictions take precedence on the affected connection.
 
 The [provider proposal](providers/evren.toml) describes the public
 Chat Completions endpoint and the Bearer API-key format shown in the official

@@ -1,5 +1,43 @@
 # Direct and hosted model coverage
 
+## Provider review 2026-12-15
+
+The reviewed build has 20 providers and 136 deployments. A deployment
+identifies a provider, route and exact upstream model ID. Of the 174 draft
+deployments, 38 stay outside this distribution. The reviewed client setup
+agrees with the browser on all 136 rows. The deployed browser had 111 at
+the time of review. See the [comparison](../docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
+and [browser policy](browser-publication.toml).
+
+| Provider | New deployments since December 12 |
+| --- | --- |
+| [DeepInfra](models/deepinfra/) | DeepSeek V4.1 Flash 1214, Ling 3.2 Flash, Qwen4 35B A3B |
+| [Fireworks](models/fireworks-ai/) | DeepSeek V4.1 Flash 1214 |
+| [Meta](models/meta/) | Muse Ember 1.1, Spark 1.1 and 1.2 |
+| [MiniMax](models/minimax/) | DeepSeek Flash and MiniMax M4 Highspeed |
+| [Moonshot](models/moonshotai/) | Kimi K3.1 Pro Highspeed |
+| [OpenRouter](models/openrouter/) | DeepSeek V4.1 Flash 1214, Muse Ember 1.1 free and Qwen4 35B A3B |
+| [Tencent TokenHub](models/tencent-tokenhub/) | DeepSeek Flash and MiniMax M4 Highspeed |
+| [Together](models/togetherai/) | DeepSeek Flash 1017 Spot, Muse Glimmer 30B, Muse Spark Open 816B, HY4 and Inkling 2 Small |
+| [xAI](models/xai/) | Grok 4.20 reasoning and non-reasoning, 4.3, 4.5 and 4.6 |
+
+Authorized, read-only listings for [EVREN](evren-qualification.md),
+[Meta](https://dev.meta.ai/docs/choose-a-model), [SubQ](https://docs.subq.ai/using-the-api/models/)
+and [xAI](https://docs.grok.com/developers/rest-api-reference/inference/models)
+informed the review. Keep aliases, other endpoints and account-specific
+access separate from public chat deployments. Savant 1.4 remains the
+SubQ chat model. Account listing alone does not establish a tool round
+trip, a billable rate or a successful inference.
+
+The [inventory checker](../scripts/check_public_inventory.py) compared 441
+fields across 5 EVREN, 13 DeepInfra and 4 OpenRouter deployments with no
+mismatches. To repeat this check, store each public response listed in
+`SOURCES` outside the repository under the lowercase SHA-256 of its URL
+encoded as UTF-8, without a file extension. Run
+`python3 -B scripts/check_public_inventory.py curation "$captures"`.
+The checker is offline. Report differences for review. Never copy bulk
+responses, authentication data or account listings into browser assets.
+
 ## GPT-6.3 Astra update — 2026-12-12
 
 All four public routes have a 1,050,000-token context window. Each record uses the

@@ -6,6 +6,23 @@ signed fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 15 review
+
+The [reviewed inventory](model-coverage.md#provider-review-2026-12-15)
+has 305 observations for 166 of 174 draft deployments. The public build
+includes 248 observations for 127 of 136 selected deployments. Three
+Alibaba, three NVIDIA and three DeepInfra deployments have no public rate
+in this build. Ten DeepInfra deployments have partially publishable data,
+including the three with no public rate. The bulk API price feed remains
+outside the distribution. Missing prices must never imply free usage.
+
+Preserve native credits, quantity denominators, context tiers, service
+classes, cache and reasoning meters and validity dates. A calendar date
+does not supply an exact UTC instant. Provider evidence and an operator's
+applicable tariff have different roles. See the
+[comparison](../docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
+for the subset eligible for signed price review.
+
 ## Record a source observation
 
 Append a `[[price_observations]]` table to the model's TOML. Keep earlier

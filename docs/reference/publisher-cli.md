@@ -132,12 +132,13 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The public browser selects 111 of 149 deployments.
-The pinned historical Pages and CLI fixtures contain 107 each. The four
-[GPT-6.3 Astra routes](../../curation/model-coverage.md) appear in
-`changes`, `browserOnlyAdditions` and `setupChanges`. The last also contains
-44 held tool declarations. `connectionChanges.setup` records OpenRouter's
-absence from the bundled setup. The four existing tool proofs are unchanged.
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#provider-review-2026-12-15)
+covers 136 of 174 deployments. The pinned browser build and the client
+setup export match that selection. There are no pending setup or connection
+changes. Four tool round trips and five stream records are separate from
+provider capability declarations. Only 31 selected rows have normalized
+rate candidates. The native inventory, verified recovery seed and rate
+coverage remain separate promotion requirements.
 
 The `--require-ready` check exits 1 while any item appears in `holds`.
 A comparison is `ready_for_review` only with no unreviewed changes, browser-only
@@ -172,10 +173,11 @@ signing or publication.
    directory. The second carries native defaults, wire metadata, controls,
    token bounds and the shipped snapshot rates. Review both exports
    together when either client inventory changes.
-2. At the Pages commit in the pins, take `catalog/providers.json` and
-   `catalog/assets/9de71c3cad3513d12f0b5be5/catalog.json` from the asset
-   directory referenced by that revision's index. The latter is stored as
-   `pages.json.gz`. Compare their expanded SHA-256 values with the pins.
+2. At `pagesCommit`, [build the reviewed browser](catalog-browser.md#deploy-the-public-preview)
+   in a fresh directory. Compare `providers.json` and the single
+   `assets/*/catalog.json` with the expanded `providersSha256` and `pagesSha256`
+   digests. The `pages.json.gz` fixture represents this build. The pins
+   make no assertion about which version is live.
 3. Point `source` at the pinned baseline commit's clean curation directory.
    The following command recreates the expanded draft fixture in scratch
    space. Compare it with the retained snapshot.
