@@ -2,7 +2,7 @@
 reviewed_on = "2026-12-15"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "e39abd01c353561713ece3876db79d21f12dcb3f9a00cf1e656809c18d10af0f"
+projection_sha256 = "71b023ca88325ce8ea7c05e7f4066f4318e223a8b2c1c66f9dbb175c9f9fa63f"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -118,19 +118,25 @@ documentation = ["developers.openai.com"]
 # Only reviewed individual model lookups are in scope.
 [providers.openrouter]
 documentation = ["openrouter.ai"]
-included_models = ["openai/gpt-6.3-astra", "deepseek/deepseek-v4.1-flash-1214", "meta/muse-ember-1.1:free", "qwen/qwen4-35b-a3b"]
+included_models = [
+  "openai/gpt-6.3-astra", "deepseek/deepseek-v4.1-flash-1214", "meta/muse-ember-1.1:free",
+  "qwen/qwen4-35b-a3b", "qwen/qwen3.8-flash-next", "juice/juice-1",
+]
 public_feeds = [
   "https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra",
   "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash-1214",
   "https://openrouter.ai/api/v1/model/meta/muse-ember-1.1:free",
   "https://openrouter.ai/api/v1/model/qwen/qwen4-35b-a3b",
+  "https://openrouter.ai/api/v1/model/qwen/qwen3.8-flash-next",
+  "https://openrouter.ai/api/v1/model/juice/juice-1",
 ]
 
 [providers.openrouter.models_by_developer]
 "OpenAI" = ["openai/gpt-6.3-astra"]
 "DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214"]
 "Meta" = ["meta/muse-ember-1.1:free"]
-"Alibaba Cloud" = ["qwen/qwen4-35b-a3b"]
+"Alibaba Cloud" = ["qwen/qwen4-35b-a3b", "qwen/qwen3.8-flash-next"]
+"MagicPath" = ["juice/juice-1"]
 
 [providers.subq]
 model_developer = "SubQ"

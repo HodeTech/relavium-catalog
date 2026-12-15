@@ -1,0 +1,32 @@
+id = "juice/juice-1"
+name = "Juice 1"
+kind = "chat"
+
+[capabilities]
+status = "advertised"
+tools_status = "unverified"
+evidence_ref = "openrouter-juice-juice-1-model-2026-12-15"
+vision = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 32000
+context_evidence_ref = "openrouter-juice-juice-1-model-2026-12-15"
+max_output_tokens = 28800
+output_evidence_ref = "openrouter-juice-juice-1-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "openrouter-juice-juice-1-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "22", per = 1000000, quantity_unit = "tokens" },
+]

@@ -6,6 +6,21 @@ signed fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 15 follow-up
+
+The [later inventory review](model-coverage.md#public-inventory-follow-up-2026-12-15)
+adds two OpenRouter observations. The draft now has 307 observations for
+168 of 176 deployments. The browser candidate includes 250 observations
+for 129 of 138 deployments. The signed setup release remains unchanged.
+
+| Routed listing | USD per million input tokens | USD per million output tokens | USD per million cached input tokens |
+| --- | ---: | ---: | ---: |
+| [Qwen3.8 Flash Next](https://openrouter.ai/api/v1/model/qwen/qwen3.8-flash-next) | 0.15 | 0.50 | 0.03 |
+| [Juice 1](https://openrouter.ai/api/v1/model/juice/juice-1) | 4 | 22 | Unreported |
+
+Both records use standard routing with no fixed upstream. The two quotes
+remain observation-only. The normalized price list is unchanged.
+
 ## December 15 review
 
 The [reviewed inventory](model-coverage.md#provider-review-2026-12-15)

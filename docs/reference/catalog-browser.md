@@ -174,8 +174,10 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-15 candidate](../../curation/model-coverage.md#provider-review-2026-12-15)
-includes 136 deployments. It identifies sources that require authentication,
+The [2026-12-15 candidate](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+includes 138 deployments. OpenRouter added Qwen3.8 Flash Next and Juice 1
+after the 136-deployment review used by the first signed release.
+The browser identifies sources that require authentication,
 including EVREN's model controls. The link identifies the endpoint. The site
 never fetches account data. A partial price flag means one or more rates
 were omitted from the public projection, including when no tier can be shown.

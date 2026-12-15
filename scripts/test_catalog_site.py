@@ -160,7 +160,7 @@ class CatalogSiteTests(unittest.TestCase):
             developer_marks = {mark["developer"]: mark for mark in marks if "developer" in mark}
             self.assertEqual({key: mark["provider_name"] for key, mark in provider_marks.items()},
                              {provider["id"]: provider["name"] for provider in data["providers"]})
-            self.assertEqual(set(developer_marks) | {"InclusionAI", "Thinking Machines"},
+            self.assertEqual(set(developer_marks) | {"InclusionAI", "MagicPath", "Thinking Machines"},
                              {model["developer"] for model in data["models"]})
             self.assertNotEqual(provider_marks["tencent-tokenhub"]["file"], developer_marks["Tencent"]["file"])
             self.assertNotEqual(provider_marks["gemini"]["file"], developer_marks["Google"]["file"])
@@ -168,10 +168,10 @@ class CatalogSiteTests(unittest.TestCase):
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 136)
+            self.assertEqual(len(data["models"]), 138)
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
-                             ["deepseek/deepseek-v4.1-flash-1214", "meta/muse-ember-1.1:free",
-                              "openai/gpt-6.3-astra", "qwen/qwen4-35b-a3b"])
+                             ["deepseek/deepseek-v4.1-flash-1214", "juice/juice-1", "meta/muse-ember-1.1:free",
+                              "openai/gpt-6.3-astra", "qwen/qwen3.8-flash-next", "qwen/qwen4-35b-a3b"])
             self.assertNotIn("https://openrouter.ai/api/v1/models",
                              {source["sourceUrl"] for source in data["sources"].values()})
             astra = [model for model in data["models"] if model["name"] == "GPT-6.3 Astra"]
@@ -204,6 +204,23 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertFalse(any("toolRoundTrip" in source for source in data["sources"].values()))
             self.assertFalse(any("streamingConformance" in source for source in data["sources"].values()))
             exact_model = {(model["provider"], model["route"], model["id"]): model for model in data["models"]}
+            juice = exact_model["openrouter", "default", "juice/juice-1"]
+            flash_next = exact_model["openrouter", "default", "qwen/qwen3.8-flash-next"]
+            self.assertEqual(juice["developer"], "MagicPath")
+            self.assertEqual(juice["reasoning"], {"status": "unverified"})
+            self.assertEqual(flash_next["developer"], "Alibaba Cloud")
+            self.assertEqual(flash_next["reasoning"]["status"], "advertised")
+            self.assertNotIn("effortForwarded", flash_next["reasoning"])
+            self.assertTrue(flash_next["capabilities"]["videoInput"])
+            self.assertTrue(flash_next["capabilities"]["structuredOutput"])
+            for row in (juice, flash_next):
+                self.assertTrue(row["capabilities"]["vision"])
+                self.assertEqual(row["toolCalling"], {"status": "unverified"})
+                self.assertEqual(row["cache"], {"mode": "unverified"})
+                price, = row["prices"]
+                self.assertTrue(price["observation_only"])
+                self.assertEqual(data["sources"][price["evidence_ref"]]["sourceUrl"],
+                                 "https://openrouter.ai/api/v1/model/" + row["id"])
             qwen = exact_model["alibaba", "default", "qwen4-max"]["reasoning"]
             self.assertEqual(qwen["effortValues"], ["none", "low", "high", "xhigh"])
             self.assertEqual(qwen["effortAliases"]["max"], "xhigh")

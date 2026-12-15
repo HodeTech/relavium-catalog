@@ -15,7 +15,7 @@ JSON Schema, standalone runtime validator and positive and negative cases.
 ```text
 pnpm --silent catalog:check-layout <source-directory>
 python3 -B scripts/normalize_catalog.py <source-directory> <staging|stable> <epoch> <sequence> [--report]
-python3 -B scripts/compare_catalog.py <source-directory> [--seed <offline.json> <root-pins.json> <client-version>] [--require-ready]
+python3 -B scripts/compare_catalog.py <source-directory> [--seed <offline.json> <root-pins.json> <client-version>] [--require-ready] [--metadata <new-file> --sequence <number>]
 pnpm --silent catalog:pages-fixture <existing-output-directory> <immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:rotation-fixture <existing-output-directory> <baseline|immutable|keys-pointer|manifest-pointer>
 pnpm --silent catalog:artifacts build <normalized.json> <output> <gzip|none> <contract-flags>
@@ -64,6 +64,54 @@ Missing numeric context and output limits stay absent. Provider evidence is
 narrowed to its deployment and the report maps each resulting ID to its
 editorial source. The compiler never signs or activates data. Pass its
 result to `catalog:artifacts build` for the pinned runtime check.
+
+## Prepare a manual setup update
+
+Read the [stable release record](../../releases/stable/README.md) and
+take the [channel writer](../runbooks/promote-and-recover-a-catalog.md#establish-custody-and-inputs)
+before choosing a sequence. Refresh the release record, check the latest
+confirmed manifest and include every in-progress promotion. In the approved
+single-operator mode, run only one stable release attempt at a time, including
+across separate terminals and checkouts. Keep exclusive control from sequence
+selection through signing and publication. Before pausing or handing off an
+attempt, record its reserved sequence and status in the shared operator release
+record; reconcile that record and the origin before starting another attempt.
+If exclusive control or the current record cannot be established, stop before
+generating or signing a candidate. Local comparison rejects numbers at or below
+recorded epoch 1 slots, but does not allocate a sequence or detect concurrent
+writers. Multiple operators require a shared, atomic allocation mechanism before
+this procedure can be used concurrently.
+For the next update in epoch 1, use a previously unused number greater
+than the recorded maximum. The [current browser additions](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+block this command until the reviewed client and comparison baseline
+include those deployments. Once reconciled, allocate a new empty workspace.
+Replace the placeholder below with the reconciled sequence: it must be unused
+in the shared release record and local release directories, and greater than
+the confirmed and reserved sequences.
+
+```bash
+review="$(mktemp -d)"
+sequence=REPLACE_WITH_RECONCILED_SEQUENCE
+python3 -B scripts/compare_catalog.py curation \
+  --metadata "$review/setup.json" --sequence "$sequence" > "$review/comparison.json"
+```
+
+The flags are a pair. The output path must be new. The command requires
+the exact public selection, a matching reviewed client setup, evidence
+for every included deployment and a successful runtime contract review.
+The unsigned output omits prices, unselected deployments and editorial
+notes. `manualSetup.sha256` covers the JSON file including the final
+newline. Use the descriptor from `catalog:artifacts build` for the
+compressed transfer. Keep the full promotion holds visible in the report.
+With `--require-ready`, a held comparison leaves the output path untouched.
+Without it, the command can still write setup metadata when holds are limited
+to `native_floor`, `missing_verified_seed` or `price_coverage`; other holds
+prevent the setup candidate from being written.
+
+Review the selection, route identities, sources, withdrawals and transfer.
+Use an authorized external signer and verify the exchange with the approved
+stable public roots. Follow [promotion and recovery](../runbooks/promote-and-recover-a-catalog.md)
+and retain the previous candidate for both `--against` checks.
 
 ## Compare a candidate with the client
 
@@ -132,10 +180,11 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#provider-review-2026-12-15)
-covers 136 of 174 deployments. The pinned browser build and the client
-setup export match that selection. There are no pending setup or connection
-changes. Four tool round trips and five stream records are separate from
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+covers 138 of 176 deployments. The pinned historical browser build and
+client setup export contain 136. Two additional OpenRouter deployments
+appear under `browserOnlyAdditions` and `setupChanges`. Provider connections
+are unchanged. Four tool round trips and five stream records are separate from
 provider capability declarations. Only 31 selected rows have normalized
 rate candidates. The native inventory, verified recovery seed and rate
 coverage remain separate promotion requirements.
@@ -199,8 +248,12 @@ the public projection (`revisions.projection`), the candidate reader profiles,
 the parsed browser policy, `directoryChanges` and `connectionChanges.setup`.
 Use `compare_catalog.digest` for the last four. Existing deployment records,
 provider connections in the draft and runtime prices must stay unchanged.
-Browser additions remain visible and block client promotion until reconciled
-with a new reviewed client and baseline.
+The [candidate check](../../scripts/test_catalog_compare.py) also verifies
+the 138-deployment `candidate-client-review-v1.json.gz` against the new
+projection and reader. Reproduce its uncompressed `candidateClientSha256`
+with the Relavium contract exporter after updating the packaged selection
+to `browserUpdate.sourceCommit`. This comparison preserves the historical
+signed 1/3 baseline until an explicit promotion.
 
 Review source, profile, selection, display and price changes independently
 before updating fixtures, the contract digest in CI or the held set digest.
