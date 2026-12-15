@@ -11,9 +11,8 @@ import unittest
 
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
                              compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
-                             field_changes, native_inventory, recorded_sequence, review_bundles, setup_metadata, snapshot)
+                             field_changes, native_inventory, recorded_sequence, review_bundles, run, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
-from build_catalog_site import project_source
 
 
 class CatalogComparisonTest(unittest.TestCase):
@@ -22,12 +21,13 @@ class CatalogComparisonTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temporary.cleanup)
         cls.folder = Path(temporary.name)
-        cls.pins = json.loads((REVIEW / "pins.json").read_bytes())
+        # Keep the original review of the 1/3 -> 1/4 delta reproducible.
+        cls.pins = json.loads((REVIEW / "1-3/pins.json").read_bytes())
         cls.command = prepare_contract(cls.folder, cls.pins["contractSha256"])
-        cls.baseline = checked_fixture("baseline.json.gz", cls.pins["baselineSha256"])
-        cls.client = checked_fixture("client-review-v1.json.gz", cls.pins["clientSha256"])
-        cls.pages = checked_fixture("pages.json.gz", cls.pins["pagesSha256"])
-        cls.public = checked_fixture("providers.json", cls.pins["providersSha256"])
+        cls.baseline = checked_fixture("1-3/baseline.json.gz", cls.pins["baselineSha256"])
+        cls.client = checked_fixture("1-3/client-review-v1.json.gz", cls.pins["clientSha256"])
+        cls.pages = checked_fixture("1-3/pages.json.gz", cls.pins["pagesSha256"])
+        cls.public = checked_fixture("1-3/providers.json", cls.pins["providersSha256"])
         cls.current = snapshot(ROOT / "curation")
         _, cls.native = native_inventory(cls.pins)
         repeated = snapshot(ROOT / "curation")
@@ -98,26 +98,27 @@ class CatalogComparisonTest(unittest.TestCase):
         with self.assertRaisesRegex(CatalogError, "Missing deployment evidence"):
             setup_metadata(self.baseline, self.client, report, latest + 1, [])
 
-    def test_packaged_candidate_matches_current_browser_and_approved_connections(self):
-        # Check the new client independently of the immutable 1/3 release.
+    def test_current_pins_reproduce_approved_setup_without_expanding_price_scope(self):
+        pins = json.loads((REVIEW / "pins.json").read_bytes())
         update = self.pins["browserUpdate"]
-        client = checked_fixture("candidate-client-review-v1.json.gz", update["candidateClientSha256"])
-        source = ROOT / "curation"
-        pages = project_source(source, tomllib.loads((source / "browser-publication.toml").read_text()))
-        fixture = {**self.current["bundle"], "providers": client["setup"]["providers"], "evidence": [], "prices": []}
-        reviewed, = review_bundles(self.folder, self.command, [fixture])
-        pins = {key: value for key, value in self.pins.items() if key != "browserUpdate"}
-        pins.update(profilesSha256=update["profilesSha256"], pagesCommit=update["sourceCommit"],
-                    baselineCommit=update["sourceCommit"], clientDirectoryProjectionSha256=update["projectionSha256"])
-        directory = {"providers": [{**row, "modelCount": row["publishedModels"]}
-                                   for row in client["directory"] if row["publishedModels"]]}
-        report = compare(self.current, self.current, client, pages, directory,
-                         [self.reviews[1]] * 3 + [reviewed], pins)
+        self.assertEqual(pins["clientSha256"], update["candidateClientSha256"])
+        self.assertEqual(pins["baselineSha256"], update["candidateSha256"])
+        self.assertEqual(pins["pagesSha256"], update["projectionSha256"])
+        output = self.folder / "manual-setup.json"
+        sequence = recorded_sequence(ROOT / "releases/stable") + 1
+        report = run(ROOT / "curation", pins, metadata=output, sequence=sequence)
         self.assertEqual(report["unreviewed"], [])
         self.assertEqual(report["setupChanges"], [])
+        self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
         self.assertEqual(report["summary"]["setup"], 138)
         self.assertEqual(report["summary"]["exactToolProofs"], 4)
         self.assertEqual(report["browserOnlyAdditions"], [])
+        self.assertEqual(set(report["holds"]), {"native_floor", "missing_verified_seed", "price_coverage"})
+        bundle = json.loads(output.read_bytes())
+        self.assertEqual(bundle["sequence"], sequence)
+        self.assertEqual(bundle["prices"], [])
+        self.assertEqual(len(bundle["evidence"]), 355)
+        self.assertEqual(len({row["appliesTo"] for row in bundle["evidence"]}), 138)
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()

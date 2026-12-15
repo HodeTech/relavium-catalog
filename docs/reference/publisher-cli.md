@@ -82,9 +82,9 @@ recorded epoch 1 slots, but does not allocate a sequence or detect concurrent
 writers. Multiple operators require a shared, atomic allocation mechanism before
 this procedure can be used concurrently.
 For the next update in epoch 1, use a previously unused number greater
-than the recorded maximum. The [current browser additions](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
-block this command until the reviewed client and comparison baseline
-include those deployments. Once reconciled, allocate a new empty workspace.
+than the recorded maximum. Check that the reviewed client matches the current
+[public selection](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+and allocate a new empty workspace.
 Replace the placeholder below with the reconciled sequence: it must be unused
 in the shared release record and local release directories, and greater than
 the confirmed and reserved sequences.
@@ -181,9 +181,8 @@ and continues to test its pinned transfer golden separately.
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
 or build check failed. The current [reviewed selection](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
-covers 138 of 176 deployments. The pinned historical browser build and
-client setup export contain 136. Two additional OpenRouter deployments
-appear under `browserOnlyAdditions` and `setupChanges`. Provider connections
+covers 138 of 176 deployments. The browser and client setup export agree
+on all 138, including the two OpenRouter additions. Provider connections
 are unchanged. Four tool round trips and five stream records are separate from
 provider capability declarations. Only 31 selected rows have normalized
 rate candidates. The native inventory, verified recovery seed and rate
@@ -248,12 +247,12 @@ the public projection (`revisions.projection`), the candidate reader profiles,
 the parsed browser policy, `directoryChanges` and `connectionChanges.setup`.
 Use `compare_catalog.digest` for the last four. Existing deployment records,
 provider connections in the draft and runtime prices must stay unchanged.
-The [candidate check](../../scripts/test_catalog_compare.py) also verifies
-the 138-deployment `candidate-client-review-v1.json.gz` against the new
-projection and reader. Reproduce its uncompressed `candidateClientSha256`
-with the Relavium contract exporter after updating the packaged selection
-to `browserUpdate.sourceCommit`. This comparison preserves the historical
-signed 1/3 baseline until an explicit promotion.
+The [transition test](../../scripts/test_catalog_compare.py) retains the
+[1/3 comparison](../../test/fixtures/catalog-comparison-v1/1-3/pins.json)
+and checks its proposed client, source and browser digests against the
+current pins. The current comparison uses the independent browser build,
+public directory and client export and runs the manual setup projection.
+The native snapshot and contract remain unchanged.
 
 Review source, profile, selection, display and price changes independently
 before updating fixtures, the contract digest in CI or the held set digest.
