@@ -11,8 +11,9 @@ Use **sequence 4** for offline setup. Rebuild Relavium from
 [the reviewed client](https://github.com/HodeTech/Relavium/commit/7ce5f5c2dfc2b6ac290d878462c24c8c240add53)
 or a compatible successor before updating. Earlier development builds with
 the same version string can lose access to the previous four OpenRouter
-deployments after installing 1/4. For an existing OpenRouter connection,
-review **Update from catalog** in Home to add the two new models.
+deployments after installing 1/4. For an existing catalog-managed
+connection, go to **Home → Providers → OpenRouter → Review catalog update**
+and confirm **Update from catalog?** to add the two new models.
 An installation that has seen sequence 4 rejects earlier exchanges.
 
 | Sequence | Disposition | Public records |
@@ -38,6 +39,19 @@ The [receipt](1-4/release.json) records the wire hashes, sizes, content
 types and order. The reviewed CLI installed 1/3 and then 1/4 offline,
 refused the earlier exchange and retained 1/4. All 138 route-specific
 model explanations matched the bundled client.
+
+### Publication check
+
+The manifest pointer advanced on 2026-12-15 at 23:39 UTC (December 16
+in Istanbul). The immutable files and unchanged keys pointer passed
+HTTPS verification first. The previous generation remained available
+during staging. After the switch, two reads from the operator network
+matched all five assets, including cache policy and media type. The
+previous immutable files still matched their receipt. The development
+CLI upgraded a 1/3 home, installed twice in a fresh home, exported the
+verified exchange and imported it into a third home. The live explanations
+matched the same 138 bundled results. This is a manual setup release.
+Automatic refresh remains off.
 
 ## Renewal windows
 
