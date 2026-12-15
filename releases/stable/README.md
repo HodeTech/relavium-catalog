@@ -13,8 +13,10 @@ or a compatible successor before updating. Earlier development builds with
 the same version string can lose access to the previous four OpenRouter
 deployments after installing 1/4. For an existing catalog-managed
 connection, go to **Home → Providers → OpenRouter → Review catalog update**
-and confirm **Update from catalog?** to add the two new models.
-An installation that has seen sequence 4 rejects earlier exchanges.
+and confirm **Update from catalog?** to add the two new models. Review
+the destination again, enter the key if prompted and check the account.
+A pin on 1/3 keeps its 136 deployments selected until you change it.
+A home that has installed sequence 4 rejects imports of earlier exchanges.
 
 | Sequence | Disposition | Public records |
 | --- | --- | --- |
