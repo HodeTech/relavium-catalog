@@ -2,7 +2,7 @@
 reviewed_on = "2026-12-15"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "fb4bff81e74b643ec2b94a08d7d2d808bcbad41dcdd4a35bb635f1ad57f88032"
+projection_sha256 = "e39abd01c353561713ece3876db79d21f12dcb3f9a00cf1e656809c18d10af0f"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -49,17 +49,18 @@ model_developer = "Anthropic"
 documentation = ["platform.claude.com"]
 
 [providers.deepinfra]
-documentation = ["deepinfra.com"]
+documentation = ["deepinfra.com", "docs.deepinfra.com"]
 
 [providers.deepinfra.models_by_developer]
-"Alibaba Cloud" = ["Qwen/Qwen3.8-27B"]
-"DeepSeek" = ["deepseek-ai/DeepSeek-V4-Pro", "deepseek-ai/DeepSeek-V4.1-Flash"]
+"Alibaba Cloud" = ["Qwen/Qwen3.8-27B", "Qwen/Qwen4-35B-A3B"]
+"DeepSeek" = ["deepseek-ai/DeepSeek-V4-Pro", "deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4.1-Flash-1214"]
 "Google" = ["google/gemma-4-31B-it"]
 "MiniMax" = ["MiniMaxAI/MiniMax-M3"]
 "Moonshot AI" = ["moonshotai/Kimi-K3.1-Pro"]
 "NVIDIA" = ["nvidia/NVIDIA-Nemotron-3-Super-120B-A12B", "nvidia/NVIDIA-Nemotron-3.5-Super-VL"]
 "OpenAI" = ["openai/gpt-oss-120b"]
 "Z.ai" = ["zai-org/GLM-5.3-Flash"]
+"InclusionAI" = ["inclusionAI/Ling-3.2-flash"]
 
 [providers.deepseek]
 model_developer = "DeepSeek"
@@ -67,7 +68,8 @@ documentation = ["api-docs.deepseek.com"]
 
 [providers.evren]
 documentation = ["evren.ssyz.org.tr"]
-public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats", "https://evren-llmapi.ssyz.org.tr/v1/models"]
+public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats"]
+authenticated_feeds = ["https://evren-llmapi.ssyz.org.tr/v1/models"]
 inventory = "evren-public-model-inventory"
 
 [providers.evren.models_by_developer]
@@ -81,7 +83,7 @@ documentation = ["docs.fireworks.ai", "fireworks.ai"]
 excluded_models = ["accounts/fireworks/models/gpt-oss-120b"]
 
 [providers.fireworks-ai.models_by_developer]
-"DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash"]
+"DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash", "accounts/fireworks/models/deepseek-v4p1-flash-1214"]
 "Moonshot AI" = ["accounts/fireworks/models/kimi-k3p1-pro"]
 "Z.ai" = ["accounts/fireworks/models/glm-5p3"]
 
@@ -97,6 +99,9 @@ documentation = ["dev.meta.ai"]
 model_developer = "MiniMax"
 documentation = ["platform.minimax.io"]
 
+[providers.minimax.models_by_developer]
+"DeepSeek" = ["DeepSeek-Flash"]
+
 [providers.moonshotai]
 model_developer = "Moonshot AI"
 documentation = ["platform.kimi.ai"]
@@ -110,14 +115,22 @@ excluded_models = ["nvidia/nemotron-3-super-120b-a12b"]
 model_developer = "OpenAI"
 documentation = ["developers.openai.com"]
 
-# Only the reviewed model page and single-model lookup are in scope.
+# Only reviewed individual model lookups are in scope.
 [providers.openrouter]
 documentation = ["openrouter.ai"]
-included_models = ["openai/gpt-6.3-astra"]
-public_feeds = ["https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra"]
+included_models = ["openai/gpt-6.3-astra", "deepseek/deepseek-v4.1-flash-1214", "meta/muse-ember-1.1:free", "qwen/qwen4-35b-a3b"]
+public_feeds = [
+  "https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra",
+  "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash-1214",
+  "https://openrouter.ai/api/v1/model/meta/muse-ember-1.1:free",
+  "https://openrouter.ai/api/v1/model/qwen/qwen4-35b-a3b",
+]
 
 [providers.openrouter.models_by_developer]
 "OpenAI" = ["openai/gpt-6.3-astra"]
+"DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214"]
+"Meta" = ["meta/muse-ember-1.1:free"]
+"Alibaba Cloud" = ["qwen/qwen4-35b-a3b"]
 
 [providers.subq]
 model_developer = "SubQ"
@@ -127,16 +140,23 @@ documentation = ["docs.subq.ai"]
 model_developer = "Tencent"
 documentation = ["cloud.tencent.com"]
 
+[providers.tencent-tokenhub.models_by_developer]
+"MiniMax" = ["minimax-m4-highspeed"]
+"DeepSeek" = ["deepseek/deepseek-flash"]
+
 [providers.togetherai]
 documentation = ["docs.together.ai"]
 
 [providers.togetherai.models_by_developer]
 "Alibaba Cloud" = ["Qwen/Qwen3.8-Flash", "Qwen/Qwen4-Max"]
-"DeepSeek" = ["deepseek-ai/DeepSeek-V4.1-Flash"]
+"DeepSeek" = ["deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot"]
 "MiniMax" = ["MiniMaxAI/MiniMax-M3.1-Flash"]
 "Moonshot AI" = ["moonshotai/Kimi-K3.1-Pro", "moonshotai/Kimi-K3"]
 "NVIDIA" = ["nvidia/NVIDIA-Nemotron-3.5-Super-VL"]
 "Z.ai" = ["zai-org/GLM-5.3-Flash", "zai-org/GLM-5.3"]
+"Meta" = ["meta-models/Muse-Spark-Open-816B-A42B", "meta-models/Muse-Glimmer-30B"]
+"Tencent" = ["tencent/Hy4"]
+"Thinking Machines" = ["thinkingmachines/Inkling-2-Small"]
 
 [providers.xai]
 model_developer = "xAI"

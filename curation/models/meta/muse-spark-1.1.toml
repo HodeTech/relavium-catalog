@@ -1,0 +1,41 @@
+id = "muse-spark-1.1"
+name = "Muse Spark 1.1"
+kind = "chat"
+reasoning_evidence_ref = "meta-reasoning-controls"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "meta-muse-spark-1.1-model-2026-12-15"
+tools = true
+streaming = true
+vision = true
+video_input = true
+audio_input = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["minimal", "low", "medium", "high", "xhigh"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "meta-prompt-cache"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "meta-muse-spark-1.1-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "meta-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Standard Model API pay-as-you-go, all context lengths"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+]

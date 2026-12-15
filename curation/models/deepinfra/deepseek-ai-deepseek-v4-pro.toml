@@ -1,12 +1,13 @@
 id = "deepseek-ai/DeepSeek-V4-Pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-inventory-capabilities"
+reasoning_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-model-2026-12-15"
 
 [capabilities]
+prompt_cache = true
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "deepinfra-inventory-capabilities"
+evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-model-2026-12-15"
 tools = true
 structured_output = true
 reasoning = true
@@ -15,7 +16,8 @@ reasoning = true
 status = "advertised"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "deepinfra-global-cache-2026-12-15"
 
 [limits]
 context_tokens = 1048576

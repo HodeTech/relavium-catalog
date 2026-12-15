@@ -1,0 +1,12 @@
+{
+  "id": "minimax-global-rates-2026-12-15",
+  "provider": "minimax",
+  "appliesTo": "minimax",
+  "sourceUrl": "https://platform.minimax.io/docs/pricing/overview",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

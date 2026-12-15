@@ -1,0 +1,39 @@
+id = "inclusionAI/Ling-3.2-flash"
+name = "Ling 3.2 flash"
+kind = "chat"
+reasoning_evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-model-2026-12-15"
+
+[capabilities]
+video_input = true
+status = "documented"
+tools_status = "documented"
+evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-model-2026-12-15"
+tools = true
+vision = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["none"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "deepinfra-global-cache-2026-12-15"
+
+[limits]
+context_tokens = 262144
+context_evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard public list"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.90", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+]

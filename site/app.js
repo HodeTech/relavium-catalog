@@ -561,7 +561,8 @@ function setDialogMark(mark) {
 }
 
 function factSource(ref, label) {
-  return external(data.sources[ref]?.sourceUrl, label);
+  const source = data.sources[ref];
+  return external(source?.sourceUrl, source?.requiresAuthentication ? label + " (API key required)" : label);
 }
 
 function modelSection(title, text, content) {
@@ -585,7 +586,7 @@ function showDetail(model) {
     reasoningSource, cacheSource]);
   const records = (model.modelSources ?? []).filter(ref => !cited.has(ref)).map(ref => data.sources[ref]).filter(Boolean);
   const modelSources = records.filter(record => record.sourceUrl).map(record => el("li", "",
-    external(record.sourceUrl, new URL(record.sourceUrl).hostname),
+    external(record.sourceUrl, new URL(record.sourceUrl).hostname + (record.requiresAuthentication ? " (API key required)" : "")),
     record.retrievedAt ? el("span", "muted", ` · Observed ${record.retrievedAt.slice(0, 10)}`) : ""));
   const detailTerm = (label, value, ref) => term(label,
     el("span", "feature-value", value, factSource(ref, `${label} source`)));

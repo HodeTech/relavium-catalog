@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-qwen-qwen4-35b-a3b-model-2026-12-15",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen4-35B-A3B",
+  "sourceUrl": "https://deepinfra.com/Qwen/Qwen4-35B-A3B",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

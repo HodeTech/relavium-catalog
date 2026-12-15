@@ -1,0 +1,49 @@
+id = "DeepSeek-Flash"
+name = "DeepSeek Flash"
+kind = "chat"
+reasoning_evidence_ref = "minimax-deepseek-flash-controls-2026-12-15"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "minimax-deepseek-flash-model-2026-12-15"
+tools = true
+streaming = true
+vision = true
+reasoning = true
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
+toggle = true
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "minimax-deepseek-flash-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "minimax-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "PAYG peak, weekdays 01\u201304 and 06\u201310 UTC except Chinese public holidays"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "minimax-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "PAYG off peak and Chinese public holidays"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]

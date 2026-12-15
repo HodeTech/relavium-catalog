@@ -1,0 +1,12 @@
+{
+  "id": "openrouter-meta-muse-ember-1.1-free-model-2026-12-15",
+  "provider": "openrouter",
+  "appliesTo": "meta/muse-ember-1.1:free",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/meta/muse-ember-1.1:free",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "moonshotai-kimi-k3.1-pro-highspeed-rates-2026-12-15",
+  "provider": "moonshotai",
+  "appliesTo": "kimi-k3.1-pro-highspeed",
+  "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

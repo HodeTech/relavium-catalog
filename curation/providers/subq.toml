@@ -9,3 +9,7 @@ mode = "bearer"
 
 [links]
 docs = "https://docs.subq.ai/endpoints/chat-completions-api/"
+
+[discovery]
+enabled = true
+shape = "openai-data"

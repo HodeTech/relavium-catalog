@@ -1,0 +1,39 @@
+id = "qwen/qwen4-35b-a3b"
+name = "Qwen4 35B A3B"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
+tools = true
+vision = true
+video_input = true
+structured_output = true
+reasoning = true
+
+[reasoning]
+status = "advertised"
+effortValues = ["xhigh", "high", "low", "none"]
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
+max_output_tokens = 65536
+output_evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.024", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.144", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0012", per = 1000000, quantity_unit = "tokens" },
+]

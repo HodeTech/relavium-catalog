@@ -1,0 +1,12 @@
+{
+  "id": "xai-global-rates-2026-12-15",
+  "provider": "xai",
+  "appliesTo": "xai",
+  "sourceUrl": "https://docs.grok.com/developers/pricing.md",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

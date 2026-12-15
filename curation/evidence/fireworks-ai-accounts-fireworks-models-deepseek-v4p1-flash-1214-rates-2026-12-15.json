@@ -1,0 +1,12 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1214-rates-2026-12-15",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "sourceUrl": "https://docs.fireworks.ai/serverless/pricing",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

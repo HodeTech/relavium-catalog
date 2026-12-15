@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-tencent-hy4-model-2026-12-15",
+  "provider": "togetherai",
+  "appliesTo": "tencent/Hy4",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-15T15:20:00Z",
+  "effectiveFrom": "2026-12-15T15:20:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

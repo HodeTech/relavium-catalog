@@ -1,6 +1,9 @@
 id = "Qwen/Qwen4-Max"
 name = "Qwen4 Max"
 kind = "chat"
+status = "deprecated"
+lifecycle_evidence_ref = "togetherai-qwen-qwen4-max-sunset-2026-12-15"
+# Removal scheduled for 2026-12-18. No exact cutoff time was announced.
 
 [capabilities]
 status = "documented"

@@ -1,0 +1,36 @@
+id = "MiniMax-M4-Highspeed"
+name = "MiniMax M4 Highspeed"
+kind = "chat"
+reasoning_evidence_ref = "minimax-minimax-m4-highspeed-controls-2026-12-15"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "minimax-minimax-m4-highspeed-model-2026-12-15"
+tools = true
+streaming = true
+vision = true
+reasoning = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "minimax-minimax-m4-highspeed-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "minimax-global-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "International Open Platform pay-as-you-go LLM"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.60", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "6.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.10", per = 1000000, quantity_unit = "tokens" },
+]

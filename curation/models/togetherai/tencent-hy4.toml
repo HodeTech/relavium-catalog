@@ -1,0 +1,35 @@
+id = "tencent/Hy4"
+name = "Hy4"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "togetherai-tencent-hy4-model-2026-12-15"
+tools = true
+streaming = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "togetherai-tencent-hy4-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "togetherai-tencent-hy4-model-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Together AI global serverless Standard Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.834", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.501", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.042", per = 1000000, quantity_unit = "tokens" },
+]

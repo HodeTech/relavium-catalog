@@ -1,0 +1,46 @@
+id = "kimi-k3.1-pro-highspeed"
+name = "Kimi K3.1 Pro Highspeed"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "moonshotai-kimi-k3.1-pro-highspeed-model-2026-12-15"
+tools = true
+streaming = true
+
+[reasoning]
+status = "unverified"
+
+[cache]
+mode = "unverified"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "moonshotai-kimi-k3.1-pro-highspeed-model-2026-12-15"
+
+[[price_observations]]
+evidence_ref = "moonshotai-kimi-k3.1-pro-highspeed-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Realtime, 5 minute cache writes"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "moonshotai-kimi-k3.1-pro-highspeed-rates-2026-12-15"
+route = "default"
+unit = "USD"
+scope = "Realtime, 1 hour cache writes"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+]

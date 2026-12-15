@@ -66,8 +66,28 @@ def review(provider, row, live):
 
     prices = live["pricing"]
     observations = row["price_observations"]
-    if provider == "openrouter":
-        check("tiers", len(observations), 1 + len(prices.get("overrides", [])))
+    overrides = prices.get("overrides", [])
+    if provider == "openrouter" and any("utc_days" in tier for tier in overrides):
+        # Compare every weekday window with its scoped local observation.
+        check("tiers", len(observations), 2)
+        check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
+              [(None, None), (0, 100), (100, 400), (400, 600), (600, 1000), (1000, 0)])
+        weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"]
+        for position, tier in enumerate(overrides):
+            check("days", tier["utc_days"], weekdays if position else ["saturday", "sunday"])
+            peak = position in (2, 4)
+            if len(observations) == 2:
+                rates = {r["meter"]: Decimal(r["amount"]) / r["per"] for r in observations[int(peak)]["rates"]}
+                for source, target in (("prompt", "input_tokens"), ("completion", "output_tokens"),
+                                       ("input_cache_read", "cache_read_tokens")):
+                    check(target, Decimal(tier[source]), rates[target])
+        overrides = []
+    elif provider == "openrouter":
+        check("tiers", len(observations), 1 + len(overrides))
+        for previous, current, tier in zip(observations, observations[1:], overrides):
+            limit = tier["min_prompt_tokens"]
+            check("cutoff", previous.get("max_input_tokens"), limit)
+            check("start", current.get("min_input_tokens"), limit + 1)
     if provider == "evren":
         check("tiers", len(observations), 2)
     for i, observation in enumerate(observations):
@@ -78,8 +98,8 @@ def review(provider, row, live):
                                    ("output", "output_tokens"), ("reasoning", "reasoning_tokens")):
                 multiplier = prices["peak"]["multiplier"] if i else 1
                 check(target, Decimal(prices[source]) * multiplier / 1000000, rates[target])
-        elif provider == "openrouter" and i <= len(prices.get("overrides", [])):
-            tier = prices if i == 0 else prices["overrides"][i-1]
+        elif provider == "openrouter" and i <= len(overrides):
+            tier = prices if i == 0 else overrides[i-1]
             for source, target in (("prompt", "input_tokens"), ("completion", "output_tokens"),
                                    ("input_cache_read", "cache_read_tokens"), ("input_cache_write", "cache_write_tokens")):
                 if target in rates:
