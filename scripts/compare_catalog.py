@@ -200,6 +200,26 @@ def native_inventory(pins):
     return providers, index(native["models"])
 
 
+def packaged_features(row):
+    result = {name: row[name] for name in ("provider", "route", "id")}
+    result.update(tools=row["toolCalling"]["status"], reasoning=row["reasoning"]["status"],
+                  cache=row["cache"]["mode"])
+    for section, keys in (("capabilities", ("streaming", "vision", "videoInput", "audioInput", "structuredOutput")),
+                          ("reasoning", ("effortValues", "effortForwarded", "effortAliases", "toggle"))):
+        result.update({key: row[section][key] for key in keys if key in row[section]})
+    return result
+
+
+def selected_connections(bundle, selected):
+    result = connections(bundle, {key[0] for key in selected})
+    for provider, value in result.items():
+        routes = {key[1] for key in selected if key[0] == provider}
+        models = {key[2] for key in selected if key[0] == provider}
+        value["routes"] = {k: v for k, v in value["routes"].items() if k == "default" or k in routes}
+        value["overrides"] = {k: v for k, v in value["overrides"].items() if k in models}
+    return result
+
+
 def compare(previous, current, client, pages, public_directory, reviews, pins):
     base, candidate, repeated, setup_review = reviews
     require(candidate == repeated, "build", "Independent reader, normalized or compressed results differ")
@@ -227,7 +247,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
     changed = affected(before, rows)
     connection_changes = {
         "draft": field_changes(connections(previous["bundle"]), connections(current["bundle"])),
-        "setup": field_changes(connections(setup), connections(current["bundle"], {k[0] for k in selected})),
+        "setup": field_changes(connections(setup), selected_connections(current["bundle"], selected)),
     }
     source_changes = field_changes(previous["evidence"], current["evidence"])
     # The setup proposal contains no prices. Compare only fields it can carry.
@@ -248,7 +268,8 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
     update = pins.get("browserUpdate")
     browser_only = [list(key) for key in sorted(selected.keys() - packaged.keys())]
     if update is None:
-        source_drift = bool(changed or source_changes or base["normalized"] != candidate["normalized"])
+        source_drift = (candidate_digest != digest(previous) or bool(changed or source_changes)
+                        or base["normalized"] != candidate["normalized"])
         policy_drift = current["policy"] != previous["policy"]
         directory_drift = selected.keys() != published.keys() or any(directories.values())
         setup_connections_drift = bool(connection_changes["setup"])
@@ -270,6 +291,12 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                            or digest(directories) != update["directoryChangesSha256"])
         setup_connections_drift = digest(connection_changes["setup"]) != update["setupConnectionsSha256"]
     blockers = []
+    expected = {key: packaged_features(row) for key, row in published.items()}
+    actual = index(setup["features"])
+    if (expected.keys() != actual.keys() or any(digest(expected[key]) != digest(actual[key]) for key in expected)
+            or digest(pages) != pins["clientDirectoryProjectionSha256"]
+            or setup["sourceCommit"] != pins["baselineCommit"]):
+        blockers.append("Reconcile the client capability inventory with the reviewed publication.")
     if connection_changes["draft"] or setup_connections_drift:
         blockers.append("Review provider billing, destinations, authentication and discovery across all routes.")
     if source_drift:
@@ -369,7 +396,12 @@ def compare_seed(seed, snapshot, profiles, native_models):
         return rows
 
     baseline = projected(seed["bundle"], seed["profiles"])
-    draft = projected(snapshot["bundle"], profiles)
+    selected = index(snapshot["selection"])
+    draft = {k: row for k, row in projected(snapshot["bundle"], profiles).items() if k in selected}
+    require(draft.keys() == selected.keys(), "seed", "Every selected deployment must resolve")
+    # Do not silently discard evidence attached to a target outside the candidate release.
+    unselected = [digest(row) for row in seed["bundle"]["evidence"]
+                  if tuple(row["appliesTo"].split("/", 2)) not in selected]
     affected_rows, dependencies = affected_withdrawals(seed["revocations"], snapshot["selection"])
     native_withdrawals, _ = affected_withdrawals(seed["revocations"], native_models.values())
     verified_at = utc(seed["verifiedAt"])
@@ -385,7 +417,9 @@ def compare_seed(seed, snapshot, profiles, native_models):
             "nativeWithdrawals": native_withdrawals, "verifiedAt": seed["verifiedAt"],
             "nativeRateGaps": rate_gaps,
             "revocations": seed["revocations"], "changes": affected(baseline, draft),
-            "connectionChanges": field_changes(connections(seed["bundle"]), connections(snapshot["bundle"])),
+            "unselectedEvidence": unselected,
+            "connectionChanges": field_changes(connections(seed["bundle"]),
+                                               selected_connections(snapshot["bundle"], selected)),
             "remedy": "Check withdrawals, shipped route coverage and admissible offline prices before cutover."}
 
 
@@ -417,7 +451,7 @@ def evaluate_readiness(report):
             holds.append("seed_native_withdrawals")
         if seed["nativeRateGaps"]:
             holds.append("seed_native_rate_gap")
-        if seed["changes"] or seed["connectionChanges"]:
+        if seed["changes"] or seed["connectionChanges"] or seed.get("unselectedEvidence"):
             holds.append("seed_mismatch")
     summary = report["summary"]
     if not summary["selected"] or summary["rates"].get("normalized_candidate_only", 0) != summary["selected"]:
