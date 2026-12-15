@@ -51,7 +51,29 @@
 	}
 
 	import catalog-wire {$CATALOG_WIRE_ROOT:/srv/relavium-catalog-wire/stable}
-	import catalog-errors
+	handle {
+		error 404
+	}
+	handle_errors {
+		header Cache-Control no-store
+		@page_not_found {
+			expression `{err.status_code} == 404`
+			not path /v1 /v1/* /catalog/assets /catalog/assets/* /assets /assets/*
+			file {
+				root {$CATALOG_ROOT:/srv/relavium-catalog}/current
+				try_files /404.html
+			}
+		}
+		handle @page_not_found {
+			root * {$CATALOG_ROOT:/srv/relavium-catalog}/current
+			rewrite * /404.html
+			file_server
+		}
+		handle {
+			header Content-Type "text/plain; charset=utf-8"
+			respond "{err.status_code} {err.status_text}" {err.status_code}
+		}
+	}
 }
 
 {$CATALOG_STAGING_HOST:catalog-staging.relavium.ai} {

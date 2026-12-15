@@ -39,7 +39,7 @@ class CatalogSiteTests(unittest.TestCase):
             build(second)
             assets = browser_assets(first)
             self.assertRegex(assets.name, re.compile(r"^[0-9a-f]{24}$"))
-            expected = {Path("index.html"), *(Path("assets", assets.name, name)
+            expected = {Path("index.html"), Path("404.html"), *(Path("assets", assets.name, name)
                         for name in (*ASSETS, "catalog.json"))}
             self.assertEqual({p.relative_to(first) for p in first.rglob("*") if p.is_file()}, expected)
             index = (first / "index.html").read_text()
@@ -49,7 +49,12 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertIn(f' src="./assets/{assets.name}/catalog-mark.png"', index)
             self.assertIn(f' src="./assets/{assets.name}/catalog-station.jpg"', index)
             self.assertIn("font-src 'self'", index)
-            for name in ("favicon.png", "catalog-mark.png", "apple-touch-icon.png", "catalog-station.jpg",
+            not_found = (first / "404.html").read_text()
+            self.assertIn(f' src="/catalog/assets/{assets.name}/catalog-lost-trail.jpg"', not_found)
+            self.assertIn(f' href="/catalog/assets/{assets.name}/styles.css"', not_found)
+            self.assertIn(' href="/catalog/"', not_found)
+            self.assertIn(' href="https://relavium.ai/"', not_found)
+            for name in ("favicon.png", "catalog-mark.png", "apple-touch-icon.png", "catalog-station.jpg", "catalog-lost-trail.jpg",
                          "dm-sans.woff2", "fraunces.woff2", "dm-sans-license.txt", "fraunces-license.txt"):
                 self.assertEqual((assets / name).read_bytes(), (ROOT / ASSETS[name]).read_bytes())
             for name in expected:

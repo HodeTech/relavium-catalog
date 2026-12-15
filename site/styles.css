@@ -188,6 +188,15 @@ body:has(.compare-tray:not([hidden])) #results :is(a, button) { scroll-margin-bo
 .source-link { color: var(--accent); font-size: .86rem; font-weight: 650; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; margin-top: 40px; padding-block: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
 .source-notes { display: grid; gap: .25rem; }
+.not-found { padding-block: 12px clamp(36px, 9svh, 96px); text-align: center; }
+.lost-trail { display: block; width: min(100%, 83svh, 740px); height: auto; margin-inline: auto; mix-blend-mode: multiply; }
+.not-found h1 { margin-top: clamp(10px, 2svh, 24px); font: 650 clamp(2.15rem, 6vw, 4.25rem)/1.08 var(--serif); letter-spacing: -.05em; text-wrap: balance; }
+.not-found h1 span { color: var(--rust); }
+.not-found p { max-width: 42ch; margin: .8rem auto 0; color: var(--muted); text-wrap: balance; }
+.recovery-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: clamp(16px, 4svh, 36px); }
+.recovery-links .button { min-height: 44px; gap: .45rem; }
+.recovery-home { background: var(--ink); color: var(--ink-on-dark); }
+.recovery-home:hover { background: var(--accent); }
 #mark-attribution summary { cursor: pointer; white-space: nowrap; }
 #mark-attribution p { margin-top: .5rem; }
 #mark-sources { list-style: none; padding: 0; margin: .35rem 0 0; }

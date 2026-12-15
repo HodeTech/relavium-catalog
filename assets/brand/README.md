@@ -2,7 +2,7 @@
 
 [Source PNG](relavium-catalog.png) is the 1254 × 1254 catalog-tab robot. The source and all exports preserve the transparent corners.
 
-The catalog shares the [station illustration](catalog-station.jpg), [DM Sans](fonts/dm-sans-license.txt) and [Fraunces](fonts/fraunces-license.txt) with the [Relavium website](https://relavium.ai/). The build serves the artwork and fonts from its own versioned assets.
+The [catalog station](catalog-station.jpg) is the lakeside variant of the Relavium station illustrations, resized for the catalog header. The catalog shares the [lost trail illustration](catalog-lost-trail.jpg), [DM Sans](fonts/dm-sans-license.txt) and [Fraunces](fonts/fraunces-license.txt) with the [Relavium website](https://relavium.ai/). The build serves the artwork and fonts from its own versioned assets.
 
 | Use | PNG sizes |
 | --- | --- |

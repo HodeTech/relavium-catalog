@@ -15,10 +15,11 @@ ROOT = Path("/srv/relavium-catalog")
 MAX_ARCHIVE = 16 * 1024 * 1024
 INDEX = "index.html"
 ROOT_FILES = {INDEX, "providers.json"}
+RELEASE_FILES = ROOT_FILES | {"404.html"}
 ASSET_FILES = {"app.js", "catalog.js", "catalog.json", "favicon.png", "styles.css"}
 ASSET_PATH = re.compile(
     r"assets/([0-9a-f]{24})/([\w-]+\.(?:js|json|css|png|svg)"
-    r"|catalog-station\.jpg|(?:dm-sans|fraunces)(?:\.woff2|-license\.txt))",
+    r"|catalog-(?:station|lost-trail)\.jpg|(?:dm-sans|fraunces)(?:\.woff2|-license\.txt))",
     re.ASCII,
 )
 ASSET_DIR = re.compile(r"assets(?:/[0-9a-f]{24})?")
@@ -27,7 +28,7 @@ ASSET_DIR = re.compile(r"assets(?:/[0-9a-f]{24})?")
 def stage_file(archive, entry, stage, archive_size):
     name = entry.name
     asset = ASSET_PATH.fullmatch(name)
-    if entry.type not in (tarfile.REGTYPE, tarfile.AREGTYPE) or (name not in ROOT_FILES and not asset):
+    if entry.type not in (tarfile.REGTYPE, tarfile.AREGTYPE) or (name not in RELEASE_FILES and not asset):
         raise ValueError(f"Unexpected archive entry {name!r}")
     if entry.issparse() or not 0 <= entry.size <= archive_size:
         raise ValueError("Invalid catalog file size")
@@ -96,7 +97,7 @@ def publish(root, data):
             release = "release-" + stage.name.removeprefix(".incoming-")
             directory = stage / release
             directory.mkdir()
-            for name in ROOT_FILES:
+            for name in RELEASE_FILES & {path.name for path in stage.iterdir()}:
                 (stage / name).rename(directory / name)
             directory.rename(root / "releases" / release)
             activate(root, release, stage)

@@ -15,7 +15,7 @@ deploy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(deploy)
 
 
-def bundle(version, *, script=b"original", extra=None):
+def bundle(version, *, script=b"original", extra=None, not_found=None):
     prefix = f"assets/{version}"
     files = {
         "index.html": "".join(f'<a href="./{prefix}/{name}"></a>'
@@ -29,6 +29,8 @@ def bundle(version, *, script=b"original", extra=None):
     }
     if extra is not None:
         files[extra] = b"unexpected"
+    if not_found is not None:
+        files["404.html"] = not_found
     with io.BytesIO() as output:
         with tarfile.open(fileobj=output, mode="w") as archive:
             for name, content in files.items():
@@ -51,14 +53,17 @@ class HetznerBrowserRelease(unittest.TestCase):
     def test_new_release_and_rollback_keep_versioned_assets(self):
         version = "b" * 24
         font = f"assets/{version}/fraunces.woff2"
-        release = deploy.publish(self.root, bundle(version, extra=font))
+        not_found = b"<h1>Page not found</h1>"
+        release = deploy.publish(self.root, bundle(version, extra=font, not_found=not_found))
         self.assertEqual((self.root / "current").readlink(), Path("releases") / release)
+        self.assertEqual((self.root / "current" / "404.html").read_bytes(), not_found)
         self.assertTrue((self.root / font).is_file())
         for name in (self.version, version):
             self.assertTrue((self.root / "assets" / name / "app.js").is_file())
         with tempfile.TemporaryDirectory(dir=self.root) as scratch:
             deploy.activate(self.root, self.original, Path(scratch))
         self.assertEqual((self.root / "current").readlink(), Path("releases") / self.original)
+        self.assertFalse((self.root / "current" / "404.html").exists())
 
     def test_rejects_feed_paths_and_existing_asset_conflicts_before_switch(self):
         for candidate in (bundle("b" * 24, extra="v1/stable/manifest.json"),

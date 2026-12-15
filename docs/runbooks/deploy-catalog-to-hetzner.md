@@ -104,18 +104,21 @@ them as an environment reviewer if they should also approve releases.
 | Environment variable `CATALOG_KNOWN_HOSTS` | Line in the form `[VM_IPV4]:2222 ssh-ed25519 AAAA...` using the public host key from `/etc/ssh/ssh_host_ed25519_key.pub`, obtained through the trusted console or operator session |
 | Environment secret `CATALOG_DEPLOY_KEY` | Dedicated CI private key |
 
-If a release adds file types to the browser artifact, install the matching
-`infra/hetzner/catalog-deploy.py` at `/usr/local/libexec/catalog-deploy.py`
-before dispatching the workflow. The catalog redesign requires this update
-to publish the station illustration, local fonts, and font licenses.
+Before the first release with the custom 404 page, install the matching
+`infra/hetzner/catalog-deploy.py` at `/usr/local/libexec/catalog-deploy.py`.
+Update the catalog host block in the active Caddy configuration, keeping
+other sites and imports on the same server. Validate it with `caddy validate`
+and reload Caddy before dispatching the workflow. Older browser releases
+without `404.html` continue to return a plain 404.
 
 Once the workflow is in the default branch and TLS is verified, open
 **Deploy catalog browser to Hetzner** in GitHub Actions, select
 `development`, run it and approve the production job. The uploader stages
 the build, keeps the older versioned assets available for open pages and
 switches the live release in one filesystem operation. The workflow fetches every published file over
-the public hostname, checks for direct HTTP 200, and compares its bytes
-against the artifact. Keep the GitHub Pages URL available while checking
+the public hostname and compares its bytes against the artifact. It expects
+HTTP 200 for published pages and assets and HTTP 404 for an unknown browser
+route. Keep the GitHub Pages URL available while checking
 the new site and any consumers that use the existing provider-directory URL.
 Switch those consumers separately once verified.
 
