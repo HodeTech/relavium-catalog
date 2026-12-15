@@ -7,10 +7,16 @@ uses three independently embedded public roots. Two authorized the
 The maintainer approved single-operator custody for manual setup metadata.
 No private key or signing credential belongs in this tree.
 
+Use **sequence 3** for offline setup. Sequences 1 and 2 are archived
+interoperability fixtures with earlier evidence. A fresh home can accept
+their signatures until they expire. A client that has already seen sequence
+3 rejects both earlier exchanges. All three contain the same provider
+definitions and no prices.
+
 | Sequence | Disposition | Public records |
 | --- | --- | --- |
-| 1 | Local signed candidate for client interoperability | [Receipt](1-1/release.json), [exchange](1-1/offline.json) |
-| 2 | Local signed candidate adding numerical limit evidence | [Receipt](1-2/release.json), [exchange](1-2/offline.json) |
+| 1 | Local signed candidate for client interoperability | [Receipt](1-1/release.json) |
+| 2 | Local signed candidate adding numerical limit evidence | [Receipt](1-2/release.json) |
 | 3 | First live generation, including the EVREN public inventory | [Receipt](1-3/release.json), [exchange](1-3/offline.json) |
 
 The public selection covers 20 providers and 136 deployments. Each of
