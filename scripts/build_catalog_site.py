@@ -23,6 +23,7 @@ ASSETS = {
     "catalog-mark.png": "assets/brand/png/relavium-catalog-64.png",
     "apple-touch-icon.png": "assets/brand/png/relavium-catalog-180.png",
     "catalog-station.jpg": "assets/brand/catalog-station.jpg",
+    "catalog-lost-trail.jpg": "assets/brand/catalog-lost-trail.jpg",
     "dm-sans.woff2": "assets/brand/fonts/dm-sans.woff2",
     "fraunces.woff2": "assets/brand/fonts/fraunces.woff2",
     "dm-sans-license.txt": "assets/brand/fonts/dm-sans-license.txt",
@@ -381,7 +382,6 @@ def build(output, source=None, *, public_review=None):
     for name, content in payloads.items():
         identity.update(name.encode("ascii") + b"\0" + hashlib.sha256(content).digest())
     version = identity.hexdigest()[:24]
-    index = (ROOT / "site" / "index.html").read_text(encoding="utf-8").replace("CATALOG_ASSET_VERSION", version)
     # Assemble the candidate on the target volume before making it visible.
     with tempfile.TemporaryDirectory(prefix=".catalog-site-", dir=output.parent) as temp:
         candidate = Path(temp) / "site"
@@ -389,7 +389,9 @@ def build(output, source=None, *, public_review=None):
         assets.mkdir(parents=True)
         for name, content in payloads.items():
             (assets / name).write_bytes(content)
-        (candidate / "index.html").write_text(index, encoding="utf-8")
+        for name in ("index.html", "404.html"):
+            template = (ROOT / "site" / name).read_text(encoding="utf-8")
+            (candidate / name).write_text(template.replace("CATALOG_ASSET_VERSION", version), encoding="utf-8")
         if review is not None:
             counts = Counter(model["provider"] for model in data["models"])
             (candidate / "providers.json").write_bytes(json_bytes({

@@ -32,7 +32,7 @@ jobs:
           mkdir -p dist
           python3 -B scripts/build_catalog_site.py dist/catalog --source curation \
             --public-review curation/browser-publication.toml
-          tar -C dist/catalog -cf dist/catalog.tar index.html providers.json assets
+          tar -C dist/catalog -cf dist/catalog.tar index.html 404.html providers.json assets
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: catalog-${{ github.sha }}
@@ -77,12 +77,16 @@ jobs:
           export LC_ALL=C
           while IFS= read -r -d '' file; do
             path=${file#"$site/"}
-            if [[ "$path" == index.html ]]; then path=""; fi
+            expected_status=200
+            case "$path" in
+              index.html) path="" ;;
+              404.html) path="not-found/release-check"; expected_status=404 ;;
+            esac
             result=$(curl --disable --proto '=https' --silent --show-error \
               --max-time 15 --retry 2 --header 'Accept-Encoding: identity' \
               --output "$site/readback" --write-out '%{http_code}' \
               "https://catalog.relavium.ai/catalog/$path")
-            if [[ "$result" != 200 ]] || ! cmp -s "$file" "$site/readback"; then
+            if [[ "$result" != "$expected_status" ]] || ! cmp -s "$file" "$site/readback"; then
               echo "::error::HTTPS readback failed for /catalog/$path (HTTP $result)"
               exit 1
             fi
