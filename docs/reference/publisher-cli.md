@@ -85,11 +85,15 @@ For the next update in epoch 1, use a previously unused number greater
 than the recorded maximum. The [current browser additions](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
 block this command until the reviewed client and comparison baseline
 include those deployments. Once reconciled, allocate a new empty workspace.
+Replace the placeholder below with the reconciled sequence: it must be unused
+in the shared release record and local release directories, and greater than
+the confirmed and reserved sequences.
 
 ```bash
 review="$(mktemp -d)"
+sequence=REPLACE_WITH_RECONCILED_SEQUENCE
 python3 -B scripts/compare_catalog.py curation \
-  --metadata "$review/setup.json" --sequence 4 > "$review/comparison.json"
+  --metadata "$review/setup.json" --sequence "$sequence" > "$review/comparison.json"
 ```
 
 The flags are a pair. The output path must be new. The command requires
@@ -99,8 +103,10 @@ The unsigned output omits prices, unselected deployments and editorial
 notes. `manualSetup.sha256` covers the JSON file including the final
 newline. Use the descriptor from `catalog:artifacts build` for the
 compressed transfer. Keep the full promotion holds visible in the report.
-`--require-ready` checks the complete seed and pricing scope before writing
-any metadata. A held comparison leaves the output path untouched.
+With `--require-ready`, a held comparison leaves the output path untouched.
+Without it, the command can still write setup metadata when holds are limited
+to `native_floor`, `missing_verified_seed` or `price_coverage`; other holds
+prevent the setup candidate from being written.
 
 Review the selection, route identities, sources, withdrawals and transfer.
 Use an authorized external signer and verify the exchange with the approved
