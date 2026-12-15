@@ -49,8 +49,13 @@ def index(rows, key=deployment):
     return result
 
 
-def snapshot(root):
+def snapshot(root, *, metadata_evidence=None):
     bundle, report = normalize(root, "staging", 1, 1)
+    if metadata_evidence is not None:
+        for row in bundle["evidence"]:
+            refs = report["metadataEvidenceRefs"][row["appliesTo"]].values()
+            if report["sourceEvidenceRefs"][row["id"]] in refs:
+                metadata_evidence.append(row)
     policy = read_record(root, root / "browser-publication.toml", tomllib.loads)
     browser = project_source(root, policy)
     # Retain digests for held observations and conformance details absent from the wire.
@@ -468,7 +473,37 @@ def evaluate_readiness(report):
     return report
 
 
-def run(root, pins, seed=None):
+def setup_metadata(current, client, report, sequence, metadata_evidence):
+    """ADR-0229. Project reviewed setup independently from full seed qualification."""
+    require(not set(report["holds"]) - {"native_floor", "missing_verified_seed", "price_coverage"},
+            "metadata", "Resolve all selection, connection and review holds first")
+    require(type(sequence) is int and 0 < sequence <= 2**53 - 1, "metadata", "Invalid sequence")
+    selected = set(index(current["selection"]))
+    bundle = current["bundle"]
+    providers = []
+    for row in bundle["providers"]:
+        pairs = {(r, m) for p, r, m in selected if p == row["id"]}
+        if not pairs:
+            continue
+        provider = {**row, "models": [model for model in row["models"]
+                                     if (model.get("route", "default"), model["id"]) in pairs]}
+        for field, key, allowed in (("routes", "id", {r for r, _ in pairs}),
+                                    ("model_overrides", "model", {m for _, m in pairs})):
+            if field in row:
+                provider[field] = [item for item in row[field] if item[key] in allowed]
+        providers.append(provider)
+    actual = {(p["id"], m.get("route", "default"), m["id"]) for p in providers for m in p["models"]}
+    require(selected and actual == selected, "metadata", "Incomplete reviewed selection")
+    expected = index(client["setup"]["providers"], lambda p: p["id"])
+    require(json_bytes(index(providers, lambda p: p["id"])) == json_bytes(expected),
+            "metadata", "Setup differs from reviewed client")
+    scopes = {"/".join(key) for key in selected}
+    evidence = [row for row in metadata_evidence if row["appliesTo"] in scopes]
+    return {"schemaVersion": 1, "channel": "stable", "epoch": 1, "sequence": sequence,
+            "providers": providers, "prices": [], "evidence": evidence, "changes": []}
+
+
+def run(root, pins, seed=None, metadata=None, sequence=1):
     with tempfile.TemporaryDirectory(prefix="catalog-review-") as temporary:
         directory_path = Path(temporary)
         command = prepare_contract(directory_path, pins["contractSha256"])
@@ -476,7 +511,8 @@ def run(root, pins, seed=None):
         pages = checked_fixture("pages.json.gz", pins["pagesSha256"])
         public_directory = checked_fixture("providers.json", pins["providersSha256"])
         previous = checked_fixture("baseline.json.gz", pins["baselineSha256"])
-        current = snapshot(root)
+        metadata_evidence = []
+        current = snapshot(root, metadata_evidence=metadata_evidence)
         repeated = snapshot(root)
         require(json_bytes(current) == json_bytes(repeated), "build", "Independent draft normalizations differ")
         setup = {**current["bundle"], "providers": client["setup"]["providers"], "evidence": [], "prices": []}
@@ -486,7 +522,14 @@ def run(root, pins, seed=None):
             verified = subprocess.run([*command, "--seed", *seed], stdout=subprocess.PIPE, check=True)
             _, native = native_inventory(pins)
             report["seed"] = compare_seed(json.loads(verified.stdout), current, reviews[1]["profiles"], native)
-        return evaluate_readiness(report)
+        evaluate_readiness(report)
+        if metadata is not None:
+            candidate = setup_metadata(current, client, report, sequence, metadata_evidence)
+            review_bundles(directory_path, command, [candidate])
+            with metadata.open("xb") as output:
+                output.write(json_bytes(candidate))
+            report["manualSetup"] = {"sha256": digest(candidate), "sequence": sequence}
+        return report
 
 
 def main():
@@ -495,10 +538,12 @@ def main():
     parser.add_argument("--seed", nargs=3, metavar=("EXCHANGE", "ROOTS", "VERSION"),
                         help="verify and compare an independently supplied offline seed against the draft")
     parser.add_argument("--require-ready", action="store_true", help="also fail for the recorded setup and verified seed gaps")
+    parser.add_argument("--metadata", type=Path, help="write a new unsigned stable setup candidate")
+    parser.add_argument("--sequence", type=int, default=1, help="epoch 1 setup sequence")
     args = parser.parse_args()
     try:
         pins = json.loads((REVIEW / "pins.json").read_bytes(), object_pairs_hook=unique_object)
-        report = run(args.source, pins, args.seed)
+        report = run(args.source, pins, args.seed, args.metadata, args.sequence)
         print(json.dumps(report, indent=2, sort_keys=True))
         for message in report["unreviewed"]:
             print(message, file=sys.stderr)

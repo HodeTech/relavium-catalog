@@ -1,4 +1,6 @@
+import base64
 import copy
+import gzip
 import json
 from pathlib import Path
 import subprocess
@@ -9,7 +11,7 @@ import unittest
 
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
                              compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
-                             field_changes, native_inventory, review_bundles, snapshot)
+                             field_changes, native_inventory, review_bundles, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
 
 
@@ -39,6 +41,35 @@ class CatalogComparisonTest(unittest.TestCase):
     def report(self, current=None, reviews=None):
         return compare(self.baseline, current or self.current, self.client, self.pages,
                        self.public, copy.deepcopy(reviews or self.reviews), self.pins)
+
+    def test_stable_setup_contains_only_approved_metadata(self):
+        evidence = []
+        current = snapshot(ROOT / "curation", metadata_evidence=evidence)
+        report = evaluate_readiness(self.report(current))
+        bundle = setup_metadata(current, self.client, report, 1, evidence)
+        self.assertEqual(report["promotion"], "held")
+        self.assertEqual(bundle["prices"], [])
+        self.assertEqual(bundle["changes"], [])
+        ids = {"/".join((row["provider"], row["route"], row["model"])) for row in current["selection"]}
+        self.assertEqual(len(ids), 136)
+        self.assertTrue(all(row["appliesTo"] in ids for row in bundle["evidence"]))
+        self.assertEqual(len([row for row in bundle["evidence"] if row["id"].startswith("tool-")]), 4)
+        self.assertEqual(len(self.reviews[1]["profiles"]), 174)
+        self.assertEqual(len(review_bundles(self.folder, self.command, [bundle])[0]["profiles"]), len(ids))
+        archive = json.loads((ROOT / "releases/stable/1-1/offline.json").read_bytes())
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))), bundle)
+
+    def test_stable_setup_fails_closed_on_unreviewed_scope_or_changed_connection(self):
+        report = evaluate_readiness(self.report())
+        for hold in ("unreviewed_changes", "setup_mismatch", "browser_only_additions", "seed_withdrawals"):
+            with self.subTest(hold=hold), self.assertRaises(CatalogError):
+                setup_metadata(self.current, self.client, {"holds": [hold]}, 1, [])
+        with self.assertRaises(CatalogError):
+            setup_metadata(self.current, self.client, report, 0, [])
+        changed = copy.deepcopy(self.current)
+        changed["bundle"]["providers"][0]["base_url"] = "https://other.example.test/v1"
+        with self.assertRaises(CatalogError):
+            setup_metadata(changed, self.client, report, 2, [])
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()

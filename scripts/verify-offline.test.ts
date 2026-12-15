@@ -443,3 +443,25 @@ test('verifies the fixed independently signed exchange', async () => {
   assert.equal(verified.epoch, 1);
   assert.equal(verified.keySetVersion, 1);
 });
+
+test('reproduces the stable bootstrap receipt with the signed bytes, reviewed roots and client contract', {
+  skip: contractDirectory === undefined && contractDigest === undefined ? 'Runtime contract artifact was not supplied.' : false,
+}, async (context) => {
+  assert.ok(contractDirectory && contractDigest);
+  const contract = await loadRuntimeContract(contractDirectory, contractDigest);
+  const release = new URL('../releases/stable/', import.meta.url);
+  const exchange = await readFile(new URL('1-1/offline.json', release));
+  const { readPolicy } = await import('./catalog-policy.ts');
+  const stable = await readPolicy(fileURLToPath(new URL('roots.json', release)), '0.1.1', contract);
+  const historical = { ...stable, now: Date.parse('2026-12-16T00:00:00Z') };
+  const identity = verifyOffline(exchange, historical);
+  assert.equal(identity.channel, 'stable');
+  assert.equal(identity.manifestSha256, '91c47dabc06301056e1e334ac5928060febeff40af8f390f1e14b402ff6b8f3b');
+  const root = await mkdtemp(join(tmpdir(), 'catalog-stable-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const candidate = await preparePublication(exchange, historical, root);
+  assert.deepEqual(await checkPublication(exchange, historical, candidate.directory),
+    JSON.parse(await readFile(new URL('1-1/release.json', release), 'utf8')));
+  refusal(() => verifyOffline(exchange, { ...historical, now: Date.parse('2027-01-14T17:36:00Z') }),
+    'Manifest outside its validity interval');
+});
