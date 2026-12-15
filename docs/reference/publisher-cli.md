@@ -235,8 +235,12 @@ the public projection (`revisions.projection`), the candidate reader profiles,
 the parsed browser policy, `directoryChanges` and `connectionChanges.setup`.
 Use `compare_catalog.digest` for the last four. Existing deployment records,
 provider connections in the draft and runtime prices must stay unchanged.
-Browser additions remain visible and block client promotion until reconciled
-with a new reviewed client and baseline.
+The [candidate check](../../scripts/test_catalog_compare.py) also verifies
+the 138-deployment `candidate-client-review-v1.json.gz` against the new
+projection and reader. Reproduce its uncompressed `candidateClientSha256`
+with the Relavium contract exporter after updating the packaged selection
+to `browserUpdate.sourceCommit`. This comparison preserves the historical
+signed 1/3 baseline until an explicit promotion.
 
 Review source, profile, selection, display and price changes independently
 before updating fixtures, the contract digest in CI or the held set digest.

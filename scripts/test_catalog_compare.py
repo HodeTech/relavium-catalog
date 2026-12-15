@@ -13,6 +13,7 @@ from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, aff
                              compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
                              field_changes, native_inventory, recorded_sequence, review_bundles, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
+from build_catalog_site import project_source
 
 
 class CatalogComparisonTest(unittest.TestCase):
@@ -96,6 +97,27 @@ class CatalogComparisonTest(unittest.TestCase):
             setup_metadata(changed, self.client, report, latest + 1, evidence)
         with self.assertRaisesRegex(CatalogError, "Missing deployment evidence"):
             setup_metadata(self.baseline, self.client, report, latest + 1, [])
+
+    def test_packaged_candidate_matches_current_browser_and_approved_connections(self):
+        # Check the new client independently of the immutable 1/3 release.
+        update = self.pins["browserUpdate"]
+        client = checked_fixture("candidate-client-review-v1.json.gz", update["candidateClientSha256"])
+        source = ROOT / "curation"
+        pages = project_source(source, tomllib.loads((source / "browser-publication.toml").read_text()))
+        fixture = {**self.current["bundle"], "providers": client["setup"]["providers"], "evidence": [], "prices": []}
+        reviewed, = review_bundles(self.folder, self.command, [fixture])
+        pins = {key: value for key, value in self.pins.items() if key != "browserUpdate"}
+        pins.update(profilesSha256=update["profilesSha256"], pagesCommit=update["sourceCommit"],
+                    baselineCommit=update["sourceCommit"], clientDirectoryProjectionSha256=update["projectionSha256"])
+        directory = {"providers": [{**row, "modelCount": row["publishedModels"]}
+                                   for row in client["directory"] if row["publishedModels"]]}
+        report = compare(self.current, self.current, client, pages, directory,
+                         [self.reviews[1]] * 3 + [reviewed], pins)
+        self.assertEqual(report["unreviewed"], [])
+        self.assertEqual(report["setupChanges"], [])
+        self.assertEqual(report["summary"]["setup"], 138)
+        self.assertEqual(report["summary"]["exactToolProofs"], 4)
+        self.assertEqual(report["browserOnlyAdditions"], [])
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
