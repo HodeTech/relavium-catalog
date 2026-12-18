@@ -227,6 +227,11 @@ def native_inventory(pins):
 
 
 def packaged_features(row):
+    """Project only fields in the CLI feature schema.
+
+    For example, parallelTools is a browser claim. The complete publication
+    digest covers it, and an extra CLI field fails the exact feature comparison.
+    """
     result = {name: row[name] for name in ("provider", "route", "id")}
     result["prices"] = row["prices"]
     if "pricingIncomplete" in row:

@@ -9,6 +9,7 @@ import tempfile
 import tomllib
 import unittest
 
+from build_catalog_site import project_source
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, add_limit_evidence, affected, checked_fixture,
                              compare, compare_seed, deployments, digest, evaluate_readiness, index, prepare_contract,
                              field_changes, native_inventory, recorded_sequence, review_bundles, reviewed_existing_rows,
@@ -75,6 +76,34 @@ class CatalogComparisonTest(unittest.TestCase):
         restricted = {"status": "documented", "effortValues": ["low", "high"],
                       "toggle": True, "toggleEffortValues": ["low"]}
         self.assertNotIn("toggle", packaged_features({**sparse, "reasoning": restricted}))
+
+    def test_public_effort_restrictions_survive_projection_before_cli_comparison(self):
+        root = ROOT / "curation"
+        policy = tomllib.loads((root / "browser-publication.toml").read_text())
+        published = project_source(root, policy)
+        row = index(published["models"])["anthropic", "default", "claude-haiku-5-5"]
+        self.assertTrue(row["reasoning"]["toggle"])
+        self.assertEqual(row["reasoning"]["toggleEffortValues"], ["low", "medium", "high"])
+        projected = packaged_features(row)
+        self.assertEqual(projected["effortValues"], row["reasoning"]["effortValues"])
+        self.assertNotIn("toggle", projected)
+
+    def test_browser_parallel_claims_are_pinned_outside_the_cli_feature_schema(self):
+        pages = copy.deepcopy(self.pages)
+        row = next(row for row in pages["models"] if row["capabilities"].get("parallelTools") is False)
+        key = (row["provider"], row["route"], row["id"])
+        self.assertNotIn("parallelTools", index(self.client["setup"]["features"])[key])
+        for change in ("browser", "client"):
+            with self.subTest(change=change):
+                client = copy.deepcopy(self.client)
+                if change == "browser":
+                    row["capabilities"]["parallelTools"] = True
+                else:
+                    index(client["setup"]["features"])[key]["parallelTools"] = True
+                report = compare(self.baseline, self.current, client, pages if change == "browser" else self.pages,
+                                 self.public, copy.deepcopy(self.reviews), self.pins)
+                self.assertIn("unreviewed_changes", report["holds"])
+                self.assertTrue(any("client capability inventory" in note for note in report["unreviewed"]))
 
     def test_stable_setup_contains_only_approved_metadata(self):
         evidence = self.archived_evidence(self.baseline, self.pages)
