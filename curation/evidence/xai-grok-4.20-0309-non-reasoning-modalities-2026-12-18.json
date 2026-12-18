@@ -1,0 +1,13 @@
+{
+  "id": "xai-grok-4.20-0309-non-reasoning-modalities-2026-12-18",
+  "provider": "xai",
+  "appliesTo": "grok-4.20-0309-non-reasoning",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.20-non-reasoning.md",
+  "retrievedAt": "2026-12-18T20:50:19Z",
+  "effectiveFrom": "2026-12-18T20:50:19Z",
+  "method": "published_documentation",
+  "sourceSha256": "4077bae7964e9b5942763b4d95958234879f82720a3eb5ed37b83347ee1024a8",
+  "metadataRoutes": [
+    "default"
+  ]
+}

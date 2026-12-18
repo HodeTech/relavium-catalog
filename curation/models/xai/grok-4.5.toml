@@ -14,9 +14,13 @@ structured_output = true
 reasoning = true
 prompt_cache = true
 parallel_tools = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
 parallel_tools = "xai-parallel-functions-2026-12-18"
+audio_input = "xai-grok-4.5-modalities-2026-12-18"
+video_input = "xai-grok-4.5-modalities-2026-12-18"
 
 [reasoning]
 status = "documented"

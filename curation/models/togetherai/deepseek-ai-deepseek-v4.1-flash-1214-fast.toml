@@ -1,0 +1,37 @@
+id = "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast"
+name = "DeepSeek V4.1 Flash 1214 Fast"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-fast-model-2026-12-18"
+tools = true
+streaming = true
+structured_output = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "together-serverless-chat-capabilities"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-fast-model-2026-12-18"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
+
+[[price_observations]]
+evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-fast-model-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Together AI global Fast serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.48", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.92", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0096", per = 1000000, quantity_unit = "tokens" },
+]

@@ -1,0 +1,13 @@
+{
+  "id": "xai-grok-4.6-modalities-2026-12-18",
+  "provider": "xai",
+  "appliesTo": "grok-4.6",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.6.md",
+  "retrievedAt": "2026-12-18T20:50:18Z",
+  "effectiveFrom": "2026-12-18T20:50:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "568430d709477b18133392d61d24985db3f1e1bd5a71e76ba7bb2d3d759c1ca0",
+  "metadataRoutes": [
+    "default"
+  ]
+}

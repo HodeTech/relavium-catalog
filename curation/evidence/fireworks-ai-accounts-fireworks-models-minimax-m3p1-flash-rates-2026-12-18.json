@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-minimax-m3p1-flash-rates-2026-12-18",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/minimax-m3p1-flash",
+  "sourceUrl": "https://docs.fireworks.ai/serverless/pricing",
+  "retrievedAt": "2026-12-18T20:42:01Z",
+  "effectiveFrom": "2026-12-18T20:42:01Z",
+  "method": "published_documentation",
+  "sourceSha256": "eb3baea4e803e5467bc7ee52b966b8a590bf7dbb8e766a09be290520176ba6dd",
+  "metadataRoutes": [
+    "default"
+  ]
+}

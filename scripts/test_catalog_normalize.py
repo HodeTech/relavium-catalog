@@ -42,6 +42,15 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(wire["limits"], {"context_tokens": 1024})
         self.assertEqual(wire["reasoning"], {"toggle": True, "effortValues": ["high", "low"]})
         self.assertEqual(wire["capabilities"], {"reasoning": True, "vision": False})
+        shared = {"context_tokens": 1024, "output_bound": "remaining_context", "output_evidence_ref": "doc",
+                  "default_output_tokens": 256}
+        check({**row, "limits": shared})
+        self.assertEqual(model_for_wire({**row, "limits": shared}, evidence)["limits"], {"context_tokens": 1024})
+        for invalid in (False, True, 0, -10, 1025, "256"):
+            with self.subTest(default=invalid), self.assertRaises(CatalogError):
+                check({**row, "limits": {**shared, "default_output_tokens": invalid}})
+        with self.assertRaises(CatalogError):
+            check({**row, "limits": {**row["limits"], "default_output_tokens": 256}})
         for table, fields in [
                 ("capabilities", {"feature_sources": {"audio_input": "doc"}}),
                 ("capabilities", {"feature_sources": {"vision": "other"}}),
@@ -63,6 +72,28 @@ class NormalizeCatalogTest(unittest.TestCase):
         check(row)
         self.assertEqual(model_for_wire(row, evidence)["limits"], {"context_tokens": 1024})
 
+    def test_larger_provider_output_bound_retains_the_lower_reviewed_setup_limit(self):
+        doc = {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"], "method": "provider_api"}
+        evidence = {"new": doc, "old": doc, "other": {**doc, "appliesTo": "lab"}}
+        bounds = {"max_output_tokens": 900, "setup_max_output_tokens": 400,
+                  "setup_output_evidence_ref": "old", "output_evidence_ref": "new"}
+        model = {"limits": bounds, "capabilities": {"status": "unverified"},
+                 "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"}}
+        def check(values):
+            validate_model_metadata({**model, "limits": values}, evidence, "lab", "abc", "default", "source")
+
+        check(bounds)
+        self.assertEqual(model_for_wire(model, evidence)["limits"], {"max_output_tokens": 400})
+        for key in bounds:
+            with self.subTest(omitted=key), self.assertRaises(CatalogError):
+                check({k: v for k, v in bounds.items() if k != key})
+        for value in (0, True, 900, 901):
+            with self.subTest(cap=value), self.assertRaises(CatalogError):
+                check({**bounds, "setup_max_output_tokens": value})
+        for ref in ("other", "new"):
+            with self.subTest(ref=ref), self.assertRaises(CatalogError):
+                check({**bounds, "setup_output_evidence_ref": ref})
+
     def test_reasoning_defaults_numeric_effort_and_cache_lifetimes_stay_editorial(self):
         evidence = {"doc": {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
                             "method": "published_documentation"}}
@@ -78,12 +109,16 @@ class NormalizeCatalogTest(unittest.TestCase):
         wire = model_for_wire(row, evidence)
         self.assertEqual(wire["reasoning"], {"effortValues": ["low", "high"]})
         self.assertNotIn("cache", wire)
+        prefix = {**row, "cache": {"mode": "prefix_matching", "evidence_ref": "doc"}}
+        validate_model_metadata(prefix, evidence, "lab", "abc", "default", "source")
+        self.assertNotIn("prompt_cache", model_for_wire(prefix, evidence)["capabilities"])
         for section, invalid in {
                 "reasoning": [{"defaultEffort": "unknown"}, {"mandatory": 1}, {"toggle": True},
                               {"defaultEnabled": False}, {"effortValues": ["high", "none"]},
                               {"effortRange": {"min": True, "max": 100}}, {"effortRange": {"min": 3, "max": 2}},
                               {"defaultBudgetTokens": 20}, {"budgetTokens": {"min": 1, "max": 8}, "defaultBudgetTokens": 9}],
-                "cache": [{"minPromptTokens": 0}, {"mode": "automatic"}, {"explicitTtlSeconds": [1800, 1800]},
+                "cache": [{"minPromptTokens": 0}, {"mode": "automatic"}, {"mode": "prefix_matching"},
+                          {"explicitTtlSeconds": [1800, 1800]},
                           {"defaultExplicitTtlSeconds": 300}, {"explicitTtlSeconds": [1800, False]}],
         }.items():
             for change in invalid:
@@ -100,6 +135,18 @@ class NormalizeCatalogTest(unittest.TestCase):
                "limits": {"output_label": "32K"}}
         validate_model_metadata(row, evidence, "lab", "abc", "default", "source")
         self.assertEqual(model_for_wire(row, evidence), {})
+        mixed = {**row["cache"], "mode": "endpoint_dependent", "implicitEndpoints": 1, "activeEndpoints": 3}
+        partial = {**row, "cache": mixed,
+                   "capabilities": {"status": "advertised", "evidence_ref": "model", "streaming": False}}
+        validate_model_metadata(partial, evidence, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire(partial, evidence), {"capabilities": {"streaming": False}})
+        with self.assertRaises(CatalogError):
+            validate_model_metadata({**row, "cache": mixed}, evidence, "lab", "abc", "default", "source")
+        for change in ({"implicitEndpoints": 0}, {"activeEndpoints": 1}, {"implicitEndpoints": True},
+                       {"implicitEndpoints": 4}, {"mode": "automatic"}, {"activeEndpoints": None}):
+            with self.subTest(change=change), self.assertRaises(CatalogError):
+                validate_model_metadata({**partial, "cache": {**mixed, **change}}, evidence,
+                                        "lab", "abc", "default", "source")
         for change in ({"appliesTo": "lab"}, {"sourceSha256": None}, {"metadataRoutes": ["default", "alt"]}):
             with self.assertRaises(CatalogError):
                 validate_model_metadata(row, {"model": {**evidence["model"], **change}}, "lab", "abc", "default", "source")

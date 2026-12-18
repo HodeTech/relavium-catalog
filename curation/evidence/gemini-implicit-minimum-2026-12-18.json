@@ -1,0 +1,14 @@
+{
+  "id": "gemini-implicit-minimum-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini",
+  "sourceUrl": "https://aistudio.google.com/docs/caching",
+  "retrievedAt": "2026-12-18T20:44:29Z",
+  "effectiveFrom": "2026-12-18T20:44:29Z",
+  "method": "published_documentation",
+  "sourceSha256": "e2c17e05c5b1779a6f7a2efd20ae8f3d7dc785a644fe34ef672f51b4314195ff",
+  "metadataRoutes": [
+    "default"
+  ],
+  "reviewUrl": "https://aistudio.google.com/docs/caching?generate-content=true"
+}

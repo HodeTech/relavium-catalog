@@ -1,7 +1,7 @@
 id = "MiniMax-M3.1-Flash"
 name = "MiniMax M3.1 Flash"
 kind = "chat"
-reasoning_evidence_ref = "minimax-minimax-m3.1-flash-model"
+reasoning_evidence_ref = "minimax-messages-parameters-2026-12-18"
 
 [capabilities]
 status = "documented"
@@ -12,10 +12,19 @@ streaming = true
 tools = true
 vision = true
 prompt_cache = true
+audio_input = false
+video_input = true
+
+[capabilities.feature_sources]
+audio_input = "minimax-messages-parameters-2026-12-18"
+video_input = "minimax-messages-parameters-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "xhigh", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "max"
 
 [cache]
 mode = "automatic"

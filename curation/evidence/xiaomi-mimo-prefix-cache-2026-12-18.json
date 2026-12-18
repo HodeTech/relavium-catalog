@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-mimo-prefix-cache-2026-12-18",
+  "provider": "xiaomi",
+  "appliesTo": "xiaomi",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md",
+  "retrievedAt": "2026-12-18T21:01:43Z",
+  "effectiveFrom": "2026-12-18T21:01:43Z",
+  "method": "published_documentation",
+  "sourceSha256": "0146bd1edea7314197ec9cdc425306f82c22c4ba2410f572ae06d1a565c955ef",
+  "metadataRoutes": [
+    "default"
+  ]
+}

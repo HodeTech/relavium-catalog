@@ -1,0 +1,55 @@
+id = "gemini-helium"
+name = "Gemini Helium"
+kind = "chat"
+reasoning_evidence_ref = "gemini-gemini-helium-controls-2026-12-18"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "gemini-gemini-helium-model-2026-12-18"
+tools = true
+vision = true
+audio_input = true
+video_input = true
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "gemini-streaming-2026-12-18"
+parallel_tools = "gemini-parallel-functions-2026-12-18"
+
+[reasoning]
+status = "documented"
+effortValues = ["minimal", "low", "medium", "high", "xhigh"]
+defaultEnabled = true
+defaultEffort = "high"
+
+[cache]
+mode = "automatic"
+minPromptTokens = 4096
+evidence_ref = "gemini-implicit-minimum-2026-12-18"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "gemini-gemini-helium-model-2026-12-18"
+output_bound = "remaining_context"
+default_output_tokens = 65536
+output_evidence_ref = "gemini-gemini-helium-model-2026-12-18"
+
+[[price_observations]]
+evidence_ref = "gemini-gemini-helium-model-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Gemini Developer API, Standard paid tier"
+observation_only = true
+notes = [
+  "The output rate includes thinking tokens. This model uses implicit caching only.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "7.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]

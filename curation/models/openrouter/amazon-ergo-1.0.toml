@@ -45,6 +45,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-amazon-ergo-1.0-offer-2026-12-18"
 notes = [
   "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
   "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
@@ -53,4 +54,16 @@ rates = [
   { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "3", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-amazon-ergo-1.0-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 18"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.78", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.34", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.02574", per = 1000000, quantity_unit = "tokens" },
 ]

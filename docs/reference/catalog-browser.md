@@ -135,6 +135,8 @@ first, then shorthand, then unknown values in both directions. Shorthand
 values are ordered by their published magnitudes within that group. A fixed
 maximum output is recorded only when separately supported by the source.
 For limits with dedicated evidence, the model detail links to it.
+When an installed signed catalog still imposes a lower ceiling, the
+browser shows the provider maximum and the retained setup limit separately.
 NVIDIA Build route cards supply exact values through their
 `specifications.contextLength` metadata. Fireworks details describe
 usable context in shorthand when the serverless listing gives a
@@ -183,16 +185,23 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-18 candidate](../../curation/model-coverage.md#full-catalog-review-2026-12-18)
-includes 142 deployments across 20 providers. It adds eight rows to the
-prior selection and leaves out two unavailable OpenRouter variants and
-two Together AI Qwen models scheduled for removal. A link to the free
+The [2026-12-18 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-18)
+includes 148 deployments across 20 providers and 262 price observations
+on 139 deployments. Compared with signed setup 1/4 it adds 14 rows and
+leaves out two unlisted OpenRouter variants and two Together AI Qwen
+models scheduled for removal on December 18. A link to the free
 Muse Ember 1.1 route cannot select the paid route.
 Feature-specific links identify the source for each exception to the
 general capability citation. The browser shows conditional output limits
 and shared context constraints without ranking them as fixed maxima.
-The verified streaming filter uses exact route observations. Provider
-documentation alone cannot qualify a stream.
+Choose **Show tested streams** to restrict the current results to routes
+with a recorded visible text stream. Five rows carry the **Stream tested**
+badge. Provider documentation alone cannot qualify a stream. The
+[route audit](model-coverage-2026-12-18.md) separates stream and tool proofs.
+When cache support varies across active endpoints, the detail shows the
+observed fraction. A matching prefix alone leaves the activation method open.
+For Gemini Helium the shared context view labels the default output budget
+separately from a fixed maximum.
 The browser identifies sources that require authentication,
 including EVREN's model controls. The link identifies the endpoint. The site
 never fetches account data. A partial price flag means one or more rates

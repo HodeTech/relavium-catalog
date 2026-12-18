@@ -38,7 +38,7 @@ SVG_ATTRIBUTES = {
     "stroke-linejoin", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2",
 }
 SOURCE_FIELDS = ("sourceUrl", "retrievedAt", "effectiveFrom", "method")
-LIMIT_FIELDS = ("context_tokens", "max_output_tokens")
+LIMIT_FIELDS = ("context_tokens", "max_output_tokens", "setup_max_output_tokens")
 DISPLAY_FLAGS = {
     "streaming": "streaming",
     "parallel_tools": "parallelTools",
@@ -203,6 +203,8 @@ def display_metadata(entry, evidence, policy, sources_used):
         result["cache"] = {"mode": cache["mode"], **cache_source, **details}
         if cache.get("status") == "advertised":
             result["cache"]["status"] = "advertised"
+            if cache["mode"] == "endpoint_dependent":
+                result["cache"].update({key: cache[key] for key in ("implicitEndpoints", "activeEndpoints")})
     return result
 
 
@@ -289,8 +291,11 @@ def project_source(source, review=None):
             limits["output_by_thinking"] = {key: str(value) for key, value in input_limits["output_by_thinking"].items()}
         if "output_bound" in input_limits:
             limits["output_bound"] = input_limits["output_bound"]
+            if "default_output_tokens" in input_limits:
+                limits["default_output_tokens"] = str(input_limits["default_output_tokens"])
         limit_sources = {}
         for field, fields in (("context", ("context_tokens", "context_label")),
+                              ("setup_output", ("setup_max_output_tokens",)),
                               ("output", ("max_output_tokens", "output_label", "output_by_thinking", "output_bound"))):
             ref = input_limits.get(f"{field}_evidence_ref")
             if ref is None:

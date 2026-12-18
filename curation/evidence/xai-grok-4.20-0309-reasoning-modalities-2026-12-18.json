@@ -1,0 +1,13 @@
+{
+  "id": "xai-grok-4.20-0309-reasoning-modalities-2026-12-18",
+  "provider": "xai",
+  "appliesTo": "grok-4.20-0309-reasoning",
+  "sourceUrl": "https://docs.grok.com/developers/models/grok-4.20-reasoning.md",
+  "retrievedAt": "2026-12-18T20:50:18Z",
+  "effectiveFrom": "2026-12-18T20:50:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "99057608aeb1a4e6ace5d87bf6c4b27b3bff4af5248babad475500da31fdc2e3",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "deepseek/deepseek-v4.1-flash-1214:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash-1214:tee",
+  "retrievedAt": "2026-12-18T20:42:48Z",
+  "effectiveFrom": "2026-12-18T20:42:48Z",
+  "method": "provider_api",
+  "sourceSha256": "3304741a59c46c04a6c43dd93347b45e16bc0ff8848f7de8bb03a26721acf766",
+  "metadataRoutes": [
+    "default"
+  ]
+}

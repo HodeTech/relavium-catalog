@@ -24,6 +24,13 @@ status = "no_effort_control"
 mandatory = false
 defaultEnabled = false
 
+[cache]
+mode = "endpoint_dependent"
+status = "advertised"
+implicitEndpoints = 18
+activeEndpoints = 24
+evidence_ref = "openrouter-google-gemma-4-31b-it-partial-cache-2026-12-18"
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "openrouter-google-gemma-4-31b-it-settings-2026-12-18"

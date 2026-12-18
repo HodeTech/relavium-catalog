@@ -45,6 +45,7 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-mistralai-mistral-5-flash-offer-2026-12-18"
 notes = [
   "The listed price includes a 50% discount at observation time.",
 ]
@@ -52,4 +53,16 @@ rates = [
   { meter = "input_tokens", amount = "0.105", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.0125", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-mistralai-mistral-5-flash-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 18"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.084", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.24", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
 ]

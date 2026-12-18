@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-fast-model-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-18T20:42:02Z",
+  "effectiveFrom": "2026-12-18T20:42:02Z",
+  "method": "published_documentation",
+  "sourceSha256": "3620ff66293e1af0051afa6d85a85dad187c4975c9d7485267770b2fbc1a93d7",
+  "metadataRoutes": [
+    "default"
+  ]
+}

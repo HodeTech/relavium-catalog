@@ -29,8 +29,8 @@ evidence_ref = "subq-savant-chat-limits-cache-2026-12-17"
 context_tokens = 4000000
 context_evidence_ref = "subq-limits-757773e815c0b0155a"
 # Output shares the context window with the input, including reasoning.
-max_output_tokens = 4000000
-output_evidence_ref = "subq-savant-chat-limits-cache-2026-12-17"
+output_bound = "remaining_context"
+output_evidence_ref = "subq-subq-savant-1-4-shared-context-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "subq-savant-1.4-preview-pricing-2026-12-15"

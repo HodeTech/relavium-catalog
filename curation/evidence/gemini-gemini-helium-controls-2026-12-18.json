@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-helium-controls-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini-helium",
+  "sourceUrl": "https://aistudio.google.com/docs/whats-new-gemini-helium",
+  "retrievedAt": "2026-12-18T20:42:42Z",
+  "effectiveFrom": "2026-12-18T20:42:42Z",
+  "method": "published_documentation",
+  "sourceSha256": "6d6e08a38b88c454598b83b3728b781a4d2f2720fbc3cacd32907a7a5aadd838",
+  "metadataRoutes": [
+    "default"
+  ]
+}

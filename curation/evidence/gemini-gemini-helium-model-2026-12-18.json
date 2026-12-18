@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-helium-model-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini-helium",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-helium",
+  "retrievedAt": "2026-12-18T20:42:42Z",
+  "effectiveFrom": "2026-12-18T20:42:42Z",
+  "method": "published_documentation",
+  "sourceSha256": "e1b3a7a8a454f072c795fb03307878f5a32655783e188bce4852cf42ef2598eb",
+  "metadataRoutes": [
+    "default"
+  ]
+}

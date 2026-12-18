@@ -44,6 +44,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18"
 notes = [
   "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
   "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
@@ -60,6 +61,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned; OpenRouter listing override"
 observation_only = true
+superseded_by = "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18"
 notes = [
   "This daily UTC window starts at 15:00 inclusive and ends at 01:00 exclusive.",
 ]
@@ -75,6 +77,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned; OpenRouter listing override"
 observation_only = true
+superseded_by = "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18"
 notes = [
   "This daily UTC window starts at 01:00 inclusive and ends at 15:00 exclusive.",
 ]
@@ -90,12 +93,37 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list recheck 2026-12-07; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18"
 notes = [
   "The top-level rates equal the published 15:00–01:00 UTC override; both previously recorded UTC overrides still match. This is a snapshot, not a change to the schedule.",
-  "Observed on 2026-12-07; actual effective date, upstream and account-specific charges remain unverified.",
+  "Observed on 2026-12-07. The listing did not establish the effective date, upstream or account charges.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.075000000", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.3000000", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.0075000000", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Daily 15:00–01:00 UTC"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0075", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Daily 01:00–15:00 UTC"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
 ]

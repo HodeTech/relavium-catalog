@@ -14,10 +14,14 @@ vision = true
 prompt_cache = true
 structured_output = true
 parallel_tools = true
+audio_input = false
+video_input = true
 
 [capabilities.feature_sources]
 structured_output = "moonshotai-chat-json-2026-12-18"
 parallel_tools = "moonshotai-parallel-functions-2026-12-18"
+audio_input = "moonshotai-chat-json-2026-12-18"
+video_input = "moonshotai-video-input-2026-12-18"
 
 [reasoning]
 status = "documented"

@@ -34,7 +34,8 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "gemini-cache-controls"
+evidence_ref = "gemini-implicit-minimum-2026-12-18"
+minPromptTokens = 4096
 
 [limits]
 context_tokens = 1048576

@@ -32,8 +32,8 @@ evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 [limits]
 context_tokens = 524288
 context_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
-max_output_tokens = 524288
-output_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
+output_bound = "remaining_context"
+output_evidence_ref = "amazon-bedrock-us-xai-grok-4-7-shared-context-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-bf4cff8592-2026-12-06"

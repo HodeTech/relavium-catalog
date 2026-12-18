@@ -1,0 +1,50 @@
+id = "deepseek/deepseek-v4.1-flash-1214:tee"
+name = "DeepSeek V4.1 Flash 1214 (TEE)"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
+tools = true
+vision = true
+audio_input = false
+video_input = false
+streaming = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "high", "low", "none"]
+mandatory = false
+defaultEnabled = true
+defaultEffort = "high"
+
+[cache]
+mode = "automatic"
+status = "advertised"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-implicit-2026-12-18"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
+max_output_tokens = 393216
+output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.55", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.077", per = 1000000, quantity_unit = "tokens" },
+]

@@ -188,6 +188,7 @@ function render() {
   $("filter-fields").hidden = !modelsView;
   $("page-size").value = String(state.pageSize);
   $("price-basis").hidden = !modelsView;
+  $("tested-streams").hidden = !modelsView || Boolean(state.capability);
   const active = document.activeElement;
   $("clear").hidden = !state.q && (!modelsView ||
     (!state.provider && !state.price && !state.capability && state.sort === "name" && state.order === "asc"));
@@ -278,7 +279,7 @@ function reasoningFact(model, compact = false) {
   const controls = model.reasoning;
   const status = reasoningLabels[controls?.status];
   if (!status) return "Not listed";
-  if (controls.status === "advertised" && !capabilityFilters.reasoning[1](model)) {
+  if (controls.status === "advertised" && !capabilityFilters.reasoning[1](model) && controls.mandatory === undefined) {
     return "Reasoning reported · controls not listed";
   }
   const values = controls?.effortValues;
@@ -311,6 +312,15 @@ function reasoningFact(model, compact = false) {
 
 function cacheFact(model) {
   if (!model.cache) return capabilityFact(model, "promptCache");
+  if (model.cache.mode === "prefix_matching") {
+    return el("span", "feature-value", "Matching prompt prefixes",
+      el("span", "feature-note", "Cache hits documented · activation method not listed"));
+  }
+  if (model.cache.mode === "endpoint_dependent") {
+    const { implicitEndpoints, activeEndpoints } = model.cache;
+    return el("span", "feature-value", "Depends on routing",
+      el("span", "feature-note", `${implicitEndpoints} of ${activeEndpoints} active endpoints reported automatic caching`));
+  }
   const { mode, status, minPromptTokens, explicitTtlSeconds, defaultExplicitTtlSeconds, automaticRequiresOptIn } = model.cache;
   const label = cacheLabels[mode];
   if (status === "advertised") return label + " · provider-reported";
@@ -330,10 +340,16 @@ function contextValue(model) {
   return tokenLimit(model.limits.context_tokens, model.limits.context_label);
 }
 
-function outputValue(model) {
+function outputValue(model, includeSetup = true) {
+  if (includeSetup && model.limits.setup_max_output_tokens) {
+    return el("span", "feature-value", format(model.limits.max_output_tokens),
+      el("span", "feature-note", "Setup limit · " + format(model.limits.setup_max_output_tokens)));
+  }
   if (model.limits.output_bound === "remaining_context") {
+    const budget = model.limits.default_output_tokens;
     return el("span", "feature-value", "Shared context",
-      el("span", "feature-note", "Input and output must fit together"));
+      budget ? el("span", "feature-note", `Default · ${format(budget)} output tokens per request`) : "",
+      el("span", "feature-note", budget ? "Input, thinking and output share the window" : "Input and output must fit together"));
   }
   const perMode = model.limits.output_by_thinking;
   if (perMode) {
@@ -399,8 +415,9 @@ function modelRow(model) {
   const lifecycle = model.lifecycle?.status;
   const status = lifecycle && lifecycle !== "active"
     ? el("span", "lifecycle-warning", lifecycleLabels[lifecycle]) : "";
+  const stream = verifiedStream(model) ? el("span", "stream-tested", "Stream tested") : "";
   const modelCell = td("Model", el("div", "model-cell", modelMark,
-    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, status))), "model-col");
+    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, stream, status))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const outputLimitCell = td("Max output", outputValue(model),
@@ -460,6 +477,9 @@ function renderModels() {
   const page = Math.min(state.page, pages);
   const offset = (page - 1) * pageSize;
   const visible = all.slice(offset, offset + pageSize);
+  const tested = all.filter(verifiedStream).length;
+  $("tested-streams").textContent = `Show tested streams (${format(tested)})`;
+  $("tested-streams").disabled = tested === 0;
   $("results-count").textContent = all.length > pageSize
     ? `${number.format(offset + 1)}–${number.format(offset + visible.length)} of ${number.format(all.length)} routes`
     : `${format(all.length)} model ${all.length === 1 ? "route" : "routes"}`;
@@ -632,7 +652,7 @@ function showDetail(model) {
   const capSource = model.capabilities?.sourceRef;
   const reasoningSource = model.reasoning?.sourceRef;
   const cacheSource = model.cache?.sourceRef ?? (model.capabilities?.promptCache !== undefined ? capSource : undefined);
-  const cited = new Set([limitSources.context, limitSources.output, lifecycleRef, toolSource, capSource,
+  const cited = new Set([limitSources.context, limitSources.output, limitSources.setup_output, lifecycleRef, toolSource, capSource,
     reasoningSource, cacheSource, ...Object.values(model.capabilities?.featureSources ?? {})]);
   const records = (model.modelSources ?? []).filter(ref => !cited.has(ref)).map(ref => data.sources[ref]).filter(Boolean);
   const modelSources = records.filter(record => record.sourceUrl).map(record => el("li", "",
@@ -643,12 +663,14 @@ function showDetail(model) {
   const overview = el("dl", "overview-metrics",
     detailTerm("Context window", contextValue(model), limitSources.context),
     ...(model.limits.max_output_tokens || model.limits.output_label || model.limits.output_by_thinking || model.limits.output_bound
-      ? [detailTerm(model.limits.output_bound ? "Output constraint" : "Maximum output", outputValue(model), limitSources.output)] : []),
+      ? [detailTerm(model.limits.output_bound ? "Output constraint" : "Maximum output", outputValue(model, false), limitSources.output)] : []),
     ...(model.price.pair ? [
       term("Input / 1M tokens", exactUsd(model.price.pair[0])),
       term("Output / 1M tokens", exactUsd(model.price.pair[1])),
     ] : [term("Pricing", priceNames[model.price.status])]));
   const features = el("dl", "detail-facts capability-facts",
+    ...(model.limits.setup_max_output_tokens
+      ? [detailTerm("Setup output limit", format(model.limits.setup_max_output_tokens), limitSources.setup_output)] : []),
     ...(model.toolCalling ? [detailTerm("Tool calling", toolFact(model), toolSource)] : []),
     ...Object.entries(capabilityNames).filter(([key]) => model.capabilities?.[key] !== undefined)
       .map(([key, label]) => {
@@ -917,6 +939,8 @@ function installHandlers() {
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") === "false"));
   });
   search.addEventListener("input", () => update({ q: search.value, page: 1 }, { replace: true }));
+  $("tested-streams").addEventListener("click", () =>
+    update({ capability: "verified-stream", page: 1 }, { focus: focusResults }));
   for (const filter of ["provider", "price", "capability"]) {
     $(filter).addEventListener("change", event => update({ [filter]: event.target.value, page: 1 }));
   }

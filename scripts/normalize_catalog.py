@@ -28,7 +28,8 @@ WIRE_DECIMAL_PLACES = 12
 WIRE_DECIMAL_SCALE = 10**WIRE_DECIMAL_PLACES
 WIRE_SAFE_INTEGER = 2**53 - 1
 EDITORIAL_LIMITS = {"context_label", "output_label", "context_evidence_ref", "output_evidence_ref",
-                    "output_by_thinking", "output_bound"}
+                    "output_by_thinking", "output_bound", "default_output_tokens",
+                    "setup_max_output_tokens", "setup_output_evidence_ref"}
 
 
 def streaming_qualified(raw, evidence):
@@ -41,6 +42,8 @@ def model_for_wire(raw, evidence):
                  "reasoning_evidence_ref", "lifecycle_evidence_ref", "retirement_date"}
     model = {key: value for key, value in raw.items() if key not in editorial}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
+    if "setup_max_output_tokens" in raw.get("limits", {}):
+        limits["max_output_tokens"] = raw["limits"]["setup_max_output_tokens"]
     if limits:
         model["limits"] = limits
     capabilities = raw["capabilities"]
@@ -50,6 +53,9 @@ def model_for_wire(raw, evidence):
     if capabilities["status"] == "documented":
         flags = {key: value for key, value in capabilities.items()
                  if key in CAPABILITY_FIELDS and key not in {"streaming", "video_input"}}
+        # Prefix-hit semantics do not specify how a caller enables caching.
+        if raw.get("cache", {}).get("mode") == "prefix_matching":
+            flags.pop("prompt_cache", None)
         if capabilities.get("streaming") is False:
             flags["streaming"] = False
     # A documented streaming API is a metadata fact. Relavium interprets a

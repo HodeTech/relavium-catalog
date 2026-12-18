@@ -65,7 +65,7 @@ observation_only = true
 superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "The top-level input and output observations differ; the cache-read observation is unchanged.",
-  "Observed on 2026-12-07; actual effective date, upstream and account-specific charges remain unverified.",
+  "Observed on 2026-12-07. The listing did not establish the effective date, upstream or account charges.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.0356000000", per = 1000000, quantity_unit = "tokens" },

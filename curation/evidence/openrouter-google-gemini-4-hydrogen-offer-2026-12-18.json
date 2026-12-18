@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemini-4-hydrogen-offer-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-4-hydrogen",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/google/gemini-4-hydrogen",
+  "retrievedAt": "2026-12-18T20:42:44Z",
+  "effectiveFrom": "2026-12-18T20:42:44Z",
+  "method": "provider_api",
+  "sourceSha256": "b94bf132864d51963ad5901c71788390cae9ce32aef39789ce57b1085e59e096",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,4 +1,4 @@
-"""Compare public inventory captures to selected curation. Never contact a provider or use credentials."""
+"""Compare saved public model lists with curation. Never contact a provider or use credentials."""
 import argparse
 from collections import Counter
 from decimal import Decimal
@@ -97,6 +97,7 @@ def review(provider, row, live):
 
     observations = [item for item in row["price_observations"] if "superseded_by" not in item]
     overrides = prices.get("overrides", [])
+    routed_tiers = [prices, *overrides]
     if provider == "openrouter" and any("utc_days" in tier for tier in overrides):
         # Compare every weekday window with its scoped local observation.
         check("tiers", len(observations), 2)
@@ -109,7 +110,20 @@ def review(provider, row, live):
             if len(observations) == 2:
                 rates = {r["meter"]: Decimal(r["amount"]) / r["per"] for r in observations[int(peak)]["rates"]}
                 check_routed_rates(tier, rates)
-        overrides = []
+        routed_tiers = [prices]
+    elif provider == "openrouter" and any("utc_start" in tier for tier in overrides):
+        # The repeating daily windows replace the base rate for the whole day.
+        check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
+              [(1500, 100), (100, 1500)])
+        check("scopes", [obs.get("scope") for obs in observations],
+              ["Daily 15:00–01:00 UTC", "Daily 01:00–15:00 UTC"])
+        if any("min_prompt_tokens" in tier for tier in overrides):
+            errors.append("cutoff")
+        # The published fallback is also the first window's quote.
+        if observations:
+            check_routed_rates({}, {r["meter"]: Decimal(r["amount"]) / r["per"]
+                                    for r in observations[0]["rates"]})
+        routed_tiers = overrides
     elif provider == "openrouter":
         check("tiers", len(observations), 1 + len(overrides))
         for previous, current, tier in zip(observations, observations[1:], overrides):
@@ -132,9 +146,8 @@ def review(provider, row, live):
                                    ("output", "output_tokens"), ("reasoning", "reasoning_tokens")):
                 multiplier = prices["peak"]["multiplier"] if i else 1
                 check(target, Decimal(prices[source]) * multiplier / 1000000, rates[target])
-        elif provider == "openrouter" and i <= len(overrides):
-            tier = prices if i == 0 else overrides[i-1]
-            check_routed_rates(tier, rates)
+        elif provider == "openrouter" and i < len(routed_tiers):
+            check_routed_rates(routed_tiers[i], rates)
         elif provider == "deepinfra" and i == 0:
             for side in ("input", "output"):
                 check(side, Decimal(prices["cents_per_" + side + "_token"]) / 100, rates[side + "_tokens"])
@@ -155,24 +168,40 @@ def endpoint_issues(row, data):
     elif row["capabilities"].get("tools") and not any(
             isinstance(e.get("supported_parameters"), list) and "tools" in e["supported_parameters"] for e in active):
         issues.append("endpoint_tools")
-    if row.get("cache", {}).get("status") == "advertised" and not all(
-            e.get("supports_implicit_caching") is True for e in endpoints):
-        issues.append("implicit_caching")
+    cache = row.get("cache", {})
+    if cache.get("status") == "advertised":
+        if cache.get("mode") == "endpoint_dependent":
+            if (any(type(e.get("supports_implicit_caching")) is not bool for e in active)
+                    or cache["activeEndpoints"] != len(active)
+                    or cache["implicitEndpoints"] != sum(e.get("supports_implicit_caching") is True for e in active)):
+                issues.append("implicit_caching")
+        elif not all(e.get("supports_implicit_caching") is True for e in endpoints):
+            issues.append("implicit_caching")
     return issues
 
 
-def inventory(root, folder, endpoints=None):
+def listing_changes(previous, current):
+    """Return exact identifiers, including aliases that need a separate review."""
+    return {"added": sorted(current.keys() - previous.keys()), "removed": sorted(previous.keys() - current.keys())}
+
+
+def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=None):
     records = {provider: capture(folder, provider) for provider in SOURCES}
     selected = index(snapshot(root)["selection"])
     checks = Counter()
     errors = []
+    unlisted = []
     for _, provider, model, route, row in audit_source(root, include_all_evidence=True)[-1]:
-        if provider not in records or (provider, route, model) not in selected:
+        public = (provider, route, model) in selected
+        if provider not in records or (not public and not include_drafts):
             continue
         checks[provider] += 1
         live = records[provider].get(model)
         if live is None:
-            errors.append([provider, model, "missing"])
+            if public:
+                errors.append([provider, model, "missing"])
+            else:
+                unlisted.append([provider, route, model])
             continue
         counts, issues = review(provider, row, live)
         if provider == "deepinfra" and (live.get("deprecated") or live.get("private") or live.get("replaced_by")):
@@ -186,7 +215,12 @@ def inventory(root, folder, endpoints=None):
                 issues.extend(endpoint_issues(row, read_capture(endpoints, url)["data"]))
         checks[provider + ".fields"] += sum(counts.values())
         errors.extend([provider, model, issue] for issue in issues)
-    return {"checks": checks, "mismatches": errors}
+    result = {"checks": checks, "mismatches": errors}
+    if include_drafts:
+        result["unlistedDrafts"] = sorted(unlisted)
+    if previous is not None:
+        result["listingChanges"] = {p: listing_changes(capture(previous, p), records[p]) for p in SOURCES}
+    return result
 
 
 if __name__ == "__main__":
@@ -194,7 +228,9 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("captures", type=Path)
     parser.add_argument("--endpoints", type=Path, help="directory of per-model OpenRouter endpoint captures")
+    parser.add_argument("--include-drafts", action="store_true", help="also check held records and report unlisted IDs")
+    parser.add_argument("--previous", type=Path, help="earlier inventory captures for detecting new and removed IDs")
     args = parser.parse_args()
-    result = inventory(args.source, args.captures, args.endpoints)
+    result = inventory(args.source, args.captures, args.endpoints, include_drafts=args.include_drafts, previous=args.previous)
     print(json.dumps(result, sort_keys=True))
     raise SystemExit(int(bool(result["mismatches"])))

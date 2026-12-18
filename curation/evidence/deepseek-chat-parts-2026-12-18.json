@@ -1,0 +1,13 @@
+{
+  "id": "deepseek-chat-parts-2026-12-18",
+  "provider": "deepseek",
+  "appliesTo": "deepseek",
+  "sourceUrl": "https://api-docs.deepseek.com/api/create-chat-completion",
+  "retrievedAt": "2026-12-18T20:47:02Z",
+  "effectiveFrom": "2026-12-18T20:47:02Z",
+  "method": "published_documentation",
+  "sourceSha256": "95a350259f6e6375c63d2214304f2ebe0643abefc4ef9ee4c8a2575bc14b7070",
+  "metadataRoutes": [
+    "default"
+  ]
+}

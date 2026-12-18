@@ -37,7 +37,7 @@ scope = "Public EVREN chat native credit tariff, outside peak"
 effective_from = "2026-12-01T21:30:06.818794Z"
 observation_only = true
 notes = [
-  "Anonymous public inventory observation for the exact API model ID. Peak prices shown are the base credit rates multiplied by the published peak multiplier. The inventory leaves account charge settlement and approval unverified.",
+  "Anonymous public inventory observation for the exact API model ID. Peak prices shown are the base credit rates multiplied by the published peak multiplier. Confirm credit settlement and spending approval with the account owner.",
   "Peak is Monday to Friday 09:00–18:00 Europe/Istanbul, excluding 2027-01-01.",
   "The public tariff specifies a flat request surcharge of 0.0 CR and a minimum of 0.0 CR.",
   "The published reasoning rate requires usage mapping before it can be added to an output charge.",
@@ -57,7 +57,7 @@ scope = "Public EVREN chat native credit tariff, peak"
 effective_from = "2026-12-01T21:30:06.818794Z"
 observation_only = true
 notes = [
-  "Anonymous public inventory observation for the exact API model ID. Peak prices shown are the base credit rates multiplied by the published peak multiplier. The inventory leaves account charge settlement and approval unverified.",
+  "Anonymous public inventory observation for the exact API model ID. Peak prices shown are the base credit rates multiplied by the published peak multiplier. Confirm credit settlement and spending approval with the account owner.",
   "Peak is Monday to Friday 09:00–18:00 Europe/Istanbul, excluding 2027-01-01.",
   "The public tariff specifies a flat request surcharge of 0.0 CR and a minimum of 0.0 CR.",
   "The published reasoning rate requires usage mapping before it can be added to an output charge.",

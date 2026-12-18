@@ -516,6 +516,22 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
 
     limits = source.get("limits", {})
     require(isinstance(limits, dict), path, "Expected limits to be a table")
+    if {"setup_max_output_tokens", "setup_output_evidence_ref"}.intersection(limits):
+        cap = limits.get("setup_max_output_tokens")
+        maximum = limits.get("max_output_tokens")
+        require(positive(cap) and positive(maximum) and cap < maximum <= 2**53 - 1
+                and limits.get("output_evidence_ref") != limits.get("setup_output_evidence_ref"),
+                path, "A retained setup ceiling must be lower than the new provider maximum")
+        for field in ("setup_output_evidence_ref", "output_evidence_ref"):
+            ref = limits.get(field)
+            require_model_evidence(ref, evidence, provider, model, route, path)
+            require(evidence[ref]["appliesTo"] == model and evidence[ref]["metadataRoutes"] == [route],
+                    path, "Both ceilings need exact model and route evidence")
+    if "default_output_tokens" in limits:
+        require(limits.get("output_bound") == "remaining_context" and positive(limits.get("context_tokens"))
+                and positive(limits["default_output_tokens"])
+                and limits["default_output_tokens"] <= limits["context_tokens"],
+                path, "A default output budget must fit the documented shared context")
     if "output_bound" in limits:
         require(limits["output_bound"] == "remaining_context" and positive(limits.get("context_tokens"))
                 and not {"output_label", "max_output_tokens", "output_by_thinking"}.intersection(limits),
@@ -531,11 +547,19 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
                                documented=True)
 
-    require(set(cache) <= {"mode", "evidence_ref", "status"} | CACHE_DETAILS, path, "Unknown cache field")
+    counts = {"implicitEndpoints", "activeEndpoints"}
+    require(set(cache) <= {"mode", "evidence_ref", "status"} | CACHE_DETAILS | counts, path, "Unknown cache field")
     mode = cache.get("mode")
     require(isinstance(mode, str) and
-            mode in {"unverified", "unsupported", "automatic", "explicit", "automatic_and_explicit"},
+            mode in {"unverified", "unsupported", "automatic", "explicit", "automatic_and_explicit",
+                     "endpoint_dependent", "prefix_matching"},
             path, "Use an explicit prompt cache mode")
+    if counts.intersection(cache) or mode == "endpoint_dependent":
+        require(mode == "endpoint_dependent" and cache.get("status") == "advertised"
+                and all(positive(cache.get(name)) for name in counts)
+                and cache["implicitEndpoints"] < cache["activeEndpoints"]
+                and "prompt_cache" not in capabilities, path,
+                "Partial automatic caching needs a proper subset of active endpoints and no blanket claim")
     if CACHE_DETAILS.intersection(cache):
         require("status" not in cache and mode in {"automatic", "explicit", "automatic_and_explicit"},
                 path, "Cache settings need documented support")
@@ -554,8 +578,9 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
     if "status" in cache:
         # An inventory flag describes the serving endpoints at capture time.
         # It can never assert a negative, an explicit control or a wire capability.
-        require(cache["status"] == "advertised" and status == "advertised" and mode == "automatic"
-                and capabilities.get("prompt_cache") is True, path, "Invalid reported cache mode")
+        require(cache["status"] == "advertised" and status == "advertised"
+                and (mode == "endpoint_dependent" or (mode == "automatic" and capabilities.get("prompt_cache") is True)),
+                path, "Invalid reported cache mode")
         ref = cache.get("evidence_ref")
         require_model_evidence(ref, evidence, provider, model, route, path)
         record = evidence[ref]

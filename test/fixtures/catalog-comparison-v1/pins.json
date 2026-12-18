@@ -13,20 +13,26 @@
   "profilesSha256": "5f24f55b3e43290784553740152aea5b4f5577cc357b125a84d2a5e713d340cf",
   "heldSetupChangesSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
   "browserUpdate": {
-    "candidateSha256": "42a06c4c8b2ebc9559e6dc2722be4a5434a63bbef661360c80395b74f4b85d13",
-    "normalizedSha256": "38f438bfe7f98a66a1cf1833585fd90e4d5bb3bea6945f693caf389ceca0dddb",
-    "profilesSha256": "f0e7310d1c769ff31610eb0053ec500f4b836d949b97559ce79984c80b83a333",
-    "policySha256": "c482c586edc5927acd26214d6bcc6c6d145464a6a5647a120bb682f5ae256f2e",
-    "projectionSha256": "481935a2c1a00b67c70d1e3198817472ff44b7c485b0ce701026c26c67a42e7a",
-    "directoryChangesSha256": "d7f7aa480bce29e3fecebe6717d81beaed198356a6c6be2d6a177fdd8b1ac80e",
+    "candidateSha256": "8fe5c45bcdce21935d27a3c3db1f56f6b00a02e3f27c324233d963e0faf2acef",
+    "normalizedSha256": "e048efe9a09ef2f6f152b5410ff1027bc480ee4dc8f7fc817e8b7b1bc1f33093",
+    "profilesSha256": "561746e9f6df3fc5354daba896f4783315094a26e6ac431773b5d7ca4adccc0c",
+    "policySha256": "385272bed473f44fabc1f2fb662c792b35b6293d2b7b24d19f1fe7a547f11bf5",
+    "projectionSha256": "5f10c46b131388e5f2d5c49402c16c69b3ee19dfd6d69f9e10250e357de3f32b",
+    "directoryChangesSha256": "d5644722436ad401fcfa23d7a37024b428daa39af14f762bd5555b583b5a719f",
     "setupConnectionsSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "additions": [
+      ["fireworks-ai", "default", "accounts/fireworks/models/minimax-m3p1-flash"],
       ["fireworks-ai", "default", "accounts/fireworks/models/minimax-m4"],
+      ["gemini", "default", "gemini-helium"],
+      ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214:tee"],
+      ["openrouter", "default", "google/gemini-helium"],
       ["openrouter", "default", "meta/muse-ember-1.1"],
       ["openrouter", "default", "mistralai/mistral-5-flash"],
       ["openrouter", "default", "mistralai/mistral-5-nano"],
+      ["openrouter", "default", "nex-agi/nex-ic"],
       ["tencent-tokenhub", "default", "deepseek-v4.1-flash-1214"],
       ["togetherai", "default", "deepseek-ai/DeepSeek-V4.1-Flash-1214"],
+      ["togetherai", "default", "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast"],
       ["togetherai", "default", "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot"],
       ["zai", "default", "glm-5.3-flashx-legal"]
     ],
@@ -37,11 +43,16 @@
       ["togetherai", "default", "Qwen/Qwen4-Max"]
     ],
     "quoteUpdates": [
+      ["openrouter", "default", "amazon/ergo-1.0"],
       ["openrouter", "default", "anthropic/claude-haiku-5.5"],
       ["openrouter", "default", "deepseek/deepseek-v4-pro"],
       ["openrouter", "default", "deepseek/deepseek-v4.1-flash"],
       ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"],
+      ["openrouter", "default", "google/gemini-4-carbon"],
+      ["openrouter", "default", "google/gemini-4-hydrogen"],
+      ["openrouter", "default", "google/gemini-4-neon"],
       ["openrouter", "default", "juice/juice-1"],
+      ["openrouter", "default", "minimax/minimax-m3.1-flash"],
       ["openrouter", "default", "moonshotai/kimi-k3.1-pro"],
       ["openrouter", "default", "nvidia/nemotron-3.5-lightning"],
       ["openrouter", "default", "openai/gpt-6-luna"],
@@ -131,6 +142,11 @@
       ["deepinfra", "default", "zai-org/GLM-5.3-Flash"],
       ["deepseek", "default", "deepseek-flash"],
       ["deepseek", "default", "deepseek-v4-pro"],
+      ["evren", "default", "deepseek-v4.1-flash"],
+      ["evren", "default", "gemma-4-31b"],
+      ["evren", "default", "glm-5.3"],
+      ["evren", "default", "qwen3-vl-30b"],
+      ["evren", "default", "qwen3.8-flash-next"],
       ["fireworks-ai", "default", "accounts/fireworks/models/deepseek-v4p1-flash"],
       ["fireworks-ai", "default", "accounts/fireworks/models/deepseek-v4p1-flash-1214"],
       ["fireworks-ai", "default", "accounts/fireworks/models/glm-5p3"],
@@ -245,7 +261,15 @@
       ["zai", "default", "glm-5.3-flash"],
       ["zai", "default", "glm-5.4"]
     ],
-    "metadataDeltaSha256": "70fd32d549a0702e8448945f0ae0cbf7fdc68e1c478d242a4ebdb1f55036feec",
-    "heldMetadataSha256": "1525c9a39ba8df910fac1acb76215b4e95d58ba1100c978a1f3c525b31f18ec6"
+    "metadataDeltaSha256": "afe24de242b339b6ecadabea03ba96d6fd2717857a7158a7920da8aea4e2d399",
+    "heldMetadataSha256": "409a7a04d93b1f194dc28f2abd692f022e5931ed2a24524fd171c59e7f99fc7a",
+    "priceNoteUpdates": [
+      ["evren", "default", "deepseek-v4.1-flash"],
+      ["evren", "default", "gemma-4-31b"],
+      ["evren", "default", "glm-5.3"],
+      ["evren", "default", "qwen3-vl-30b"],
+      ["evren", "default", "qwen3.8-flash-next"],
+      ["togetherai", "default", "Qwen/Qwen3.8-Flash"]
+    ]
   }
 }

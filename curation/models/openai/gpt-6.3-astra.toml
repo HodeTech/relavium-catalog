@@ -17,9 +17,11 @@ structured_output = true
 reasoning = true
 prompt_cache = true
 parallel_tools = true
+video_input = false
 
 [capabilities.feature_sources]
 parallel_tools = "openai-parallel-functions-2026-12-18"
+video_input = "openai-gpt-6.3-astra-inputs-2026-12-18"
 
 [reasoning]
 status = "documented"

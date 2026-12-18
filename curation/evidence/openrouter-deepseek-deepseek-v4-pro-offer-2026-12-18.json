@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-deepseek-deepseek-v4-pro-offer-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "deepseek/deepseek-v4-pro",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4-pro",
+  "retrievedAt": "2026-12-18T20:42:45Z",
+  "effectiveFrom": "2026-12-18T20:42:45Z",
+  "method": "provider_api",
+  "sourceSha256": "783544492fbd6c644346bcbf1146757971b56b542f8b6542c05c2e8e520ade72",
+  "metadataRoutes": [
+    "default"
+  ]
+}
