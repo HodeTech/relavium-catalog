@@ -12,7 +12,7 @@ import unittest
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, add_limit_evidence, affected, checked_fixture,
                              compare, compare_seed, deployments, digest, evaluate_readiness, index, prepare_contract,
                              field_changes, native_inventory, recorded_sequence, review_bundles, reviewed_existing_rows,
-                             run, setup_metadata, snapshot)
+                             packaged_features, run, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
 
 
@@ -62,6 +62,19 @@ class CatalogComparisonTest(unittest.TestCase):
         policy = tomllib.loads((ROOT / "curation/browser-publication.toml").read_text())
         add_limit_evidence(selected, pages, evidence, policy)
         return list(selected.values())
+
+    def test_client_features_preserve_omissions_and_known_absences(self):
+        sparse = {"provider": "lab", "route": "default", "id": "demo", "limits": {}, "prices": []}
+        self.assertEqual(packaged_features(sparse), {k: v for k, v in sparse.items() if k != "limits"})
+        known = packaged_features({**sparse, "reasoning": {"status": "no_reasoning_parameter"},
+                                   "capabilities": {"vision": False}})
+        self.assertEqual(known["reasoning"], "no_reasoning_parameter")
+        self.assertIs(known["vision"], False)
+        self.assertNotIn("tools", known)
+        self.assertNotIn("cache", known)
+        restricted = {"status": "documented", "effortValues": ["low", "high"],
+                      "toggle": True, "toggleEffortValues": ["low"]}
+        self.assertNotIn("toggle", packaged_features({**sparse, "reasoning": restricted}))
 
     def test_stable_setup_contains_only_approved_metadata(self):
         evidence = self.archived_evidence(self.baseline, self.pages)

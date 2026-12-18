@@ -233,11 +233,18 @@ def packaged_features(row):
         result["pricingIncomplete"] = row["pricingIncomplete"]
     if "context_label" in row["limits"]:
         result["contextLabel"] = row["limits"]["context_label"]
-    result.update(tools=row["toolCalling"]["status"], reasoning=row["reasoning"]["status"],
-                  cache=row["cache"]["mode"])
+    # Public rows can omit an unreported claim. Keep that absence when
+    # comparing the client, including for a model that has no effort knob.
+    for target, section, field in (("tools", "toolCalling", "status"), ("reasoning", "reasoning", "status"),
+                                   ("cache", "cache", "mode")):
+        if section in row:
+            result[target] = row[section][field]
     for section, keys in (("capabilities", ("streaming", "vision", "videoInput", "audioInput", "structuredOutput")),
                           ("reasoning", ("effortValues", "effortForwarded", "effortAliases", "toggle"))):
-        result.update({key: row[section][key] for key in keys if key in row[section]})
+        result.update({key: row[section][key] for key in keys if key in row.get(section, {})})
+    if row.get("reasoning", {}).get("toggleEffortValues"):
+        # The CLI can only represent an unconditional switch.
+        result.pop("toggle", None)
     return result
 
 
