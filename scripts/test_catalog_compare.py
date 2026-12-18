@@ -192,16 +192,18 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["browserOnlyRemovals"], update["removals"])
         self.assertEqual(report["removedFromSource"], [])
         self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
-        self.assertEqual(len(report["setupChanges"]), 106)
-        self.assertEqual(len(report["changes"]), 176)
-        self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 15)
-        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 19)
+        self.assertEqual(len(report["setupChanges"]), 114)
+        deepseek = ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"]
+        self.assertNotIn(deepseek, [item["deployment"] for item in report["setupChanges"]])
+        self.assertEqual(len(report["changes"]), 187)
+        self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 17)
+        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 18)
         self.assertEqual(report["summary"]["exactTextStreams"], 5)
         self.assertEqual(report["summary"]["missingFacts"]["toolCalling"], 11)
-        self.assertEqual(report["summary"]["candidateTools"], 115)
+        self.assertEqual(report["summary"]["candidateTools"], 118)
         all_drafts = report["summary"]["allDrafts"]
-        self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 18)
-        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 27)
+        self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 20)
+        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 25)
         self.assertEqual(all_drafts["unreportedCapabilities"]["streaming"], 4)
         self.assertNotIn("streaming", report["summary"]["unreportedCapabilities"])
         self.assertEqual(sum(not row["hasPriceObservation"] for row in report["coverage"]), 8)
@@ -214,9 +216,19 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertIn("stream_coverage", report["holds"])
         self.assertIn("tool_coverage", report["holds"])
         self.assertEqual(report["qualification"]["browser_only"],
-                         {"deployments": 8, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
+                         {"deployments": 14, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
         self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 4)
-        self.assertEqual(report["summary"]["selected"], 142)
+        self.assertEqual(report["summary"]["draft"], 190)
+        self.assertEqual(report["summary"]["selected"], 148)
+        self.assertEqual(len(report["coverage"]), 190)
+        self.assertEqual(all_drafts["missingFacts"]["publishedMaximumOutput"], 25)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 56)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 41)
+        for row in report["coverage"]:
+            self.assertEqual("toolClaim" in row, "toolCalling" not in row["missingFacts"])
+            if "output_bound" in row["limits"]:
+                self.assertNotIn("publishedMaximumOutput", row["missingFacts"])
+                self.assertIn("exactMaximumOutput", row["missingFacts"])
         self.assertEqual(report["summary"]["exactToolProofs"], 4)
         self.assertEqual(report["summary"]["rates"]["normalized_candidate_only"], 29)
         self.assertIn("setup_mismatch", report["holds"])
@@ -231,24 +243,43 @@ class CatalogComparisonTest(unittest.TestCase):
         baseline = index(self.current["inventory"])
         current = index(snapshot(ROOT / "curation")["inventory"])
         selected = index(self.current["selection"])
-        for group in ("draftClaims", "quoteUpdates", "removals"):
-            # All draft claim amendments now also have an exact inventory review.
-            key = next((tuple(key) for key in update[group] if key not in update["metadataUpdates"]),
-                       tuple(update[group][0]))
+        groups = ("draftClaims", "quoteUpdates", "priceNoteUpdates", "removals")
+        for key in sorted({tuple(k) for name in groups for k in update[name]}):
+            # A routed offer may have both a new quote and new metadata.
+            approval = {name: [list(key)] for name in groups if list(key) in update[name]}
             before = {key: {"selected": key in selected, "evidence": baseline[key]}}
-            after = {key: {"selected": group != "removals" and key in selected, "evidence": current[key]}}
-            approval = {group: [list(key)]}
+            after = {key: {"selected": "removals" not in approval and key in selected, "evidence": current[key]}}
             if list(key) in update["metadataUpdates"]:
                 approval.update(metadataUpdates=[list(key)], metadataDeltaSha256=digest(affected(before, after)))
-            self.assertTrue(reviewed_existing_rows(before, after, approval))
+            self.assertTrue(reviewed_existing_rows(before, after, approval), key)
             self.assertFalse(reviewed_existing_rows(before, after, {}))
             self.assertFalse(reviewed_existing_rows(before, {}, approval))
             changed = copy.deepcopy(after)
             changed[key]["evidence"]["limits"]["context_tokens"] = 1
             self.assertFalse(reviewed_existing_rows(before, changed, approval))
             changed = copy.deepcopy(after)
-            changed[key]["evidence"]["capabilities"]["tools"] = False
+            changed[key]["evidence"]["capabilities"]["tools"] = not current[key]["capabilities"].get("tools")
             self.assertFalse(reviewed_existing_rows(before, changed, approval))
+
+    def test_note_only_tariff_edits_preserve_the_entire_original_quote(self):
+        baseline = index(self.current["inventory"])
+        update = json.loads((REVIEW / "pins.json").read_bytes())["browserUpdate"]
+        wording = {
+            "evren": ("Confirm credit settlement and spending approval with the account owner.",
+                      "The inventory leaves account charge settlement and approval unverified."),
+            "togetherai": ("The provider does not publish a separate cache-read rate for this ID.",
+                           "Cache read remains unverified."),
+        }
+        for key in update["priceNoteUpdates"]:
+            prior = baseline[tuple(key)]
+            source = ROOT / "curation" / prior["sourceFile"]
+            quotes = tomllib.loads(source.read_text())["price_observations"]
+            current, original = wording[key[0]]
+            self.assertNotEqual(digest(quotes), prior["observations"])
+            for quote in quotes:
+                if "notes" in quote:
+                    quote["notes"] = [note.replace(current, original) for note in quote["notes"]]
+            self.assertEqual(digest(quotes), prior["observations"], key)
 
     def test_metadata_review_pins_exact_additions_and_rejects_unrelated_changes(self):
         key = ("example", "default", "test")

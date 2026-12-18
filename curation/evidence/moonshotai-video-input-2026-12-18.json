@@ -1,0 +1,13 @@
+{
+  "id": "moonshotai-video-input-2026-12-18",
+  "provider": "moonshotai",
+  "appliesTo": "moonshotai",
+  "sourceUrl": "https://platform.kimi.ai/docs/get-your-api-key",
+  "retrievedAt": "2026-12-18T20:50:16Z",
+  "effectiveFrom": "2026-12-18T20:50:16Z",
+  "method": "published_documentation",
+  "sourceSha256": "e3bc1fd77885bef20148714e0e9af8fad86806c3991af092cc8653c1c60cc3e2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

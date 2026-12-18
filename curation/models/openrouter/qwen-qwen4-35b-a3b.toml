@@ -26,6 +26,13 @@ mandatory = false
 defaultEnabled = true
 defaultEffort = "high"
 
+[cache]
+mode = "endpoint_dependent"
+status = "advertised"
+implicitEndpoints = 16
+activeEndpoints = 18
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-partial-cache-2026-12-18"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
@@ -51,10 +58,23 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-qwen-qwen4-35b-a3b-offer-2026-12-18"
 notes = [
   "The listing omits cache pricing. The top provider reports a 500,000-token window within the 1,048,576-token model listing.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 18"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.36", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
 ]

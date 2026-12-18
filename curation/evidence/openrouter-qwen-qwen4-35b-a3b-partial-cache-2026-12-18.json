@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen4-35b-a3b-partial-cache-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen4-35b-a3b",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints",
+  "retrievedAt": "2026-12-18T20:42:08Z",
+  "effectiveFrom": "2026-12-18T20:42:08Z",
+  "method": "provider_api",
+  "sourceSha256": "290fe0719d88f30c410d452b4b637cd05bacd73f780e6c275df083e51f113ecf",
+  "metadataRoutes": [
+    "default"
+  ]
+}

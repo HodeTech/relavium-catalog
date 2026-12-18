@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemini-helium-offer-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-helium",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/google/gemini-helium",
+  "retrievedAt": "2026-12-18T20:42:48Z",
+  "effectiveFrom": "2026-12-18T20:42:48Z",
+  "method": "provider_api",
+  "sourceSha256": "9c38a6577b44c7e5e7b7da7e0f1028375e78b3a1261464905510a81f017819c6",
+  "metadataRoutes": [
+    "default"
+  ]
+}

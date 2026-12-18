@@ -6,6 +6,28 @@ synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 18 inventory refresh
+
+The [browser candidate](model-coverage.md#inventory-refresh-2026-12-18)
+includes 262 observations for 139 of 148 routes. The draft retains 353
+observations for 182 of 190 routes, including 34 superseded quotes.
+The refresh adds seven observations for six new routes and twelve for
+eleven existing OpenRouter IDs. Historical quotes remain in the draft.
+The 31 normalized rate candidates and the signed setup are unchanged.
+
+The table gives USD per million tokens at capture time. A slash separates
+service classes in the order shown. Daily windows use UTC.
+
+| Provider and scope | Input | Output | Cache read |
+|---|---:|---:|---:|
+| [Gemini Helium](models/gemini/gemini-helium.toml), standard paid | 1.50 | 7.50 | 0.075 |
+| [OpenRouter Gemini Helium](models/openrouter/google-gemini-helium.toml) | 1.50 | 7.50 | 0.075 |
+| [OpenRouter DeepSeek V4.1 Flash 1214 TEE](models/openrouter/deepseek-deepseek-v4.1-flash-1214-tee.toml) | 0.55 | 1.40 | 0.077 |
+| [OpenRouter Nex-IC](models/openrouter/nex-agi-nex-ic.toml) | 0.60 | 2.40 | 0.012 |
+| [Fireworks MiniMax M3.1 Flash](models/fireworks-ai/accounts-fireworks-models-minimax-m3p1-flash.toml), Standard / Priority | 0.15 / 0.225 | 0.60 / 0.90 | 0.015 / 0.0225 |
+| [Together DeepSeek V4.1 Flash 1214 Fast](models/togetherai/deepseek-ai-deepseek-v4.1-flash-1214-fast.toml) | 0.48 | 1.92 | 0.0096 |
+| [OpenRouter MiniMax M3.1 Flash](models/openrouter/minimax-minimax-m3.1-flash.toml), 15:00–01:00 / 01:00–15:00 | 0.075 / 0.15 | 0.30 / 0.60 | 0.0075 / 0.015 |
+
 ## December 17 review
 
 The [browser candidate](model-coverage.md#provider-review-2026-12-17)

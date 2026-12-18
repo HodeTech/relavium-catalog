@@ -14,6 +14,12 @@ streaming = true
 tools = true
 structured_output = true
 vision = true
+audio_input = false
+video_input = false
+
+[capabilities.feature_sources]
+audio_input = "deepseek-chat-parts-2026-12-18"
+video_input = "deepseek-chat-parts-2026-12-18"
 
 [reasoning]
 status = "documented"

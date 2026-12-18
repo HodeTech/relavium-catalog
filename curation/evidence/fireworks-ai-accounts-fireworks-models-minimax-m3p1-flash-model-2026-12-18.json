@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-minimax-m3p1-flash-model-2026-12-18",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/minimax-m3p1-flash",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/minimax-m3p1-flash",
+  "retrievedAt": "2026-12-18T20:44:27Z",
+  "effectiveFrom": "2026-12-18T20:44:27Z",
+  "method": "published_documentation",
+  "sourceSha256": "b0bfe457d5e1ae6101423d91937d06b5abc7c8656e2afc9a2dab2014e60b5aad",
+  "metadataRoutes": [
+    "default"
+  ]
+}

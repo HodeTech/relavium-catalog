@@ -17,12 +17,16 @@ vision = true
 structured_output = true
 streaming = true
 parallel_tools = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
 vision = "anthropic-modalities-2026-12-18"
 structured_output = "anthropic-structured-outputs-2026-12-18"
 streaming = "anthropic-streaming-2026-12-18"
 parallel_tools = "anthropic-parallel-functions-2026-12-18"
+audio_input = "anthropic-message-inputs-2026-12-18"
+video_input = "anthropic-message-inputs-2026-12-18"
 
 [reasoning]
 status = "documented"

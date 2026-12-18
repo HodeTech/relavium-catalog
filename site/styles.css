@@ -131,6 +131,8 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: .02rem .42rem;
 .model-id { color: var(--muted); font-size: .77rem; line-height: 1.32; overflow-wrap: anywhere; }
 .model-developer { padding: .02rem .36rem; border-radius: 4px; background: var(--tint); color: var(--muted); font-size: .73rem; line-height: 1.4; }
 .lifecycle-warning { padding: .02rem .36rem; border-radius: 4px; background: var(--warning-bg); color: var(--warning); font-size: .73rem; }
+.stream-tested { padding: .02rem .36rem; border-radius: 4px; background: var(--sage); color: var(--accent); font-size: .73rem; }
+#tested-streams:disabled { cursor: default; color: var(--muted); text-decoration: none; }
 .provider-cell { display: flex; align-items: center; gap: 10px; }
 .brand-frame { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .brand-frame img { display: block; width: 26px; height: 26px; object-fit: contain; }

@@ -1,5 +1,67 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2026-12-18
+
+The [deployment audit](../docs/reference/model-coverage-2026-12-18.md)
+lists the selection, stream and tool proofs, cache, reasoning, limits,
+prices and remaining gaps for each of 190 deployments. This follow-up
+changed 54 existing model files and added six chat routes with 38 new evidence
+records in total. The browser candidate has 148 routes across 20 providers.
+The earlier reviews below preserve their original counts.
+
+| Provider | Added model IDs | Conditions |
+|---|---|---|
+| [Gemini](https://aistudio.google.com/docs/models/gemini-helium) | `gemini-helium` | Thinking defaults to high. The default 65,536 output tokens share a 1,048,576-token window with input and thinking. |
+| [OpenRouter](https://openrouter.ai/api/v1/models) | `google/gemini-helium`, `deepseek/deepseek-v4.1-flash-1214:tee`, `nex-agi/nex-ic` | The routed Helium entry reports medium effort and a 65,536-token output maximum. The TEE ID has a separate price. |
+| [Fireworks AI](https://fireworks.ai/models/fireworks/minimax-m3p1-flash) | `accounts/fireworks/models/minimax-m3p1-flash` | Thinking is always on. The card gives no adjustable effort levels. |
+| [Together AI](https://docs.together.ai/docs/serverless/models) | `deepseek-ai/DeepSeek-V4.1-Flash-1214-fast` | Fast, Standard and Spot have separate IDs. Keep their controls and rates separate. |
+
+The OpenRouter comparison found five additions and three removals in
+the full listing. The other additions are a moving alias and a batch
+variant. None of the three removals belonged to the curated set.
+Previously unlisted `meta/muse-ember-1.1:free` and `qwen/qwen3.8-flash-next`
+remain outside the browser. The published DeepInfra and EVREN ID sets
+did not change. The 64 matched routes across these three providers passed
+1,373 field comparisons, including a check of both daily price windows.
+All 46 listed OpenRouter routes had at least one active endpoint.
+
+For the [Qwen4 35B A3B](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints)
+and [Gemma 4 31B](https://openrouter.ai/api/v1/models/google/gemma-4-31b-it/endpoints)
+routes, 16 of 18 and 18 of 24 active endpoints respectively reported
+implicit caching. No model-wide guarantee follows. [MiMo](https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md)
+documents prefix hits for three models but leaves activation open.
+Six direct [Gemini](https://aistudio.google.com/docs/caching) entries now
+record the 4,096-token minimum. Use the exact route's evidence for
+input modalities, reasoning defaults and [price changes](pricing-observations.md#december-18-inventory-refresh).
+
+Reproduce the offline listing comparison with the
+[saved responses](#provider-review-2026-12-15) for both dates. The command
+separates changes to the full listing from mismatches in curated records
+and reports missing held IDs under `unlistedDrafts`.
+
+```sh
+python3.11 -B scripts/check_public_inventory.py curation "$captures" \
+  --endpoints "$captures" --include-drafts --previous "$previous"
+```
+
+The [OpenRouter DeepSeek V4.1 Flash 1214](models/openrouter/deepseek-deepseek-v4.1-flash-1214.toml)
+listing increased its maximum output from 393,216 to 943,718 tokens.
+An offline client rehearsal reproduced a spend preparation refusal when
+the saved definition exceeded the installed signed maximum. The setup
+retains 393,216 until a coordinated client and signed catalog update.
+
+[SubQ Savant](https://docs.subq.ai/endpoints/chat-completions-api/) and
+[Bedrock Grok 4.7](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-7.html)
+now expose shared context constraints. Neither the 4,000,000-token window
+nor the 524,288-token window is a standalone output allowance. A prompt
+consumes part of the window before generation begins.
+
+Signed setup 1/4 remains at 138 deployments. The candidate differs on
+96 retained routes, adds 14 and omits four. Run the
+[client comparison](../docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
+before preparing a setup release. Provider listings and account pings
+cannot qualify visible text streams or tool round trips.
+
 ## Full catalog review 2026-12-18
 
 This pass checked all 184 deployment records across 20 providers and

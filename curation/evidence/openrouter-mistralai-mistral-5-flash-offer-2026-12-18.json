@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-mistralai-mistral-5-flash-offer-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "mistralai/mistral-5-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/mistralai/mistral-5-flash",
+  "retrievedAt": "2026-12-18T20:42:47Z",
+  "effectiveFrom": "2026-12-18T20:42:47Z",
+  "method": "provider_api",
+  "sourceSha256": "d25c066314fdceca276f8527ca83d1da9c45e912105a142e7542bd44490257a9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

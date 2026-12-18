@@ -32,10 +32,10 @@ evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-implicit-2026-12-17"
 status = "advertised"
 
 [limits]
-context_tokens = 1048576
-context_evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-settings-2026-12-18"
-max_output_tokens = 943718
-output_evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-settings-2026-12-18"
+context_tokens = 262144
+context_evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-18"
+max_output_tokens = 65536
+output_evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
@@ -60,8 +60,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-18"
 rates = [
   { meter = "input_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 18"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.096", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
 ]

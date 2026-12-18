@@ -4,11 +4,48 @@ import unittest
 from hashlib import sha256
 from pathlib import Path
 
-from check_public_inventory import SOURCES, capture, endpoint_issues, review
+from check_public_inventory import SOURCES, capture, endpoint_issues, listing_changes, review
 from compare_catalog import CatalogError
 
 
 class PublicInventoryTest(unittest.TestCase):
+    def test_listing_changes_preserve_exact_variants_and_aliases(self):
+        self.assertEqual(listing_changes({"a/b": {}, "a/b:free": {}},
+                                         {"a/b": {"new": True}, "~a/b-latest": {}, "a/b:batch": {}}),
+                         {"added": ["a/b:batch", "~a/b-latest"], "removed": ["a/b:free"]})
+
+    def test_partial_cache_counts_only_active_endpoints_and_requires_explicit_flags(self):
+        row = {"id": "a/b", "capabilities": {}, "cache": {"status": "advertised", "mode": "endpoint_dependent",
+                                                          "implicitEndpoints": 1, "activeEndpoints": 2}}
+        healthy = {"status": 0, "supports_implicit_caching": True}
+        data = {"id": row["id"], "endpoints": [healthy, {**healthy, "status": -1},
+                                               {**healthy, "supports_implicit_caching": False}]}
+        self.assertEqual(endpoint_issues(row, data), [])
+        for replacement in (healthy, {"status": 0}, {"status": 0, "supports_implicit_caching": 0},
+                            {**healthy, "status": -1}):
+            data["endpoints"][-1] = replacement
+            self.assertEqual(endpoint_issues(row, data), ["implicit_caching"])
+
+    def test_routed_daily_prices_check_fallback_bounds_and_each_rate(self):
+        def quote(scope, value):
+            return {"scope": scope, "unit": "USD", "rates": [{"meter": "input_tokens", "quantity_unit": "tokens",
+                                                              "amount": value, "per": 1000000}]}
+        row = {"capabilities": {}, "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "price_observations": [quote("Daily 15:00–01:00 UTC", "1"), quote("Daily 01:00–15:00 UTC", "2")]}
+        windows = [{"utc_start": 1500, "utc_end": 100, "prompt": "0.000001"},
+                   {"utc_start": 100, "utc_end": 1500, "prompt": "0.000002"}]
+        live = {"architecture": {"input_modalities": ["text"]}, "supported_parameters": [],
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048},
+                "pricing": {"prompt": "0.000001", "overrides": windows}}
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        live["pricing"]["prompt"] = "0"
+        self.assertEqual(review("openrouter", row, live)[1], ["input_tokens"])
+        live["pricing"]["prompt"] = "0.000001"
+        windows[1].update(utc_start=200, prompt="0.000003", min_prompt_tokens=5)
+        self.assertEqual(review("openrouter", row, live)[1], ["windows", "cutoff", "input_tokens"])
+        windows.pop()
+        self.assertEqual(review("openrouter", row, live)[1], ["windows"])
+
     def test_routed_offers_need_an_active_endpoint_and_consistent_cache_claim(self):
         row = {"id": "vendor/model", "capabilities": {"tools": True}, "cache": {"status": "advertised"}}
         healthy = {"status": 0, "supports_implicit_caching": True, "supported_parameters": ["tools"]}

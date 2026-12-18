@@ -37,8 +37,11 @@ status = "advertised"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
-max_output_tokens = 393216
-output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+max_output_tokens = 943718
+output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-18"
+# Stable 1/3 and 1/4 refuse a saved definition above their signed maximum.
+setup_max_output_tokens = 393216
+setup_output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
 
 [[price_observations]]
 evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
@@ -72,6 +75,7 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-18"
 notes = [
   "The routed quote has no weekday overrides. Individual upstream prices vary.",
 ]
@@ -79,4 +83,16 @@ rates = [
   { meter = "input_tokens", amount = "0.034", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.46", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.009", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 18"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.034", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0165", per = 1000000, quantity_unit = "tokens" },
 ]

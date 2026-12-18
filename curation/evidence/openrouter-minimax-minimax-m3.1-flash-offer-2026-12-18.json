@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-minimax-minimax-m3.1-flash-offer-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "minimax/minimax-m3.1-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/minimax/minimax-m3.1-flash",
+  "retrievedAt": "2026-12-18T20:42:46Z",
+  "effectiveFrom": "2026-12-18T20:42:46Z",
+  "method": "provider_api",
+  "sourceSha256": "d7e9b6ea573d42412c845a2be4da177585754a84ca9f9ffd9191490f87271216",
+  "metadataRoutes": [
+    "default"
+  ]
+}

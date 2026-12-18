@@ -151,7 +151,7 @@ export const capabilityFilters = {
   vision: ["Image input listed", model => model.capabilities?.vision === true],
   structured: ["Structured outputs listed", model => model.capabilities?.structuredOutput === true],
   cache: ["Prompt caching listed", model => model.capabilities?.promptCache === true ||
-    ["automatic", "explicit", "automatic_and_explicit"].includes(model.cache?.mode)],
+    ["automatic", "explicit", "automatic_and_explicit", "endpoint_dependent", "prefix_matching"].includes(model.cache?.mode)],
 };
 
 export const defaultOrder = sort => sort === "context" || sort === "maxOutput" ? "desc" : "asc";

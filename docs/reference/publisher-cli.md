@@ -188,18 +188,21 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#provider-review-2026-12-17)
-covers 142 of 184 deployments. The pinned client and browser share 134.
-The [full review](../../curation/model-coverage.md#full-catalog-review-2026-12-18)
-lists 15 selected routes with missing reasoning controls and 19 without
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-18)
+covers 148 of 190 deployments. The pinned client and browser share 134.
+The [full review](model-coverage-2026-12-18.md)
+lists 17 selected routes with missing reasoning controls and 18 without
 a confirmed cache mode. `missingFacts` includes `reasoningControls` for
 support announcements that supply no usable setting. A confirmed absence
 of a parameter counts as a resolved fact.
-Use `summary.allDrafts` for counts across all 184 records. Each `coverage`
+Use `summary.allDrafts` for counts across all 190 records. Each `coverage`
 row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
-An explicit negative capability is recorded. A shared context constraint
-does not resolve a model's independent output cap.
-Eight additions and four removals hold setup generation until the client
+An explicit negative capability is recorded. A missing tool declaration
+omits `toolClaim` and adds `toolCalling` to `missingFacts`. A shared context
+constraint resolves `publishedMaximumOutput` while leaving `exactMaximumOutput`
+open. Default budgets, mixed endpoint counts and prefix-hit observations
+cannot set a runtime maximum or enable caching.
+Fourteen additions and four removals hold setup generation until the client
 is reconciled. Provider connections are unchanged. Four tool round trips
 and five stream records are separate from provider capability declarations.
 Only 29 selected rows have normalized

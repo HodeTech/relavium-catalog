@@ -54,7 +54,9 @@ def add_limit_evidence(selected, browser, evidence, policy):
     # prices are outside this exchange, including their evidence.
     for model in browser["models"]:
         scope = "/".join(deployment(model))
-        for kind, field in (("context", "context_tokens"), ("output", "max_output_tokens")):
+        output = ("setup_output", "setup_max_output_tokens") if "setup_max_output_tokens" in model.get("limits", {}) else (
+            "output", "max_output_tokens")
+        for kind, field in (("context", "context_tokens"), output):
             ref = model.get("limitSources", {}).get(kind)
             if ref and field in model.get("limits", {}):
                 entry = wire_evidence(evidence, ref, scope)
@@ -266,7 +268,8 @@ def selected_connections(bundle, selected):
 def is_metadata_addition(change):
     field = change["field"]
     if field == "evidence.cache.mode":
-        return change["before"] == "unverified" and change["after"] in {"automatic", "automatic_and_explicit"}
+        return change["before"] == "unverified" and change["after"] in {
+            "automatic", "automatic_and_explicit", "endpoint_dependent", "prefix_matching"}
     if field == "evidence.reasoning.status":
         return (change["before"] in {"unverified", "advertised"}
                 and change["after"] in {"advertised", "documented", "no_effort_control", "no_reasoning_parameter"})
@@ -306,6 +309,7 @@ def is_metadata_addition(change):
         "evidence.reasoning.budgetTokens.max", "evidence.reasoning.effortRange.min",
         "evidence.reasoning.effortRange.max", "evidence.reasoning.toggleEffortValues",
         "evidence.cache.minPromptTokens", "evidence.cache.automaticRequiresOptIn",
+        "evidence.cache.implicitEndpoints", "evidence.cache.activeEndpoints",
         "evidence.cache.explicitTtlSeconds", "evidence.cache.defaultExplicitTtlSeconds",
     }:
         return True
@@ -326,6 +330,9 @@ def reviewed_existing_rows(before, rows, update):
     quotes = set(map(tuple, update.get("quoteUpdates", [])))
     claims = set(map(tuple, update.get("draftClaims", [])))
     updates = set(map(tuple, update.get("metadataUpdates", [])))
+    notes = set(map(tuple, update.get("priceNoteUpdates", [])))
+    if not notes <= updates or notes & quotes:
+        return False
     if not (removed | quotes | claims | updates) <= before.keys() or not before.keys() <= rows.keys():
         return False
     if updates and digest(affected({k: before[k] for k in updates}, {k: rows[k] for k in updates})) != update.get("metadataDeltaSha256"):
@@ -368,9 +375,40 @@ def reviewed_existing_rows(before, rows, update):
         expected = {**expected, "evidence": metadata}
         if key in updates:
             # Pin every changed value above. Permit only new, separately
-            # reviewed model facts. Never change a profile, proof, route,
-            # known limit, previous evidence digest or signed tariff here.
+            # reviewed model facts and the scoped corrections below.
             delta = field_changes(expected, rows[key])
+            if key in notes:
+                # The note-only review pins the complete observation delta.
+                # Price references and the independently checked tariff stay fixed.
+                if prior["observations"] == latest["observations"]:
+                    return False
+                delta = [c for c in delta if c["field"] != "evidence.observations"]
+                if not delta:
+                    continue
+            if key[0] == "gemini" and latest["cache"].get("minPromptTokens") == 4096:
+                delta = [c for c in delta if c != {
+                    "field": "evidence.cache.evidence_ref", "before": "gemini-cache-controls",
+                    "after": "gemini-implicit-minimum-2026-12-18"}]
+            if key[0] == "minimax" and "minimax-messages-parameters-2026-12-18" in latest["evidence"]:
+                # The Messages parameter table now covers these two controls.
+                old_ref = "minimax-" + key[2].lower() + "-controls-2026-12-15"
+                delta = [c for c in delta if not (c["field"] == "evidence.evidence." + old_ref
+                                                   and c["after"] is None)]
+            if key == ("openrouter", "default", "deepseek/deepseek-v4.1-flash-1214") and key in quotes:
+                # The exact routed offer changed its reported output ceiling.
+                ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-18"
+                if latest["limits"].get("output_evidence_ref") != ref or ref not in added:
+                    return False
+                prior_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+                if latest["limits"].get("setup_max_output_tokens") != prior["limits"]["max_output_tokens"]:
+                    return False
+                allowed = {
+                    "evidence.limits.max_output_tokens": (393216, 943718),
+                    "evidence.limits.setup_max_output_tokens": (None, 393216),
+                    "evidence.limits.setup_output_evidence_ref": (None, prior_ref),
+                    "evidence.limits.output_evidence_ref": (prior_ref, ref),
+                }
+                delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
             if prior.get("lifecycle", {}).get("status") == "deprecated" and key[0] in {"amazon-bedrock", "togetherai"}:
                 announced = "2027-03-30" if key[0] == "amazon-bedrock" else "2026-12-18"
                 delta = [c for c in delta if c != {
@@ -527,6 +565,8 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
             ("reasoningControls", item["reasoning"]["status"]),
             ("cacheMode", item["cache"]["mode"]),
         ) if value == "unverified"]
+        if item["cache"]["mode"] == "prefix_matching":
+            pending.append("cacheMode")
         reasoning = item["reasoning"]
         if reasoning["status"] == "advertised" and not any(reasoning.get(field) for field in (
                 "effortValues", "effortRange", "toggle", "effortForwarded", "supportsTokenBudget", "budgetTokens")):
@@ -535,7 +575,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
             pending.append("exactContext")
         if not item["limits"].get("max_output_tokens") and not item["limits"].get("output_by_thinking"):
             pending.append("exactMaximumOutput")
-            if not item["limits"].get("output_label"):
+            if not item["limits"].get("output_label") and not item["limits"].get("output_bound"):
                 pending.append("publishedMaximumOutput")
         coverage.append({"deployment": list(key), "selected": row["selected"], "distribution": lane,
                          "unreportedCapabilities": sorted(FEATURE_SOURCE_FIELDS - item["capabilities"].keys()),
@@ -547,7 +587,8 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                          "exclusion": None if row["selected"] else "outside_reviewed_public_selection",
                          "protocol": row["profile"]["protocol"], "preset": row["profile"]["preset"],
                          "source": item["sourceFile"], "limits": item["limits"],
-                         "toolClaim": item["toolCallingStatus"], "toolProof": row["profile"]["toolProof"],
+                         **({"toolClaim": item["toolCallingStatus"]} if "toolCalling" not in pending else {}),
+                         "toolProof": row["profile"]["toolProof"],
                          "stream": item["textStreamQualification"], "price": item["priceCandidate"],
                          "tariffSha256": digest(row["tariff"]), "evidenceSha256": item["evidence"]})
     return evaluate_readiness({

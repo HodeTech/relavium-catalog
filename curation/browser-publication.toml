@@ -2,7 +2,7 @@
 reviewed_on = "2026-12-18"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "481935a2c1a00b67c70d1e3198817472ff44b7c485b0ce701026c26c67a42e7a"
+projection_sha256 = "5f10c46b131388e5f2d5c49402c16c69b3ee19dfd6d69f9e10250e357de3f32b"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -103,7 +103,7 @@ excluded_models = ["accounts/fireworks/models/gpt-oss-120b"]
 
 [providers.fireworks-ai.models_by_developer]
 "DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash", "accounts/fireworks/models/deepseek-v4p1-flash-1214"]
-"MiniMax" = ["accounts/fireworks/models/minimax-m4"]
+"MiniMax" = ["accounts/fireworks/models/minimax-m4", "accounts/fireworks/models/minimax-m3p1-flash"]
 "Moonshot AI" = ["accounts/fireworks/models/kimi-k3p1-pro"]
 "Z.ai" = ["accounts/fireworks/models/glm-5p3"]
 
@@ -139,11 +139,19 @@ documentation = ["developers.openai.com"]
 [providers.openrouter]
 documentation = ["openrouter.ai"]
 included_models = [
+  "google/gemini-helium",
+  "deepseek/deepseek-v4.1-flash-1214:tee",
+  "nex-agi/nex-ic",
   "openai/gpt-6.3-astra", "deepseek/deepseek-v4.1-flash-1214", "meta/muse-ember-1.1",
   "qwen/qwen4-35b-a3b", "juice/juice-1",
   "mistralai/mistral-5-flash", "mistralai/mistral-5-nano",
 ]
 public_feeds = [
+  "https://openrouter.ai/api/v1/model/google/gemini-helium",
+  "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash-1214:tee",
+  "https://openrouter.ai/api/v1/model/nex-agi/nex-ic",
+  "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214:tee/endpoints",
+  "https://openrouter.ai/api/v1/models/nex-agi/nex-ic/endpoints",
   "https://openrouter.ai/api/v1/model/openai/gpt-6.3-astra",
   "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash-1214",
   "https://openrouter.ai/api/v1/model/meta/muse-ember-1.1",
@@ -152,6 +160,7 @@ public_feeds = [
   "https://openrouter.ai/api/v1/model/mistralai/mistral-5-flash",
   "https://openrouter.ai/api/v1/model/mistralai/mistral-5-nano",
   "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints",
+  "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints",
   "https://openrouter.ai/api/v1/models/meta/muse-ember-1.1/endpoints",
   "https://openrouter.ai/api/v1/models/mistralai/mistral-5-flash/endpoints",
   "https://openrouter.ai/api/v1/models/mistralai/mistral-5-nano/endpoints",
@@ -159,7 +168,9 @@ public_feeds = [
 
 [providers.openrouter.models_by_developer]
 "OpenAI" = ["openai/gpt-6.3-astra"]
-"DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214"]
+"DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1214:tee"]
+"Google" = ["google/gemini-helium"]
+"Nex AGI" = ["nex-agi/nex-ic"]
 "Meta" = ["meta/muse-ember-1.1"]
 "Alibaba Cloud" = ["qwen/qwen4-35b-a3b"]
 "MagicPath" = ["juice/juice-1"]
@@ -185,7 +196,8 @@ excluded_models = ["Qwen/Qwen3.8-Flash", "Qwen/Qwen4-Max"]
 "Alibaba Cloud" = ["Qwen/Qwen3.8-Flash", "Qwen/Qwen4-Max"]
 "DeepSeek" = [
   "deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot",
-  "deepseek-ai/DeepSeek-V4.1-Flash-1214", "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214", "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast",
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
 ]
 "MiniMax" = ["MiniMaxAI/MiniMax-M3.1-Flash"]
 "Moonshot AI" = ["moonshotai/Kimi-K3.1-Pro", "moonshotai/Kimi-K3"]

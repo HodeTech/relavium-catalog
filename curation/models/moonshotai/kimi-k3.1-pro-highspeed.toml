@@ -14,9 +14,11 @@ prompt_cache = true
 vision = true
 structured_output = true
 parallel_tools = true
+audio_input = false
 
 [capabilities.feature_sources]
 parallel_tools = "moonshotai-parallel-functions-2026-12-18"
+audio_input = "moonshotai-chat-json-2026-12-18"
 
 [reasoning]
 status = "documented"

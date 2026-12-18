@@ -1,0 +1,48 @@
+id = "google/gemini-helium"
+name = "Gemini Helium"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-google-gemini-helium-offer-2026-12-18"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-google-gemini-helium-offer-2026-12-18"
+tools = true
+vision = true
+audio_input = true
+video_input = true
+streaming = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["xhigh", "high", "medium", "low", "minimal"]
+mandatory = true
+defaultEffort = "medium"
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "openrouter-prompt-caching-2026-12-18"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-google-gemini-helium-offer-2026-12-18"
+max_output_tokens = 65536
+output_evidence_ref = "openrouter-google-gemini-helium-offer-2026-12-18"
+
+[[price_observations]]
+evidence_ref = "openrouter-google-gemini-helium-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "7.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]

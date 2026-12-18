@@ -65,7 +65,7 @@ observation_only = true
 superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "The top-level input, output and cache-read observations differ from the previous snapshot.",
-  "Observed on 2026-12-07; actual effective date, upstream and account-specific charges remain unverified.",
+  "Observed on 2026-12-07. The listing did not establish the effective date, upstream or account charges.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.70656000000", per = 1000000, quantity_unit = "tokens" },
@@ -79,8 +79,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4-pro-offer-2026-12-18"
 rates = [
   { meter = "input_tokens", amount = "0.84347", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "1.5381", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4-pro-offer-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 18"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.881228", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.5082", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
 ]

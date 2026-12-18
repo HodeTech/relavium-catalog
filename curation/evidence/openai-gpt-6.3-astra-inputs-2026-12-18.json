@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-6.3-astra-inputs-2026-12-18",
+  "provider": "openai",
+  "appliesTo": "gpt-6.3-astra",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+  "retrievedAt": "2026-12-18T20:44:29Z",
+  "effectiveFrom": "2026-12-18T20:44:29Z",
+  "method": "published_documentation",
+  "sourceSha256": "09937ef0a0d157894625b294de5df332d953c21ce0647f4085c0d1a3c0c8d451",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

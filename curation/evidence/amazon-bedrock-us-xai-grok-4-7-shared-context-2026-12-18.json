@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us-xai-grok-4-7-shared-context-2026-12-18",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.xai.grok-4.7",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-7.html",
+  "retrievedAt": "2026-12-18T20:44:30Z",
+  "effectiveFrom": "2026-12-18T20:44:30Z",
+  "method": "published_documentation",
+  "sourceSha256": "8d1b5c978086f98a64f08ff8948843793b848fe55959f7e715b675a5d11efb27",
+  "metadataRoutes": [
+    "default"
+  ]
+}

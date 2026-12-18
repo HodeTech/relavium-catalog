@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-message-inputs-2026-12-18",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/api/messages/create",
+  "retrievedAt": "2026-12-18T20:47:02Z",
+  "effectiveFrom": "2026-12-18T20:47:02Z",
+  "method": "published_documentation",
+  "sourceSha256": "cd6ebdd10467111dbf6815ca61ac075f7616c09282cb4b58d95e69ceda05d606",
+  "metadataRoutes": [
+    "default"
+  ]
+}

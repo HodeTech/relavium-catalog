@@ -14,6 +14,7 @@ vision = true
 audio_input = true
 video_input = true
 structured_output = true
+prompt_cache = true
 
 [capabilities.feature_sources]
 vision = "xiaomi-image-understanding-2026-12-18"
@@ -25,6 +26,10 @@ structured_output = "xiaomi-structured-output-2026-12-18"
 status = "documented"
 toggle = true
 defaultEnabled = true
+
+[cache]
+mode = "prefix_matching"
+evidence_ref = "xiaomi-mimo-prefix-cache-2026-12-18"
 
 [limits]
 context_tokens = 1048576

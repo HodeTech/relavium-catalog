@@ -1,0 +1,13 @@
+{
+  "id": "minimax-messages-parameters-2026-12-18",
+  "provider": "minimax",
+  "appliesTo": "minimax",
+  "sourceUrl": "https://platform.minimax.io/docs/api-reference/text-anthropic-api.md",
+  "retrievedAt": "2026-12-18T20:47:01Z",
+  "effectiveFrom": "2026-12-18T20:47:01Z",
+  "method": "published_documentation",
+  "sourceSha256": "2b8b18f1e71494870c782470e3f1fea6e8b371bff767eba44ffb883ec08ce8f4",
+  "metadataRoutes": [
+    "default"
+  ]
+}
