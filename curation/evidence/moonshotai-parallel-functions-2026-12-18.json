@@ -1,0 +1,13 @@
+{
+  "id": "moonshotai-parallel-functions-2026-12-18",
+  "provider": "moonshotai",
+  "appliesTo": "moonshotai",
+  "sourceUrl": "https://platform.kimi.ai/docs/guide/use-kimi-api-to-complete-tool-calls.md",
+  "retrievedAt": "2026-12-18T00:41:29Z",
+  "effectiveFrom": "2026-12-18T00:41:29Z",
+  "method": "published_documentation",
+  "sourceSha256": "6b12518aa4b29101df13d113f96aeaac21ee72ebd5d754207c640c695bfb6a6e",
+  "metadataRoutes": [
+    "default"
+  ]
+}

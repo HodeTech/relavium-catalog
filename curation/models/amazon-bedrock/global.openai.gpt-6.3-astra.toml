@@ -4,10 +4,10 @@ kind = "chat"
 status = "active"
 lifecycle_evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
 route = "responses"
+reasoning_evidence_ref = "amazon-bedrock-openai-responses-2026-12-18"
 
 [capabilities]
 status = "documented"
-tools_status = "unverified"
 evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
 streaming = true
 vision = true
@@ -16,13 +16,21 @@ structured_output = true
 audio_input = false
 reasoning = true
 prompt_cache = true
+video_input = false
+tools = true
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-openai-responses-2026-12-18"
 
 [reasoning]
-status = "unverified"
+status = "advertised"
+effortForwarded = true
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "amazon-bedrock-global-openai-gpt-6.3-astra-model-2026-12-12"
+evidence_ref = "amazon-bedrock-openai-caching-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800]
+defaultExplicitTtlSeconds = 1800
 
 [limits]
 context_tokens = 1050000

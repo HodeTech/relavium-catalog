@@ -1,0 +1,49 @@
+id = "accounts/fireworks/models/minimax-m4"
+name = "MiniMax M4"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-model-2026-12-17"
+tools = true
+vision = true
+prompt_cache = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[limits]
+context_label = "1040K"
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-model-2026-12-17"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-rates-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Global Standard serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.80", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.10", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-rates-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Global Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.65", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]

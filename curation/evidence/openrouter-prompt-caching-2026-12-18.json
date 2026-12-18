@@ -1,0 +1,12 @@
+{
+  "id": "openrouter-prompt-caching-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "openrouter",
+  "sourceUrl": "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+  "retrievedAt": "2026-12-17T23:54:14Z",
+  "effectiveFrom": "2026-12-17T23:54:14Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -7,21 +7,24 @@ reasoning_evidence_ref = "amazon-bedrock-openai.gpt-oss-20b-1-0-model"
 
 [capabilities]
 status = "documented"
-tools_status = "unverified"
 evidence_ref = "amazon-bedrock-openai.gpt-oss-20b-1-0-model"
 reasoning = true
 streaming = true
+vision = false
+audio_input = false
+video_input = false
+structured_output = true
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high"]
-
-[cache]
-mode = "unverified"
+defaultEnabled = true
 
 [limits]
 context_tokens = 128000
 context_evidence_ref = "amazon-bedrock-limits-a617ac2d29afb99457"
+output_label = "16K"
+output_evidence_ref = "amazon-bedrock-limits-a617ac2d29afb99457"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

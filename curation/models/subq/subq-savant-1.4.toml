@@ -12,17 +12,25 @@ tools = true
 streaming = true
 vision = true
 structured_output = true
+prompt_cache = true
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "high", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "subq-savant-chat-limits-cache-2026-12-17"
 
 [limits]
 context_tokens = 4000000
 context_evidence_ref = "subq-limits-757773e815c0b0155a"
+# Output shares the context window with the input, including reasoning.
+max_output_tokens = 4000000
+output_evidence_ref = "subq-savant-chat-limits-cache-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "subq-savant-1.4-preview-pricing-2026-12-15"

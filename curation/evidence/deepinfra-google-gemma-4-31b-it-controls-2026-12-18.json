@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-google-gemma-4-31b-it-controls-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "google/gemma-4-31B-it",
+  "sourceUrl": "https://api.deepinfra.com/models/google/gemma-4-31B-it",
+  "retrievedAt": "2026-12-17T23:55:16Z",
+  "effectiveFrom": "2026-12-17T23:55:16Z",
+  "method": "provider_api",
+  "sourceSha256": "c309cdb61b24149f311847b2903b6495fe5f343cfeaa80a937af058b706a5bb1",
+  "metadataRoutes": [
+    "default"
+  ]
+}

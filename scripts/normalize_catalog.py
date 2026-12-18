@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sys
 
-from catalog_prices import tool_calling_status, CatalogError, audit_source, require, utc
+from catalog_prices import CAPABILITY_FIELDS, REASONING_FIELDS, tool_calling_status, CatalogError, audit_source, require, utc
 
 
 WIRE_RATE_UNITS = {
@@ -27,7 +27,8 @@ WIRE_EVIDENCE_TIMES = ("retrievedAt", "effectiveFrom")
 WIRE_DECIMAL_PLACES = 12
 WIRE_DECIMAL_SCALE = 10**WIRE_DECIMAL_PLACES
 WIRE_SAFE_INTEGER = 2**53 - 1
-EDITORIAL_LIMITS = {"context_label", "context_evidence_ref", "output_evidence_ref"}
+EDITORIAL_LIMITS = {"context_label", "output_label", "context_evidence_ref", "output_evidence_ref",
+                    "output_by_thinking", "output_bound"}
 
 
 def streaming_qualified(raw, evidence):
@@ -36,7 +37,8 @@ def streaming_qualified(raw, evidence):
 
 
 def model_for_wire(raw, evidence):
-    editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache", "reasoning_evidence_ref", "lifecycle_evidence_ref"}
+    editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache",
+                 "reasoning_evidence_ref", "lifecycle_evidence_ref", "retirement_date"}
     model = {key: value for key, value in raw.items() if key not in editorial}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
     if limits:
@@ -47,7 +49,7 @@ def model_for_wire(raw, evidence):
     flags = {name: False for name in ("tools", "streaming") if capabilities.get(name) is False}
     if capabilities["status"] == "documented":
         flags = {key: value for key, value in capabilities.items()
-                 if key not in {"status", "evidence_ref", "streaming_evidence_ref", "streaming", "tools_evidence_ref", "tools_source_ref", "tools_status", "video_input"}}
+                 if key in CAPABILITY_FIELDS and key not in {"streaming", "video_input"}}
         if capabilities.get("streaming") is False:
             flags["streaming"] = False
     # A documented streaming API is a metadata fact. Relavium interprets a
@@ -62,7 +64,13 @@ def model_for_wire(raw, evidence):
     if flags:
         model["capabilities"] = flags
     if raw["reasoning"]["status"] == "documented":
-        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key not in {"status", "effortAliases", "effortForwarded"}}
+        model["reasoning"] = {key: value for key, value in raw["reasoning"].items() if key in REASONING_FIELDS}
+        if "toggleEffortValues" in raw["reasoning"]:
+            # V1 cannot restrict a toggle to particular effort levels.
+            model["reasoning"].pop("toggle", None)
+        if raw["reasoning"].get("effortBudgetExclusive"):
+            # V1 cannot express mutually exclusive controls. Offer the named levels.
+            model["reasoning"].pop("budgetTokens", None)
     return model
 
 
@@ -227,6 +235,8 @@ def normalize(root, channel, epoch, sequence):
             reasoning_evidence[deployment] = record_evidence(reasoning_ref, deployment)
         if row["capabilities"]["status"] == "documented":
             record_evidence(row["capabilities"].get("evidence_ref", reasoning_ref), deployment)
+            for ref in dict.fromkeys(row["capabilities"].get("feature_sources", {}).values()):
+                record_evidence(ref, deployment)
         streaming_ref = row["capabilities"].get("streaming_evidence_ref")
         if streaming_ref is not None:
             record_evidence(streaming_ref, deployment)
@@ -252,6 +262,9 @@ def normalize(root, channel, epoch, sequence):
                                ("lifecycle", lifecycle_ref))
             if ref is not None
         }
+        metadata_evidence[deployment].update({
+            "feature." + field: ref for field, ref in row["capabilities"].get("feature_sources", {}).items()
+        })
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
             missing_limits.append(deployment)
         route_record = (definitions[provider] if route == "default" else
@@ -262,7 +275,7 @@ def normalize(root, channel, epoch, sequence):
             "baseUrl": route_record["base_url"], "auth": route_record["auth"]["mode"],
             "discovery": route_record.get("discovery", {}),
             "limits": row.get("limits", {}),
-            "lifecycle": {key: row[key] for key in ("status", "retires_at", "replacement") if key in row},
+            "lifecycle": {key: row[key] for key in ("status", "retires_at", "retirement_date", "replacement") if key in row},
             "lifecycleEvidenceRef": lifecycle_ref,
             "capabilities": row["capabilities"], "reasoning": row["reasoning"], "cache": row["cache"],
             "toolCallingStatus": tool_calling_status(row["capabilities"]),

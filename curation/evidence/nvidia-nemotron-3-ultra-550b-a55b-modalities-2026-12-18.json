@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-ultra-550b-a55b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/modelcard",
+  "retrievedAt": "2026-12-18T00:22:36Z",
+  "effectiveFrom": "2026-12-18T00:22:36Z",
+  "method": "published_documentation",
+  "sourceSha256": "bc6e8ba8627ed925883d4b70b97ffb6740a2326bae0bc008e8a12e55b8212f6f",
+  "metadataRoutes": [
+    "default"
+  ]
+}

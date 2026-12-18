@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-3.8-flash-features-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini-3.8-flash",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-3.8-flash",
+  "retrievedAt": "2026-12-18T00:20:00Z",
+  "effectiveFrom": "2026-12-18T00:20:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "5253493950ce00fde05e32b9e231dcba5aae9c31386c9ebee345828370a5714a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "zai-glm-5.3-flashx-legal-model-2026-12-17",
+  "provider": "zai",
+  "appliesTo": "glm-5.3-flashx-legal",
+  "sourceUrl": "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+  "retrievedAt": "2026-12-17T22:06:11Z",
+  "effectiveFrom": "2026-12-17T22:06:11Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

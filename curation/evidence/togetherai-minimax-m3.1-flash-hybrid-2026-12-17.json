@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-minimax-m3.1-flash-hybrid-2026-12-17",
+  "provider": "togetherai",
+  "appliesTo": "MiniMaxAI/MiniMax-M3.1-Flash",
+  "sourceUrl": "https://docs.together.ai/docs/inference/chat/reasoning",
+  "retrievedAt": "2026-12-17T22:32:00Z",
+  "effectiveFrom": "2026-12-17T22:32:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

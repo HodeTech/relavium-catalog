@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-singapore-cache-2026-12-18",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+  "retrievedAt": "2026-12-18T00:22:42Z",
+  "effectiveFrom": "2026-12-18T00:22:42Z",
+  "method": "published_documentation",
+  "sourceSha256": "19dc83a2415758e7df5dca7001b2aec639f0bfad71cd68ad419bfe786d5c9e4c",
+  "metadataRoutes": [
+    "default"
+  ]
+}

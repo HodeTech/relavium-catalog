@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-anthropic-claude-haiku-5.5-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "anthropic/claude-haiku-5.5",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/anthropic/claude-haiku-5.5",
+  "retrievedAt": "2026-12-17T23:54:19Z",
+  "effectiveFrom": "2026-12-17T23:54:19Z",
+  "method": "provider_api",
+  "sourceSha256": "84e1a96aaeb9425a7d7e8338852ecbdc1d6bdd39a2534ceca4e97c385ee058a3",
+  "metadataRoutes": [
+    "default"
+  ]
+}

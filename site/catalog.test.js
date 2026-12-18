@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  comparisonLeaders, matchModels, matchProviders, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice,
+  capabilityFilters, comparisonLeaders, matchModels, matchProviders, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice,
 } from "./catalog.js";
+
+test("reasoning filters distinguish usable controls from capability announcements", () => {
+  const [, matches] = capabilityFilters.reasoning;
+  for (const reasoning of [{ effortRange: { min: "1", max: "100" } }, { supportsTokenBudget: true },
+    { effortForwarded: true }, { budgetTokens: { min: "0" } }, { toggle: true }]) {
+    assert.equal(matches({ reasoning }), true);
+  }
+  for (const reasoning of [{ status: "advertised" }, { mandatory: true }, { status: "no_reasoning_parameter" }]) {
+    assert.equal(matches({ reasoning }), false);
+  }
+});
 
 function prices(input = "0", output = "2") {
   return {
@@ -160,7 +171,7 @@ test("distinguishes same-name models on one route and hides withheld public tool
   const data = prepare({ schema: 1, mode: "public", providers, models, sources: { public: {} } });
   const rows = [...data.models.values()];
   assert.deepEqual(rows.map(row => row.comparisonName), ["global.lab", "us.lab", "eu.lab", "Other"]);
-  assert.deepEqual(rows.map(row => row.toolCalling.status), ["unverified", "unverified", "documented", "verified"]);
+  assert.deepEqual(rows.map(row => row.toolCalling?.status), [undefined, undefined, "documented", "verified"]);
   const state = readState(new URL("https://example.com/?capability=tools"));
   assert.deepEqual(matchModels(data, state).map(row => row.id).sort(), ["eu.lab", "other"]);
   assert.equal(models[0].toolCalling.status, "advertised");
@@ -277,4 +288,33 @@ test("bounds how many comparison keys are accepted from the URL", () => {
   const parsed = readState(url);
   assert.equal(parsed.selected.length, 64);
   assert.equal(parsed.selected.at(-1), "63");
+});
+
+test("public filters require a source or an exact streaming observation", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "responses" }] }];
+  const base = { provider: "lab", route: "responses", name: "Model", limits: {}, prices: [] };
+  const models = [
+    { ...base, id: "observed", capabilities: { streaming: true, streamingVerified: true, vision: true } },
+    { ...base, id: "listed", capabilities: { streaming: true, sourceRef: "doc" } },
+    { ...base, id: "unlinked", capabilities: { vision: true }, cache: { mode: "automatic", sourceRef: "withheld" },
+      reasoning: { toggle: true }, toolCalling: { status: "unverified" } },
+  ];
+  const data = prepare({ schema: 1, mode: "public", providers, models, sources: { doc: {} } });
+  const state = readState(new URL("https://example.com/?capability=verified-stream"));
+  assert.deepEqual(matchModels(data, state).map(row => row.id), ["observed"]);
+  for (const capability of ["cache", "vision", "reasoning", "tools"]) {
+    assert.deepEqual(matchModels(data, { ...state, capability }), []);
+  }
+});
+
+test("a missing feature citation cannot inherit the general capability source", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const capabilities = { sourceRef: "general", vision: true, audioInput: false, streaming: true,
+    featureSources: { vision: "withheld", audioInput: "media" } };
+  const models = [{ id: "m", provider: "lab", route: "default", name: "Model", limits: {}, prices: [], capabilities }];
+  const data = prepare({ schema: 1, mode: "public", providers, models, sources: { general: {}, media: {} } });
+  const model = [...data.models.values()][0];
+  assert.deepEqual(model.capabilities, { sourceRef: "general", streaming: true, audioInput: false,
+    featureSources: { audioInput: "media" } });
+  assert.equal(capabilities.vision, true);
 });

@@ -1,7 +1,7 @@
 id = "MiniMaxAI/MiniMax-M3"
 name = "MiniMax M3"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-minimaxai-minimax-m3-model-2026-12-15"
+reasoning_evidence_ref = "deepinfra-reasoning-api-2026-12-18"
 
 [capabilities]
 prompt_cache = true
@@ -13,9 +13,17 @@ evidence_ref = "deepinfra-minimaxai-minimax-m3-model-2026-12-15"
 tools = true
 structured_output = true
 reasoning = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "advertised"
+effortForwarded = true
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
@@ -24,6 +32,8 @@ evidence_ref = "deepinfra-global-cache-2026-12-15"
 [limits]
 context_tokens = 524288
 context_evidence_ref = "deepinfra-limits-3e089cdbe82b7cbf84"
+max_output_tokens = 131072
+output_evidence_ref = "deepinfra-minimaxai-minimax-m3-output-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"

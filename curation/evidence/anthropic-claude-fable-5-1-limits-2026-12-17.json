@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-claude-fable-5-1-limits-2026-12-17",
+  "provider": "anthropic",
+  "appliesTo": "claude-fable-5-1",
+  "sourceUrl": "https://api.anthropic.com/v1/models/claude-fable-5-1",
+  "retrievedAt": "2026-12-17T22:38:24Z",
+  "effectiveFrom": "2026-12-17T22:38:24Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "79fb206984bede08f71b02dff0b115179963f1b7c643e3598fd1a7a8f7c0c7ed"
+}

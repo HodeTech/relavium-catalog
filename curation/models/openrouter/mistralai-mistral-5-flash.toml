@@ -1,0 +1,55 @@
+id = "mistralai/mistral-5-flash"
+name = "Mistral 5 Flash"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-mistralai-mistral-5-flash-settings-2026-12-18"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-mistralai-mistral-5-flash-model-2026-12-17"
+tools = true
+vision = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+audio_input = false
+video_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-mistralai-mistral-5-flash-settings-2026-12-18"
+video_input = "openrouter-mistralai-mistral-5-flash-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "high", "low"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "high"
+
+[cache]
+mode = "automatic"
+evidence_ref = "openrouter-mistralai-mistral-5-flash-implicit-2026-12-17"
+status = "advertised"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-mistralai-mistral-5-flash-model-2026-12-17"
+max_output_tokens = 262144
+output_evidence_ref = "openrouter-mistralai-mistral-5-flash-model-2026-12-17"
+
+[[price_observations]]
+evidence_ref = "openrouter-mistralai-mistral-5-flash-model-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+notes = [
+  "The listed price includes a 50% discount at observation time.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.105", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0125", per = 1000000, quantity_unit = "tokens" },
+]

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen4-max-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen4-max",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen4-max",
+  "retrievedAt": "2026-12-17T23:54:23Z",
+  "effectiveFrom": "2026-12-17T23:54:23Z",
+  "method": "provider_api",
+  "sourceSha256": "f07691b82fc17f3ce74ff28f0fce8dee843d3d1fa1f2aafe5d0186d9f2c62541",
+  "metadataRoutes": [
+    "default"
+  ]
+}

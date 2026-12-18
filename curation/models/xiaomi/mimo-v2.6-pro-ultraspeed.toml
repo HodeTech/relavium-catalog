@@ -10,13 +10,21 @@ evidence_ref = "xiaomi-mimo-v2.6-pro-ultraspeed-model"
 reasoning = true
 streaming = true
 tools = true
+vision = true
+audio_input = true
+video_input = true
+structured_output = true
+
+[capabilities.feature_sources]
+vision = "xiaomi-image-understanding-2026-12-18"
+audio_input = "xiaomi-audio-understanding-2026-12-18"
+video_input = "xiaomi-video-understanding-2026-12-18"
+structured_output = "xiaomi-structured-output-2026-12-18"
 
 [reasoning]
 status = "documented"
 toggle = true
-
-[cache]
-mode = "unverified"
+defaultEnabled = true
 
 [limits]
 context_tokens = 1048576

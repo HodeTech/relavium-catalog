@@ -5,16 +5,25 @@ reasoning_evidence_ref = "nvidia-nemotron-ultra-controls"
 
 [capabilities]
 status = "advertised"
-tools_status = "unverified"
 evidence_ref = "nvidia-nemotron-ultra-controls"
 reasoning = true
+streaming = true
+vision = false
+video_input = false
+audio_input = false
+
+[capabilities.feature_sources]
+vision = "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18"
+video_input = "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18"
+audio_input = "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["none", "medium", "high"]
-
-[cache]
-mode = "unverified"
+defaultEffort = "high"
+defaultEnabled = true
+budgetTokens = { min = 0, max = 32768 }
+defaultBudgetTokens = 16384
 
 [limits]
 context_tokens = 1048576

@@ -1,0 +1,12 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-minimax-m4-rates-2026-12-17",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/minimax-m4",
+  "sourceUrl": "https://docs.fireworks.ai/serverless/pricing",
+  "retrievedAt": "2026-12-17T22:04:18Z",
+  "effectiveFrom": "2026-12-17T22:04:18Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

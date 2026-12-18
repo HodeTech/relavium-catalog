@@ -1,0 +1,12 @@
+{
+  "id": "subq-savant-chat-limits-cache-2026-12-17",
+  "provider": "subq",
+  "appliesTo": "subq-savant-1.4",
+  "sourceUrl": "https://docs.subq.ai/endpoints/chat-completions-api/",
+  "retrievedAt": "2026-12-17T22:32:00Z",
+  "effectiveFrom": "2026-12-17T22:32:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

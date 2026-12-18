@@ -1,0 +1,12 @@
+{
+  "id": "tencent-tokenhub-hy4-streaming-2026-12-18",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "tencent-tokenhub",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/132252",
+  "retrievedAt": "2026-12-18T00:39:30Z",
+  "effectiveFrom": "2026-12-18T00:39:30Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

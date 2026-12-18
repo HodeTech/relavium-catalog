@@ -1,7 +1,7 @@
 id = "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B"
 name = "Nemotron 3 Super 120B"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-nvidia-nvidia-nemotron-3-super-120b-a12b-model-2026-12-15"
+reasoning_evidence_ref = "deepinfra-reasoning-api-2026-12-18"
 
 [capabilities]
 prompt_cache = true
@@ -11,9 +11,17 @@ evidence_ref = "deepinfra-nvidia-nvidia-nemotron-3-super-120b-a12b-model-2026-12
 tools = true
 structured_output = true
 reasoning = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "advertised"
+effortForwarded = true
+defaultEnabled = true
 
 [cache]
 mode = "automatic"

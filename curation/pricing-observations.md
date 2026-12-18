@@ -6,6 +6,68 @@ synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 17 review
+
+The [browser candidate](model-coverage.md#provider-review-2026-12-17)
+shows 255 observations for 133 of 142 deployments. The full draft retains
+333 observations for 176 of 184. All 26 new observations are for inspection
+only. The normalized schedule still has 31 rate candidates, 29 of them in
+the browser selection. The signed setup has no rates.
+
+Amounts below are per million tokens. A dash means the listing omitted
+that meter. Standard OpenRouter prices reflect the observed routing offer.
+Individual upstream endpoints and promotions can change the charge.
+
+| Provider and scope | Unit | Input | Output | Cache read |
+| --- | --- | ---: | ---: | ---: |
+| [Fireworks MiniMax M4](https://docs.fireworks.ai/serverless/pricing), Standard / Priority | USD | 0.80 / 1.20 | 3.10 / 4.65 | 0.05 / 0.075 |
+| [OpenRouter Mistral 5 Flash](https://openrouter.ai/mistralai/mistral-5-flash), 50% discount | USD | 0.105 | 0.30 | 0.0125 |
+| [OpenRouter Mistral 5 Nano](https://openrouter.ai/mistralai/mistral-5-nano), 50% discount | USD | 0.0525 | 0.15 | 0.00625 |
+| [OpenRouter Muse Ember 1.1](https://openrouter.ai/api/v1/model/meta/muse-ember-1.1), paid ID | USD | 0.07 | 0.35 | 0.002 |
+| [Tencent DeepSeek Flash 1214](https://cloud.tencent.com/document/product/1823/130055), off peak / peak | CNY | 1 / 2 | 4 / 8 | 0.02 / 0.04 |
+| [Together DeepSeek Flash 1214](https://docs.together.ai/docs/serverless/models), Standard | USD | 0.24 | 0.96 | 0.0048 |
+| [Together DeepSeek Flash 1214 Spot](https://docs.together.ai/docs/serverless/models) | USD | 0.06 | 0.24 | — |
+| [Z.ai GLM-5.3-FlashX-Legal](https://docs.z.ai/guides/overview/pricing) | USD | 0.37 | 1.25 | 0.075 |
+
+Three existing OpenRouter quotes changed. The following values show the
+December 15 and December 17 observations in USD per million tokens.
+
+| Model | Input | Output | Cache read |
+| --- | ---: | ---: | ---: |
+| [DeepSeek V4.1 Flash 1214](https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash-1214) | 0.15 / 0.30 → 0.034 | 0.60 / 1.20 → 0.46 | 0.003 / 0.006 → 0.009 |
+| [Juice 1](https://openrouter.ai/api/v1/models/juice/juice-1/endpoints) | 4 → 3.20 | 22 → 17.60 | — |
+| [Qwen4 35B A3B](https://openrouter.ai/api/v1/model/qwen/qwen4-35b-a3b) | 0.024 → 0.02 | 0.144 → 0.15 | 0.0012 → — |
+
+The DeepSeek listing dropped its weekday overrides. The first pair in each
+cell represents the previous off-peak and peak rates. The Juice endpoint
+showed a 20% discount. Qwen's missing cache rate remains unknown.
+All four older quotes remain in the draft. There is no published instant
+for any transition.
+
+The [bulk listing](evidence/openrouter-public-inventory-recheck-2026-12-17.json)
+also changed seven draft quotes outside the browser selection. Each cell
+shows the previous and current USD price per million tokens.
+
+| OpenRouter draft | Input | Output | Cache read |
+| --- | ---: | ---: | ---: |
+| [DeepSeek V4 Pro](models/openrouter/deepseek-deepseek-v4-pro.toml) | 0.70656 → 0.84347 | 1.5357 → 1.5381 | 0.21 → 0.20 |
+| [DeepSeek V4.1 Flash](models/openrouter/deepseek-deepseek-v4.1-flash.toml) | 0.0503 → 0.05 | 0.48 | 0.018 |
+| [Kimi K3.1 Pro](models/openrouter/moonshotai-kimi-k3.1-pro.toml) | 0.253 → 0.207 | 8.10 | 0.18 → 0.155 |
+| [Nemotron 3.5 Lightning](models/openrouter/nvidia-nemotron-3.5-lightning.toml) | 0.06 → 0.03 | 0.16 → 0.15 | 0.03 → 0.006 |
+| [Qwen3.8 Flash](models/openrouter/qwen-qwen3.8-flash.toml) | 0.15 | 0.47 | 0.016 |
+| [HY4](models/openrouter/tencent-hy4.toml) | 0.834 → 0.417 | 2.501 → 1.2505 | 0.042 → 0.021 |
+| [GLM-5.3 Flash](models/openrouter/z-ai-glm-5.3-flash.toml) | 0.0356 → 0.074 | 0.0784 → 0.24 | 0.03 → 0.02 |
+
+Single amounts stayed the same. Qwen3.8 Flash added a cache write price
+of 0.20. MiniMax M3.1 Flash still follows its two recorded UTC windows.
+
+Six other drafts now specify the last input length billed at the base rate.
+The [OpenRouter override rule](https://openrouter.ai/docs/guides/overview/models#pricing-overrides)
+applies the higher tier strictly above 100,000 tokens for Claude Haiku 5.5,
+200,000 for Grok 4.7 and 272,000 for GPT-6 Luna, GPT-6.1 Terra, GPT-6.2
+Astra and GPT-6.2 Sol. The amounts and first token of each higher tier
+are unchanged. The prior unbounded observations remain in the draft.
+
 ## December 15 follow-up
 
 The [later inventory review](model-coverage.md#public-inventory-follow-up-2026-12-15)
@@ -56,6 +118,7 @@ identifies each model or explicitly applies to its route.
 | `rates` | One or more rates with `meter`, decimal-string `amount`, positive integer `per`, `quantity_unit` and optional source-backed `condition`. |
 | `notes` | Optional limitations needed to interpret a rate, including discounts, unavailable counters or higher-cost routes. |
 | `observation_only` | Flags data reserved for inspection, such as a routed catalog quote or a currency outside the v1 billing contract. |
+| `superseded_by` | For an inspection-only quote, reference the evidence ID of a later inspection-only quote on the same deployment in the same unit. This keeps the old price in the draft and omits it from the public build and current inventory checks without inferring a billing cutoff. |
 
 Observations can represent source-only meters and conditions such as cache
 storage, character charges and promotional dates. The final price normalizer

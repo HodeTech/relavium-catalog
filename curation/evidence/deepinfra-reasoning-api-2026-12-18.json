@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-reasoning-api-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://docs.deepinfra.com/chat/reasoning",
+  "retrievedAt": "2026-12-18T00:36:09Z",
+  "effectiveFrom": "2026-12-18T00:36:09Z",
+  "method": "published_documentation",
+  "sourceSha256": "7d4be6db62684c80a621bcc4fc9e90a9bbbc2fd6dc48b82750d109e45abb4f5a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

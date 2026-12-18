@@ -11,12 +11,24 @@ tools_source_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-t
 prompt_cache = true
 evidence_ref = "fireworks-chat-controls"
 reasoning = true
+streaming = true
+vision = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "high", "max"]
 effortAliases = { medium = "high", xhigh = "high" }
 budgetTokens = { min = 1024 }
+defaultEffort = "high"
+defaultEnabled = true
+mandatory = false
+effortRange = { min = 1, max = 100 }
+effortBudgetExclusive = true
 
 [cache]
 mode = "automatic"
@@ -25,6 +37,8 @@ evidence_ref = "fireworks-cache-controls"
 [limits]
 context_label = "1040K"
 context_evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-model"
+output_label = "1040K"
+output_evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-model"
 
 [[price_observations]]
 evidence_ref = "fireworks-ai-pricing-fireworks-ai-210a26cb87-2026-12-06"

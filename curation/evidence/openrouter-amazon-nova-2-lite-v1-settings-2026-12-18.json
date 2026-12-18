@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-amazon-nova-2-lite-v1-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "amazon/nova-2-lite-v1",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/amazon/nova-2-lite-v1",
+  "retrievedAt": "2026-12-17T23:54:19Z",
+  "effectiveFrom": "2026-12-17T23:54:19Z",
+  "method": "provider_api",
+  "sourceSha256": "56188db1ad6559d3737407b2da19b77d62c19cac57e2a1df8b179fc36b604dea",
+  "metadataRoutes": [
+    "default"
+  ]
+}

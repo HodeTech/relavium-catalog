@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-audio-understanding-2026-12-18",
+  "provider": "xiaomi",
+  "appliesTo": "xiaomi",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/multimodal-understanding/audio-understanding.md",
+  "retrievedAt": "2026-12-18T00:22:21Z",
+  "effectiveFrom": "2026-12-18T00:22:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "d2b40da3817c1e1ae488724be672bb6aa8087a862c9ed68c02985ec50b09cd49",
+  "metadataRoutes": [
+    "default"
+  ]
+}

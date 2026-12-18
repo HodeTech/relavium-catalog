@@ -1,7 +1,7 @@
 id = "openai/gpt-6.3-astra"
 name = "GPT-6.3 Astra"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-openai-gpt-6.3-astra-inventory-2026-12-12"
+reasoning_evidence_ref = "openrouter-openai-gpt-6.3-astra-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
@@ -13,14 +13,27 @@ vision = true
 audio_input = true
 reasoning = true
 prompt_cache = true
+video_input = false
+streaming = true
+
+[capabilities.feature_sources]
+video_input = "openrouter-openai-gpt-6.3-astra-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["max", "xhigh", "high", "medium", "low"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "medium"
+persistent = true
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "openrouter-openai-gpt-6.3-astra-model-2026-12-12"
+evidence_ref = "openrouter-prompt-caching-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800, 43200]
+defaultExplicitTtlSeconds = 1800
 
 [limits]
 context_tokens = 1050000

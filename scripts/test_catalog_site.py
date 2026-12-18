@@ -17,6 +17,36 @@ def browser_assets(output):
 
 
 class CatalogSiteTests(unittest.TestCase):
+    def test_luna_and_routed_controls_keep_their_own_sources(self):
+        data = project_source(ROOT / "curation")
+        rows = {(row["provider"], row["id"]): row for row in data["models"]}
+        luna = rows["openrouter", "openai/gpt-6-luna"]
+        self.assertEqual(luna["limits"], {"context_tokens": "1050000", "max_output_tokens": "128000"})
+        self.assertEqual(luna["cache"]["mode"], "automatic_and_explicit")
+        self.assertEqual(luna["cache"]["minPromptTokens"], 1024)
+        self.assertEqual(luna["cache"]["explicitTtlSeconds"], [1800, 43200])
+        self.assertEqual(luna["cache"]["defaultExplicitTtlSeconds"], 1800)
+        self.assertEqual(rows["amazon-bedrock", "us.openai.gpt-6-luna"]["cache"]["explicitTtlSeconds"], [1800])
+        self.assertEqual(data["sources"][luna["cache"]["sourceRef"]]["sourceUrl"],
+                         "https://openrouter.ai/docs/guides/best-practices/prompt-caching")
+        controls = luna["reasoning"]
+        self.assertEqual(controls["effortValues"], ["max", "xhigh", "high", "medium", "low", "none"])
+        self.assertFalse(controls["mandatory"])
+        self.assertTrue(controls["defaultEnabled"])
+        self.assertEqual(controls["defaultEffort"], "medium")
+        self.assertEqual(data["sources"][controls["sourceRef"]]["sourceUrl"],
+                         "https://openrouter.ai/api/v1/model/openai/gpt-6-luna")
+        qwen = rows["openrouter", "qwen/qwen3.8-flash"]["reasoning"]
+        self.assertEqual(qwen["status"], "no_effort_control")
+        self.assertNotIn("effortValues", qwen)
+        self.assertTrue(qwen["supportsTokenBudget"])
+        deepseek = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+        self.assertEqual(rows["deepinfra", deepseek]["reasoning"]["effortAliases"],
+                         {"medium": "high", "xhigh": "max"})
+        self.assertEqual(rows["togetherai", deepseek]["reasoning"]["effortRange"], {"min": "1", "max": "100"})
+        self.assertNotIn("effortRange", rows["deepinfra", deepseek]["reasoning"])
+        self.assertNotIn("reasoning", rows["togetherai", deepseek + "-spot"])
+
     def test_public_documentation_matches_exact_reviewed_hosts_without_queries(self):
         policy = {"documentation": ["docs.example.com"]}
         self.assertTrue(allowed_documentation("https://docs.example.com/pricing#reserved", policy))
@@ -77,12 +107,21 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(data["providers"]), summary["providers"])
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
+            historical = [price for model in data["models"] for price in model["prices"] if "superseded_by" in price]
+            self.assertEqual(len(historical), 20)
+            glm = next(row for row in data["models"] if row["id"] == "z-ai/glm-5.3-flash")
+            latest, = [price for price in glm["prices"] if "superseded_by" not in price]
+            self.assertEqual({rate["meter"]: rate["amount"] for rate in latest["rates"]},
+                             {"input_tokens": "0.042", "output_tokens": "0.184", "cache_read_tokens": "0.041"})
+            self.assertTrue(all(price["superseded_by"] in data["sources"] for price in historical))
             limit_refs = {ref for model in data["models"] for ref in model.get("limitSources", {}).values()}
             lifecycle_refs = {model["lifecycle"]["evidenceRef"] for model in data["models"] if model.get("lifecycle")}
             tool_refs = {model["toolCalling"]["sourceRef"] for model in data["models"]
-                         if "sourceRef" in model["toolCalling"]}
+                         if "sourceRef" in model.get("toolCalling", {})}
             feature_refs = {model[field]["sourceRef"] for model in data["models"]
-                            for field in ("capabilities", "reasoning", "cache") if "sourceRef" in model[field]}
+                            for field in ("capabilities", "reasoning", "cache") if "sourceRef" in model.get(field, {})}
+            feature_refs.update(ref for model in data["models"]
+                                for ref in model.get("capabilities", {}).get("featureSources", {}).values())
             self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs | tool_refs | feature_refs)
             for provider in data["providers"]:
                 self.assertEqual(set(provider), {"id", "name", "docs", "routes"})
@@ -168,12 +207,16 @@ class CatalogSiteTests(unittest.TestCase):
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 138)
+            self.assertEqual(len(data["models"]), 142)
+            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 255)
+            self.assertFalse(any("superseded_by" in price for model in data["models"] for price in model["prices"]))
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
-                             ["deepseek/deepseek-v4.1-flash-1214", "juice/juice-1", "meta/muse-ember-1.1:free",
-                              "openai/gpt-6.3-astra", "qwen/qwen3.8-flash-next", "qwen/qwen4-35b-a3b"])
+                             ["deepseek/deepseek-v4.1-flash-1214", "juice/juice-1", "meta/muse-ember-1.1",
+                              "mistralai/mistral-5-flash", "mistralai/mistral-5-nano",
+                              "openai/gpt-6.3-astra", "qwen/qwen4-35b-a3b"])
             self.assertNotIn("https://openrouter.ai/api/v1/models",
                              {source["sourceUrl"] for source in data["sources"].values()})
+            self.assertNotIn("openrouter-public-inventory-recheck-2026-12-17", data["sources"])
             astra = [model for model in data["models"] if model["name"] == "GPT-6.3 Astra"]
             self.assertEqual(len(astra), 4)
             for model in astra:
@@ -197,35 +240,85 @@ class CatalogSiteTests(unittest.TestCase):
                 "qwen3.8-flash-next": "verified", "qwen3-vl-30b": "verified", "glm-5.3": "advertised",
             })
             for model in data["models"]:
+                for section in ("toolCalling", "capabilities", "cache", "reasoning"):
+                    self.assertNotIn("unverified", model.get(section, {}).values())
+                if "toolCalling" not in model:
+                    continue
                 calling = model["toolCalling"]
-                self.assertIn(calling["status"], {"verified", "documented", "advertised", "unsupported", "unverified"})
+                self.assertIn(calling["status"], {"verified", "documented", "advertised", "unsupported"})
                 if "sourceRef" in calling:
                     self.assertIn(calling["sourceRef"], data["sources"])
             self.assertFalse(any("toolRoundTrip" in source for source in data["sources"].values()))
             self.assertFalse(any("streamingConformance" in source for source in data["sources"].values()))
             exact_model = {(model["provider"], model["route"], model["id"]): model for model in data["models"]}
             juice = exact_model["openrouter", "default", "juice/juice-1"]
-            flash_next = exact_model["openrouter", "default", "qwen/qwen3.8-flash-next"]
             self.assertEqual(juice["developer"], "MagicPath")
-            self.assertEqual(juice["reasoning"], {"status": "unverified"})
-            self.assertEqual(flash_next["developer"], "Alibaba Cloud")
-            self.assertEqual(flash_next["reasoning"]["status"], "advertised")
-            self.assertNotIn("effortForwarded", flash_next["reasoning"])
-            self.assertTrue(flash_next["capabilities"]["videoInput"])
-            self.assertTrue(flash_next["capabilities"]["structuredOutput"])
-            for row in (juice, flash_next):
+            self.assertEqual(juice["reasoning"]["status"], "no_reasoning_parameter")
+            self.assertNotIn("reasoning", juice["capabilities"])
+            self.assertNotIn("toolCalling", juice)
+            for model, amounts in {
+                "juice/juice-1": ["3.2", "17.6"],
+                "deepseek/deepseek-v4.1-flash-1214": ["0.009", "0.034", "0.46"],
+                "qwen/qwen4-35b-a3b": ["0.02", "0.15"],
+                "mistralai/mistral-5-flash": ["0.0125", "0.105", "0.3"],
+                "mistralai/mistral-5-nano": ["0.00625", "0.0525", "0.15"],
+                "meta/muse-ember-1.1": ["0.002", "0.07", "0.35"],
+            }.items():
+                row = exact_model["openrouter", "default", model]
                 self.assertTrue(row["capabilities"]["vision"])
-                self.assertEqual(row["toolCalling"], {"status": "unverified"})
-                self.assertEqual(row["cache"], {"mode": "unverified"})
+                if model in {"juice/juice-1", "qwen/qwen4-35b-a3b"}:
+                    self.assertNotIn("cache", row)
+                else:
+                    self.assertEqual(row["cache"]["status"], "advertised")
+                    self.assertEqual(row["cache"]["mode"], "automatic")
+                    self.assertEqual(data["sources"][row["cache"]["sourceRef"]]["sourceUrl"],
+                                     f"https://openrouter.ai/api/v1/models/{model}/endpoints")
                 price, = row["prices"]
                 self.assertTrue(price["observation_only"])
+                self.assertEqual([rate["amount"] for rate in price["rates"]], amounts)
                 self.assertEqual(data["sources"][price["evidence_ref"]]["sourceUrl"],
                                  "https://openrouter.ai/api/v1/model/" + row["id"])
+                if model.startswith("mistralai/"):
+                    self.assertEqual(row["reasoning"]["effortValues"], ["max", "high", "low"])
+                    self.assertEqual(row["toolCalling"]["status"], "advertised")
+                    self.assertEqual(row["limits"], {"context_tokens": "1048576", "max_output_tokens": "262144"})
+            self.assertEqual(exact_model["openrouter", "default", "meta/muse-ember-1.1"]["limits"]["max_output_tokens"],
+                             "943718")
+            standard = exact_model["togetherai", "default", "deepseek-ai/DeepSeek-V4.1-Flash-1214"]
+            spot = exact_model["togetherai", "default", standard["id"] + "-spot"]
+            self.assertEqual(standard["limits"]["context_tokens"], "1000000")
+            self.assertEqual(standard["toolCalling"]["status"], "documented")
+            self.assertEqual(spot["limits"]["context_tokens"], "1048576")
+            self.assertNotIn("toolCalling", spot)
+            self.assertEqual(spot["cache"]["mode"], "automatic")
+            self.assertEqual(exact_model["subq", "default", "subq-savant-1.4"]["limits"]["max_output_tokens"],
+                             "4000000")
+            for model in ("deepseek/deepseek-flash", "deepseek-v4.1-flash-1214"):
+                controls = exact_model["tencent-tokenhub", "default", model]["reasoning"]
+                self.assertEqual(controls["effortValues"], ["none", "low", "high", "max"])
+                self.assertTrue(controls["toggle"])
+                self.assertEqual(controls["effortAliases"]["medium"], "high")
+            self.assertEqual(len(spot["prices"][0]["rates"]), 2)
+            self.assertNotIn(("togetherai", "default", "Qwen/Qwen4-Max"), exact_model)
+            self.assertNotIn(("togetherai", "default", "Qwen/Qwen3.8-Flash"), exact_model)
+            for row in data["models"]:
+                if row["provider"] == "anthropic":
+                    self.assertEqual(row["limits"], {"context_tokens": "1000000", "max_output_tokens": "128000"})
+                    self.assertTrue(data["sources"][row["limitSources"]["context"]]["requiresAuthentication"])
+                if "output_label" in row["limits"]:
+                    self.assertNotIn("max_output_tokens", row["limits"])
+                    self.assertIn("output", row["limitSources"])
+            self.assertEqual(exact_model["minimax", "default", "MiniMax-M4"]["limits"]["output_label"], "256K")
             qwen = exact_model["alibaba", "default", "qwen4-max"]["reasoning"]
             self.assertEqual(qwen["effortValues"], ["none", "low", "high", "xhigh"])
             self.assertEqual(qwen["effortAliases"]["max"], "xhigh")
             self.assertIs(qwen["toggle"], True)
             self.assertEqual(qwen["budgetTokens"], {"min": "1", "max": "262144"})
+            self.assertTrue(qwen["effortBudgetExclusive"])
+            self.assertEqual(exact_model["alibaba", "default", "qwen4-max"]["limits"]["output_by_thinking"],
+                             {"enabled": "262144", "disabled": "131072"})
+            self.assertEqual(exact_model["togetherai", "default", "moonshotai/Kimi-K3"]["limits"]["output_bound"],
+                             "remaining_context")
             native = exact_model["openai", "responses", "gpt-6.1-sol"]
             self.assertEqual(native["cache"]["mode"], "automatic_and_explicit")
             self.assertIs(native["capabilities"]["promptCache"], True)
@@ -255,7 +348,7 @@ class CatalogSiteTests(unittest.TestCase):
                 self.assertTrue({"context_tokens", "context_label"} & model["limits"].keys())
                 self.assertTrue(set(model.get("limitSources", {}).values()) <= data["sources"].keys())
                 for field in ("capabilities", "reasoning", "cache"):
-                    feature = model[field]
+                    feature = model.get(field, {})
                     if "sourceRef" in feature:
                         self.assertIn(data["sources"][feature["sourceRef"]]["method"],
                                       {"provider_api", "published_documentation"})
@@ -267,12 +360,15 @@ class CatalogSiteTests(unittest.TestCase):
                     self.assertTrue(all(price["observation_only"] and price["unit"] == "evren:CR"
                                         for price in model["prices"]))
             lifecycle = [model for model in data["models"] if model.get("lifecycle")]
-            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock", "togetherai"})
-            self.assertEqual(len(lifecycle), 30)
+            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock"})
+            self.assertEqual(len(lifecycle), 28)
             self.assertEqual({model["id"] for model in lifecycle if model["lifecycle"]["status"] == "deprecated"},
-                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0",
-                              "Qwen/Qwen4-Max", "Qwen/Qwen3.8-Flash"})
+                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
             for model in lifecycle:
+                if model["lifecycle"]["status"] == "deprecated":
+                    self.assertEqual(model["lifecycle"]["retirementDate"], "2027-03-30")
+                else:
+                    self.assertNotIn("retirementDate", model["lifecycle"])
                 ref = model["lifecycle"]["evidenceRef"]
                 self.assertIn(ref, model["modelSources"])
                 self.assertEqual(data["sources"][ref]["method"], "published_documentation")

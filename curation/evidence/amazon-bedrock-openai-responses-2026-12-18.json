@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-openai-responses-2026-12-18",
+  "provider": "amazon-bedrock",
+  "appliesTo": "amazon-bedrock",
+  "sourceUrl": "https://developers.openai.com/api/docs/guides/amazon-bedrock",
+  "retrievedAt": "2026-12-18T00:05:58Z",
+  "effectiveFrom": "2026-12-18T00:05:58Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

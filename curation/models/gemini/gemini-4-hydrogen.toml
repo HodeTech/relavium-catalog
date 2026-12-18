@@ -11,10 +11,26 @@ tools_source_ref = "gemini-gemini-4-hydrogen-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "gemini-cache-controls"
+vision = true
+audio_input = true
+video_input = true
+structured_output = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+vision = "gemini-gemini-4-hydrogen-features-2026-12-18"
+audio_input = "gemini-gemini-4-hydrogen-features-2026-12-18"
+video_input = "gemini-gemini-4-hydrogen-features-2026-12-18"
+structured_output = "gemini-gemini-4-hydrogen-features-2026-12-18"
+streaming = "gemini-streaming-2026-12-18"
+parallel_tools = "gemini-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "xhigh"]
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
 mode = "automatic"

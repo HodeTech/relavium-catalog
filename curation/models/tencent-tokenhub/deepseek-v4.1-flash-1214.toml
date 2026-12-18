@@ -1,0 +1,60 @@
+id = "deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214"
+kind = "chat"
+reasoning_evidence_ref = "tencent-tokenhub-deepseek-thinking-2026-12-17"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "tencent-tokenhub-deepseek-v4.1-flash-1214-model-2026-12-17"
+tools = true
+vision = true
+reasoning = true
+structured_output = true
+prompt_cache = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "tencent-tokenhub-deepseek-thinking-2026-12-17"
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "high", "max"]
+effortAliases = { minimal = "low", medium = "high", xhigh = "high" }
+toggle = true
+
+[limits]
+context_label = "1M"
+context_evidence_ref = "tencent-tokenhub-deepseek-v4.1-flash-1214-model-2026-12-17"
+output_label = "384K"
+output_evidence_ref = "tencent-tokenhub-deepseek-v4.1-flash-1214-output-2026-12-17"
+
+[[price_observations]]
+evidence_ref = "tencent-tokenhub-deepseek-v4.1-flash-1214-rates-2026-12-17"
+route = "default"
+unit = "CNY"
+scope = "Singapore international list, off peak"
+observation_only = true
+notes = [
+  "Outside peak windows, including weekends.",
+]
+rates = [
+  { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "tencent-tokenhub-deepseek-v4.1-flash-1214-rates-2026-12-17"
+route = "default"
+unit = "CNY"
+scope = "Singapore international list, peak"
+observation_only = true
+notes = [
+  "Monday through Friday 09:00–12:00 and 14:00–18:00 Beijing time.",
+]
+rates = [
+  { meter = "input_tokens", amount = "2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.04", per = 1000000, quantity_unit = "tokens" },
+]

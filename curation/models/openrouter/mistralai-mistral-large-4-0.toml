@@ -1,7 +1,7 @@
 id = "mistralai/mistral-large-4-0"
 name = "Mistral Large 4"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+reasoning_evidence_ref = "openrouter-mistralai-mistral-large-4-0-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
@@ -11,13 +11,33 @@ tools = true
 structured_output = true
 vision = true
 reasoning = true
+prompt_cache = true
+audio_input = false
+video_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-mistralai-mistral-large-4-0-settings-2026-12-18"
+video_input = "openrouter-mistralai-mistral-large-4-0-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["high", "none"]
+mandatory = false
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "openrouter-mistralai-mistral-large-4-0-implicit-2026-12-17"
+status = "advertised"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-mistralai-mistral-large-4-0-settings-2026-12-18"
+max_output_tokens = 262144
+output_evidence_ref = "openrouter-mistralai-mistral-large-4-0-settings-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

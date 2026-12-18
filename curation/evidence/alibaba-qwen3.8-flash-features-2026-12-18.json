@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-qwen3.8-flash-features-2026-12-18",
+  "provider": "alibaba",
+  "appliesTo": "qwen3.8-flash",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+  "retrievedAt": "2026-12-18T00:19:58Z",
+  "effectiveFrom": "2026-12-18T00:19:58Z",
+  "method": "published_documentation",
+  "sourceSha256": "70a86d740720304f3f177d973569d89e8615dac7daf44d91c3f613480eb96d63",
+  "metadataRoutes": [
+    "default"
+  ]
+}

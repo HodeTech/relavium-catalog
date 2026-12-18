@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-tencent-hy4-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "tencent/hy4",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/tencent/hy4",
+  "retrievedAt": "2026-12-17T23:55:18Z",
+  "effectiveFrom": "2026-12-17T23:55:18Z",
+  "method": "provider_api",
+  "sourceSha256": "1f0e393a1bd65afc76cef111cfe01c0b446062c4dab5a2fa31d731157384f71d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

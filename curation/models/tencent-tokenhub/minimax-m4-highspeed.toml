@@ -1,6 +1,7 @@
 id = "minimax-m4-highspeed"
 name = "MiniMax M4 Highspeed"
 kind = "chat"
+reasoning_evidence_ref = "tencent-tokenhub-minimax-thinking-2026-12-17"
 
 [capabilities]
 status = "documented"
@@ -9,16 +10,21 @@ evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-model-2026-12-15"
 tools = true
 vision = true
 prompt_cache = true
+video_input = true
+reasoning = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "tencent-tokenhub-minimax-thinking-2026-12-17"
 
 [reasoning]
-status = "unverified"
-
-[cache]
-mode = "unverified"
+status = "no_effort_control"
 
 [limits]
 context_label = "1M"
 context_evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-model-2026-12-15"
+output_label = "256K"
+output_evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-output-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "tencent-tokenhub-minimax-m4-highspeed-rates-2026-12-15"

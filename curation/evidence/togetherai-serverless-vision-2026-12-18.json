@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-serverless-vision-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models",
+  "retrievedAt": "2026-12-18T00:20:07Z",
+  "effectiveFrom": "2026-12-18T00:20:07Z",
+  "method": "published_documentation",
+  "sourceSha256": "29f2cb0c71f743a882e2465391519bfacec6e529c7c9dde2f7e6bf968640ecde",
+  "metadataRoutes": [
+    "default"
+  ]
+}

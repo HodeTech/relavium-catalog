@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-claude-sonnet-5-limits-2026-12-17",
+  "provider": "anthropic",
+  "appliesTo": "claude-sonnet-5",
+  "sourceUrl": "https://api.anthropic.com/v1/models/claude-sonnet-5",
+  "retrievedAt": "2026-12-17T22:38:25Z",
+  "effectiveFrom": "2026-12-17T22:38:25Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "f41fd7f28ddfdb7ebaa4d6ef7d8d37303f8ceef7aba8cb3cbfbca78645cfe02c"
+}

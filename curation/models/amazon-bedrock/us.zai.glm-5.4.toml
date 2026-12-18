@@ -15,18 +15,27 @@ streaming = true
 tools = true
 structured_output = true
 prompt_cache = true
+vision = true
+audio_input = false
+video_input = true
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "high", "max"]
+defaultEffort = "max"
+defaultEnabled = true
+mandatory = true
 
 [cache]
 mode = "automatic_and_explicit"
 evidence_ref = "bedrock-glm-5-4-controls-2026-12-15"
+minPromptTokens = 1024
 
 [limits]
 context_label = "1M"
 context_evidence_ref = "amazon-bedrock-limits-bd56b33fe43198e468"
+output_label = "128K"
+output_evidence_ref = "amazon-bedrock-limits-bd56b33fe43198e468"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-fd0ef137a4-2026-12-06"

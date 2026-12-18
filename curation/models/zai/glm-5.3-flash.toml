@@ -17,6 +17,9 @@ prompt_cache = true
 [reasoning]
 status = "documented"
 effortValues = ["low", "high", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "max"
 
 [cache]
 mode = "automatic"

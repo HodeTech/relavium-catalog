@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-qwen4-max-features-2026-12-18",
+  "provider": "alibaba",
+  "appliesTo": "qwen4-max",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+  "retrievedAt": "2026-12-18T00:19:58Z",
+  "effectiveFrom": "2026-12-18T00:19:58Z",
+  "method": "published_documentation",
+  "sourceSha256": "8d61e4c8622c6126b214596382562e1af41e0dd28b32bf71017f7e490e0b71ac",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -4,11 +4,40 @@ import unittest
 from hashlib import sha256
 from pathlib import Path
 
-from check_public_inventory import SOURCES, capture, review
+from check_public_inventory import SOURCES, capture, endpoint_issues, review
 from compare_catalog import CatalogError
 
 
 class PublicInventoryTest(unittest.TestCase):
+    def test_routed_offers_need_an_active_endpoint_and_consistent_cache_claim(self):
+        row = {"id": "vendor/model", "capabilities": {"tools": True}, "cache": {"status": "advertised"}}
+        healthy = {"status": 0, "supports_implicit_caching": True, "supported_parameters": ["tools"]}
+        def issues(*endpoints):
+            return endpoint_issues(row, {"id": row["id"], "endpoints": list(endpoints)})
+        self.assertEqual(issues(healthy), [])
+        self.assertEqual(issues(), ["missing_endpoints"])
+        self.assertEqual(issues({**healthy, "status": False}), ["endpoint_status"])
+        self.assertEqual(issues({**healthy, "status": -5}, {**healthy, "supported_parameters": []}), ["endpoint_tools"])
+        self.assertEqual(issues(healthy, {**healthy, "supports_implicit_caching": False}), ["implicit_caching"])
+        self.assertEqual(endpoint_issues(row, {"id": "vendor/other", "endpoints": [healthy]}), ["endpoint_identity"])
+        # A routed API can implement caching even when its upstream flags are false.
+        row["cache"] = {"mode": "automatic_and_explicit", "evidence_ref": "gateway-docs"}
+        self.assertEqual(issues({**healthy, "supports_implicit_caching": False}), [])
+
+    def test_routed_defaults_and_effort_selector_are_independent_of_token_budgets(self):
+        row = {"capabilities": {"reasoning": True}, "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "reasoning": {"status": "no_effort_control", "mandatory": False, "defaultEnabled": True,
+                             "supportsTokenBudget": True},
+               "price_observations": [{"unit": "USD", "rates": []}]}
+        live = {"architecture": {"input_modalities": ["text"]}, "supported_parameters": ["reasoning"],
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048}, "pricing": {},
+                "reasoning": {"mandatory": False, "default_enabled": True, "supports_max_tokens": True}}
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        live["reasoning"].update(supported_efforts=None, mandatory=True, default_enabled=False, default_effort="high")
+        del live["reasoning"]["supports_max_tokens"]
+        self.assertEqual(review("openrouter", row, live)[1],
+                         ["efforts", "mandatory", "default_enabled", "default_effort", "supports_max_tokens"])
+
     def test_duplicate_ids_do_not_hide_a_different_record(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -34,12 +63,13 @@ class PublicInventoryTest(unittest.TestCase):
         self.assertEqual(review("deepinfra", row, remote)[1], ["tools", "output"])
 
     def test_openrouter_prices_change_after_the_published_cutoff(self):
+        cached = {"quantity_unit": "tokens", "meter": "cache_read_tokens", "amount": "0.4", "per": 1000000}
         row = {"capabilities": {}, "limits": {"context_tokens": 1000000, "max_output_tokens": 4096},
-               "price_observations": [{"unit": "USD", "max_input_tokens": 272000, "rates": []},
-                                      {"unit": "USD", "min_input_tokens": 272001, "rates": []}]}
+               "price_observations": [{"unit": "USD", "max_input_tokens": 272000, "rates": [cached]},
+                                      {"unit": "USD", "min_input_tokens": 272001, "rates": [cached]}]}
         live = {"supported_parameters": [], "architecture": {"input_modalities": ["text"]},
                 "context_length": 1000000, "top_provider": {"max_completion_tokens": 4096},
-                "pricing": {"overrides": [{"min_prompt_tokens": 272000}]}}
+                "pricing": {"input_cache_read": "0.0000004", "overrides": [{"min_prompt_tokens": 272000}]}}
         self.assertEqual(review("openrouter", row, live)[1], [])
         row["capabilities"] = {"structured_output": True, "video_input": True}
         self.assertEqual(review("openrouter", row, live)[1], ["structured_output", "video_input"])
@@ -47,6 +77,25 @@ class PublicInventoryTest(unittest.TestCase):
         live["architecture"]["input_modalities"].append("video")
         live["pricing"]["overrides"][0]["min_prompt_tokens"] -= 1
         self.assertEqual(review("openrouter", row, live)[1], ["cutoff", "start"])
+        live["pricing"]["overrides"][0] = {"min_prompt_tokens": 272000, "input_cache_read": "0"}
+        self.assertEqual(review("openrouter", row, live)[1], ["cache_read_tokens"])
+
+    def test_routed_quote_changes_report_missing_and_new_meters_without_losing_other_checks(self):
+        rate = {"meter": "cache_read_tokens", "quantity_unit": "tokens", "amount": "0.0012", "per": 1000000}
+        row = {"capabilities": {}, "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "price_observations": [{"unit": "USD", "rates": [rate]}]}
+        live = {"architecture": {"input_modalities": ["text"]}, "supported_parameters": [],
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048},
+                "pricing": {"prompt": "0.00000002"}}
+        self.assertEqual(review("openrouter", row, live)[1], ["input_tokens", "cache_read_tokens"])
+        row["price_observations"][0]["superseded_by"] = "new"
+        row["price_observations"].append({"evidence_ref": "new", "unit": "USD",
+                                         "rates": [{**rate, "meter": "input_tokens", "amount": "0.02"}]})
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        live["pricing"]["input_cache_read"] = "0"
+        live["reasoning"] = {"supported_efforts": ["low", "high"]}
+        live["supported_parameters"].append("parallel_tool_calls")
+        self.assertEqual(review("openrouter", row, live)[1], ["parallel_tools", "efforts", "cache_read_tokens"])
 
     def test_public_false_and_unreported_media_are_distinct(self):
         row = {"capabilities": {"tools": True, "vision": True, "video_input": False,

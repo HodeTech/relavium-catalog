@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-llama-llama-4-maverick-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "meta-llama/llama-4-maverick",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/meta-llama/llama-4-maverick",
+  "retrievedAt": "2026-12-17T23:54:21Z",
+  "effectiveFrom": "2026-12-17T23:54:21Z",
+  "method": "provider_api",
+  "sourceSha256": "b7d7131bffc31ac73fc2a93a9ad0210f5bd19891a5797b855754db5e308c59ae",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,8 +1,10 @@
 id = "meta-models/Muse-Spark-Open-816B-A42B"
 name = "Muse Spark Open 816B A42B"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-meta-models-muse-spark-open-816b-a42b-controls-2026-12-18"
 
 [capabilities]
+reasoning = true
 status = "documented"
 tools_status = "documented"
 evidence_ref = "togetherai-meta-models-muse-spark-open-816b-a42b-model-2026-12-15"
@@ -10,9 +12,17 @@ tools = true
 streaming = true
 structured_output = true
 prompt_cache = true
+vision = true
+audio_input = true
+video_input = true
+
+[capabilities.feature_sources]
+vision = "togetherai-muse-spark-open-modalities-2026-12-18"
+audio_input = "togetherai-muse-spark-open-modalities-2026-12-18"
+video_input = "togetherai-muse-spark-open-modalities-2026-12-18"
 
 [reasoning]
-status = "unverified"
+status = "advertised"
 
 [cache]
 mode = "automatic"
@@ -21,6 +31,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-meta-models-muse-spark-open-816b-a42b-model-2026-12-15"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-meta-models-muse-spark-open-816b-a42b-model-2026-12-15"

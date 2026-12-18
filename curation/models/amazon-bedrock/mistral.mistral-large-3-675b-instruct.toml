@@ -6,16 +6,13 @@ lifecycle_evidence_ref = "amazon-bedrock-mistral-mistral-large-3-675b-instruct-l
 
 [capabilities]
 status = "documented"
-tools_status = "unverified"
 evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
 streaming = true
 vision = true
 structured_output = true
 audio_input = false
 prompt_cache = true
-
-[reasoning]
-status = "unverified"
+video_input = false
 
 [cache]
 mode = "automatic"
@@ -24,6 +21,8 @@ evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
+output_label = "32K"
+output_evidence_ref = "amazon-bedrock-mistral.mistral-large-3-675b-instruct-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

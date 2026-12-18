@@ -13,6 +13,10 @@ streaming = true
 structured_output = true
 vision = true
 prompt_cache = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"

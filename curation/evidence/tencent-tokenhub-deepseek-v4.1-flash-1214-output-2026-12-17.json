@@ -1,0 +1,12 @@
+{
+  "id": "tencent-tokenhub-deepseek-v4.1-flash-1214-output-2026-12-17",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "deepseek-v4.1-flash-1214",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/130051",
+  "retrievedAt": "2026-12-17T22:39:00Z",
+  "effectiveFrom": "2026-12-17T22:39:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

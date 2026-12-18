@@ -8,13 +8,17 @@ reasoning_evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
 
 [capabilities]
 status = "documented"
-tools_status = "unverified"
 evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
 reasoning = true
 streaming = true
 vision = true
 structured_output = true
 prompt_cache = true
+audio_input = false
+video_input = false
+tools = true
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-openai-responses-2026-12-18"
 
 [reasoning]
 status = "documented"
@@ -22,7 +26,10 @@ effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "amazon-bedrock-us.openai.gpt-6-sol-model"
+evidence_ref = "amazon-bedrock-openai-caching-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800]
+defaultExplicitTtlSeconds = 1800
 
 [limits]
 context_tokens = 1050000

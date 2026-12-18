@@ -1,23 +1,42 @@
 id = "moonshotai/kimi-k3.1-pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+reasoning_evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "openrouter-model-inventory-capabilities"
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-17"
 tools = true
 structured_output = true
 vision = true
 reasoning = true
+parallel_tools = true
+video_input = true
+prompt_cache = true
+audio_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-moonshotai-kimi-k3.1-pro-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["max", "high", "low", "none"]
+mandatory = false
+defaultEnabled = true
+defaultEffort = "max"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "openrouter-prompt-caching-2026-12-18"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-settings-2026-12-18"
+max_output_tokens = 693000
+output_evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-settings-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
@@ -25,6 +44,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
   "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
@@ -33,4 +53,16 @@ rates = [
   { meter = "input_tokens", amount = "0.253", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "8.1", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.18", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.207", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "8.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.155", per = 1000000, quantity_unit = "tokens" },
 ]

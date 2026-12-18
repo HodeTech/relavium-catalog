@@ -1,7 +1,7 @@
 id = "anthropic/claude-sonnet-5.5"
 name = "Claude Sonnet 5.5"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+reasoning_evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
@@ -11,13 +11,35 @@ tools = true
 structured_output = true
 vision = true
 reasoning = true
+prompt_cache = true
+audio_input = false
+video_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
+video_input = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["max", "xhigh", "high", "medium", "low"]
+mandatory = true
+defaultEffort = "high"
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "openrouter-prompt-caching-2026-12-18"
+explicitTtlSeconds = [300, 3600]
+defaultExplicitTtlSeconds = 300
+minPromptTokens = 512
+automaticRequiresOptIn = true
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
+max_output_tokens = 128000
+output_evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

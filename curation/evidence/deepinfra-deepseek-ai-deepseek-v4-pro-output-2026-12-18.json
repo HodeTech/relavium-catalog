@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4-pro-output-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4-Pro",
+  "sourceUrl": "https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V4-Pro",
+  "retrievedAt": "2026-12-17T23:55:15Z",
+  "effectiveFrom": "2026-12-17T23:55:15Z",
+  "method": "provider_api",
+  "sourceSha256": "b9bb93d50d659a3d44e5b079b80118546aabbfdc0fd50950ca9ad0e84e0ff686",
+  "metadataRoutes": [
+    "default"
+  ]
+}

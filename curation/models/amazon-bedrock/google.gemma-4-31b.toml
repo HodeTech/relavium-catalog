@@ -4,6 +4,7 @@ kind = "chat"
 status = "active"
 lifecycle_evidence_ref = "amazon-bedrock-google-gemma-4-31b-lifecycle-2026-12-07"
 route = "mantle-openai-chat"
+reasoning_evidence_ref = "amazon-bedrock-google.gemma-4-31b-model"
 
 [capabilities]
 status = "documented"
@@ -16,9 +17,15 @@ vision = true
 audio_input = false
 parallel_tools = false
 prompt_cache = true
+video_input = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "amazon-bedrock-mantle-openai-chat-streaming-2026-12-18"
 
 [reasoning]
-status = "unverified"
+status = "advertised"
+effortForwarded = true
 
 [cache]
 mode = "automatic"

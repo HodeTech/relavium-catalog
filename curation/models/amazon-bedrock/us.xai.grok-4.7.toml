@@ -3,6 +3,7 @@ name = "Grok 4.7"
 kind = "chat"
 status = "active"
 lifecycle_evidence_ref = "amazon-bedrock-us-xai-grok-4-7-lifecycle-2026-12-07"
+reasoning_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 
 [capabilities]
 status = "documented"
@@ -13,9 +14,16 @@ evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 reasoning = true
 streaming = true
 prompt_cache = true
+vision = true
+audio_input = false
+video_input = false
+structured_output = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh"]
+defaultEffort = "high"
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
@@ -24,6 +32,8 @@ evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 [limits]
 context_tokens = 524288
 context_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
+max_output_tokens = 524288
+output_evidence_ref = "amazon-bedrock-us.xai.grok-4.7-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-docs-aws-amazon-com-bf4cff8592-2026-12-06"

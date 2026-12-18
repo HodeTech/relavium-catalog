@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-muse-spark-open-modalities-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "meta-models/Muse-Spark-Open-816B-A42B",
+  "sourceUrl": "https://www.together.ai/models/muse-spark-open",
+  "retrievedAt": "2026-12-18T00:28:59Z",
+  "effectiveFrom": "2026-12-18T00:28:59Z",
+  "method": "published_documentation",
+  "sourceSha256": "2f5908bddf69a716a01970342c5be0ed2e48918e31577e9f9ab3deee42d829e7",
+  "metadataRoutes": [
+    "default"
+  ]
+}

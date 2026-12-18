@@ -10,13 +10,23 @@ tools = true
 tools_source_ref = "nvidia-nvidia-nemotron-3-5-super-vl-120b-a12b-tool-capability-2026-12-08"
 evidence_ref = "nvidia-nemotron-super-vl-controls"
 reasoning = true
+streaming = true
+structured_output = true
+parallel_tools = true
+vision = true
+video_input = true
+audio_input = false
+
+[capabilities.feature_sources]
+vision = "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18"
+video_input = "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18"
+audio_input = "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["none", "low", "high"]
-
-[cache]
-mode = "unverified"
+defaultEffort = "high"
+defaultEnabled = true
 
 [limits]
 context_tokens = 262144

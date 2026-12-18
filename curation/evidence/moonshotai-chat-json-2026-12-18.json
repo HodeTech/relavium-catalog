@@ -1,0 +1,13 @@
+{
+  "id": "moonshotai-chat-json-2026-12-18",
+  "provider": "moonshotai",
+  "appliesTo": "moonshotai",
+  "sourceUrl": "https://platform.kimi.ai/docs/api/chat.md",
+  "retrievedAt": "2026-12-18T00:29:00Z",
+  "effectiveFrom": "2026-12-18T00:29:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "b8a3556a32c3c4d8339576f6fb4b533ecc2e024905f0c5ea1842abebadcc1416",
+  "metadataRoutes": [
+    "default"
+  ]
+}

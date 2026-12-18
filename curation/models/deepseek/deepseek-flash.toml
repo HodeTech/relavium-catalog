@@ -20,6 +20,8 @@ status = "documented"
 effortValues = ["none", "low", "high", "max"]
 effortAliases = { minimal = "low", medium = "high", xhigh = "high" }
 toggle = true
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
 mode = "automatic"

@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-streaming-2026-12-18",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "retrievedAt": "2026-12-18T00:20:07Z",
+  "effectiveFrom": "2026-12-18T00:20:07Z",
+  "method": "published_documentation",
+  "sourceSha256": "c90573fd706b6b74eae6bf58a792b742d2b502ccb5b33760f415fa2b506146bf",
+  "metadataRoutes": [
+    "default"
+  ]
+}

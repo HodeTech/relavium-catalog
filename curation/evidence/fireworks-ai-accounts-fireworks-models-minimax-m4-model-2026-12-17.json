@@ -1,0 +1,12 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-minimax-m4-model-2026-12-17",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/minimax-m4",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/minimax-m4",
+  "retrievedAt": "2026-12-17T22:06:10Z",
+  "effectiveFrom": "2026-12-17T22:06:10Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

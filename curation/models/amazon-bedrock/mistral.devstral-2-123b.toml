@@ -2,26 +2,23 @@ id = "mistral.devstral-2-123b"
 name = "Devstral 2 123B"
 kind = "chat"
 status = "deprecated"
+retirement_date = "2027-03-30"
 lifecycle_evidence_ref = "amazon-bedrock-mistral-devstral-2-123b-lifecycle-2026-12-07"
 
 [capabilities]
 status = "documented"
-tools_status = "unverified"
 evidence_ref = "amazon-bedrock-mistral.devstral-2-123b-model"
 streaming = true
 structured_output = true
 vision = false
 audio_input = false
-
-[reasoning]
-status = "unverified"
-
-[cache]
-mode = "unverified"
+video_input = false
 
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-mistral.devstral-2-123b-model"
+output_label = "32K"
+output_evidence_ref = "amazon-bedrock-mistral.devstral-2-123b-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

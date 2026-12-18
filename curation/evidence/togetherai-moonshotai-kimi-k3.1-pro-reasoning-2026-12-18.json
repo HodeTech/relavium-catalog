@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-moonshotai-kimi-k3.1-pro-reasoning-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://docs.together.ai/docs/inference/recommended-models",
+  "retrievedAt": "2026-12-18T00:11:47Z",
+  "effectiveFrom": "2026-12-18T00:11:47Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

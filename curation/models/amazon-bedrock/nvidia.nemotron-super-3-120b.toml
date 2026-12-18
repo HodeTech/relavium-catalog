@@ -3,26 +3,27 @@ name = "Nemotron 3 Super 120B"
 kind = "chat"
 status = "active"
 lifecycle_evidence_ref = "amazon-bedrock-nvidia-nemotron-super-3-120b-lifecycle-2026-12-07"
+reasoning_evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"
 
 [capabilities]
 status = "documented"
-tools_status = "unverified"
 evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"
 streaming = true
 structured_output = true
 vision = false
 audio_input = false
 reasoning = true
+video_input = false
 
 [reasoning]
-status = "unverified"
-
-[cache]
-mode = "unverified"
+status = "documented"
+effortValues = ["none", "low", "medium", "high"]
 
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"
+output_label = "32K"
+output_evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

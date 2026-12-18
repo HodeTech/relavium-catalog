@@ -18,9 +18,6 @@ reasoning = true
 status = "advertised"
 effortValues = ["max", "xhigh", "high", "medium", "low", "minimal"]
 
-[cache]
-mode = "unverified"
-
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-meta-muse-ember-1.1-free-model-2026-12-15"

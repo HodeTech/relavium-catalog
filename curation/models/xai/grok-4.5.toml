@@ -13,10 +13,16 @@ vision = true
 structured_output = true
 reasoning = true
 prompt_cache = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+parallel_tools = "xai-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "xhigh"]
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
 mode = "automatic"

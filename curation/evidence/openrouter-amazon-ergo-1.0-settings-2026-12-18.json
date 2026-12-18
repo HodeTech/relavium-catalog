@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-amazon-ergo-1.0-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "amazon/ergo-1.0",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/amazon/ergo-1.0",
+  "retrievedAt": "2026-12-17T23:54:19Z",
+  "effectiveFrom": "2026-12-17T23:54:19Z",
+  "method": "provider_api",
+  "sourceSha256": "6b89017e77fb678e3a2bc43fb8e82142080123db68454915c8b08aadb4c78e07",
+  "metadataRoutes": [
+    "default"
+  ]
+}

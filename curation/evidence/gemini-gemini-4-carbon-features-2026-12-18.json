@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-carbon-features-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-carbon",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+  "retrievedAt": "2026-12-18T00:20:00Z",
+  "effectiveFrom": "2026-12-18T00:20:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "82b1fa6e576499a847c70c137182bf3ea4bf0bd4d7720de697d33b07089fe120",
+  "metadataRoutes": [
+    "default"
+  ]
+}

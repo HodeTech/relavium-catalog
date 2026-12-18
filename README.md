@@ -6,8 +6,9 @@ bytes, verify signed exchanges and prepare files for static distribution. Start 
 the [publication architecture](docs/architecture/publication-flow.md) to see how
 the publisher and Relavium client fit together.
 
-The [December 15 inventory review](curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
-covers the 138 deployments in the hosted browser and signed setup 1/4.
+The [December 17 inventory review](curation/model-coverage.md#provider-review-2026-12-17)
+selects 142 deployments from 20 providers for the next browser build.
+Signed setup 1/4 still covers 138 deployments.
 
 ## Start locally
 
@@ -32,10 +33,13 @@ python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
 
 The [reader comparison](docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
 lists reviewed setup, tool proofs, excluded deployments and price holds.
-The [signed setup release](releases/stable/README.md) and
-[browser selection](docs/reference/catalog-browser.md) cover the same 138 deployments.
+The [browser selection](docs/reference/catalog-browser.md) adds eight deployments
+and omits four compared with the [signed setup release](releases/stable/README.md).
+The next setup requires a matching reviewed client export.
 Rebuild older development clients before updating to 1/4. Full seed migration still requires native coverage,
-a verified baseline and rate evidence.
+a verified baseline, rate evidence, visible text streams on every selected
+route and round trips for each runtime tool claim. The comparison lists
+outstanding facts per route under `coverage[].missingFacts`.
 
 The layout check prints a JSON inventory of the supplied source tree. Follow the
 [release rehearsal](docs/tutorials/rehearse-a-catalog-release.md) to verify a signed

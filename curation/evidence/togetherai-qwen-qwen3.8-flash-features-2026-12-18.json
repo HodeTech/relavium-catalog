@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-qwen-qwen3.8-flash-features-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen3.8-Flash",
+  "sourceUrl": "https://www.together.ai/models/qwen3-8-flash",
+  "retrievedAt": "2026-12-18T00:20:05Z",
+  "effectiveFrom": "2026-12-18T00:20:05Z",
+  "method": "published_documentation",
+  "sourceSha256": "a6daabc4cd52474186b2556dc70703b52bc61ee1ed8fb6ac359283e012ecdbcd",
+  "metadataRoutes": [
+    "default"
+  ]
+}

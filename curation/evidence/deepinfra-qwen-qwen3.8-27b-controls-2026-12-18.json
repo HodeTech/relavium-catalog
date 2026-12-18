@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-qwen-qwen3.8-27b-controls-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen3.8-27B",
+  "sourceUrl": "https://deepinfra.com/blog/qwen3-8-27b-deepinfra",
+  "retrievedAt": "2026-12-17T23:55:13Z",
+  "effectiveFrom": "2026-12-17T23:55:13Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

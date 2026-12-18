@@ -10,6 +10,19 @@ tools = true
 tools_source_ref = "alibaba-tool-capability-2026-12-08"
 evidence_ref = "alibaba-token-plan-reasoning"
 reasoning = true
+vision = true
+video_input = true
+structured_output = true
+prompt_cache = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+vision = "alibaba-qwen4-max-features-2026-12-18"
+video_input = "alibaba-qwen4-max-features-2026-12-18"
+structured_output = "alibaba-qwen4-max-features-2026-12-18"
+streaming = "alibaba-qwen4-max-features-2026-12-18"
+parallel_tools = "alibaba-qwen4-max-features-2026-12-18"
 
 [reasoning]
 status = "documented"
@@ -17,10 +30,20 @@ effortValues = ["none", "low", "high", "xhigh"]
 effortAliases = { minimal = "low", medium = "high", max = "xhigh" }
 toggle = true
 budgetTokens = { min = 1, max = 262144 }
+defaultEnabled = true
+defaultEffort = "high"
+defaultBudgetTokens = 131072
+effortBudgetExclusive = true
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "alibaba-singapore-cache-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [300]
+defaultExplicitTtlSeconds = 300
 
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "alibaba-limits-1bdebe5449c0b828ef"
+output_by_thinking = { enabled = 262144, disabled = 131072 }
+output_evidence_ref = "alibaba-qwen4-max-features-2026-12-18"

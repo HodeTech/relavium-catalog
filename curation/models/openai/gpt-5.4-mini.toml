@@ -12,10 +12,26 @@ tools_source_ref = "openai-gpt-5-4-mini-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "openai-cache-controls"
+streaming = true
+vision = true
+audio_input = false
+video_input = false
+structured_output = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "openai-gpt-5.4-mini-features-2026-12-18"
+vision = "openai-gpt-5.4-mini-features-2026-12-18"
+audio_input = "openai-gpt-5.4-mini-features-2026-12-18"
+video_input = "openai-gpt-5.4-mini-features-2026-12-18"
+structured_output = "openai-gpt-5.4-mini-features-2026-12-18"
+parallel_tools = "openai-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "medium", "high", "xhigh"]
+defaultEnabled = false
+defaultEffort = "none"
 
 [cache]
 mode = "automatic"

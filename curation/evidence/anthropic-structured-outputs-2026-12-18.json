@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-structured-outputs-2026-12-18",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+  "retrievedAt": "2026-12-18T00:20:06Z",
+  "effectiveFrom": "2026-12-18T00:20:06Z",
+  "method": "published_documentation",
+  "sourceSha256": "fb178c6eca9695575c0b1f5bb46b1346b9f8ade6ac4c6777387384736d151356",
+  "metadataRoutes": [
+    "default"
+  ]
+}

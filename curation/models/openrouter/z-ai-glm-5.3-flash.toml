@@ -1,23 +1,43 @@
 id = "z-ai/glm-5.3-flash"
 name = "GLM-5.3-Flash"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+reasoning_evidence_ref = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "openrouter-model-inventory-capabilities"
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-17"
 tools = true
 structured_output = true
 vision = true
 reasoning = true
+parallel_tools = true
+video_input = true
+prompt_cache = true
+audio_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["max", "high", "low"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "max"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-implicit-2026-12-17"
+status = "advertised"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"
+max_output_tokens = 943718
+output_evidence_ref = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
@@ -25,6 +45,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
   "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
@@ -41,6 +62,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list recheck 2026-12-07; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "The top-level input and output observations differ; the cache-read observation is unchanged.",
   "Observed on 2026-12-07; actual effective date, upstream and account-specific charges remain unverified.",
@@ -49,4 +71,29 @@ rates = [
   { meter = "input_tokens", amount = "0.0356000000", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.0784000000", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.03000000", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+superseded_by = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"
+rates = [
+  { meter = "input_tokens", amount = "0.074", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.24", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"
+route = "default"
+unit = "USD"
+scope = "Standard routing at the latest model lookup"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.042", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.184", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.041", per = 1000000, quantity_unit = "tokens" },
 ]

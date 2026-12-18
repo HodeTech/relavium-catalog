@@ -10,13 +10,28 @@ tools = true
 tools_source_ref = "alibaba-tool-capability-2026-12-08"
 evidence_ref = "alibaba-token-plan-reasoning"
 reasoning = true
+vision = true
+video_input = true
+structured_output = true
+prompt_cache = true
+streaming = true
+
+[capabilities.feature_sources]
+vision = "alibaba-qwen3.8-flash-features-2026-12-18"
+video_input = "alibaba-qwen3.8-flash-features-2026-12-18"
+structured_output = "alibaba-qwen3.8-flash-features-2026-12-18"
+streaming = "alibaba-qwen-streaming-2026-12-18"
 
 [reasoning]
 status = "documented"
 toggle = true
 
 [cache]
-mode = "unverified"
+mode = "automatic_and_explicit"
+evidence_ref = "alibaba-singapore-cache-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [300]
+defaultExplicitTtlSeconds = 300
 
 [limits]
 context_tokens = 1000000

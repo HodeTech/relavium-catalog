@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-claude-opus-5-5-limits-2026-12-17",
+  "provider": "anthropic",
+  "appliesTo": "claude-opus-5-5",
+  "sourceUrl": "https://api.anthropic.com/v1/models/claude-opus-5-5",
+  "retrievedAt": "2026-12-17T22:38:25Z",
+  "effectiveFrom": "2026-12-17T22:38:25Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "fe043f023beee3bce4623568294e69c14cf2269b3a9a4c6b9c412b1983825c15"
+}

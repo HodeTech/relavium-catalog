@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-streaming-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "openrouter",
+  "sourceUrl": "https://openrouter.ai/docs/api/reference/streaming",
+  "retrievedAt": "2026-12-18T00:36:10Z",
+  "effectiveFrom": "2026-12-18T00:36:10Z",
+  "method": "published_documentation",
+  "sourceSha256": "abaaf23f7ae2bb5f40a4430886fc792e7d006818b72c24d55166de98c950003b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

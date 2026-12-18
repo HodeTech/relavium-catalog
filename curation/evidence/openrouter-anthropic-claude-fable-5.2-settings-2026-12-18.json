@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-anthropic-claude-fable-5.2-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "anthropic/claude-fable-5.2",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/anthropic/claude-fable-5.2",
+  "retrievedAt": "2026-12-17T23:54:20Z",
+  "effectiveFrom": "2026-12-17T23:54:20Z",
+  "method": "provider_api",
+  "sourceSha256": "fabb40d2e5397b6a955ff6fd46c93b0c3ce1b68a1f5deeb5076594cdad22ab41",
+  "metadataRoutes": [
+    "default"
+  ]
+}

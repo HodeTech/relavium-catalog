@@ -1,7 +1,7 @@
 id = "qwen/qwen4-35b-a3b"
 name = "Qwen4 35B A3B"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-qwen-qwen4-35b-a3b-model-2026-12-15"
+reasoning_evidence_ref = "openrouter-qwen-qwen4-35b-a3b-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
@@ -12,13 +12,19 @@ vision = true
 video_input = true
 structured_output = true
 reasoning = true
+audio_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-qwen-qwen4-35b-a3b-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["xhigh", "high", "low", "none"]
-
-[cache]
-mode = "unverified"
+mandatory = false
+defaultEnabled = true
+defaultEffort = "high"
 
 [limits]
 context_tokens = 1048576
@@ -32,8 +38,23 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-qwen-qwen4-35b-a3b-rates-2026-12-17"
 rates = [
   { meter = "input_tokens", amount = "0.024", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.144", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.0012", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-rates-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+notes = [
+  "The listing omits cache pricing. The top provider reports a 500,000-token window within the 1,048,576-token model listing.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
 ]

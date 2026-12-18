@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-qwen-streaming-2026-12-18",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/stream",
+  "retrievedAt": "2026-12-18T00:29:02Z",
+  "effectiveFrom": "2026-12-18T00:29:02Z",
+  "method": "published_documentation",
+  "sourceSha256": "6bda56c2708da47457f99a86910acd68564bb0ce88d7cca0874049afb10e885d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

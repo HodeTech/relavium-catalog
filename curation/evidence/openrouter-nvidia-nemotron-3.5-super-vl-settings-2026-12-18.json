@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-nvidia-nemotron-3.5-super-vl-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "nvidia/nemotron-3.5-super-vl",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/nvidia/nemotron-3.5-super-vl",
+  "retrievedAt": "2026-12-17T23:54:22Z",
+  "effectiveFrom": "2026-12-17T23:54:22Z",
+  "method": "provider_api",
+  "sourceSha256": "e4256738f763e07ac8571ccbe5311a654c89eb5018ca27a9729b2c7518cee4ac",
+  "metadataRoutes": [
+    "default"
+  ]
+}

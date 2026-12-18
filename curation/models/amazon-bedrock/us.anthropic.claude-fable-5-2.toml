@@ -16,18 +16,29 @@ reasoning = true
 vision = true
 streaming = true
 prompt_cache = true
+audio_input = false
+video_input = false
+structured_output = true
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "xhigh", "max"]
+defaultEffort = "high"
+defaultEnabled = true
+mandatory = true
 
 [cache]
 mode = "explicit"
 evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
+minPromptTokens = 512
+explicitTtlSeconds = [300, 3600]
+defaultExplicitTtlSeconds = 300
 
 [limits]
 context_label = "1M"
 context_evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
+output_label = "128K"
+output_evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-d67e4fefb0-2026-12-06"

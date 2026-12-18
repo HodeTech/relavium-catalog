@@ -26,7 +26,8 @@ EVIDENCE_FIELDS = {"id", "provider", "appliesTo", "sourceUrl", "retrievedAt",
                    "effectiveFrom", "method", "sourceSha256", "reviewUrl", "metadataRoutes",
                    "streamingConformance", "toolRoundTrip"}
 OBSERVATION_FIELDS = {"evidence_ref", "route", "unit", "scope", "starts_on", "ends_on", "effective_from",
-                      "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only"}
+                      "effective_until", "min_input_tokens", "max_input_tokens", "rates", "notes", "observation_only",
+                      "superseded_by"}
 RATE_FIELDS = {"meter", "amount", "per", "quantity_unit", "condition"}
 
 
@@ -274,9 +275,15 @@ CAPABILITY_FIELDS = {
     "streaming", "tools", "parallel_tools", "vision", "audio_input",
     "structured_output", "reasoning", "prompt_cache", "video_input",
 }
+FEATURE_SOURCE_FIELDS = {"streaming", "parallel_tools", "vision", "audio_input", "video_input", "structured_output"}
 TOOL_METADATA_FIELDS = {"tools_status", "tools_source_ref", "tools_evidence_ref"}
 REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
-EDITORIAL_REASONING_FIELDS = {"effortAliases", "effortForwarded"}
+EDITORIAL_REASONING_FIELDS = {
+    "effortAliases", "effortForwarded", "effortRange", "mandatory", "defaultEnabled",
+    "defaultEffort", "supportsTokenBudget", "persistent", "defaultBudgetTokens", "toggleEffortValues",
+    "effortBudgetExclusive",
+}
+CACHE_DETAILS = {"minPromptTokens", "explicitTtlSeconds", "defaultExplicitTtlSeconds", "automaticRequiresOptIn"}
 
 
 def tool_calling_status(capabilities):
@@ -324,13 +331,24 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
     reasoning = source.get("reasoning")
     cache = source.get("cache")
     lifecycle_ref = source.get("lifecycle_evidence_ref")
-    lifecycle_fields = {"status", "retires_at", "replacement"} & source.keys()
+    lifecycle_fields = {"status", "retires_at", "retirement_date", "replacement"} & source.keys()
     if lifecycle_fields or lifecycle_ref is not None:
         require(bool(lifecycle_fields), path, "Lifecycle evidence needs an explicit lifecycle fact")
         require_model_evidence(lifecycle_ref, evidence, provider, model, route, path, documented=True)
+        if "retirement_date" in source:
+            announced = source["retirement_date"]
+            require(source.get("status") == "deprecated" and "retires_at" not in source
+                    and evidence[lifecycle_ref]["appliesTo"] == model
+                    and text(announced) and DATE.fullmatch(announced), path,
+                    "Use an exact model's published retirement date without an assumed cutoff time")
+            try:
+                date.fromisoformat(announced)
+            except ValueError as exc:
+                raise CatalogError(f"{path}: Invalid retirement date") from exc
     require(all(isinstance(table, dict) for table in (capabilities, reasoning, cache)),
             path, "Record capabilities, reasoning and cache for every deployment")
-    require(set(capabilities) <= CAPABILITY_FIELDS | TOOL_METADATA_FIELDS | {"status", "evidence_ref", "streaming_evidence_ref"}, path,
+    require(set(capabilities) <= CAPABILITY_FIELDS | TOOL_METADATA_FIELDS | {
+            "status", "evidence_ref", "streaming_evidence_ref", "feature_sources"}, path,
             "Unknown capabilities field")
     status = capabilities.get("status")
     flags = {key: capabilities[key] for key in CAPABILITY_FIELDS & capabilities.keys()}
@@ -349,6 +367,17 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         require_model_evidence(capability_ref, evidence, provider, model, route, path,
                                documented=status == "documented")
 
+    require(flags.get("parallel_tools") is not True or flags.get("tools") is True, path,
+            "Parallel tool calls require tool support on the same route")
+    # Specific feature references inherit the capability record's evidence standard.
+    if "feature_sources" in capabilities:
+        sources = capabilities["feature_sources"]
+        require(isinstance(sources, dict) and sources and set(sources) <= FEATURE_SOURCE_FIELDS & flags.keys(),
+                path, "Feature references must name declared capabilities")
+        for ref in sources.values():
+            require_model_evidence(ref, evidence, provider, model, route, path, documented=status == "documented")
+
+    # A streaming API reference can describe the feature without qualifying a stream.
     streaming_ref = capabilities.get("streaming_evidence_ref")
     if "streaming_evidence_ref" in capabilities:
         require(status in {"advertised", "documented"} and capabilities.get("streaming") is True, path,
@@ -394,21 +423,36 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
     reason_status = reasoning.get("status")
     controls = REASONING_FIELDS & reasoning.keys()
     require(isinstance(reason_status, str) and
-            reason_status in {"documented", "advertised", "unverified", "unsupported", "no_effort_control"},
+            reason_status in {"documented", "advertised", "unverified", "unsupported", "no_effort_control", "no_reasoning_parameter"},
             path, "Use an explicit reasoning status")
     forwarded = reasoning.get("effortForwarded", False)
     if "effortForwarded" in reasoning:
         require(forwarded is True and reason_status == "advertised" and "effortValues" not in reasoning,
                 path, "Forwarded levels cannot claim a fixed list")
+    details = EDITORIAL_REASONING_FIELDS & reasoning.keys()
+    if reason_status in {"unsupported", "unverified", "no_reasoning_parameter"}:
+        require(not details, path, "Reasoning settings need positive support")
+    if reason_status == "no_effort_control":
+        require(not details.intersection({"effortRange", "effortForwarded", "defaultEffort"}),
+                path, "No effort selection can be offered here")
+    for key in ("mandatory", "defaultEnabled", "supportsTokenBudget", "persistent"):
+        if key in reasoning:
+            require(type(reasoning[key]) is bool, path, f"Expected boolean {key}")
     if reason_status == "unverified":
-        require(not controls and reasoning_ref is None and "effortAliases" not in reasoning,
+        require(not controls and reasoning_ref is None,
                 path, "Unverified reasoning must omit controls")
     else:
         require_model_evidence(reasoning_ref, evidence, provider, model, route, path,
                                documented=reason_status == "documented")
         if reason_status in {"documented", "advertised", "no_effort_control"}:
             require(capabilities.get("reasoning") is True, path, "Reasoning evidence requires a true capability")
-        if reason_status == "documented":
+        if reason_status == "no_reasoning_parameter":
+            record = evidence[reasoning_ref]
+            require(not controls and "reasoning" not in capabilities and status == "advertised"
+                    and record["method"] == "provider_api" and record.get("sourceSha256")
+                    and record["appliesTo"] == model and record["metadataRoutes"] == [route],
+                    path, "A missing reasoning parameter needs an exact inventory without a capability claim")
+        elif reason_status == "documented":
             require(status == "documented" and bool(controls), path,
                     "Documented reasoning needs a documented capability and explicit control")
         elif reason_status in {"unsupported", "no_effort_control"}:
@@ -420,6 +464,21 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
             require(isinstance(values, list) and 1 <= len(values) <= 16 and
                     all(text(value) and len(value.encode("utf-8")) <= 32 for value in values) and
                     len(set(values)) == len(values), path, "Use distinct exact API effort values")
+        if reasoning.get("mandatory"):
+            require(reasoning.get("defaultEnabled") is not False and "toggle" not in controls
+                    and "none" not in reasoning.get("effortValues", []), path,
+                    "Mandatory reasoning cannot be disabled")
+        if "defaultEffort" in reasoning:
+            require(reasoning["defaultEffort"] in reasoning.get("effortValues", []), path,
+                    "Default effort must be a listed effort")
+            if reasoning["defaultEffort"] == "none":
+                require(reasoning.get("defaultEnabled") is not True, path, "Conflicting reasoning defaults")
+        if "effortRange" in reasoning:
+            levels = reasoning["effortRange"]
+            require(isinstance(levels, dict) and set(levels) == {"min", "max"}
+                    and type(levels["min"]) is int and positive(levels["max"])
+                    and 0 <= levels["min"] < levels["max"] and not forwarded,
+                    path, "Use an increasing integer effort range")
         if "effortAliases" in reasoning:
             aliases = reasoning["effortAliases"]
             values = reasoning.get("effortValues", [])
@@ -431,6 +490,12 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                     path, "Each effort alias must target a distinct published wire value")
         if "toggle" in controls:
             require(reasoning["toggle"] is True, path, "A published thinking toggle must be supported")
+        if "toggleEffortValues" in reasoning:
+            allowed = reasoning["toggleEffortValues"]
+            require("toggle" in controls and isinstance(allowed, list) and allowed
+                    and all(text(level) for level in allowed) and len(allowed) == len(set(allowed))
+                    and set(allowed) < set(reasoning.get("effortValues", [])), path,
+                    "Conditional thinking controls require a subset of the listed efforts")
         if "budgetTokens" in controls:
             budget = reasoning["budgetTokens"]
             require(isinstance(budget, dict) and "min" in budget and set(budget) <= {"min", "max"} and
@@ -438,12 +503,66 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                     ("max" not in budget or (positive(budget["max"]) and budget["min"] <= budget["max"])),
                     path, "Use a valid reasoning token budget range")
 
-    require(set(cache) <= {"mode", "evidence_ref"}, path, "Unknown cache field")
+            require(reasoning.get("supportsTokenBudget") is not False, path, "Contradictory budget support")
+        if "defaultBudgetTokens" in reasoning:
+            value = reasoning["defaultBudgetTokens"]
+            budget = reasoning.get("budgetTokens")
+            require(budget is not None and type(value) is int and
+                    budget["min"] <= value <= budget.get("max", 2**53 - 1),
+                    path, "Default reasoning budget must fit its bounds")
+        if "effortBudgetExclusive" in reasoning:
+            require(reasoning["effortBudgetExclusive"] is True and "effortValues" in controls
+                    and "budgetTokens" in controls, path, "Exclusive settings need both effort and a token budget")
+
+    limits = source.get("limits", {})
+    require(isinstance(limits, dict), path, "Expected limits to be a table")
+    if "output_bound" in limits:
+        require(limits["output_bound"] == "remaining_context" and positive(limits.get("context_tokens"))
+                and not {"output_label", "max_output_tokens", "output_by_thinking"}.intersection(limits),
+                path, "A shared output bound needs an exact context window and no standalone maximum")
+        require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
+                               documented=True)
+    if "output_by_thinking" in limits:
+        values = limits["output_by_thinking"]
+        require(isinstance(values, dict) and set(values) == {"enabled", "disabled"}
+                and all(positive(value) and value <= 2**53 - 1 for value in values.values())
+                and not {"output_label", "max_output_tokens"}.intersection(limits)
+                and reasoning.get("toggle") is True, path, "Expected separate output limits for both thinking modes")
+        require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
+                               documented=True)
+
+    require(set(cache) <= {"mode", "evidence_ref", "status"} | CACHE_DETAILS, path, "Unknown cache field")
     mode = cache.get("mode")
     require(isinstance(mode, str) and
             mode in {"unverified", "unsupported", "automatic", "explicit", "automatic_and_explicit"},
             path, "Use an explicit prompt cache mode")
-    if mode == "unverified":
+    if CACHE_DETAILS.intersection(cache):
+        require("status" not in cache and mode in {"automatic", "explicit", "automatic_and_explicit"},
+                path, "Cache settings need documented support")
+        if "minPromptTokens" in cache:
+            require(positive(cache["minPromptTokens"]), path, "Use a positive cache threshold")
+        if "automaticRequiresOptIn" in cache:
+            require(mode in {"automatic", "automatic_and_explicit"} and cache["automaticRequiresOptIn"] is True,
+                    path, "Automatic cache opt-in requires automatic caching")
+        if "explicitTtlSeconds" in cache or "defaultExplicitTtlSeconds" in cache:
+            options = cache.get("explicitTtlSeconds")
+            default = cache.get("defaultExplicitTtlSeconds")
+            require(mode in {"explicit", "automatic_and_explicit"} and isinstance(options, list)
+                    and 1 <= len(options) <= 16 and all(positive(value) for value in options)
+                    and len(options) == len(set(options)) and positive(default) and default in options,
+                    path, "Use distinct explicit cache durations including the default")
+    if "status" in cache:
+        # An inventory flag describes the serving endpoints at capture time.
+        # It can never assert a negative, an explicit control or a wire capability.
+        require(cache["status"] == "advertised" and status == "advertised" and mode == "automatic"
+                and capabilities.get("prompt_cache") is True, path, "Invalid reported cache mode")
+        ref = cache.get("evidence_ref")
+        require_model_evidence(ref, evidence, provider, model, route, path)
+        record = evidence[ref]
+        require(record["method"] == "provider_api" and record.get("sourceSha256")
+                and record["appliesTo"] == model and record["metadataRoutes"] == [route], path,
+                "Reported caching needs an exact, hashed endpoint inventory")
+    elif mode == "unverified":
         require("evidence_ref" not in cache, path, "Unverified cache must omit an evidence reference")
     else:
         require_model_evidence(cache.get("evidence_ref"), evidence, provider, model, route, path,
@@ -477,6 +596,13 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
                 directory.relative_to(root), "Expected a model directory for an existing provider")
         for path in sorted(directory.glob("*.toml")):
             source = read_record(root, path, tomllib.loads)
+            # Sparse authoring records contain only sourced claims. Keep the
+            # historical audit vocabulary for comparisons with signed snapshots.
+            caps = source.setdefault("capabilities", {"status": "unverified"})
+            if isinstance(caps, dict) and "tools" not in caps:
+                caps.setdefault("tools_status", "unverified")
+            source.setdefault("reasoning", {"status": "unverified"})
+            source.setdefault("cache", {"mode": "unverified"})
             model, route = source.get("id"), source.get("route", "default")
             where = path.relative_to(root)
             require(text(model), where, "Missing model ID")
@@ -503,6 +629,16 @@ def audit_source(root, *, include_all_evidence=False, validate_metadata=True):
             clean = observation[0]
             key = (provider, model, route, clean["scope"], clean["unit"])
             scopes[key].append(observation)
+        # Routed quotes can change without a published effective time. Only
+        # another, later observation on this deployment may supersede one.
+        for row in observations:
+            if "superseded_by" in row:
+                ref = row["superseded_by"]
+                require(row.get("observation_only") and text(ref) and any(
+                    other["evidence_ref"] == ref and other["unit"] == row["unit"]
+                    and other.get("observation_only") for other in observations
+                ) and utc(evidence[ref]["retrievedAt"]) > utc(evidence[row["evidence_ref"]]["retrievedAt"]),
+                        path, "Expected a later inspection-only quote on the same deployment")
         for key, rows in scopes.items():
             check_scope(rows, path)
             groups[key] = sorted((row[0] for row in rows), key=lambda row: json.dumps(row, sort_keys=True))

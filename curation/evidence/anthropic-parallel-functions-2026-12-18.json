@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-parallel-functions-2026-12-18",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+  "retrievedAt": "2026-12-18T00:42:02Z",
+  "effectiveFrom": "2026-12-18T00:42:02Z",
+  "method": "published_documentation",
+  "sourceSha256": "7fcdc5eb4a1056f804a1df1e53254428a88216639d217157a2273573f51a2f9d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

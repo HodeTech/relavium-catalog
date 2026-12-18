@@ -83,7 +83,7 @@ writers. Multiple operators require a shared, atomic allocation mechanism before
 this procedure can be used concurrently.
 For the next update in epoch 1, use a previously unused number greater
 than the recorded maximum. Check that the reviewed client matches the current
-[public selection](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
+[public selection](../../curation/model-coverage.md#provider-review-2026-12-17)
 and allocate a new empty workspace.
 Replace the placeholder below with the reconciled sequence: it must be unused
 in the shared release record and local release directories, and greater than
@@ -105,8 +105,9 @@ newline. Use the descriptor from `catalog:artifacts build` for the
 compressed transfer. Keep the full promotion holds visible in the report.
 With `--require-ready`, a held comparison leaves the output path untouched.
 Without it, the command can still write setup metadata when holds are limited
-to `native_floor`, `missing_verified_seed` or `price_coverage`; other holds
-prevent the setup candidate from being written.
+to `native_floor`, `missing_verified_seed`, `price_coverage`, `stream_coverage`
+or `tool_coverage`. Other holds prevent the setup candidate from being written.
+A metadata-only proposal cannot grant account access or qualify inference.
 
 Review the selection, route identities, sources, withdrawals and transfer.
 Use an authorized external signer and verify the exchange with the approved
@@ -137,15 +138,22 @@ and continues to test its pinned transfer golden separately.
 - `coverage` covers every deployment. Compare exact model spelling on the same
   provider and route. An omitted route means `default`. Inspect each exclusion,
   limit, stream and tool status, evidence digest and normalized rate or hold.
-  Only a recorded tool round trip contributes an exact proof.
+  `missingFacts` lists the open source questions on each deployment and
+  totals them for the public selection in `summary`. A missing exact output
+  count can still have a rounded provider label. Only a recorded tool round
+  trip contributes an exact proof. Full promotion requires a visible text
+  stream for every selected route and a matching proof for every runtime
+  tool declaration. The corresponding holds are `stream_coverage` and
+  `tool_coverage`. Short account checks cannot satisfy either requirement.
   `distribution` distinguishes `packaged`, `browser_only`, `source_only`
   and any packaged row `removed_from_selection`. Compare `packagedToolClaim`
   and `packagedToolProof` with the current source claims. `qualification`
   counts source records by distribution. A stream record, tool proof and
   rate candidate each cover a different question. None authorizes a send.
   `removedFromSource` retains the packaged claim and proof when the entire
-  source record disappears. Compare `browserOnlyAdditions` against the review
-  pins even when the additions have yet to be approved.
+  source record disappears. Compare `browserOnlyAdditions` and
+  `browserOnlyRemovals` against the review pins. Both describe the browser
+  selection relative to the packaged setup.
 - `changes` identifies the affected deployments, display or runtime fields
   and dependent proofs against the previous draft. `setupChanges` compares
   the published selection against the packaged setup. `connectionChanges`
@@ -180,11 +188,21 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
-covers 138 of 176 deployments. The browser and client setup export agree
-on all 138, including the two OpenRouter additions. Provider connections
-are unchanged. Four tool round trips and five stream records are separate from
-provider capability declarations. Only 31 selected rows have normalized
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#provider-review-2026-12-17)
+covers 142 of 184 deployments. The pinned client and browser share 134.
+The [full review](../../curation/model-coverage.md#full-catalog-review-2026-12-18)
+lists 15 selected routes with missing reasoning controls and 19 without
+a confirmed cache mode. `missingFacts` includes `reasoningControls` for
+support announcements that supply no usable setting. A confirmed absence
+of a parameter counts as a resolved fact.
+Use `summary.allDrafts` for counts across all 184 records. Each `coverage`
+row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
+An explicit negative capability is recorded. A shared context constraint
+does not resolve a model's independent output cap.
+Eight additions and four removals hold setup generation until the client
+is reconciled. Provider connections are unchanged. Four tool round trips
+and five stream records are separate from provider capability declarations.
+Only 29 selected rows have normalized
 rate candidates. The native inventory, verified recovery seed and rate
 coverage remain separate promotion requirements.
 
@@ -241,23 +259,29 @@ gzip -dc test/fixtures/catalog-comparison-v1/baseline.json.gz | cmp - "$review/b
 ```
 
 The optional `browserUpdate` pins identify exact provider, route and model
-additions to the historical selection. They cover the full candidate snapshot
+tuples for `additions`, `removals`, `quoteUpdates` and `draftClaims`.
+They cover the full candidate snapshot
 (`revisions.candidate`), the normalized bundle (`build.normalized.sha256`),
 the public projection (`revisions.projection`), the candidate reader profiles,
 the parsed browser policy, `directoryChanges` and `connectionChanges.setup`.
-Use `compare_catalog.digest` for the last four. Existing deployment records,
-provider connections in the draft and runtime prices must stay unchanged.
+Use `compare_catalog.digest` for the last four. Removals change selection
+only. A quote update can extend inspection-only price evidence and change
+the observation digest. For rows outside both selections, `draftClaims`
+may add previously unreported video input, parallel tool calls or structured
+output with advertised evidence. Prior evidence, existing runtime model fields,
+provider connections in the draft and normalized prices must stay unchanged.
 The [transition test](../../scripts/test_catalog_compare.py) retains the
 [1/3 comparison](../../test/fixtures/catalog-comparison-v1/1-3/pins.json)
 and checks its proposed client, source and browser digests against the
-current pins. The current comparison uses the independent browser build,
-public directory and client export and runs the manual setup projection.
+current baseline pins. It also reproduces the archived 1/4 projection
+using the retained browser, public directory, source and client fixtures.
+The current comparison checks the candidate and holds manual setup generation.
 The native snapshot and contract remain unchanged.
 
 Review source, profile, selection, display and price changes independently
 before updating fixtures, the contract digest in CI or the held set digest.
 The profile and held set digests cover the reader's previous-source
-profiles and the ordered `setupChanges` for previously packaged deployments
+profiles and the ordered `setupChanges` for retained packaged deployments
 using the same `json_bytes` encoding. The publisher retains the comparison and source evidence. Stable
 custodians, a backup, source-use clearance, origin qualification and the
 operating trial remain open under the [integration prerequisites](../README.md#integration-prerequisites).

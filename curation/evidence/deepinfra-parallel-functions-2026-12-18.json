@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-parallel-functions-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://docs.deepinfra.com/chat/tool-calling",
+  "retrievedAt": "2026-12-18T00:41:28Z",
+  "effectiveFrom": "2026-12-18T00:41:28Z",
+  "method": "published_documentation",
+  "sourceSha256": "4518441cb7ca90aeb763d98c173cbed8f0c705dff2dd59cf10b84e94193f7c27",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-kimi-k3p1-pro-features-2026-12-18",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/kimi-k3p1-pro",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/kimi-k3p1-pro",
+  "retrievedAt": "2026-12-18T00:20:00Z",
+  "effectiveFrom": "2026-12-18T00:20:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "2c3f174ee9bbb2fce3799adfda5e7f7b721c64b0ba17ffe1e4c55c175fac15a2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

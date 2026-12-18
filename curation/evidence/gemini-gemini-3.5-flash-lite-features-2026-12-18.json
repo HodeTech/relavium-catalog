@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-3.5-flash-lite-features-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini-3.5-flash-lite",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+  "retrievedAt": "2026-12-18T00:20:00Z",
+  "effectiveFrom": "2026-12-18T00:20:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "76f9f2276f152ba71d6de6ee514158c9eb45067e91e912c7b273ba17c38550b8",
+  "metadataRoutes": [
+    "default"
+  ]
+}

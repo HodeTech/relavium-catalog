@@ -2,6 +2,7 @@ id = "qwen.qwen3-coder-480b-a35b-v1:0"
 name = "Qwen3 Coder 480B A35B Instruct"
 kind = "chat"
 status = "deprecated"
+retirement_date = "2027-03-30"
 lifecycle_evidence_ref = "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-lifecycle-2026-12-07"
 
 [capabilities]
@@ -14,16 +15,13 @@ structured_output = true
 vision = false
 audio_input = false
 tools = true
-
-[reasoning]
-status = "unverified"
-
-[cache]
-mode = "unverified"
+video_input = false
 
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-model"
+output_label = "16K"
+output_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

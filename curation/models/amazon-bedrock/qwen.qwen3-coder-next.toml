@@ -13,16 +13,17 @@ evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"
 tools = true
 vision = false
 audio_input = false
+video_input = false
+streaming = true
 
-[reasoning]
-status = "unverified"
-
-[cache]
-mode = "unverified"
+[capabilities.feature_sources]
+streaming = "amazon-bedrock-mantle-chat-streaming-2026-12-18"
 
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"
+output_label = "16K"
+output_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-model"
 
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-4ebbb0a5f0-2026-12-06"

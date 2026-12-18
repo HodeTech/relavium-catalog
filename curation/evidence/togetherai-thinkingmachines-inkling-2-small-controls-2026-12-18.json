@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-thinkingmachines-inkling-2-small-controls-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "thinkingmachines/Inkling-2-Small",
+  "sourceUrl": "https://www.together.ai/models/inkling-2-small",
+  "retrievedAt": "2026-12-17T23:57:11Z",
+  "effectiveFrom": "2026-12-17T23:57:11Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

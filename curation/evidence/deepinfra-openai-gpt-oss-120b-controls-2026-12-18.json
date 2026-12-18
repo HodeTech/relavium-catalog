@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-openai-gpt-oss-120b-controls-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "openai/gpt-oss-120b",
+  "sourceUrl": "https://deepinfra.com/openai/gpt-oss-120b",
+  "retrievedAt": "2026-12-17T23:55:16Z",
+  "effectiveFrom": "2026-12-17T23:55:16Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

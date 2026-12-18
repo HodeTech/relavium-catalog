@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-6.2-sol-features-2026-12-18",
+  "provider": "openai",
+  "appliesTo": "gpt-6.2-sol",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+  "retrievedAt": "2026-12-18T00:20:03Z",
+  "effectiveFrom": "2026-12-18T00:20:03Z",
+  "method": "published_documentation",
+  "sourceSha256": "d58d23585820c4e4b0435f459555e710ae1836ab3576ee2775aaf3d6666825d3",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

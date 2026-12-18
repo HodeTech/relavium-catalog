@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-parallel-functions-2026-12-18",
+  "provider": "fireworks-ai",
+  "appliesTo": "fireworks-ai",
+  "sourceUrl": "https://docs.fireworks.ai/api-reference/post-chatcompletions",
+  "retrievedAt": "2026-12-18T00:22:23Z",
+  "effectiveFrom": "2026-12-18T00:22:23Z",
+  "method": "published_documentation",
+  "sourceSha256": "54278c54749397420f48f54b14f3f31742514ab9b1c33fad1d8984f9ffd3d580",
+  "metadataRoutes": [
+    "default"
+  ]
+}

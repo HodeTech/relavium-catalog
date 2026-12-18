@@ -9,9 +9,14 @@ tools = true
 tools_source_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-tool-capability-2026-12-08"
 prompt_cache = true
 evidence_ref = "fireworks-cache-controls"
+vision = false
+streaming = true
+parallel_tools = true
 
-[reasoning]
-status = "unverified"
+[capabilities.feature_sources]
+vision = "fireworks-ai-glm-5p3-features-2026-12-18"
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
 
 [cache]
 mode = "automatic"
@@ -20,6 +25,8 @@ evidence_ref = "fireworks-cache-controls"
 [limits]
 context_label = "1040K"
 context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-model"
+output_label = "1040K"
+output_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-model"
 
 [[price_observations]]
 evidence_ref = "fireworks-ai-pricing-fireworks-ai-3672ec624b-2026-12-06"

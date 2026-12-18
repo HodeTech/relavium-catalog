@@ -1,0 +1,13 @@
+{
+  "id": "gemini-streaming-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini",
+  "sourceUrl": "https://aistudio.google.com/docs/text-generation.md",
+  "retrievedAt": "2026-12-18T00:22:40Z",
+  "effectiveFrom": "2026-12-18T00:22:40Z",
+  "method": "published_documentation",
+  "sourceSha256": "b5385c9e644647abe81654d2d7de85ab26da7e0ce99e872c9d1232ccfb3d69f8",
+  "metadataRoutes": [
+    "default"
+  ]
+}

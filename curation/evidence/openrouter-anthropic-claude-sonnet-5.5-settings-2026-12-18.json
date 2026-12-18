@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "anthropic/claude-sonnet-5.5",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/anthropic/claude-sonnet-5.5",
+  "retrievedAt": "2026-12-17T23:54:20Z",
+  "effectiveFrom": "2026-12-17T23:54:20Z",
+  "method": "provider_api",
+  "sourceSha256": "2476d97e281e693dd27aa63b5d3b5c963fd13ce4db16ab8a68df6e44e6744ebc",
+  "metadataRoutes": [
+    "default"
+  ]
+}

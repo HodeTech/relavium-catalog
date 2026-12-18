@@ -13,14 +13,23 @@ tools_source_ref = "amazon-bedrock-us-moonshotai-kimi-k3-tool-capability-2026-12
 evidence_ref = "bedrock-kimi-k3-controls"
 reasoning = true
 prompt_cache = true
+vision = true
+audio_input = false
+video_input = false
+structured_output = true
+streaming = true
 
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
+defaultEffort = "max"
+defaultEnabled = true
+mandatory = false
 
 [cache]
 mode = "automatic_and_explicit"
 evidence_ref = "bedrock-kimi-k3-controls"
+minPromptTokens = 256
 
 [limits]
 context_label = "1M"

@@ -1,7 +1,9 @@
 id = "Qwen/Qwen3.8-Flash"
 name = "Qwen3.8 Flash"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-qwen-qwen3.8-flash-features-2026-12-18"
 status = "deprecated"
+retirement_date = "2026-12-18"
 lifecycle_evidence_ref = "togetherai-qwen-qwen3.8-flash-sunset-2026-12-15"
 # Removal scheduled for 2026-12-18. No exact cutoff time was announced.
 
@@ -13,17 +15,25 @@ streaming = true
 tools = true
 structured_output = true
 prompt_cache = true
+vision = true
+reasoning = true
 
-[reasoning]
-status = "unverified"
+[capabilities.feature_sources]
+vision = "togetherai-qwen-qwen3.8-flash-features-2026-12-18"
 
 [cache]
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
 
+[reasoning]
+status = "advertised"
+effortValues = ["low", "medium", "xhigh"]
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-limits-534a3af41ef89f4aac"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"

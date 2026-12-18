@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-video-understanding-2026-12-18",
+  "provider": "xiaomi",
+  "appliesTo": "xiaomi",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/multimodal-understanding/video-understanding.md",
+  "retrievedAt": "2026-12-18T00:22:21Z",
+  "effectiveFrom": "2026-12-18T00:22:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "dedd8bd9d2f76afbcd8d6e32ce1d8e4a8be750b3334b25aeae8e1e5f185451ab",
+  "metadataRoutes": [
+    "default"
+  ]
+}

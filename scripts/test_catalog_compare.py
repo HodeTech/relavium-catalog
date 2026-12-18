@@ -9,9 +9,10 @@ import tempfile
 import tomllib
 import unittest
 
-from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, affected, checked_fixture,
-                             compare, compare_seed, deployments, evaluate_readiness, index, prepare_contract,
-                             field_changes, native_inventory, recorded_sequence, review_bundles, run, setup_metadata, snapshot)
+from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, add_limit_evidence, affected, checked_fixture,
+                             compare, compare_seed, deployments, digest, evaluate_readiness, index, prepare_contract,
+                             field_changes, native_inventory, recorded_sequence, review_bundles, reviewed_existing_rows,
+                             run, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
 
 
@@ -28,14 +29,11 @@ class CatalogComparisonTest(unittest.TestCase):
         cls.client = checked_fixture("1-3/client-review-v1.json.gz", cls.pins["clientSha256"])
         cls.pages = checked_fixture("1-3/pages.json.gz", cls.pins["pagesSha256"])
         cls.public = checked_fixture("1-3/providers.json", cls.pins["providersSha256"])
-        cls.current = snapshot(ROOT / "curation")
+        cls.current = checked_fixture("baseline.json.gz", cls.pins["browserUpdate"]["candidateSha256"])
         _, cls.native = native_inventory(cls.pins)
-        repeated = snapshot(ROOT / "curation")
-        if cls.current != repeated:
-            raise AssertionError("Independent source snapshots differ")
         bundle = cls.current["bundle"]
         cls.reviews = review_bundles(cls.folder, cls.command, [
-            cls.baseline["bundle"], bundle, repeated["bundle"],
+            cls.baseline["bundle"], bundle, bundle,
             {**bundle, "providers": cls.client["setup"]["providers"], "evidence": [], "prices": []},
         ])
 
@@ -51,9 +49,22 @@ class CatalogComparisonTest(unittest.TestCase):
         return compare(self.baseline, self.baseline, self.client, self.pages,
                        self.public, copy.deepcopy(reviews), pins)
 
+    def archived_evidence(self, source, pages):
+        # In 1/3 and 1/4 price evidence was disjoint from setup metadata.
+        bundle = source["bundle"]
+        prices = {price["evidenceRef"] for price in bundle["prices"]}
+        selected = {row["id"]: row for row in bundle["evidence"] if row["id"] not in prices}
+        evidence = {}
+        for ref in pages["sources"]:
+            record = json.loads((ROOT / "curation/evidence" / (ref + ".json")).read_bytes())
+            self.assertEqual(digest(record), source["evidence"][ref])
+            evidence[ref] = record
+        policy = tomllib.loads((ROOT / "curation/browser-publication.toml").read_text())
+        add_limit_evidence(selected, pages, evidence, policy)
+        return list(selected.values())
+
     def test_stable_setup_contains_only_approved_metadata(self):
-        evidence = []
-        snapshot(ROOT / "curation", metadata_evidence=evidence)
+        evidence = self.archived_evidence(self.baseline, self.pages)
         report = self.stable_report()
         self.assertEqual(report["unreviewed"], [])
         next_sequence = recorded_sequence(ROOT / "releases/stable") + 1
@@ -77,10 +88,9 @@ class CatalogComparisonTest(unittest.TestCase):
                          {**bundle, "sequence": 3})
 
     def test_stable_setup_fails_closed_on_unreviewed_scope_or_changed_connection(self):
-        evidence = []
-        current = snapshot(ROOT / "curation", metadata_evidence=evidence)
+        evidence = self.archived_evidence(self.baseline, self.pages)
         with self.assertRaisesRegex(CatalogError, "Resolve all selection"):
-            setup_metadata(current, self.client, self.report(current), 4, evidence)
+            setup_metadata(self.current, self.client, self.report(), 4, evidence)
         report = self.stable_report()
         for hold in ("unreviewed_changes", "setup_mismatch", "browser_only_additions", "seed_withdrawals"):
             with self.subTest(hold=hold), self.assertRaisesRegex(CatalogError, "Resolve all selection"):
@@ -98,23 +108,31 @@ class CatalogComparisonTest(unittest.TestCase):
         with self.assertRaisesRegex(CatalogError, "Missing deployment evidence"):
             setup_metadata(self.baseline, self.client, report, latest + 1, [])
 
-    def test_current_pins_reproduce_approved_setup_without_expanding_price_scope(self):
+    def test_pinned_baseline_reproduces_approved_setup_without_expanding_price_scope(self):
         pins = json.loads((REVIEW / "pins.json").read_bytes())
         update = self.pins["browserUpdate"]
         self.assertEqual(pins["clientSha256"], update["candidateClientSha256"])
         self.assertEqual(pins["baselineSha256"], update["candidateSha256"])
         self.assertEqual(pins["pagesSha256"], update["projectionSha256"])
-        output = self.folder / "manual-setup.json"
+        client = checked_fixture("client-review-v1.json.gz", pins["clientSha256"])
+        pages = checked_fixture("pages.json.gz", pins["pagesSha256"])
+        public = checked_fixture("providers.json", pins["providersSha256"])
         sequence = recorded_sequence(ROOT / "releases/stable") + 1
-        report = run(ROOT / "curation", pins, metadata=output, sequence=sequence)
+        reviews = [self.reviews[1]] * 3 + review_bundles(self.folder, self.command, [
+            {**self.current["bundle"], "providers": client["setup"]["providers"], "evidence": [], "prices": []},
+        ])
+        report = compare(self.current, self.current, client, pages, public, reviews,
+                         {key: value for key, value in pins.items() if key != "browserUpdate"})
         self.assertEqual(report["unreviewed"], [])
         self.assertEqual(report["setupChanges"], [])
         self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
         self.assertEqual(report["summary"]["setup"], 138)
         self.assertEqual(report["summary"]["exactToolProofs"], 4)
         self.assertEqual(report["browserOnlyAdditions"], [])
-        self.assertEqual(set(report["holds"]), {"native_floor", "missing_verified_seed", "price_coverage"})
-        bundle = json.loads(output.read_bytes())
+        self.assertEqual(set(report["holds"]), {"native_floor", "missing_verified_seed", "price_coverage",
+                                                "stream_coverage", "tool_coverage"})
+        bundle = setup_metadata(self.current, client, report, sequence, self.archived_evidence(self.current, pages))
+        self.assertEqual(len(review_bundles(self.folder, self.command, [bundle])[0]["profiles"]), 138)
         self.assertEqual(bundle["sequence"], sequence)
         self.assertEqual(bundle["prices"], [])
         self.assertEqual(len(bundle["evidence"]), 355)
@@ -122,6 +140,89 @@ class CatalogComparisonTest(unittest.TestCase):
         archive = json.loads((ROOT / "releases/stable/1-4/offline.json").read_bytes())
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(archive["bundle"], validate=True))),
                          {**bundle, "sequence": 4})
+
+    def test_browser_review_retains_unlisted_rows_and_holds_setup(self):
+        pins = json.loads((REVIEW / "pins.json").read_bytes())
+        update = pins["browserUpdate"]
+        report = run(ROOT / "curation", pins)
+        self.assertEqual(report["unreviewed"], [])
+        self.assertEqual(report["browserOnlyAdditions"], update["additions"])
+        self.assertEqual(report["browserOnlyRemovals"], update["removals"])
+        self.assertEqual(report["removedFromSource"], [])
+        self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
+        self.assertEqual(len(report["setupChanges"]), 106)
+        self.assertEqual(len(report["changes"]), 176)
+        self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 15)
+        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 19)
+        self.assertEqual(report["summary"]["exactTextStreams"], 5)
+        self.assertEqual(report["summary"]["missingFacts"]["toolCalling"], 11)
+        self.assertEqual(report["summary"]["candidateTools"], 115)
+        all_drafts = report["summary"]["allDrafts"]
+        self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 18)
+        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 27)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["streaming"], 4)
+        self.assertNotIn("streaming", report["summary"]["unreportedCapabilities"])
+        self.assertEqual(sum(not row["hasPriceObservation"] for row in report["coverage"]), 8)
+        bedrock = [row for row in report["coverage"] if row["deployment"][:2] == ["amazon-bedrock", "responses"]]
+        self.assertEqual(len(bedrock), 7)
+        for row in bedrock:
+            self.assertEqual(row["toolClaim"], "documented")
+            self.assertFalse(row["toolProof"])
+            self.assertNotIn("audio_input", row["unreportedCapabilities"])
+        self.assertIn("stream_coverage", report["holds"])
+        self.assertIn("tool_coverage", report["holds"])
+        self.assertEqual(report["qualification"]["browser_only"],
+                         {"deployments": 8, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
+        self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 4)
+        self.assertEqual(report["summary"]["selected"], 142)
+        self.assertEqual(report["summary"]["exactToolProofs"], 4)
+        self.assertEqual(report["summary"]["rates"]["normalized_candidate_only"], 29)
+        self.assertIn("setup_mismatch", report["holds"])
+        self.assertEqual(snapshot(ROOT / "curation")["bundle"]["prices"], self.current["bundle"]["prices"])
+        output = self.folder / "held.json"
+        with self.assertRaisesRegex(CatalogError, "Resolve all selection"):
+            run(ROOT / "curation", pins, metadata=output, sequence=recorded_sequence(ROOT / "releases/stable") + 1)
+        self.assertFalse(output.exists())
+
+    def test_pinned_editorial_changes_cannot_change_runtime_fields_or_drop_sources(self):
+        update = json.loads((REVIEW / "pins.json").read_bytes())["browserUpdate"]
+        baseline = index(self.current["inventory"])
+        current = index(snapshot(ROOT / "curation")["inventory"])
+        selected = index(self.current["selection"])
+        for group in ("draftClaims", "quoteUpdates", "removals"):
+            # All draft claim amendments now also have an exact inventory review.
+            key = next((tuple(key) for key in update[group] if key not in update["metadataUpdates"]),
+                       tuple(update[group][0]))
+            before = {key: {"selected": key in selected, "evidence": baseline[key]}}
+            after = {key: {"selected": group != "removals" and key in selected, "evidence": current[key]}}
+            approval = {group: [list(key)]}
+            if list(key) in update["metadataUpdates"]:
+                approval.update(metadataUpdates=[list(key)], metadataDeltaSha256=digest(affected(before, after)))
+            self.assertTrue(reviewed_existing_rows(before, after, approval))
+            self.assertFalse(reviewed_existing_rows(before, after, {}))
+            self.assertFalse(reviewed_existing_rows(before, {}, approval))
+            changed = copy.deepcopy(after)
+            changed[key]["evidence"]["limits"]["context_tokens"] = 1
+            self.assertFalse(reviewed_existing_rows(before, changed, approval))
+            changed = copy.deepcopy(after)
+            changed[key]["evidence"]["capabilities"]["tools"] = False
+            self.assertFalse(reviewed_existing_rows(before, changed, approval))
+
+    def test_metadata_review_pins_exact_additions_and_rejects_unrelated_changes(self):
+        key = ("example", "default", "test")
+        old = {"capabilities": {}, "cache": {"mode": "unverified"}, "evidence": {"prior": "digest"}}
+        new = {"capabilities": {"prompt_cache": True}, "cache": {"mode": "automatic", "evidence_ref": "new"},
+               "evidence": {"prior": "digest", "new": "hash"}}
+        before = {key: {"selected": True, "evidence": old}}
+        after = {key: {"selected": True, "evidence": new}}
+        approval = {"metadataUpdates": [list(key)], "metadataDeltaSha256": digest(affected(before, after))}
+        self.assertTrue(reviewed_existing_rows(before, after, approval))
+        new["evidence"]["new"] = "changed"
+        self.assertFalse(reviewed_existing_rows(before, after, approval))
+        for bad in ({"capabilities": {"tools": True}}, {"evidence": {"new": "hash"}}, {"protocol": "other"}):
+            changed = {key: {"selected": True, "evidence": {**new, **bad}}}
+            approval["metadataDeltaSha256"] = digest(affected(before, changed))
+            self.assertFalse(reviewed_existing_rows(before, changed, approval))
 
     def test_exact_review_cut_and_held_changes(self):
         report = self.report()
@@ -590,7 +691,8 @@ class CatalogComparisonTest(unittest.TestCase):
                 "nativeWithdrawals": [], "nativeRateGaps": []}
         ready = {"unreviewed": [], "setupChanges": [], "connectionChanges": {"setup": []},
                  "nativeFloor": {"rows": [{}], "holds": {}},
-                 "summary": {"selected": 1, "rates": {"normalized_candidate_only": 1}},
+                 "summary": {"selected": 1, "rates": {"normalized_candidate_only": 1},
+                             "exactTextStreams": 1, "candidateTools": 1, "exactToolProofs": 1},
                  "seed": seed}
         self.assertEqual(evaluate_readiness(ready)["promotion"], "ready_for_review")
         for change, reason in [
@@ -607,7 +709,9 @@ class CatalogComparisonTest(unittest.TestCase):
             ({"seed": {**seed, "identity": {"channel": "staging"}}}, "seed_channel"),
             ({"seed": {**seed, "affectedWithdrawals": ["one"]}}, "seed_withdrawals"),
             ({"seed": {**seed, "withdrawnDefaults": ["one"]}}, "seed_default_withdrawals"),
-            ({"summary": {"selected": 0, "rates": {}}}, "price_coverage"),
+            ({"summary": {**ready["summary"], "exactTextStreams": 0}}, "stream_coverage"),
+            ({"summary": {**ready["summary"], "exactToolProofs": 0}}, "tool_coverage"),
+            ({"summary": {**ready["summary"], "selected": 0, "rates": {}, "exactTextStreams": 0}}, "price_coverage"),
         ]:
             result = evaluate_readiness({**ready, **change})
             self.assertEqual(result["holds"], [reason])

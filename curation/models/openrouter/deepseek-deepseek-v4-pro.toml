@@ -1,7 +1,7 @@
 id = "deepseek/deepseek-v4-pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+reasoning_evidence_ref = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
@@ -10,13 +10,34 @@ evidence_ref = "openrouter-model-inventory-capabilities"
 tools = true
 structured_output = true
 reasoning = true
+prompt_cache = true
+vision = false
+audio_input = false
+video_input = false
+streaming = true
+
+[capabilities.feature_sources]
+vision = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
+audio_input = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
+video_input = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["xhigh", "high", "none"]
+mandatory = false
+defaultEffort = "high"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "openrouter-deepseek-deepseek-v4-pro-implicit-2026-12-17"
+status = "advertised"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
+max_output_tokens = 393216
+output_evidence_ref = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"
@@ -24,6 +45,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
   "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
@@ -40,6 +62,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list recheck 2026-12-07; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-public-inventory-recheck-2026-12-17"
 notes = [
   "The top-level input, output and cache-read observations differ from the previous snapshot.",
   "Observed on 2026-12-07; actual effective date, upstream and account-specific charges remain unverified.",
@@ -48,4 +71,16 @@ rates = [
   { meter = "input_tokens", amount = "0.70656000000", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "1.5357000000", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.21000000", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.84347", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.5381", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
 ]

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen3.8-flash-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen3.8-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen3.8-flash",
+  "retrievedAt": "2026-12-17T23:54:23Z",
+  "effectiveFrom": "2026-12-17T23:54:23Z",
+  "method": "provider_api",
+  "sourceSha256": "88a80ab2851fd85e30c9c5a4c5bff23ec38f95c08c62d30d75d8049d81590c55",
+  "metadataRoutes": [
+    "default"
+  ]
+}

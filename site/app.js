@@ -1,6 +1,6 @@
 import {
   capabilityFilters, comparisonLeaders, defaultOrder, matchModels, matchProviders, number, pageSizes, prepare,
-  priceNames, readState, resolveState, sorts, stateUrl,
+  priceNames, readState, resolveState, sorts, stateUrl, verifiedStream,
 } from "./catalog.js";
 const brandMarks = [];
 const providerBrands = new Map(brandMarks.filter(mark => mark.provider).map(mark => [mark.provider, mark]));
@@ -13,28 +13,33 @@ const results = $("results");
 const tray = $("compare-tray");
 const format = value => value == null ? "Not recorded" : number.format(typeof value === "string" ? BigInt(value) : value);
 const lifecycleLabels = { active: "Active", deprecated: "Deprecated", retired: "Retired" };
+function lifecycleValue(model) {
+  const label = lifecycleLabels[model.lifecycle?.status] ?? "Not recorded";
+  const date = model.lifecycle?.retirementDate;
+  return date ? `${label} · Scheduled retirement ${date}` : label;
+}
 const toolCallingLabels = {
   verified: "Verified on this route",
-  documented: "Documented · round trip unverified",
-  advertised: "Provider-reported · round trip unverified",
+  documented: "Documented by provider",
+  advertised: "Listed by provider",
   unsupported: "Unsupported on this route",
-  unverified: "Unverified",
 };
 const shortToolLabels = {
   verified: "Verified", documented: "Documented", advertised: "Reported",
-  unsupported: "Unsupported", unverified: "Unverified",
+  unsupported: "Unsupported",
 };
 const capabilityNames = {
-  streaming: "Text streaming", parallelTools: "Parallel tool calls", vision: "Image input",
+  streaming: "Text streaming", reasoning: "Reasoning", parallelTools: "Parallel tool calls", vision: "Image input",
   audioInput: "Audio input", videoInput: "Video input", structuredOutput: "Structured output",
 };
 const reasoningLabels = {
+  no_reasoning_parameter: "No reasoning parameter listed",
   documented: "Documented", advertised: "Provider-reported", no_effort_control: "No adjustable effort",
-  unsupported: "Unsupported", unverified: "Unverified",
+  unsupported: "Unsupported",
 };
 const cacheLabels = {
   automatic: "Automatic", explicit: "Explicit", automatic_and_explicit: "Automatic and explicit",
-  unsupported: "Unsupported", unverified: "Unverified",
+  unsupported: "Unsupported",
 };
 const meterNames = {
   input_tokens: "Input",
@@ -256,31 +261,48 @@ function exactUsd(amount) {
 }
 
 function toolFact(model, compact = false) {
-  const status = model.toolCalling?.status ?? "unverified";
+  const status = model.toolCalling?.status;
+  if (!status) return el("span", "muted", "Not listed");
   return el("span", `fact-status ${status}`, compact ? shortToolLabels[status] : toolCallingLabels[status]);
 }
 
 function capabilityFact(model, key) {
   const capabilities = model.capabilities;
-  if (key === "streaming" && capabilities?.streamingVerified) return "Verified on this route";
-  if (capabilities?.[key] === undefined) return "Unverified";
+  if (key === "streaming" && verifiedStream(model)) return "Verified on this route";
+  if (capabilities?.[key] === undefined) return "Not listed";
   if (capabilities.status === "advertised") return capabilities[key] ? "Provider-reported" : "Provider reports no support";
   return capabilities[key] ? "Documented" : "Unsupported";
 }
 
 function reasoningFact(model, compact = false) {
   const controls = model.reasoning;
-  const status = reasoningLabels[controls?.status ?? "unverified"];
+  const status = reasoningLabels[controls?.status];
+  if (!status) return "Not listed";
+  if (controls.status === "advertised" && !capabilityFilters.reasoning[1](model)) {
+    return "Reasoning reported · controls not listed";
+  }
   const values = controls?.effortValues;
   const aliases = Object.entries(controls?.effortAliases ?? {});
   const budget = controls?.budgetTokens;
+  const range = controls.effortRange;
+  const note = text => el("span", "feature-note", text);
   const details = [
+    controls.mandatory === true ? note("Always on") : controls.mandatory === false ? note("Optional") : "",
+    controls.defaultEnabled !== undefined && !controls.mandatory
+      ? note(controls.defaultEnabled ? "On by default" : "Off by default") : "",
+    controls.defaultEffort ? note(`Default effort · ${controls.defaultEffort}`) : "",
     values?.length ? el("span", "effort-values", ...values.map(value => el("code", "", value))) : "",
-    controls?.toggle ? el("span", "feature-note", "Thinking toggle") : "",
-    controls?.effortForwarded ? el("span", "feature-note", "Effort forwarded to model · no fixed list") : "",
+    range ? note(`Integer effort · ${format(range.min)}–${format(range.max)}`) : "",
+    controls.toggleEffortValues ? note(`Thinking can be disabled at ${controls.toggleEffortValues.join(", ")} only`)
+      : controls.toggle ? note("Thinking toggle") : "",
+    controls?.effortForwarded ? note("Adjustable effort · levels unspecified") : "",
+    controls.supportsTokenBudget && !budget ? note("Adjustable token budget") : "",
+    controls.persistent ? note("Persistent mode available") : "",
     budget ? el("span", "feature-note", budget.max !== undefined
       ? `${format(budget.min)}–${format(budget.max)} reasoning tokens`
       : `From ${format(budget.min)} reasoning tokens`) : "",
+    controls.defaultBudgetTokens !== undefined ? note(`Default budget · ${format(controls.defaultBudgetTokens)} tokens`) : "",
+    controls.effortBudgetExclusive ? note("Choose either effort or token budget per request") : "",
     !compact && aliases.length ? el("span", "feature-note", "Accepted aliases",
       el("span", "effort-values", ...aliases.map(([alias, value]) => el("code", "", `${alias} → ${value}`)))) : "",
   ];
@@ -288,16 +310,44 @@ function reasoningFact(model, compact = false) {
 }
 
 function cacheFact(model) {
-  const mode = model.cache?.mode ?? "unverified";
-  return mode !== "unverified" || model.capabilities?.promptCache === undefined
-    ? cacheLabels[mode] : capabilityFact(model, "promptCache");
+  if (!model.cache) return capabilityFact(model, "promptCache");
+  const { mode, status, minPromptTokens, explicitTtlSeconds, defaultExplicitTtlSeconds, automaticRequiresOptIn } = model.cache;
+  const label = cacheLabels[mode];
+  if (status === "advertised") return label + " · provider-reported";
+  if (!minPromptTokens && !explicitTtlSeconds && !automaticRequiresOptIn) return label;
+  const duration = seconds => seconds % 3600 === 0 ? `${seconds / 3600}h`
+    : seconds % 60 === 0 ? `${seconds / 60}m` : `${seconds}s`;
+  const options = explicitTtlSeconds?.map(seconds =>
+    duration(seconds) + (seconds === defaultExplicitTtlSeconds ? " (default)" : ""));
+  return el("span", "feature-value", label,
+    automaticRequiresOptIn ? el("span", "feature-note", "Automatic caching requires opt-in") : "",
+    minPromptTokens ? el("span", "feature-note", `Minimum · ${format(minPromptTokens)} prompt tokens`) : "",
+    options ? el("span", "feature-note", `Explicit TTL · ${options.join(", ")}`) : "",
+    options?.length > 1 ? el("span", "feature-note", "Write rates can vary by TTL") : "");
 }
 
 function contextValue(model) {
-  if (model.limits.context_tokens) return format(model.limits.context_tokens);
-  if (model.limits.context_label) {
-    const label = el("abbr", "context-shorthand muted", `~${model.limits.context_label}`);
-    label.title = "Provider-reported shorthand; exact token count is unverified";
+  return tokenLimit(model.limits.context_tokens, model.limits.context_label);
+}
+
+function outputValue(model) {
+  if (model.limits.output_bound === "remaining_context") {
+    return el("span", "feature-value", "Shared context",
+      el("span", "feature-note", "Input and output must fit together"));
+  }
+  const perMode = model.limits.output_by_thinking;
+  if (perMode) {
+    return el("span", "feature-value", `${format(perMode.enabled)} with thinking`,
+      el("span", "feature-note", `${format(perMode.disabled)} without thinking`));
+  }
+  return tokenLimit(model.limits.max_output_tokens, model.limits.output_label);
+}
+
+function tokenLimit(tokens, shorthand) {
+  if (tokens) return format(tokens);
+  if (shorthand) {
+    const label = el("abbr", "context-shorthand muted", `~${shorthand}`);
+    label.title = "The provider gives a rounded token count";
     return label;
   }
   return el("span", "muted", "Unknown");
@@ -353,8 +403,7 @@ function modelRow(model) {
     el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, status))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
-  const maxOutput = model.limits.max_output_tokens;
-  const outputLimitCell = td("Max output", maxOutput ? format(maxOutput) : el("span", "muted", "Unknown"),
+  const outputLimitCell = td("Max output", outputValue(model),
     "numeric max-output-col");
   const toolsCell = td("Tool calling", toolFact(model, true), "tools-col");
   const inputCell = td("Input", model.price.pair ? exactUsd(model.price.pair[0])
@@ -531,7 +580,8 @@ function tariff(observation, index) {
   }
   const label = el("summary", "", el("span", "", observation.scope),
     el("span", "price-status", observation.unit),
-    observation.observation_only ? el("span", "price-status", "Observation only") : "");
+    observation.superseded_by ? el("span", "price-status", "Historical quote") :
+      observation.observation_only ? el("span", "price-status", "Observation only") : "");
   detail.append(label, body);
   return detail;
 }
@@ -583,7 +633,7 @@ function showDetail(model) {
   const reasoningSource = model.reasoning?.sourceRef;
   const cacheSource = model.cache?.sourceRef ?? (model.capabilities?.promptCache !== undefined ? capSource : undefined);
   const cited = new Set([limitSources.context, limitSources.output, lifecycleRef, toolSource, capSource,
-    reasoningSource, cacheSource]);
+    reasoningSource, cacheSource, ...Object.values(model.capabilities?.featureSources ?? {})]);
   const records = (model.modelSources ?? []).filter(ref => !cited.has(ref)).map(ref => data.sources[ref]).filter(Boolean);
   const modelSources = records.filter(record => record.sourceUrl).map(record => el("li", "",
     external(record.sourceUrl, new URL(record.sourceUrl).hostname + (record.requiresAuthentication ? " (API key required)" : "")),
@@ -592,16 +642,22 @@ function showDetail(model) {
     el("span", "feature-value", value, factSource(ref, `${label} source`)));
   const overview = el("dl", "overview-metrics",
     detailTerm("Context window", contextValue(model), limitSources.context),
-    detailTerm("Maximum output", format(model.limits.max_output_tokens), limitSources.output),
+    ...(model.limits.max_output_tokens || model.limits.output_label || model.limits.output_by_thinking || model.limits.output_bound
+      ? [detailTerm(model.limits.output_bound ? "Output constraint" : "Maximum output", outputValue(model), limitSources.output)] : []),
     ...(model.price.pair ? [
       term("Input / 1M tokens", exactUsd(model.price.pair[0])),
       term("Output / 1M tokens", exactUsd(model.price.pair[1])),
     ] : [term("Pricing", priceNames[model.price.status])]));
   const features = el("dl", "detail-facts capability-facts",
-    detailTerm("Tool calling", toolFact(model), toolSource),
-    ...Object.entries(capabilityNames).map(([key, label]) => term(label, capabilityFact(model, key))),
-    detailTerm("Reasoning controls", reasoningFact(model), reasoningSource),
-    detailTerm("Prompt caching", cacheFact(model), cacheSource));
+    ...(model.toolCalling ? [detailTerm("Tool calling", toolFact(model), toolSource)] : []),
+    ...Object.entries(capabilityNames).filter(([key]) => model.capabilities?.[key] !== undefined)
+      .map(([key, label]) => {
+        const source = model.capabilities.featureSources?.[key];
+        return source ? detailTerm(label, capabilityFact(model, key), source) : term(label, capabilityFact(model, key));
+      }),
+    ...(model.reasoning ? [detailTerm("Reasoning controls", reasoningFact(model), reasoningSource)] : []),
+    ...(model.cache || model.capabilities?.promptCache !== undefined
+      ? [detailTerm("Prompt caching", cacheFact(model), cacheSource)] : []));
   const capabilitySources = capSource ? el("p", "section-source", factSource(capSource, "Source for capability claims")) : "";
   const prices = model.prices.length ? model.prices.map(tariff) :
     model.pricingIncomplete ? [] : [el("p", "muted", "No price has been recorded for this route.")];
@@ -622,13 +678,18 @@ function showDetail(model) {
         priceHeading.scrollIntoView({ block: "start" });
         priceHeading.focus({ preventScroll: true });
       }) : ""),
-    modelSection("Capabilities", "", el("div", "", features, capabilitySources)),
+    modelSection("Capabilities", "", el("div", "",
+      el("p", "muted", verifiedStream(model)
+        ? "Relavium observed streamed text on this route. Access depends on your connection."
+        : "Check access with your provider before use. A listing alone does not confirm that text will stream."),
+      features, capabilitySources,
+      el("p", "muted", "Reported features come from provider listings. Verified features passed a test on this exact route."))),
     billing,
     modelSection("Route and sources", external(provider.docs, "Provider documentation"),
       el("div", "", el("dl", "detail-facts route-facts",
         model.developer ? term("Model developer", model.developer) : "",
         term("Route", route.id), term("API protocol", route.protocol),
-        model.lifecycle ? detailTerm("Provider-reported lifecycle", lifecycleLabels[model.lifecycle.status], lifecycleRef) : ""),
+        model.lifecycle ? detailTerm("Provider-reported lifecycle", lifecycleValue(model), lifecycleRef) : ""),
       modelSources.length ? el("ul", "model-sources", ...modelSources) : "")),
   ];
 }
@@ -680,7 +741,7 @@ function comparison() {
   const groups = [["Token limits", [
     { label: "Context window", value: contextValue, amount: model => model.limits.context_tokens,
       leader: "Largest exact", descending: true },
-    { label: "Maximum output", value: model => format(model.limits.max_output_tokens),
+    { label: "Maximum output", value: outputValue,
       amount: model => model.limits.max_output_tokens, leader: "Largest exact", descending: true },
   ]], ["Pricing", [
     ...priceFields,
@@ -700,7 +761,7 @@ function comparison() {
     { label: "Provider route", value: model => model.route },
     { label: "API protocol", value: model => data.providers.get(model.provider).routes.find(route => route.id === model.route).protocol },
     ...(selected.some(model => model.lifecycle) ? [{ label: "Provider-reported lifecycle",
-      value: model => lifecycleLabels[model.lifecycle?.status] ?? "Not recorded" }] : []),
+      value: lifecycleValue }] : []),
   ]]];
   const sections = groups.map(([name, fields]) => {
     const sectionHeading = el("th", "", el("span", "", name));
@@ -710,6 +771,8 @@ function comparison() {
       const rowHeading = el("th", "comparison-key", label);
       rowHeading.scope = "row";
       const values = selected.map(value);
+      if (name === "Capabilities" && values.every(item =>
+        (typeof item === "string" ? item : item.textContent) === "Not listed")) return null;
       const amounts = amount ? selected.map(amount) : [];
       const leaders = comparisonLeaders(amounts, descending);
       const cells = values.map((item, index) => el("td", leaders.includes(index) ? "comparison-leader" : "",
@@ -718,7 +781,7 @@ function comparison() {
       const same = new Set(values.map((item, index) => amounts[index]?.replace(/(\.\d*?)0+$/u, "$1").replace(/\.$/u, "")
         ?? (typeof item === "string" ? item : item.textContent))).size === 1;
       return { row, same };
-    });
+    }).filter(Boolean);
     const body = el("tbody", "", el("tr", "comparison-section", sectionHeading), ...rows.map(item => item.row));
     return { body, rows };
   });
@@ -928,7 +991,7 @@ async function load() {
       attribution.hidden = false;
     }
     if (data.mode === "public") {
-      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn} · Access varies by route`;
+      $("public-notice").textContent = `Sources reviewed ${data.reviewedOn} · Check account access before use`;
       $("public-notice").hidden = false;
       $("corrections").hidden = false;
     }

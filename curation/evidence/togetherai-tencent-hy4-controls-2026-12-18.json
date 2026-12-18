@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-tencent-hy4-controls-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "tencent/Hy4",
+  "sourceUrl": "https://www.together.ai/models/tencent-hy4",
+  "retrievedAt": "2026-12-17T23:55:22Z",
+  "effectiveFrom": "2026-12-17T23:55:22Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

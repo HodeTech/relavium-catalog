@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-openai-gpt-oss-120b-output-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "openai/gpt-oss-120b",
+  "sourceUrl": "https://api.deepinfra.com/models/openai/gpt-oss-120b",
+  "retrievedAt": "2026-12-17T23:55:18Z",
+  "effectiveFrom": "2026-12-17T23:55:18Z",
+  "method": "provider_api",
+  "sourceSha256": "365276191b91848ea8e710dc97b205b4dd59ebaae8e41d61d3874d349df4ed39",
+  "metadataRoutes": [
+    "default"
+  ]
+}

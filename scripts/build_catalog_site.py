@@ -11,7 +11,7 @@ import tomllib
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from catalog_prices import CatalogError, audit_source, positive, public_https, read_record, require, text, tool_calling_status
+from catalog_prices import CACHE_DETAILS, EDITORIAL_REASONING_FIELDS, CatalogError, audit_source, positive, public_https, read_record, require, text, tool_calling_status
 from normalize_catalog import streaming_qualified
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +47,7 @@ DISPLAY_FLAGS = {
     "video_input": "videoInput",
     "structured_output": "structuredOutput",
     "prompt_cache": "promptCache",
+    "reasoning": "reasoning",
 }
 CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
 
@@ -151,31 +152,58 @@ def display_metadata(entry, evidence, policy, sources_used):
     if "tools" in capabilities:
         tools.update(public_reference(capabilities.get("tools_source_ref", capabilities.get("evidence_ref"))))
 
-    if policy is not None and tools["status"] != "verified" and not tools.get("sourceRef"):
-        tools = {"status": "unverified"}
+    result = {}
+    if tools["status"] == "verified" or (tools.get("sourceRef") and tools["status"] != "unverified"):
+        result["toolCalling"] = tools
 
     flags = {name: capabilities[key] for key, name in DISPLAY_FLAGS.items() if key in capabilities}
-    capability_source = public_reference(capabilities.get("evidence_ref")) if flags else {}
-    display_capabilities = {"status": "unverified"}
-    if capability_source:
-        display_capabilities = {"status": capabilities["status"], **capability_source, **flags}
+    # Prefer the dedicated source and mode over a duplicate generic flag.
+    if capabilities["status"] == "advertised" and entry["cache"].get("evidence_ref"):
+        flags.pop("promptCache", None)
+    if entry.get("reasoning_evidence_ref"):
+        flags.pop("reasoning", None)
+    # A more specific citation takes precedence. Never fall back to a generic
+    # source when the review policy excludes the specific citation.
+    sources = capabilities.get("feature_sources", {})
+    citations = {}
+    for field, name in DISPLAY_FLAGS.items():
+        if name in flags:
+            ref = sources.get(field, capabilities.get("evidence_ref"))
+            if public_reference(ref):
+                citations[name] = ref
+            else:
+                del flags[name]
+    display_capabilities = {}
+    if citations:
+        primary = Counter(citations.values()).most_common(1)[0][0]
+        display_capabilities = {"status": capabilities["status"], "sourceRef": primary, **flags}
+        others = {key: value for key, value in citations.items() if value != primary}
+        if others:
+            display_capabilities["featureSources"] = others
     if streaming_qualified(entry, evidence):
         display_capabilities["streaming"] = True
         display_capabilities["streamingVerified"] = True
 
     reasoning = entry["reasoning"]
     reasoning_source = public_reference(entry.get("reasoning_evidence_ref"))
-    display_reasoning = {"status": "unverified"}
+    if display_capabilities:
+        result["capabilities"] = display_capabilities
     if reasoning_source:
-        controls = {key: reasoning[key] for key in ("effortValues", "effortAliases", "effortForwarded", "toggle") if key in reasoning}
-        if "budgetTokens" in reasoning:
-            controls["budgetTokens"] = {key: str(value) for key, value in reasoning["budgetTokens"].items()}
-        display_reasoning = {"status": reasoning["status"], **reasoning_source, **controls}
+        controls = {key: value for key, value in reasoning.items()
+                    if key in EDITORIAL_REASONING_FIELDS or key in {"effortValues", "toggle"}}
+        for field in ("budgetTokens", "effortRange"):
+            if field in reasoning:
+                controls[field] = {key: str(value) for key, value in reasoning[field].items()}
+        result["reasoning"] = {"status": reasoning["status"], **reasoning_source, **controls}
 
     cache = entry["cache"]
     cache_source = public_reference(cache.get("evidence_ref"))
-    display_cache = {"mode": cache["mode"] if cache_source else "unverified", **cache_source}
-    return {"toolCalling": tools, "capabilities": display_capabilities, "reasoning": display_reasoning, "cache": display_cache}
+    if cache_source:
+        details = {key: value for key, value in cache.items() if key in CACHE_DETAILS}
+        result["cache"] = {"mode": cache["mode"], **cache_source, **details}
+        if cache.get("status") == "advertised":
+            result["cache"]["status"] = "advertised"
+    return result
 
 
 def project_source(source, review=None):
@@ -251,24 +279,33 @@ def project_source(source, review=None):
             if value is not None:
                 require(positive(value), path, f"Invalid {field}")
                 limits[field] = str(value)
-        shorthand = input_limits.get("context_label")
-        if shorthand is not None:
-            require(isinstance(shorthand, str) and CONTEXT_LABEL.fullmatch(shorthand)
-                    and "context_tokens" not in limits, path, "Invalid or conflicting context shorthand")
-            limits["context_label"] = shorthand
+        for label, numeric in (("context_label", "context_tokens"), ("output_label", "max_output_tokens")):
+            shorthand = input_limits.get(label)
+            if shorthand is not None:
+                require(isinstance(shorthand, str) and CONTEXT_LABEL.fullmatch(shorthand)
+                        and numeric not in limits, path, f"Invalid or conflicting {label} shorthand")
+                limits[label] = shorthand
+        if "output_by_thinking" in input_limits:
+            limits["output_by_thinking"] = {key: str(value) for key, value in input_limits["output_by_thinking"].items()}
+        if "output_bound" in input_limits:
+            limits["output_bound"] = input_limits["output_bound"]
         limit_sources = {}
-        for field, fields in (("context", ("context_tokens", "context_label")), ("output", ("max_output_tokens",))):
+        for field, fields in (("context", ("context_tokens", "context_label")),
+                              ("output", ("max_output_tokens", "output_label", "output_by_thinking", "output_bound"))):
             ref = input_limits.get(f"{field}_evidence_ref")
             if ref is None:
                 continue
             record = evidence.get(ref) if text(ref) else None
-            require(record and (record["provider"], record["appliesTo"]) == (provider, model)
+            targets = {model, provider} if field == "output" and "output_bound" in limits else {model}
+            require(record and record["provider"] == provider and record["appliesTo"] in targets
                     and route in record.get("metadataRoutes", default_evidence_routes)
                     and any(field in limits for field in fields), path, f"Invalid {field} limit evidence")
             if policies is not None:
                 require(allowed_evidence(record, policy), path, f"Unreviewed {field} limit evidence")
             limit_sources[field] = ref
         model_prices = prices[provider, route, model]
+        if policies is not None:
+            model_prices = [price for price in model_prices if "superseded_by" not in price]
         row = {
             "provider": provider,
             "id": model,
@@ -294,6 +331,8 @@ def project_source(source, review=None):
         if status in ("active", "deprecated", "retired") and lifecycle_ref is not None and (
                 policies is None or lifecycle_ref in model_refs):
             row["lifecycle"] = {"status": status, "evidenceRef": lifecycle_ref}
+            if "retirement_date" in entry:
+                row["lifecycle"]["retirementDate"] = entry["retirement_date"]
             sources_used.add(lifecycle_ref)
         if limit_sources:
             row["limitSources"] = limit_sources

@@ -1,7 +1,7 @@
 id = "deepseek/deepseek-v4.1-flash-1214"
 name = "Deepseek V4.1 Flash 1214"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+reasoning_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
@@ -12,13 +12,27 @@ vision = true
 structured_output = true
 parallel_tools = true
 reasoning = true
+prompt_cache = true
+audio_input = false
+video_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-deepseek-deepseek-v4.1-flash-1214-settings-2026-12-18"
+video_input = "openrouter-deepseek-deepseek-v4.1-flash-1214-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
 status = "advertised"
 effortValues = ["max", "high", "low", "none"]
+mandatory = false
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-implicit-2026-12-17"
+status = "advertised"
 
 [limits]
 context_tokens = 1048576
@@ -32,6 +46,7 @@ route = "default"
 unit = "USD"
 scope = "Off peak including weekends"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-rates-2026-12-17"
 rates = [
   { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
@@ -44,8 +59,24 @@ route = "default"
 unit = "USD"
 scope = "Weekdays 01\u201304 and 06\u201310 UTC"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-rates-2026-12-17"
 rates = [
   { meter = "input_tokens", amount = "0.30", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "1.20", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-rates-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+notes = [
+  "The routed quote has no weekday overrides. Individual upstream prices vary.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.034", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.46", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.009", per = 1000000, quantity_unit = "tokens" },
 ]

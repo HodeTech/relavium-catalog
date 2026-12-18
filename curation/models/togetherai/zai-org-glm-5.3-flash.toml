@@ -1,8 +1,10 @@
 id = "zai-org/GLM-5.3-Flash"
 name = "GLM-5.3-Flash"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-zai-org-glm-5.3-flash-controls-2026-12-18"
 
 [capabilities]
+reasoning = true
 status = "documented"
 tools_status = "documented"
 evidence_ref = "together-serverless-chat-capabilities"
@@ -12,7 +14,8 @@ structured_output = true
 prompt_cache = true
 
 [reasoning]
-status = "unverified"
+status = "documented"
+effortValues = ["low", "high", "max"]
 
 [cache]
 mode = "automatic"
@@ -21,6 +24,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1048575
 context_evidence_ref = "togetherai-limits-14c0d3c963d2485c1f"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"

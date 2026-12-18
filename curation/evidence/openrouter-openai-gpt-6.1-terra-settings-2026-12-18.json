@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-openai-gpt-6.1-terra-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6.1-terra",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/openai/gpt-6.1-terra",
+  "retrievedAt": "2026-12-17T23:54:22Z",
+  "effectiveFrom": "2026-12-17T23:54:22Z",
+  "method": "provider_api",
+  "sourceSha256": "e1675cf4055b5dcc00c17db65ea262348973190e0063930e0ec599066922e140",
+  "metadataRoutes": [
+    "default"
+  ]
+}

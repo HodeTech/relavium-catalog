@@ -1,7 +1,7 @@
 id = "deepseek-ai/DeepSeek-V4-Pro"
 name = "DeepSeek V4 Pro"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-model-2026-12-15"
+reasoning_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-output-2026-12-18"
 
 [capabilities]
 prompt_cache = true
@@ -11,9 +11,16 @@ evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-model-2026-12-15"
 tools = true
 structured_output = true
 reasoning = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "advertised"
+toggle = true
 
 [cache]
 mode = "automatic"
@@ -22,6 +29,8 @@ evidence_ref = "deepinfra-global-cache-2026-12-15"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-public-model"
+max_output_tokens = 393216
+output_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4-pro-output-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"

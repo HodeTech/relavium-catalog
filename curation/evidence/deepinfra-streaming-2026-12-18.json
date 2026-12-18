@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-streaming-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://docs.deepinfra.com/chat/streaming",
+  "retrievedAt": "2026-12-18T00:28:59Z",
+  "effectiveFrom": "2026-12-18T00:28:59Z",
+  "method": "published_documentation",
+  "sourceSha256": "b2c0b3dacbc106fa27a533f105b962a5edacb9d5cdbb44a6d63691281e497a15",
+  "metadataRoutes": [
+    "default"
+  ]
+}

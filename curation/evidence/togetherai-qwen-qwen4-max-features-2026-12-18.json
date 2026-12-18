@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-qwen-qwen4-max-features-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen4-Max",
+  "sourceUrl": "https://www.together.ai/models/qwen4-max",
+  "retrievedAt": "2026-12-18T00:20:05Z",
+  "effectiveFrom": "2026-12-18T00:20:05Z",
+  "method": "published_documentation",
+  "sourceSha256": "ad71039fcb13bbd6adecbaea5fce59cdef5d88daef1ec70c8b3b90d0f93468f0",
+  "metadataRoutes": [
+    "default"
+  ]
+}

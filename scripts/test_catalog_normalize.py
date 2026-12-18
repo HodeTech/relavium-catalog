@@ -10,6 +10,104 @@ from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
 class NormalizeCatalogTest(unittest.TestCase):
+    def test_retirement_date_never_assumes_a_cutoff_instant(self):
+        doc = {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
+               "method": "published_documentation"}
+        row = {"status": "deprecated", "lifecycle_evidence_ref": "doc", "retirement_date": "2027-03-30",
+               "capabilities": {"status": "unverified"}, "cache": {"mode": "unverified"},
+               "reasoning": {"status": "unverified"}}
+        validate_model_metadata(row, {"doc": doc}, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire(row, {"doc": doc}), {"status": "deprecated"})
+        for invalid in ({"status": "active"}, {"retirement_date": "2027-02-30"},
+                        {"retires_at": "2027-03-30T00:00:00Z"}):
+            with self.subTest(change=invalid), self.assertRaises(CatalogError):
+                validate_model_metadata({**row, **invalid}, {"doc": doc}, "lab", "abc", "default", "source")
+
+    def test_per_feature_evidence_and_conditional_limits(self):
+        doc = {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
+               "method": "published_documentation"}
+        evidence = {"doc": doc, "media": doc, "other": {**doc, "metadataRoutes": ["chat"]}}
+        row = {"capabilities": {"status": "documented", "reasoning": True, "evidence_ref": "doc",
+                                "vision": False, "feature_sources": {"vision": "media"}},
+               "reasoning_evidence_ref": "doc", "cache": {"mode": "unverified"},
+               "reasoning": {"status": "documented", "toggle": True, "effortValues": ["high", "low"],
+                             "budgetTokens": {"min": 1}, "effortBudgetExclusive": True},
+               "limits": {"context_tokens": 1024, "output_evidence_ref": "doc",
+                          "output_by_thinking": {"enabled": 500, "disabled": 200}}}
+        def check(candidate):
+            validate_model_metadata(candidate, evidence, "lab", "abc", "default", "source")
+
+        check(row)
+        wire = model_for_wire(row, evidence)
+        self.assertEqual(wire["limits"], {"context_tokens": 1024})
+        self.assertEqual(wire["reasoning"], {"toggle": True, "effortValues": ["high", "low"]})
+        self.assertEqual(wire["capabilities"], {"reasoning": True, "vision": False})
+        for table, fields in [
+                ("capabilities", {"feature_sources": {"audio_input": "doc"}}),
+                ("capabilities", {"feature_sources": {"vision": "other"}}),
+                ("capabilities", {"parallel_tools": True}),
+                ("capabilities", {"feature_sources": {"reasoning": "doc"}}),
+                ("limits", {"output_by_thinking": {"enabled": 5}}),
+                ("limits", {"output_evidence_ref": "other"}),
+                ("limits", {"max_output_tokens": 100}),
+                ("limits", {"output_bound": "remaining_context"})]:
+            with self.subTest(fields=fields), self.assertRaises(CatalogError):
+                check({**row, table: {**row[table], **fields}})
+        for field in ("toggle", "budgetTokens", "effortValues"):
+            with self.subTest(field=field), self.assertRaises(CatalogError):
+                check({**row, "reasoning": {k: v for k, v in row["reasoning"].items() if k != field}})
+        row["limits"] = {"output_bound": "remaining_context", "output_evidence_ref": "doc"}
+        with self.assertRaises(CatalogError):
+            check(row)
+        row["limits"]["context_tokens"] = 1024
+        check(row)
+        self.assertEqual(model_for_wire(row, evidence)["limits"], {"context_tokens": 1024})
+
+    def test_reasoning_defaults_numeric_effort_and_cache_lifetimes_stay_editorial(self):
+        evidence = {"doc": {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
+                            "method": "published_documentation"}}
+        row = {"capabilities": {"status": "documented", "evidence_ref": "doc",
+                                "reasoning": True, "prompt_cache": True},
+               "reasoning_evidence_ref": "doc",
+               "reasoning": {"status": "documented", "effortValues": ["low", "high"],
+                             "mandatory": True, "defaultEffort": "high", "defaultEnabled": True,
+                             "effortRange": {"min": 1, "max": 100}},
+               "cache": {"mode": "automatic_and_explicit", "evidence_ref": "doc", "minPromptTokens": 1024,
+                         "explicitTtlSeconds": [1800, 43200], "defaultExplicitTtlSeconds": 1800}}
+        validate_model_metadata(row, evidence, "lab", "abc", "default", "source")
+        wire = model_for_wire(row, evidence)
+        self.assertEqual(wire["reasoning"], {"effortValues": ["low", "high"]})
+        self.assertNotIn("cache", wire)
+        for section, invalid in {
+                "reasoning": [{"defaultEffort": "unknown"}, {"mandatory": 1}, {"toggle": True},
+                              {"defaultEnabled": False}, {"effortValues": ["high", "none"]},
+                              {"effortRange": {"min": True, "max": 100}}, {"effortRange": {"min": 3, "max": 2}},
+                              {"defaultBudgetTokens": 20}, {"budgetTokens": {"min": 1, "max": 8}, "defaultBudgetTokens": 9}],
+                "cache": [{"minPromptTokens": 0}, {"mode": "automatic"}, {"explicitTtlSeconds": [1800, 1800]},
+                          {"defaultExplicitTtlSeconds": 300}, {"explicitTtlSeconds": [1800, False]}],
+        }.items():
+            for change in invalid:
+                with self.subTest(change=change), self.assertRaises(CatalogError):
+                    validate_model_metadata({**row, section: {**row[section], **change}}, evidence,
+                                            "lab", "abc", "default", "source")
+
+    def test_endpoint_cache_observation_cannot_become_a_runtime_flag(self):
+        evidence = {"model": {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
+                              "method": "provider_api", "sourceSha256": "1" * 64}}
+        row = {"capabilities": {"status": "advertised", "evidence_ref": "model", "prompt_cache": True},
+               "reasoning": {"status": "unverified"},
+               "cache": {"mode": "automatic", "status": "advertised", "evidence_ref": "model"},
+               "limits": {"output_label": "32K"}}
+        validate_model_metadata(row, evidence, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire(row, evidence), {})
+        for change in ({"appliesTo": "lab"}, {"sourceSha256": None}, {"metadataRoutes": ["default", "alt"]}):
+            with self.assertRaises(CatalogError):
+                validate_model_metadata(row, {"model": {**evidence["model"], **change}}, "lab", "abc", "default", "source")
+        for mode in ("explicit", "unsupported", "unverified"):
+            with self.assertRaises(CatalogError):
+                validate_model_metadata({**row, "cache": {**row["cache"], "mode": mode}},
+                                        evidence, "lab", "abc", "default", "source")
+
     def test_negative_inventory_declarations_survive_normalization(self):
         model = {"capabilities": {"status": "advertised", "streaming": False, "tools": False},
                  "reasoning": {"status": "unverified"}}
@@ -84,6 +182,10 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(bedrock["us.zai.glm-5.4"]["reasoning"]["effortValues"], ["low", "high", "max"])
         self.assertFalse(any("reasoning" in row for row in providers["evren"]["models"]))
         self.assertFalse(any("reasoning" in row for row in providers["openrouter"]["models"]))
+        claude = {row["id"]: row["reasoning"] for row in providers["anthropic"]["models"]}
+        self.assertTrue(claude["claude-sonnet-5"]["toggle"])
+        for mid in ("claude-opus-5", "claude-haiku-5-5"):
+            self.assertEqual(claude[mid], {"effortValues": ["low", "medium", "high", "xhigh", "max"]})
         for provider in providers.values():
             for row in provider["models"]:
                 self.assertNotIn("cache", row)
@@ -92,6 +194,7 @@ class NormalizeCatalogTest(unittest.TestCase):
                 self.assertNotIn("tools_source_ref", row.get("capabilities", {}))
                 self.assertNotIn("status", row.get("reasoning", {}))
                 self.assertNotIn("effortAliases", row.get("reasoning", {}))
+                self.assertLessEqual(set(row.get("reasoning", {})), {"effortValues", "toggle", "budgetTokens"})
         evidence = {row["id"]: row for row in bundle["evidence"]}
         deployment = "openai/responses/gpt-5.5"
         ref = report["reasoningEvidenceRefs"][deployment]

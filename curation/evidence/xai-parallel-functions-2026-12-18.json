@@ -1,0 +1,13 @@
+{
+  "id": "xai-parallel-functions-2026-12-18",
+  "provider": "xai",
+  "appliesTo": "xai",
+  "sourceUrl": "https://docs.grok.com/developers/tools/function-calling.md",
+  "retrievedAt": "2026-12-18T00:41:29Z",
+  "effectiveFrom": "2026-12-18T00:41:29Z",
+  "method": "published_documentation",
+  "sourceSha256": "5a4b303d499cee7c201b9997e8046c0e6bfdea972b27b643c4a71a78e44c9b5a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

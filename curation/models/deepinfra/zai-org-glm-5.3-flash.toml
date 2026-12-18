@@ -1,7 +1,7 @@
 id = "zai-org/GLM-5.3-Flash"
 name = "GLM-5.3-Flash"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-zai-org-glm-5.3-flash-model-2026-12-15"
+reasoning_evidence_ref = "deepinfra-reasoning-api-2026-12-18"
 
 [capabilities]
 prompt_cache = true
@@ -13,9 +13,17 @@ evidence_ref = "deepinfra-zai-org-glm-5.3-flash-model-2026-12-15"
 tools = true
 structured_output = true
 reasoning = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "advertised"
+effortForwarded = true
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
@@ -24,6 +32,8 @@ evidence_ref = "deepinfra-global-cache-2026-12-15"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "deepinfra-limits-16b8f522dada4d9846"
+max_output_tokens = 1048576
+output_evidence_ref = "deepinfra-zai-org-glm-5.3-flash-output-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"

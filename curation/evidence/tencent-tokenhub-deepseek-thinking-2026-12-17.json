@@ -1,0 +1,12 @@
+{
+  "id": "tencent-tokenhub-deepseek-thinking-2026-12-17",
+  "provider": "tencent-tokenhub",
+  "appliesTo": "tencent-tokenhub",
+  "sourceUrl": "https://cloud.tencent.com/document/product/1823/132248",
+  "retrievedAt": "2026-12-17T22:32:00Z",
+  "effectiveFrom": "2026-12-17T22:32:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

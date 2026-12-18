@@ -1,0 +1,13 @@
+{
+  "id": "gemini-parallel-functions-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini",
+  "sourceUrl": "https://aistudio.google.com/docs/function-calling.md",
+  "retrievedAt": "2026-12-18T00:22:40Z",
+  "effectiveFrom": "2026-12-18T00:22:40Z",
+  "method": "published_documentation",
+  "sourceSha256": "2935c45b2c91637f244a1d5bd744a9f3d8006530ef1692f4562f4c9b26a95008",
+  "metadataRoutes": [
+    "default"
+  ]
+}

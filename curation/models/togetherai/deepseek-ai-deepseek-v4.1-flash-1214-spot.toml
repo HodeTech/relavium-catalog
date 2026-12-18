@@ -1,0 +1,36 @@
+id = "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot"
+name = "DeepSeek V4.1 Flash 1214 Spot"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+evidence_ref = "together-serverless-cache"
+prompt_cache = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "together-serverless-chat-capabilities"
+
+[cache]
+mode = "automatic"
+evidence_ref = "together-serverless-cache"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-spot-model-2026-12-17"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
+
+[[price_observations]]
+evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-spot-model-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "Together AI global serverless Spot Chat"
+observation_only = true
+notes = [
+  "The Spot listing does not specify cache pricing, tool calling or structured output.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.24", per = 1000000, quantity_unit = "tokens" },
+]

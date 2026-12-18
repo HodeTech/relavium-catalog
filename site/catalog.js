@@ -83,10 +83,26 @@ export function prepare(data) {
     const model = { ...row, key, price, shorthandContext: shorthandContext(row.limits.context_label) };
     // Older public projections retain some source claims after withholding
     // the source itself. Exact conformance is independent of public links.
-    const tools = row.toolCalling;
-    if (data.mode === "public" && tools && tools.status !== "verified" &&
-        (!tools.sourceRef || !Object.hasOwn(data.sources, tools.sourceRef))) {
-      model.toolCalling = { status: "unverified" };
+    for (const key of ["toolCalling", "reasoning", "cache", "capabilities"]) {
+      const claim = row[key];
+      if (!claim) continue;
+      if (key === "toolCalling" && claim.status === "verified") continue;
+      if (claim.status === "unverified" || claim.mode === "unverified" ||
+          (data.mode === "public" && (!claim.sourceRef || !Object.hasOwn(data.sources, claim.sourceRef)))) {
+        delete model[key];
+        if (key === "capabilities" && claim.streamingVerified === true && claim.streaming === true) {
+          model.capabilities = { streaming: true, streamingVerified: true };
+        }
+      } else if (data.mode === "public" && key === "capabilities" && claim.featureSources) {
+        const featureSources = { ...claim.featureSources };
+        model.capabilities = { ...claim, featureSources };
+        for (const [field, source] of Object.entries(featureSources)) {
+          if (!Object.hasOwn(data.sources, source)) {
+            delete featureSources[field];
+            if (field !== "streaming" || !claim.streamingVerified) delete model.capabilities[field];
+          }
+        }
+      }
     }
     const nameKey = JSON.stringify([row.provider, row.route, row.name]);
     const previous = names.get(nameKey);
@@ -119,12 +135,18 @@ export const sorts = {
   output: "Output price",
 };
 
+export function verifiedStream(model) {
+  return model.capabilities?.streaming === true && model.capabilities.streamingVerified === true;
+}
+
 export const capabilityFilters = {
+  "verified-stream": ["Verified text streaming", verifiedStream],
   "verified-tools": ["Verified tool calling", model => model.toolCalling?.status === "verified"],
   tools: ["Tool calling listed", model => ["verified", "documented", "advertised"].includes(model.toolCalling?.status)],
   reasoning: ["Reasoning controls listed", model => {
     const controls = model.reasoning;
-    return Boolean(controls?.effortValues?.length || controls?.toggle || controls?.budgetTokens);
+    return Boolean(controls?.effortValues?.length || controls?.toggle || controls?.budgetTokens ||
+      controls?.effortRange || controls?.supportsTokenBudget || controls?.effortForwarded);
   }],
   vision: ["Image input listed", model => model.capabilities?.vision === true],
   structured: ["Structured outputs listed", model => model.capabilities?.structuredOutput === true],

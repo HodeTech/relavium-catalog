@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-glm-5p3-features-2026-12-18",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/glm-5p3",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/glm-5p3",
+  "retrievedAt": "2026-12-18T00:19:59Z",
+  "effectiveFrom": "2026-12-18T00:19:59Z",
+  "method": "published_documentation",
+  "sourceSha256": "5182353ac3d2878312baacb32131036b528a8e89466efd7c9e48ee0d938bd8e1",
+  "metadataRoutes": [
+    "default"
+  ]
+}

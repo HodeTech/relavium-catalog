@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen3.8-flash-next-endpoints-2026-12-17",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen3.8-flash-next",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/qwen/qwen3.8-flash-next/endpoints",
+  "retrievedAt": "2026-12-17T22:05:03Z",
+  "effectiveFrom": "2026-12-17T22:05:03Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "195e677b18dbd8eb1a8140607fa76d853b44c26b6e46c428aadb6b7b53adbc9d"
+}

@@ -1,5 +1,242 @@
 # Direct and hosted model coverage
 
+## Full catalog review 2026-12-18
+
+This pass checked all 184 deployment records across 20 providers and
+updated 158, including 119 of the 142 browser candidates. The 42 other
+records remain available for review. There are 61 new source records.
+The comparison with signed setup 1/4 now has 94 changes on retained
+deployments, eight additions and four removals. Prices, connection
+destinations, exact conformance records and the signed release are unchanged.
+
+| Missing fact | All 184 before | All 184 after | Selected 142 after |
+|---|---:|---:|---:|
+| Streaming declaration | 108 | 4 | 0 |
+| Structured outputs | 68 | 21 | 19 |
+| Image input | 73 | 10 | 9 |
+| Audio input | 151 | 78 | 73 |
+| Video input | 143 | 63 | 59 |
+| Parallel tool calls | 175 | 117 | 81 |
+| Tool calling | 20 | 13 | 11 |
+| Reasoning controls | 23 | 18 | 15 |
+| Cache mode | 30 | 27 | 19 |
+| Exact context | 34 | 34 | 32 |
+| Exact output cap, including conditional caps | 68 | 67 | 63 |
+| Price observation | 8 | 8 | 6 |
+
+A documented restriction counts as a known fact. Each column counts
+deployments, so the rows overlap. Of the 67 without exact output caps,
+27 have published shorthand, 16 have a [shared context constraint](https://docs.together.ai/learn/context-windows)
+and 24 have neither. A model configuration's theoretical maximum cannot
+replace the serving API's limit. Of 34 without exact context sizes, 33
+have shorthand and one is a deprecated NVIDIA endpoint.
+
+- [Qwen4 Max](https://www.alibabacloud.com/help/en/model-studio/qwen4-max)
+  has output caps of 262,144 tokens with thinking and 131,072 without.
+  The [Token Plan guide](https://www.alibabacloud.com/help/en/model-studio/token-plan-faq)
+  and the [Fireworks API](https://docs.fireworks.ai/api-reference/post-chatcompletions)
+  distinguish effort from a token budget. The browser displays the alternatives
+  for Qwen4 Max and the two Fireworks DeepSeek V4.1 Flash deployments.
+- The [Singapore cache tables](https://www.alibabacloud.com/help/en/model-studio/context-cache)
+  cover all three curated Alibaba models. A prefix can qualify from 1,024
+  tokens. An observed cache price alone supplies no mode for other providers.
+- [DeepInfra](https://docs.deepinfra.com/chat/reasoning) describes effort
+  control for reasoning models. Four exact model listings identify reasoning
+  support without listing per-model levels. Their controls stay provider-reported.
+- [OpenRouter streaming](https://openrouter.ai/docs/api/reference/streaming)
+  and [Bedrock Responses function calling](https://developers.openai.com/api/docs/guides/amazon-bedrock)
+  are serving API claims. Only five selected streams and four tool round
+  trips have exact Relavium conformance records.
+- [Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)
+  schedules Devstral 2 and Qwen3 Coder 480B for end of life on March 30, 2027.
+  [Together AI](https://docs.together.ai/docs/deprecations) scheduled both
+  excluded Qwen deployments for removal on December 18, 2026. The source
+  records retain the published dates without assigning a time of day.
+
+## Reasoning and cache review 2026-12-18
+
+The review kept the 142 selected routes and checked all 184 source records.
+It updated 112 reasoning records, 45 cache records and 42 sets of limits.
+The counts overlap. The setup comparison at this earlier stage had 44 differences, including
+32 changes on retained routes. The signed setup and tariffs remain unchanged.
+
+### OpenRouter
+
+All 43 currently listed source IDs have exact model lookups and numeric
+context and output limits. Of these, 32 list effort values, eight have
+reasoning without an effort selector and three list no reasoning request
+parameter. Follow the [gateway field definitions](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
+when interpreting defaults. An omitted effort list means no selector.
+JSON null allows all gateway levels. A token budget can be available separately.
+
+The [Luna lookup](https://openrouter.ai/api/v1/model/openai/gpt-6-luna)
+reports a 1,050,000-token context and 128,000 maximum output tokens.
+Reasoning defaults to `medium` and can be disabled with `none`.
+All six [endpoint records](https://openrouter.ai/api/v1/models/openai/gpt-6-luna/endpoints)
+returned false for `supports_implicit_caching`. The [gateway cache guide](https://openrouter.ai/docs/guides/best-practices/prompt-caching)
+documents automatic and explicit caching for GPT-5.6 and later. At 1,024
+tokens, a prefix becomes eligible for caching. The listed cache writes
+use the 30-minute rate of 1.25 times input. A 12-hour write costs 2.5
+times input. The read rate is unchanged. A cache hit depends on routing
+and prefix reuse. Luna remains outside the public browser selection.
+
+The [GLM 5.3 Flash lookup](https://openrouter.ai/z-ai/glm-5.3-flash)
+also changed its routed quote. The new observation records USD 0.042 for
+input, 0.184 for output and 0.041 for cache reads per million tokens.
+Prior quotes remain in the draft history.
+
+### Route differences
+
+- [Direct OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching)
+  and OpenRouter offer both 30-minute and 12-hour explicit lifetimes.
+  [Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)
+  accepts only 30 minutes for those models.
+- [Claude automatic caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+  requires top-level `cache_control`. [Claude Haiku 5.5 and Opus 5](https://platform.claude.com/docs/en/build-with-claude/thinking)
+  accept disabled thinking only at `low`, `medium` and `high`. The V1
+  candidate retains their effort controls and omits the conditional toggle.
+- For DeepSeek V4.1 Flash 1214, [DeepInfra](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214)
+  maps `medium` to `high` and `xhigh` to `max`.
+  [Together](https://www.together.ai/models/deepseek-v4-1-flash-1214)
+  accepts three named levels and integer effort from 1 through 100.
+  No controls were inferred for Spot deployments.
+
+That comparison recorded 19 selected routes without confirmed reasoning
+controls and 22 without a confirmed cache mode. Across all drafts these
+counts were 23 and 30. The source checker compared 495 fields and seven
+OpenRouter endpoint inventories for the selected providers it covers.
+These public lookups do not establish account access or cache hits.
+
+## Provider review 2026-12-17
+
+The December 17 UTC review (December 18 in Istanbul) covers 20 providers.
+The [browser candidate](browser-publication.toml) selects **142 of 184 deployments**.
+It retains 134 from [signed setup 1/4](../releases/stable/README.md), adds
+eight and omits four. The prior 138-row setup and all source records remain
+available for comparison. No client, connection or signed price changed.
+
+### Capability and limit follow-up
+
+The follow-up covers the same 142 routes. Optional fields appear only when
+a relevant source or a conformance record supports them. For each deployment,
+inspect `coverage[].missingFacts` in the [comparison report](../docs/reference/publisher-cli.md#compare-a-candidate-with-the-client).
+
+- The [Claude Models API](https://platform.claude.com/docs/en/api/models/retrieve)
+  returned 1,000,000 input tokens and 128,000 output tokens for each of the
+  eight exact IDs. The API also confirmed the recorded thinking toggles
+  and effort levels. Direct Claude limits apply only on the direct route.
+- [SubQ](https://docs.subq.ai/endpoints/chat-completions-api/) and
+  [Bedrock Grok 4.7](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-7.html)
+  allow output up to the remaining shared context. Subtract input before
+  budgeting generation. [Kimi K3.1 Pro Highspeed](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart.md)
+  has a 1,048,576-token output ceiling, automatic caching, selectable TTL
+  and three effort levels.
+- Keep 27 rounded output limits as labels, including the
+  [MiniMax matrix](https://platform.minimax.io/docs/guides/text-models-matrix)
+  and [TokenHub table](https://cloud.tencent.com/document/product/1823/130051).
+  [TokenHub DeepSeek](https://cloud.tencent.com/document/product/1823/132248)
+  has four effort values with three aliases. [MiniMax M4 Highspeed](https://cloud.tencent.com/document/product/1823/132246)
+  on that service rejects disabling thinking.
+- [MiniMax](https://platform.minimax.io/docs/api-reference/text-prompt-caching)
+  documents automatic prefix reuse. [Together](https://docs.together.ai/docs/inference/chat/prompt-caching)
+  applies caching automatically to serverless inference. This establishes
+  the Spot cache mode while its cache price stays open. The [Together
+  reasoning guide](https://docs.together.ai/docs/inference/chat/reasoning)
+  also lists MiniMax M3.1 Flash as hybrid.
+- Of 43 listed OpenRouter offers in the source, 20 had a nonempty endpoint
+  set with implicit caching reported by every upstream. Four are in the
+  browser selection. A mixed response, an empty list or a negative flag
+  cannot establish a model-wide mode. Save the exact response for each
+  [endpoint lookup](https://openrouter.ai/docs/api/api-reference/endpoints/list-all-endpoints-for-a-model)
+  under the SHA-256 of its URL and pass `--endpoints "$captures"` to the
+  offline checker to review the selected routes again.
+
+Thirty short account checks succeeded across four providers during the
+follow-up. Seventeen native pings checked request acceptance. Thirteen
+direct Responses calls returned visible text. These observations are
+account-specific and grant no streaming or tool eligibility. The signed
+setup comparison at that stage had 31 changes, including 19 metadata changes on retained
+rows. The archived setup and its four exact tool proofs are unchanged.
+
+### Additions to the browser candidate
+
+These are additions to Relavium's selection. Some IDs predate this review.
+Each row uses the provider's existing Chat Completions route. The
+[tariff observations](pricing-observations.md#december-17-review) remain
+outside runtime billing.
+
+| Provider and exact ID | Context | Maximum output | Source finding |
+| --- | ---: | ---: | --- |
+| [Fireworks AI `accounts/fireworks/models/minimax-m4`](https://fireworks.ai/models/fireworks/minimax-m4) | ~1040K | — | The December 16 serverless card lists image input and function calling. The [library](https://fireworks.ai/models) shows 1,048,576. Retain the card's shorthand pending confirmation of usable capacity. |
+| [OpenRouter `mistralai/mistral-5-flash`](https://openrouter.ai/api/v1/model/mistralai/mistral-5-flash) | 1,048,576 | 262,144 | The December 17 listing advertises image input, structured output, tools and mandatory reasoning with low, high and max effort. |
+| [OpenRouter `mistralai/mistral-5-nano`](https://openrouter.ai/api/v1/model/mistralai/mistral-5-nano) | 1,048,576 | 262,144 | The same advertised controls apply to Nano. Each ID has its own source and price. |
+| [OpenRouter `meta/muse-ember-1.1`](https://openrouter.ai/api/v1/model/meta/muse-ember-1.1) | 1,048,576 | 943,718 | Paid route with image, audio and video input. Keep this ID and output cap separate from the free variant and Meta's direct API. |
+| [Tencent TokenHub `deepseek-v4.1-flash-1214`](https://cloud.tencent.com/document/product/1823/130051) | ~1M | ~384K | The [protocol matrix](https://cloud.tencent.com/document/product/1823/130079) lists this version separately from direct supply via `deepseek/deepseek-flash`. The output shorthand is 384K. |
+| [Together AI `deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://docs.together.ai/docs/changelog) | 1,000,000 | — | The December 15 entry confirms functions and structured output on the standard route. |
+| [Together AI `deepseek-ai/DeepSeek-V4.1-Flash-1214-spot`](https://docs.together.ai/docs/serverless/models) | 1,048,576 | — | The Spot row leaves tools, structured output and cache pricing unspecified. Keep those fields unknown. |
+| [Z.ai `glm-5.3-flashx-legal`](https://docs.z.ai/guides/vlm/glm-5.3-flash) | ~1M | 131,072 | The [Chat Completions reference](https://docs.z.ai/api-reference/llm/chat-completion) names this variant, the Flash series effort levels and the exact output ceiling. |
+
+### Four routes outside the new selection
+
+- OpenRouter's model list omitted both [Qwen3.8 Flash Next](https://openrouter.ai/qwen/qwen3.8-flash-next)
+  and [free Muse Ember 1.1](https://openrouter.ai/meta/muse-ember-1.1:free).
+  The single-model calls returned HTTP 404. The [Qwen endpoints](evidence/openrouter-qwen-qwen3.8-flash-next-endpoints-2026-12-17.json)
+  and [free Muse endpoints](evidence/openrouter-meta-muse-ember-1.1-free-endpoints-2026-12-17.json)
+  both returned empty lists. Recheck before restoring either ID. No permanent
+  retirement or automatic transition to paid routing is assumed.
+  [EVREN's Qwen route](models/evren/qwen3.8-flash-next.toml) retains its own proof.
+- Together AI's [serverless list](https://docs.together.ai/docs/serverless/models)
+  omits `Qwen/Qwen3.8-Flash` and `Qwen/Qwen4-Max`. Its
+  [removal schedule](https://docs.together.ai/docs/deprecations) gives
+  December 18 without a cutoff time or recommended replacement. Retain the
+  deprecated records and historical prices in the draft.
+
+### OpenRouter draft review
+
+The [second inventory observation](evidence/openrouter-public-inventory-recheck-2026-12-17.json)
+also covered the 36 listed OpenRouter drafts outside the public selection.
+Twenty drafts gained advertised capabilities, including 17 with video input,
+six with parallel tool calls and one with structured output (MiniMax M4).
+The counts overlap. Seven draft quotes changed, four on models with
+capability updates. These are gaps in the earlier records. The listing
+does not establish when a feature launched. The [review pins](../test/fixtures/catalog-comparison-v1/pins.json)
+identify the individual deployments. No bulk inventory claim enters
+the public projection or grants runtime tool eligibility.
+
+### Checks across the 20 providers
+
+The [offline checker](../scripts/check_public_inventory.py) reported 11 differences
+against the prior selection, including the two missing OpenRouter IDs. After
+review it matched 472 fields across 5 EVREN, 13 DeepInfra and 7 OpenRouter
+deployments. Each selected OpenRouter model also had a matching single-model
+lookup and at least one listed endpoint. See the [capture procedure](#provider-review-2026-12-15).
+The initial inventory pass used public documentation, model cards and
+credential-free feeds. The separate follow-up above records the scope of
+authenticated checks.
+
+| Provider | Additional checks |
+| --- | --- |
+| [Alibaba](https://www.alibabacloud.com/help/en/model-studio/qwen-code) | The Singapore Token Plan guide lists the three selected Qwen models. |
+| [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html) | All 28 IDs occur on the provider cards. Devstral 2 and Qwen3 Coder 480B remain legacy. The [India Haiku profile](https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html) is outside the Oregon routes. |
+| [Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations) | All eight selected Claude IDs remain active. The [December 16–17 changes](https://platform.claude.com/docs/en/release-notes/overview) concern platform features. |
+| [DeepInfra](https://api.deepinfra.com/models/list) | The 13 selected entries have no deprecation or replacement marker. No newer text-generation listing followed Flash 1214. |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | The Flash and Pro IDs still resolve in documentation to 1214 and 0813 respectively. |
+| [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) | Five concrete chat IDs remain. Exclude the auto router and non-chat tasks. |
+| [Fireworks AI](https://docs.fireworks.ai/serverless/pricing) | The four prior serverless model pages remain available. The [GLM 5.3 change](https://docs.fireworks.ai/updates/changelog) covers training. |
+| [Gemini](https://aistudio.google.com/docs/models) | All seven remain listed. [Live 1 and Live Duplex 1](https://aistudio.google.com/docs/changelog) need realtime protocols. The Argon redirect concerns an unselected ID. |
+| [Meta](https://dev.meta.ai/docs/choose-a-model) | All six standard IDs remain. The [December 16 removals](https://dev.meta.ai/docs/pricing-rate-limits) affect Contributor variants. |
+| [MiniMax](https://platform.minimax.io/docs/guides/text-models-matrix) | The matrix still covers the five selected IDs. US hosting uses a separate origin. |
+| [Moonshot AI](https://platform.kimi.ai/docs/models) | All three K3 IDs remain. The upcoming K2 retirement affects a different series. |
+| [NVIDIA](https://integrate.api.nvidia.com/v1/models) | The three selected Nemotron IDs remain. The excluded Super 120B is absent. Decision 8B lists dedicated decision endpoints. |
+| [OpenAI](https://developers.openai.com/api/docs/models/all) | All 13 model pages match the recorded context and output limits. The [changelog](https://developers.openai.com/api/docs/changelog) still lists GPT-6.3 Astra as the latest general release. |
+| [OpenRouter](https://openrouter.ai/api/v1/models) | The two Mistral models return text. Lyria 4 produces music. Bulk inventory stays outside the browser. |
+| [SubQ](https://docs.subq.ai/using-the-api/models/) | Savant 1.4 retains its preview terms and mandatory reasoning. Snap uses Decisions. |
+| [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130079) | The matrix retains all four prior IDs. Singapore and Guangzhou use distinct keys. |
+| [Together AI](https://docs.together.ai/docs/serverless/models) | Context, base token rates, function calling and structured output match the 12 retained IDs. Qwen4 35B A3B's [new entry](https://docs.together.ai/docs/changelog) covers post-training. |
+| [xAI](https://docs.grok.com/developers/pricing) | Six Grok IDs and both price tiers remain listed. The [ramp limit](https://docs.grok.com/developers/release-notes) concerns request volume. |
+| [Xiaomi](https://mimo.mi.com/docs/en-US/api/chat/openai-api-post) | The three V2.6 IDs remain. Their individual model pages still quote the recorded token rates. |
+| [Z.ai](https://docs.z.ai/guides/overview/pricing) | The four prior GLM prices match. The Legal variant has a separate row. |
+
 ## Public inventory follow-up 2026-12-15
 
 At 22:15 UTC on December 15 (December 16 in Istanbul), the local browser

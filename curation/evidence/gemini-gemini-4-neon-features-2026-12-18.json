@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-neon-features-2026-12-18",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-neon",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
+  "retrievedAt": "2026-12-18T00:20:00Z",
+  "effectiveFrom": "2026-12-18T00:20:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "3ac1399eee960f02b61a2d3ea92c957edcb5c6b95376c685667ba351ed769e02",
+  "metadataRoutes": [
+    "default"
+  ]
+}

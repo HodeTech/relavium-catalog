@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-structured-output-2026-12-18",
+  "provider": "xiaomi",
+  "appliesTo": "xiaomi",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/structured-output.md",
+  "retrievedAt": "2026-12-18T00:22:21Z",
+  "effectiveFrom": "2026-12-18T00:22:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "4c1cf482350f2d7e29b50e6ee75c593f3ae7affecfcff22ce2cbd3461e26b902",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-5.6-luna-features-2026-12-18",
+  "provider": "openai",
+  "appliesTo": "gpt-5.6-luna",
+  "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+  "retrievedAt": "2026-12-18T00:20:01Z",
+  "effectiveFrom": "2026-12-18T00:20:01Z",
+  "method": "published_documentation",
+  "sourceSha256": "bbb83228b2229bfc0ea25b441a4c972f4013d33e8c88a0139c922e5fe631b18f",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

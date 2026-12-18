@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-image-understanding-2026-12-18",
+  "provider": "xiaomi",
+  "appliesTo": "xiaomi",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/multimodal-understanding/image-understanding.md",
+  "retrievedAt": "2026-12-18T00:22:21Z",
+  "effectiveFrom": "2026-12-18T00:22:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "c843e5a6c1ecb08f83b240b3f5efe9c2d9d038b7e5f620399ac88764a013d6d9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

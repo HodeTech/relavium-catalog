@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-mantle-chat-streaming-2026-12-18",
+  "provider": "amazon-bedrock",
+  "appliesTo": "amazon-bedrock",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.md",
+  "retrievedAt": "2026-12-18T00:22:22Z",
+  "effectiveFrom": "2026-12-18T00:22:22Z",
+  "method": "published_documentation",
+  "sourceSha256": "d6b3c1bd1fc2b900e5b2efd4cd15f77c33ba391128abf606e0a6ff6d522df9f7",
+  "metadataRoutes": [
+    "mantle-chat"
+  ]
+}

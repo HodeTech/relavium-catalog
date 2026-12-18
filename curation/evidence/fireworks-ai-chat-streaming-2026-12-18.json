@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-chat-streaming-2026-12-18",
+  "provider": "fireworks-ai",
+  "appliesTo": "fireworks-ai",
+  "sourceUrl": "https://docs.fireworks.ai/guides/querying-text-models",
+  "retrievedAt": "2026-12-18T00:20:08Z",
+  "effectiveFrom": "2026-12-18T00:20:08Z",
+  "method": "published_documentation",
+  "sourceSha256": "6ccf81ea8a51bfb685692433277a91dff3f3fff9c820449a6b4bea4b86df1893",
+  "metadataRoutes": [
+    "default"
+  ]
+}

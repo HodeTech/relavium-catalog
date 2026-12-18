@@ -1,0 +1,12 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-controls-2026-12-18",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "sourceUrl": "https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "retrievedAt": "2026-12-17T23:55:15Z",
+  "effectiveFrom": "2026-12-17T23:55:15Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

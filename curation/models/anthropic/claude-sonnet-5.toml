@@ -13,19 +13,38 @@ tools_source_ref = "anthropic-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "anthropic-cache-controls"
+vision = true
+structured_output = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+vision = "anthropic-modalities-2026-12-18"
+structured_output = "anthropic-structured-outputs-2026-12-18"
+streaming = "anthropic-streaming-2026-12-18"
+parallel_tools = "anthropic-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "xhigh", "max"]
 toggle = true
+mandatory = false
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
-mode = "explicit"
+mode = "automatic_and_explicit"
 evidence_ref = "anthropic-cache-controls"
+automaticRequiresOptIn = true
+minPromptTokens = 1024
+explicitTtlSeconds = [300, 3600]
+defaultExplicitTtlSeconds = 300
 
 [limits]
-context_label = "1M"
-context_evidence_ref = "anthropic-limits-0565b54e67ba361675"
+context_tokens = 1000000
+context_evidence_ref = "anthropic-claude-sonnet-5-limits-2026-12-17"
+max_output_tokens = 128000
+output_evidence_ref = "anthropic-claude-sonnet-5-limits-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "anthropic-pricing-platform-claude-com-db9898c694-2026-12-06"

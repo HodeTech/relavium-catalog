@@ -11,11 +11,24 @@ tools_source_ref = "fireworks-ai-accounts-fireworks-models-gpt-oss-120b-tool-cap
 prompt_cache = true
 evidence_ref = "fireworks-chat-controls"
 reasoning = true
+vision = false
+structured_output = true
+
+[capabilities.feature_sources]
+vision = "fireworks-ai-gpt-oss-120b-features-2026-12-18"
+structured_output = "fireworks-ai-gpt-oss-120b-features-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high"]
+defaultEffort = "medium"
+mandatory = true
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
 evidence_ref = "fireworks-cache-controls"
+
+[limits]
+context_label = "131K"
+context_evidence_ref = "fireworks-ai-gpt-oss-120b-features-2026-12-18"

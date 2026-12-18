@@ -12,6 +12,10 @@ tools = true
 structured_output = true
 vision = true
 prompt_cache = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "tencent-tokenhub-hy4-streaming-2026-12-18"
 
 [reasoning]
 status = "documented"
@@ -25,6 +29,8 @@ evidence_ref = "tencent-tokenhub-hy4-cache"
 [limits]
 context_label = "1024K"
 context_evidence_ref = "tencent-tokenhub-limits-89eb7483befaca51db"
+output_label = "64K"
+output_evidence_ref = "tencent-tokenhub-hy4-output-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "tencent-tokenhub-pricing-cloud-tencent-com-d446572298-2026-12-06"

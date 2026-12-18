@@ -1,0 +1,45 @@
+id = "glm-5.3-flashx-legal"
+name = "GLM-5.3-FlashX-Legal"
+kind = "chat"
+reasoning_evidence_ref = "zai-glm-5.3-flashx-legal-controls-2026-12-17"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "zai-glm-5.3-flashx-legal-model-2026-12-17"
+reasoning = true
+streaming = true
+tools = true
+vision = true
+video_input = true
+structured_output = true
+prompt_cache = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+
+[cache]
+mode = "automatic"
+evidence_ref = "zai-context-cache"
+
+[limits]
+context_label = "1M"
+context_evidence_ref = "zai-glm-5.3-flashx-legal-model-2026-12-17"
+max_output_tokens = 131072
+output_evidence_ref = "zai-glm-5.3-flashx-legal-controls-2026-12-17"
+
+[[price_observations]]
+evidence_ref = "zai-glm-5.3-flashx-legal-rates-2026-12-17"
+route = "default"
+unit = "USD"
+scope = "International general API text pay-as-you-go"
+observation_only = true
+notes = [
+  "Cached input storage is temporarily free. The source does not give an end date or a separate cache write rate.",
+]
+rates = [
+  { meter = "input_tokens", amount = "0.37", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]

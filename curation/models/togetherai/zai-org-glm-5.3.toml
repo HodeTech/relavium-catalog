@@ -16,6 +16,7 @@ prompt_cache = true
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "max"]
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
@@ -24,6 +25,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1048575
 context_evidence_ref = "togetherai-limits-b02be953dc6a7ba622"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-glm-5.3-pricing-2026-12-15"

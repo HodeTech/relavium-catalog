@@ -11,9 +11,6 @@ streaming = true
 structured_output = true
 prompt_cache = true
 
-[reasoning]
-status = "unverified"
-
 [cache]
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
@@ -21,6 +18,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1017-spot-model-2026-12-15"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1017-spot-model-2026-12-15"

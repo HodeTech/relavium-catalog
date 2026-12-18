@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
+  "retrievedAt": "2026-12-18T00:22:47Z",
+  "effectiveFrom": "2026-12-18T00:22:47Z",
+  "method": "published_documentation",
+  "sourceSha256": "bec2ee67d710cd5450fd32317db6e093917eb35d940eefe59a1d537d27af168b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

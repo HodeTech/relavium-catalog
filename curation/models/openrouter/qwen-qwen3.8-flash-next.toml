@@ -5,7 +5,6 @@ reasoning_evidence_ref = "openrouter-qwen-qwen3.8-flash-next-model-2026-12-15"
 
 [capabilities]
 status = "advertised"
-tools_status = "unverified"
 evidence_ref = "openrouter-qwen-qwen3.8-flash-next-model-2026-12-15"
 vision = true
 video_input = true
@@ -14,9 +13,6 @@ reasoning = true
 
 [reasoning]
 status = "advertised"
-
-[cache]
-mode = "unverified"
 
 [limits]
 context_tokens = 262144

@@ -16,6 +16,10 @@ audio_input = true
 structured_output = true
 reasoning = true
 prompt_cache = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+parallel_tools = "openai-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
@@ -24,6 +28,9 @@ effortValues = ["low", "medium", "high", "xhigh", "max"]
 [cache]
 mode = "automatic_and_explicit"
 evidence_ref = "openai-gpt-6.3-astra-cache-2026-12-12"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800, 43200]
+defaultExplicitTtlSeconds = 1800
 
 [limits]
 # The model card separately caps input at 922,000 tokens. V1 has no input limit field.

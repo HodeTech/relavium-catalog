@@ -1,6 +1,7 @@
 id = "deepseek/deepseek-flash"
 name = "DeepSeek V4.1 Flash 1214"
 kind = "chat"
+reasoning_evidence_ref = "tencent-tokenhub-deepseek-thinking-2026-12-17"
 
 [capabilities]
 status = "documented"
@@ -9,16 +10,24 @@ evidence_ref = "tencent-tokenhub-deepseek-deepseek-flash-model-2026-12-15"
 tools = true
 vision = true
 prompt_cache = true
+reasoning = true
+structured_output = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "tencent-tokenhub-deepseek-thinking-2026-12-17"
 
 [reasoning]
-status = "unverified"
-
-[cache]
-mode = "unverified"
+status = "documented"
+effortValues = ["none", "low", "high", "max"]
+effortAliases = { minimal = "low", medium = "high", xhigh = "high" }
+toggle = true
 
 [limits]
 context_label = "1M"
 context_evidence_ref = "tencent-tokenhub-deepseek-deepseek-flash-model-2026-12-15"
+output_label = "384K"
+output_evidence_ref = "tencent-tokenhub-deepseek-deepseek-flash-output-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "tencent-tokenhub-deepseek-deepseek-flash-rates-2026-12-15"

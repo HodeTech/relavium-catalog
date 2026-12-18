@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemini-4-carbon-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-4-carbon",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/google/gemini-4-carbon",
+  "retrievedAt": "2026-12-17T23:54:20Z",
+  "effectiveFrom": "2026-12-17T23:54:20Z",
+  "method": "provider_api",
+  "sourceSha256": "e6b40f644f3a1433a01102c0a9837c3477153b8e138687e25aaf9506f4536af3",
+  "metadataRoutes": [
+    "default"
+  ]
+}

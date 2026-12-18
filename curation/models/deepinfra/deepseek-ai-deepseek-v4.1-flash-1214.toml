@@ -1,7 +1,7 @@
 id = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
 name = "DeepSeek V4.1 Flash 1214"
 kind = "chat"
-reasoning_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+reasoning_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-controls-2026-12-18"
 
 [capabilities]
 reasoning = true
@@ -12,9 +12,19 @@ tools = true
 vision = true
 structured_output = true
 prompt_cache = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 
 [reasoning]
-status = "advertised"
+status = "documented"
+effortValues = ["none", "low", "high", "max"]
+effortAliases = { medium = "high", xhigh = "max" }
+defaultEnabled = true
+defaultEffort = "high"
 
 [cache]
 mode = "automatic"
@@ -23,6 +33,8 @@ evidence_ref = "deepinfra-global-cache-2026-12-15"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"
+max_output_tokens = 393216
+output_evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-output-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-model-2026-12-15"

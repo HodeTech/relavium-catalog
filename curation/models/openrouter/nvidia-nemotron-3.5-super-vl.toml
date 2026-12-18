@@ -1,22 +1,39 @@
 id = "nvidia/nemotron-3.5-super-vl"
 name = "Nemotron 3.5 Super VL"
 kind = "chat"
-reasoning_evidence_ref = "openrouter-model-inventory-capabilities"
+reasoning_evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-settings-2026-12-18"
 
 [capabilities]
 status = "advertised"
 tools_status = "advertised"
-evidence_ref = "openrouter-model-inventory-capabilities"
+evidence_ref = "openrouter-public-inventory-recheck-2026-12-17"
 tools = true
 structured_output = true
 vision = true
 reasoning = true
+video_input = true
+prompt_cache = true
+audio_input = false
+streaming = true
+
+[capabilities.feature_sources]
+audio_input = "openrouter-nvidia-nemotron-3.5-super-vl-settings-2026-12-18"
+streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
-status = "advertised"
+status = "no_effort_control"
+mandatory = false
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-implicit-2026-12-17"
+status = "advertised"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-settings-2026-12-18"
+max_output_tokens = 943718
+output_evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-settings-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

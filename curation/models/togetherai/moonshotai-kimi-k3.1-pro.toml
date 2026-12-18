@@ -1,8 +1,10 @@
 id = "moonshotai/Kimi-K3.1-Pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-moonshotai-kimi-k3.1-pro-reasoning-2026-12-18"
 
 [capabilities]
+reasoning = true
 status = "documented"
 tools_status = "documented"
 evidence_ref = "together-serverless-chat-capabilities"
@@ -10,9 +12,13 @@ streaming = true
 tools = true
 structured_output = true
 prompt_cache = true
+vision = true
+
+[capabilities.feature_sources]
+vision = "togetherai-serverless-vision-2026-12-18"
 
 [reasoning]
-status = "unverified"
+status = "advertised"
 
 [cache]
 mode = "automatic"
@@ -21,6 +27,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-limits-093b56fe3cae9329f7"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"

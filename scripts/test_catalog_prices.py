@@ -46,6 +46,25 @@ class CatalogPriceTests(unittest.TestCase):
             + "\n".join(observations)
         )
 
+    def test_supersession_requires_a_newer_held_quote_on_this_deployment(self):
+        held = OBSERVATION.replace("rates =", "observation_only = true\nrates =")
+        old = held + 'superseded_by = "refresh"\n'
+        new = held.replace("price-source", "refresh")
+        later = {**json.loads(self.source.read_text()), "id": "refresh", "retrievedAt": "2026-12-17T00:00:00Z"}
+        refresh = self.root / "evidence/refresh.json"
+        refresh.write_text(json.dumps(later))
+        self.write_prices(old, new)
+        self.assertEqual(audit(self.root)[0]["observations"], 2)
+        for first, second in ((old, ""), (old, new.replace("true", "false")),
+                              (old.replace("true", "false"), new), (old, new.replace("USD", "EUR"))):
+            self.write_prices(first, second)
+            with self.assertRaisesRegex(CatalogError, "later inspection-only quote"):
+                audit(self.root)
+        self.write_prices(old, new)
+        refresh.write_text(json.dumps({**later, "retrievedAt": "2026-12-06T00:00:00Z"}))
+        with self.assertRaisesRegex(CatalogError, "later inspection-only quote"):
+            audit(self.root)
+
     def test_diff_keeps_rate_and_inspection_changes(self):
         self.write_prices(OBSERVATION)
         _, before, _ = audit(self.root)

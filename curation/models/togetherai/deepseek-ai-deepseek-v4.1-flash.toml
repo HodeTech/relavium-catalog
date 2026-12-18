@@ -1,8 +1,10 @@
 id = "deepseek-ai/DeepSeek-V4.1-Flash"
 name = "DeepSeek V4.1 Flash"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-controls-2026-12-18"
 
 [capabilities]
+reasoning = true
 status = "documented"
 tools_status = "documented"
 evidence_ref = "together-serverless-chat-capabilities"
@@ -10,9 +12,14 @@ streaming = true
 tools = true
 structured_output = true
 prompt_cache = true
+vision = true
+
+[capabilities.feature_sources]
+vision = "togetherai-deepseek-ai-deepseek-v4.1-flash-features-2026-12-18"
 
 [reasoning]
-status = "unverified"
+status = "advertised"
+effortRange = { min = 1, max = 100 }
 
 [cache]
 mode = "automatic"
@@ -21,6 +28,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-limits-91f65dda2a23b14b22"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-pricing-docs-together-ai-8721de8b04-2026-12-06"

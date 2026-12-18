@@ -1,8 +1,10 @@
 id = "tencent/Hy4"
 name = "Hy4"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-tencent-hy4-controls-2026-12-18"
 
 [capabilities]
+reasoning = true
 status = "documented"
 tools_status = "documented"
 evidence_ref = "togetherai-tencent-hy4-model-2026-12-15"
@@ -10,9 +12,15 @@ tools = true
 streaming = true
 structured_output = true
 prompt_cache = true
+vision = true
+
+[capabilities.feature_sources]
+vision = "togetherai-serverless-vision-2026-12-18"
 
 [reasoning]
-status = "unverified"
+status = "documented"
+toggle = true
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
@@ -21,6 +29,8 @@ evidence_ref = "together-serverless-cache"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-tencent-hy4-model-2026-12-15"
+output_bound = "remaining_context"
+output_evidence_ref = "togetherai-context-bound-2026-12-18"
 
 [[price_observations]]
 evidence_ref = "togetherai-tencent-hy4-model-2026-12-15"

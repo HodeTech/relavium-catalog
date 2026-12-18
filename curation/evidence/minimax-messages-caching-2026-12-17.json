@@ -1,0 +1,12 @@
+{
+  "id": "minimax-messages-caching-2026-12-17",
+  "provider": "minimax",
+  "appliesTo": "minimax",
+  "sourceUrl": "https://platform.minimax.io/docs/api-reference/text-prompt-caching",
+  "retrievedAt": "2026-12-17T22:32:00Z",
+  "effectiveFrom": "2026-12-17T22:32:00Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

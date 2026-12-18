@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemini-4-neon-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-4-neon",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/google/gemini-4-neon",
+  "retrievedAt": "2026-12-17T23:54:20Z",
+  "effectiveFrom": "2026-12-17T23:54:20Z",
+  "method": "provider_api",
+  "sourceSha256": "a005b2a97e09d7998558894d941df62bdc63fb4450ce2164d2e9bdf044436e2b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

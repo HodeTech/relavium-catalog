@@ -12,14 +12,33 @@ tools_source_ref = "openai-gpt-5-6-luna-tool-capability-2026-12-08"
 reasoning = true
 prompt_cache = true
 evidence_ref = "openai-cache-controls"
+streaming = true
+vision = true
+audio_input = false
+video_input = false
+structured_output = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "openai-gpt-5.6-luna-features-2026-12-18"
+vision = "openai-gpt-5.6-luna-features-2026-12-18"
+audio_input = "openai-gpt-5.6-luna-features-2026-12-18"
+video_input = "openai-gpt-5.6-luna-features-2026-12-18"
+structured_output = "openai-gpt-5.6-luna-features-2026-12-18"
+parallel_tools = "openai-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
+defaultEffort = "medium"
+defaultEnabled = true
 
 [cache]
 mode = "automatic_and_explicit"
 evidence_ref = "openai-cache-controls"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800, 43200]
+defaultExplicitTtlSeconds = 1800
 
 [limits]
 context_tokens = 1050000

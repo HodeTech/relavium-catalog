@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen3-coder-next-settings-2026-12-18",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen3-coder-next",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen3-coder-next",
+  "retrievedAt": "2026-12-17T23:54:22Z",
+  "effectiveFrom": "2026-12-17T23:54:22Z",
+  "method": "provider_api",
+  "sourceSha256": "41ef90ed272569119568a0a50e962579003c89e7c595b37d14513da28872b04d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

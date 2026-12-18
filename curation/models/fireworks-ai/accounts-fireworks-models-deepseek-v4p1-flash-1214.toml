@@ -11,10 +11,23 @@ tools = true
 vision = true
 reasoning = true
 prompt_cache = true
+streaming = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["none", "low", "high", "max"]
+defaultEffort = "high"
+defaultEnabled = true
+mandatory = false
+effortAliases = { medium = "high", xhigh = "high" }
+effortRange = { min = 1, max = 100 }
+budgetTokens = { min = 1024 }
+effortBudgetExclusive = true
 
 [cache]
 mode = "automatic"

@@ -12,10 +12,17 @@ streaming = true
 tools = true
 vision = false
 prompt_cache = true
+structured_output = true
+
+[capabilities.feature_sources]
+structured_output = "zai-chat-json-2026-12-18"
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "high", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "max"
 
 [cache]
 mode = "automatic"

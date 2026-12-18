@@ -1,0 +1,13 @@
+{
+  "id": "openai-parallel-functions-2026-12-18",
+  "provider": "openai",
+  "appliesTo": "openai",
+  "sourceUrl": "https://developers.openai.com/api/docs/guides/function-calling",
+  "retrievedAt": "2026-12-18T00:41:28Z",
+  "effectiveFrom": "2026-12-18T00:41:28Z",
+  "method": "published_documentation",
+  "sourceSha256": "285ee79dc570348850372c1c01712f353a0de592db33ad9b2d3f50a9595b7f49",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

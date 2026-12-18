@@ -1,19 +1,26 @@
 id = "nvidia/nemotron-3.5-lightning-30b-a3b"
 name = "Nemotron 3.5 Lightning 30B A3B"
 kind = "chat"
-reasoning_evidence_ref = "nvidia-nemotron-lightning-controls"
+reasoning_evidence_ref = "nvidia-nvidia-nemotron-3.5-lightning-30b-a3b-budget-2026-12-18"
 
 [capabilities]
 status = "advertised"
-tools_status = "unverified"
 evidence_ref = "nvidia-nemotron-lightning-controls"
 reasoning = true
+streaming = true
+vision = false
+video_input = false
+audio_input = false
+
+[capabilities.feature_sources]
+vision = "nvidia-nemotron-3.5-lightning-30b-a3b-modalities-2026-12-18"
+video_input = "nvidia-nemotron-3.5-lightning-30b-a3b-modalities-2026-12-18"
+audio_input = "nvidia-nemotron-3.5-lightning-30b-a3b-modalities-2026-12-18"
 
 [reasoning]
 status = "advertised"
-
-[cache]
-mode = "unverified"
+budgetTokens = { min = 0, max = 32768 }
+defaultBudgetTokens = 16384
 
 [limits]
 context_tokens = 1048576

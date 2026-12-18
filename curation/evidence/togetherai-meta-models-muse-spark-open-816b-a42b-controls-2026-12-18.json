@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-meta-models-muse-spark-open-816b-a42b-controls-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "meta-models/Muse-Spark-Open-816B-A42B",
+  "sourceUrl": "https://www.together.ai/models/muse-spark-open",
+  "retrievedAt": "2026-12-17T23:57:10Z",
+  "effectiveFrom": "2026-12-17T23:57:10Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

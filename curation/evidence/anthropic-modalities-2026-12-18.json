@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-modalities-2026-12-18",
+  "provider": "anthropic",
+  "appliesTo": "anthropic",
+  "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/overview",
+  "retrievedAt": "2026-12-18T00:20:06Z",
+  "effectiveFrom": "2026-12-18T00:20:06Z",
+  "method": "published_documentation",
+  "sourceSha256": "ecf3f2dbfa4872745f8b9b63d8445cb33456c88bc53a5b70ec893a51b9ab47cc",
+  "metadataRoutes": [
+    "default"
+  ]
+}

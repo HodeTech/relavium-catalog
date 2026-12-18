@@ -11,16 +11,21 @@ reasoning = true
 streaming = true
 tools = true
 vision = true
+prompt_cache = true
 
 [reasoning]
 status = "documented"
 effortValues = ["low", "medium", "high", "xhigh", "max"]
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "minimax-messages-caching-2026-12-17"
 
 [limits]
 context_tokens = 1000000
+context_evidence_ref = "minimax-minimax-m4-model"
+output_label = "256K"
+output_evidence_ref = "minimax-minimax-m4-output-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "minimax-pricing-platform-minimax-io-40c9ce9b48-2026-12-06"

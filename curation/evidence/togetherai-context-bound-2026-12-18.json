@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-context-bound-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/learn/context-windows",
+  "retrievedAt": "2026-12-18T00:28:58Z",
+  "effectiveFrom": "2026-12-18T00:28:58Z",
+  "method": "published_documentation",
+  "sourceSha256": "b603244ade55b56e9cf056d3f02615865d715e4359190c08515db61bb753c608",
+  "metadataRoutes": [
+    "default"
+  ]
+}

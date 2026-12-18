@@ -1,0 +1,12 @@
+{
+  "id": "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-controls-2026-12-18",
+  "provider": "togetherai",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "sourceUrl": "https://www.together.ai/models/deepseek-v4-1-flash-1214",
+  "retrievedAt": "2026-12-17T23:57:12Z",
+  "effectiveFrom": "2026-12-17T23:57:12Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "default"
+  ]
+}

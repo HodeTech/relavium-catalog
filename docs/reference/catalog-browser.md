@@ -22,13 +22,14 @@ Open `http://127.0.0.1:8896/catalog/`. Use `/` or Ctrl/Command+K to
 focus search. Search matches model names, IDs, developers and providers. The
 provider view matches words in any order across the provider name and ID.
 Each provider card links to its models and any approved documentation.
-Filter models by provider, tariff availability, tool calling, reasoning
+Filter models by provider, tariff availability, verified text streaming, tool calling, reasoning
 controls, image input, structured output or prompt caching. The verified
 tool filter requires a route-specific round trip. The listed support filters
 also include provider-reported claims. Open **Filters & sort** on narrow
 screens. Select a sortable table heading again to reverse the order.
-Known maximum output limits sort numerically in either direction,
-followed by unrecorded values. The footer offers 10, 25, 50 and 100 rows
+Exact maximum output limits sort numerically in either direction.
+Rounded provider limits carry a tilde, sort after exact values and never
+win comparisons. The footer offers 10, 25, 50 and 100 rows
 per page. Filters, sort direction, page size and page position travel in the URL.
 
 Select up to three routes for comparison. The comparison aligns token
@@ -51,17 +52,23 @@ scroll with the data.
 Model details include text streaming, tool calling, parallel tool calls,
 image and audio input, structured output, reasoning controls and prompt
 caching. Where recorded, reasoning shows the effort values accepted by
-the API, aliases, the thinking toggle and the reasoning token budget.
-Cache modes describe automatic and explicit use. Tariffs list separate
+the API, aliases, defaults, whether thinking is mandatory, and any
+conditions on disabling it. A numeric effort range and a reasoning token
+budget have different units. The filter requires a listed control. An
+offer can list reasoning without specifying any controls.
+Cache details include automatic and explicit modes, opt-in requirements,
+minimum prompt size and available lifetimes where known. Tariffs list separate
 cache and reasoning meters when recorded. A verified label for text
 streaming or tool calling requires checked conformance for the exact
-route profile. Documented and provider-reported labels describe source
-claims. Unverified covers missing, withheld or inconclusive evidence.
-The browser links approved source claims and exposes the resulting
-qualification label. Curation records retain the raw conformance evidence.
-When reading a public projection the browser treats an unlinked tool
-claim as unverified, including in filters. Independently verified tool
-round trips retain their own qualification.
+route profile. Documented means the serving API describes a feature.
+Reported (`advertised`) means the provider's inventory lists it. Upstream
+selection, credentials, region and quota can affect account access.
+
+The browser omits optional features without approved evidence. A “Not
+listed” cell in a comparison or table leaves support open. Filters also
+ignore unlinked claims in older public projections. Independent stream
+and tool checks retain their own qualification. Selecting a route here
+adds it to a comparison. It never activates an account or sends a prompt.
 
 Substitute `--demo` for `--source curation` to build a synthetic preview
 with example prices, token bounds and credits. The draft build contains
@@ -164,7 +171,9 @@ Details show each observation's route, scope, currency or credit unit,
 rate denominators, meter conditions, input-token bounds and validity
 dates where recorded. Evidence links and timestamps come from the
 associated source record. An observation-only label marks a held
-record. A partial tariff has some source observations outside the
+record. The draft labels superseded observations as historical quotes.
+Only the latest reviewed offers appear in the public build. A partial
+tariff has some source observations outside the
 public review scope, so the model has no summary or comparison amount.
 Model links and comparisons identify the provider, route and entire exact
 upstream ID. Old provider/model links resolve only if there is a single
@@ -174,9 +183,16 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-15 candidate](../../curation/model-coverage.md#public-inventory-follow-up-2026-12-15)
-includes 138 deployments. OpenRouter added Qwen3.8 Flash Next and Juice 1
-after the 136-deployment review used by the first signed release.
+The [2026-12-18 candidate](../../curation/model-coverage.md#full-catalog-review-2026-12-18)
+includes 142 deployments across 20 providers. It adds eight rows to the
+prior selection and leaves out two unavailable OpenRouter variants and
+two Together AI Qwen models scheduled for removal. A link to the free
+Muse Ember 1.1 route cannot select the paid route.
+Feature-specific links identify the source for each exception to the
+general capability citation. The browser shows conditional output limits
+and shared context constraints without ranking them as fixed maxima.
+The verified streaming filter uses exact route observations. Provider
+documentation alone cannot qualify a stream.
 The browser identifies sources that require authentication,
 including EVREN's model controls. The link identifies the endpoint. The site
 never fetches account data. A partial price flag means one or more rates

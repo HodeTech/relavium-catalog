@@ -11,6 +11,7 @@ tools = true
 streaming = true
 vision = true
 reasoning = true
+prompt_cache = true
 
 [reasoning]
 status = "documented"
@@ -18,11 +19,14 @@ effortValues = ["none", "low", "medium", "high", "xhigh", "max"]
 toggle = true
 
 [cache]
-mode = "unverified"
+mode = "automatic"
+evidence_ref = "minimax-messages-caching-2026-12-17"
 
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "minimax-deepseek-flash-model-2026-12-15"
+output_label = "384K"
+output_evidence_ref = "minimax-deepseek-flash-output-2026-12-17"
 
 [[price_observations]]
 evidence_ref = "minimax-global-rates-2026-12-15"

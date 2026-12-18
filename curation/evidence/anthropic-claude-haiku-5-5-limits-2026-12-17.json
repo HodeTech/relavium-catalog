@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-claude-haiku-5-5-limits-2026-12-17",
+  "provider": "anthropic",
+  "appliesTo": "claude-haiku-5-5",
+  "sourceUrl": "https://api.anthropic.com/v1/models/claude-haiku-5-5",
+  "retrievedAt": "2026-12-17T22:38:24Z",
+  "effectiveFrom": "2026-12-17T22:38:24Z",
+  "method": "provider_api",
+  "metadataRoutes": [
+    "default"
+  ],
+  "sourceSha256": "523f95fc6415a12884cd10b3208e7dec6f179689a1bab888ae97b0dc27401ea5"
+}

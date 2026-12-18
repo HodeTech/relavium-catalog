@@ -1,0 +1,12 @@
+{
+  "id": "amazon-bedrock-openai-caching-2026-12-18",
+  "provider": "amazon-bedrock",
+  "appliesTo": "amazon-bedrock",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+  "retrievedAt": "2026-12-18T00:06:52Z",
+  "effectiveFrom": "2026-12-18T00:06:52Z",
+  "method": "published_documentation",
+  "metadataRoutes": [
+    "responses"
+  ]
+}
