@@ -9,10 +9,11 @@ import tempfile
 import tomllib
 import unittest
 
+from build_catalog_site import project_source
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, add_limit_evidence, affected, checked_fixture,
                              compare, compare_seed, deployments, digest, evaluate_readiness, index, prepare_contract,
                              field_changes, native_inventory, recorded_sequence, review_bundles, reviewed_existing_rows,
-                             run, setup_metadata, snapshot)
+                             packaged_features, run, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
 
 
@@ -62,6 +63,47 @@ class CatalogComparisonTest(unittest.TestCase):
         policy = tomllib.loads((ROOT / "curation/browser-publication.toml").read_text())
         add_limit_evidence(selected, pages, evidence, policy)
         return list(selected.values())
+
+    def test_client_features_preserve_omissions_and_known_absences(self):
+        sparse = {"provider": "lab", "route": "default", "id": "demo", "limits": {}, "prices": []}
+        self.assertEqual(packaged_features(sparse), {k: v for k, v in sparse.items() if k != "limits"})
+        known = packaged_features({**sparse, "reasoning": {"status": "no_reasoning_parameter"},
+                                   "capabilities": {"vision": False}})
+        self.assertEqual(known["reasoning"], "no_reasoning_parameter")
+        self.assertIs(known["vision"], False)
+        self.assertNotIn("tools", known)
+        self.assertNotIn("cache", known)
+        restricted = {"status": "documented", "effortValues": ["low", "high"],
+                      "toggle": True, "toggleEffortValues": ["low"]}
+        self.assertNotIn("toggle", packaged_features({**sparse, "reasoning": restricted}))
+
+    def test_public_effort_restrictions_survive_projection_before_cli_comparison(self):
+        root = ROOT / "curation"
+        policy = tomllib.loads((root / "browser-publication.toml").read_text())
+        published = project_source(root, policy)
+        row = index(published["models"])["anthropic", "default", "claude-haiku-5-5"]
+        self.assertTrue(row["reasoning"]["toggle"])
+        self.assertEqual(row["reasoning"]["toggleEffortValues"], ["low", "medium", "high"])
+        projected = packaged_features(row)
+        self.assertEqual(projected["effortValues"], row["reasoning"]["effortValues"])
+        self.assertNotIn("toggle", projected)
+
+    def test_browser_parallel_claims_are_pinned_outside_the_cli_feature_schema(self):
+        pages = copy.deepcopy(self.pages)
+        row = next(row for row in pages["models"] if row["capabilities"].get("parallelTools") is False)
+        key = (row["provider"], row["route"], row["id"])
+        self.assertNotIn("parallelTools", index(self.client["setup"]["features"])[key])
+        for change in ("browser", "client"):
+            with self.subTest(change=change):
+                client = copy.deepcopy(self.client)
+                if change == "browser":
+                    row["capabilities"]["parallelTools"] = True
+                else:
+                    index(client["setup"]["features"])[key]["parallelTools"] = True
+                report = compare(self.baseline, self.current, client, pages if change == "browser" else self.pages,
+                                 self.public, copy.deepcopy(self.reviews), self.pins)
+                self.assertIn("unreviewed_changes", report["holds"])
+                self.assertTrue(any("client capability inventory" in note for note in report["unreviewed"]))
 
     def test_stable_setup_contains_only_approved_metadata(self):
         evidence = self.archived_evidence(self.baseline, self.pages)
