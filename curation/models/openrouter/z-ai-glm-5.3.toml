@@ -34,6 +34,16 @@ defaultEffort = "max"
 mode = "automatic"
 evidence_ref = "openrouter-prompt-caching-2026-12-18"
 
+[routing]
+activeEndpoints = 53
+toolEndpoints = 53
+parallelToolEndpoints = 5
+structuredEndpoints = 44
+implicitEndpoints = 52
+minContext = 786432
+maxContext = 1048576
+evidence_ref = "openrouter-z-ai-glm-5.3-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-z-ai-glm-5.3-settings-2026-12-18"

@@ -30,6 +30,16 @@ mode = "automatic"
 evidence_ref = "openrouter-meta-muse-ember-1.1-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 0
+structuredEndpoints = 2
+implicitEndpoints = 2
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-meta-muse-ember-1.1-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-meta-muse-ember-1.1-model-2026-12-17"

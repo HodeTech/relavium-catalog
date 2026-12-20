@@ -1,0 +1,13 @@
+{
+  "id": "subq-savant-inputs-2026-12-20",
+  "provider": "subq",
+  "appliesTo": "subq-savant-1.4",
+  "sourceUrl": "https://docs.subq.ai/markdown/endpoints/chat-completions-api.md",
+  "retrievedAt": "2026-12-20T00:02:51Z",
+  "effectiveFrom": "2026-12-20T00:02:51Z",
+  "method": "published_documentation",
+  "sourceSha256": "9c6e87d469fcf30f459493ec012b4e9d9a46d0f23d044876f9227a50b766235e",
+  "metadataRoutes": [
+    "default"
+  ]
+}

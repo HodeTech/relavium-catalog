@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-nvidia-nvidia-nemotron-3.5-super-vl-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "sourceUrl": "https://www.together.ai/models/nemotron-3-5-super-vl",
+  "retrievedAt": "2026-12-19T23:18:17Z",
+  "effectiveFrom": "2026-12-19T23:18:17Z",
+  "method": "published_documentation",
+  "sourceSha256": "88dbb341d4f7b4cb1e6440af146b078c53393b5f84b0ce0ebba686b2866af634",
+  "metadataRoutes": [
+    "default"
+  ]
+}

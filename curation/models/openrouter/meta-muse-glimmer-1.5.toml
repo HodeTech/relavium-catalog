@@ -1,0 +1,59 @@
+id = "meta/muse-glimmer-1.5"
+name = "Muse Glimmer 1.5"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-meta-muse-glimmer-1.5-offer-2026-12-20"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-meta-muse-glimmer-1.5-offer-2026-12-20"
+tools = true
+vision = true
+audio_input = false
+video_input = true
+streaming = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["xhigh", "high", "medium", "low"]
+mandatory = true
+defaultEffort = "medium"
+
+[cache]
+mode = "automatic"
+status = "advertised"
+evidence_ref = "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-20"
+
+[routing]
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 0
+structuredEndpoints = 2
+implicitEndpoints = 2
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-20"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-meta-muse-glimmer-1.5-offer-2026-12-20"
+max_output_tokens = 943718
+output_evidence_ref = "openrouter-meta-muse-glimmer-1.5-offer-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "openrouter-meta-muse-glimmer-1.5-offer-2026-12-20"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.04", per = 1000000, quantity_unit = "tokens" },
+]

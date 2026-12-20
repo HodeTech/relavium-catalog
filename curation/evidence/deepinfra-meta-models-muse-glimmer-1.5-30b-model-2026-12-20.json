@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-meta-models-muse-glimmer-1.5-30b-model-2026-12-20",
+  "provider": "deepinfra",
+  "appliesTo": "meta-models/Muse-Glimmer-1.5-30B",
+  "sourceUrl": "https://deepinfra.com/meta-models/Muse-Glimmer-1.5-30B",
+  "retrievedAt": "2026-12-19T23:10:21Z",
+  "effectiveFrom": "2026-12-19T23:10:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "1596973238f32033f94d176af7783f14f96307a05b1e08b21446baf8093de762",
+  "metadataRoutes": [
+    "default"
+  ]
+}

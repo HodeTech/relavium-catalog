@@ -21,12 +21,21 @@ audio_input = false
 vision = "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18"
 video_input = "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18"
 audio_input = "nvidia-nemotron-3.5-super-vl-120b-a12b-modalities-2026-12-18"
+parallel_tools = "nvidia-nvidia-nemotron-3.5-super-vl-120b-a12b-request-2026-12-20"
+structured_output = "nvidia-nvidia-nemotron-3.5-super-vl-120b-a12b-request-2026-12-20"
 
 [reasoning]
 status = "advertised"
 effortValues = ["none", "low", "high"]
 defaultEffort = "high"
 defaultEnabled = true
+
+[billing_basis]
+kind = "developer_access"
+evidence_ref = "nvidia-developer-access-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "The hosted request schema rejects extra fields and exposes no cache setting. Check usage.prompt_tokens_details.cached_tokens when returned.", evidence_ref = "nvidia-nvidia-nemotron-3.5-super-vl-120b-a12b-request-2026-12-20" }
 
 [limits]
 context_tokens = 262144

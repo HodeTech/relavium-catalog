@@ -14,10 +14,14 @@ structured_output = true
 prompt_cache = true
 streaming = true
 parallel_tools = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
 streaming = "deepinfra-streaming-2026-12-18"
 parallel_tools = "deepinfra-parallel-functions-2026-12-18"
+audio_input = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-inputs-2026-12-20"
+video_input = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-inputs-2026-12-20"
 
 [reasoning]
 status = "documented"

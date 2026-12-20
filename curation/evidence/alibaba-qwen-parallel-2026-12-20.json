@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-qwen-parallel-2026-12-20",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling",
+  "retrievedAt": "2026-12-19T23:57:13Z",
+  "effectiveFrom": "2026-12-19T23:57:13Z",
+  "method": "published_documentation",
+  "sourceSha256": "55bed49badb8b9d1267fea7368264b2f6986b08f11c367dbec7a80f119b485b4",
+  "metadataRoutes": [
+    "default"
+  ]
+}

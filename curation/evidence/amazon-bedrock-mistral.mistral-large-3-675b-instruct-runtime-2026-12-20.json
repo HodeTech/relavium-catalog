@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-mistral.mistral-large-3-675b-instruct-runtime-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "mistral.mistral-large-3-675b-instruct",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-large-3.html",
+  "retrievedAt": "2026-12-19T23:09:20Z",
+  "effectiveFrom": "2026-12-19T23:09:20Z",
+  "method": "published_documentation",
+  "sourceSha256": "42f6d893150ad1db05fa0651037158beb69b385bce53cf198073d5522c6d4456",
+  "metadataRoutes": [
+    "default"
+  ]
+}

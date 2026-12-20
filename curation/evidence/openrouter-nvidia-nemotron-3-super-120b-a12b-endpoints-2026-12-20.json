@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "nvidia/nemotron-3-super-120b-a12b",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3-super-120b-a12b/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "90fd7f1e9d26633d76d2a5b583d6794c9fd3835a02b19f45136e696faaaa642b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

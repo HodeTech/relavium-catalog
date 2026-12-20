@@ -15,8 +15,10 @@ vision = false
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-deepseek-deepseek-v4-pro-endpoints-2026-12-20"
 vision = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
 audio_input = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
 video_input = "openrouter-deepseek-deepseek-v4-pro-settings-2026-12-18"
@@ -32,6 +34,16 @@ defaultEffort = "high"
 mode = "automatic"
 evidence_ref = "openrouter-deepseek-deepseek-v4-pro-implicit-2026-12-17"
 status = "advertised"
+
+[routing]
+activeEndpoints = 10
+toolEndpoints = 10
+parallelToolEndpoints = 1
+structuredEndpoints = 7
+implicitEndpoints = 10
+minContext = 1000000
+maxContext = 1048576
+evidence_ref = "openrouter-deepseek-deepseek-v4-pro-endpoints-2026-12-20"
 
 [limits]
 context_tokens = 1048576

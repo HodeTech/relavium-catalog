@@ -29,6 +29,9 @@ evidence_ref = "together-serverless-cache"
 status = "advertised"
 defaultEnabled = true
 
+[request_guidance]
+availability = { note = "Together removed this serverless model on December 18, 2026. Its prices and capabilities are historical.", evidence_ref = "togetherai-qwen-qwen4-max-removal-2026-12-20" }
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-limits-0a54c4b462658905c5"

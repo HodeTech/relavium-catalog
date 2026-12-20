@@ -23,6 +23,9 @@ effortValues = ["none", "low", "high", "max"]
 effortAliases = { minimal = "low", medium = "high", xhigh = "high" }
 toggle = true
 
+[request_guidance]
+cacheMode = { note = "Keep the shared prefix stable. TokenHub recommends reusing the same prompt_cache_key within a conversation. The key helps route requests and cannot guarantee a hit.", evidence_ref = "tencent-tokenhub-hy4-cache" }
+
 [limits]
 context_label = "1M"
 context_evidence_ref = "tencent-tokenhub-deepseek-deepseek-flash-model-2026-12-15"

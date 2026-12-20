@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-meta-models-muse-glimmer-30b-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "meta-models/Muse-Glimmer-30B",
+  "sourceUrl": "https://www.together.ai/models/muse-glimmer",
+  "retrievedAt": "2026-12-19T23:17:57Z",
+  "effectiveFrom": "2026-12-19T23:17:57Z",
+  "method": "published_documentation",
+  "sourceSha256": "e0940df13aa3e184dbee84d3aab2479570ba826059c7747a3274d4da48005f75",
+  "metadataRoutes": [
+    "default"
+  ]
+}

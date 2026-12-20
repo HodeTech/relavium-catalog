@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen4-35b-a3b-offer-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen4-35b-a3b",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen4-35b-a3b",
+  "retrievedAt": "2026-12-19T23:09:14Z",
+  "effectiveFrom": "2026-12-19T23:09:14Z",
+  "method": "provider_api",
+  "sourceSha256": "608dc16d1b35863df69e980022cb1482b1206f59a7076e325336f1a418e825c4",
+  "metadataRoutes": [
+    "default"
+  ]
+}

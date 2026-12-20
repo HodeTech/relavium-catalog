@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-moonshotai-kimi-k3.1-pro-inputs-2026-12-20",
+  "provider": "deepinfra",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://deepinfra.com/moonshotai/Kimi-K3.1-Pro",
+  "retrievedAt": "2026-12-19T23:10:24Z",
+  "effectiveFrom": "2026-12-19T23:10:24Z",
+  "method": "published_documentation",
+  "sourceSha256": "680b8106072a73f7189c5beba32d55c36e4e125dd9559135affa973bb4c356f5",
+  "metadataRoutes": [
+    "default"
+  ]
+}

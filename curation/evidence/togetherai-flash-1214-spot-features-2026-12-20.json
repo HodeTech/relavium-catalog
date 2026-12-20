@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-flash-1214-spot-features-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+  "sourceUrl": "https://docs.together.ai/docs/serverless/models.md",
+  "retrievedAt": "2026-12-19T23:09:22Z",
+  "effectiveFrom": "2026-12-19T23:09:22Z",
+  "method": "published_documentation",
+  "sourceSha256": "f5491f9ca798638f85c1af645ee227ceb98b669a866cbc882c24f19b4ed69e4d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

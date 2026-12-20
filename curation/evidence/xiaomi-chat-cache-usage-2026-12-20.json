@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-chat-cache-usage-2026-12-20",
+  "provider": "xiaomi",
+  "appliesTo": "xiaomi",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/api/chat/openai-api-post.md",
+  "retrievedAt": "2026-12-19T23:09:23Z",
+  "effectiveFrom": "2026-12-19T23:09:23Z",
+  "method": "published_documentation",
+  "sourceSha256": "f3535a2133aeef0c16262c60888e76b3e84ec9d62ce642ac0d3dc2c9ada2a8a9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

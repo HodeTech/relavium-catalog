@@ -29,6 +29,9 @@ defaultEnabled = true
 mode = "automatic"
 evidence_ref = "fireworks-cache-controls"
 
+[request_guidance]
+availability = { note = "The Fireworks card excludes serverless inference for this ID. A dedicated deployment would require its own connection.", evidence_ref = "fireworks-ai-gpt-oss-120b-serverless-2026-12-20" }
+
 [limits]
 context_label = "131K"
 context_evidence_ref = "fireworks-ai-gpt-oss-120b-features-2026-12-18"

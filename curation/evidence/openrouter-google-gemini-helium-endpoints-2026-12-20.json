@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemini-helium-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-helium",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/google/gemini-helium/endpoints",
+  "retrievedAt": "2026-12-19T23:09:12Z",
+  "effectiveFrom": "2026-12-19T23:09:12Z",
+  "method": "provider_api",
+  "sourceSha256": "bdc7247cbb3c7423d5cfb738d8baa6eb7c2ab92462d330d3ed234a7ae9bae484",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,6 +1,7 @@
 id = "meta-models/Muse-Glimmer-30B"
 name = "Muse Glimmer 30B"
 kind = "chat"
+reasoning_evidence_ref = "togetherai-meta-models-muse-glimmer-30b-together-deployment-2026-12-20"
 
 [capabilities]
 status = "documented"
@@ -10,16 +11,31 @@ tools = true
 streaming = true
 structured_output = true
 prompt_cache = true
+reasoning = true
+vision = true
+audio_input = false
+video_input = false
+
+[capabilities.feature_sources]
+vision = "togetherai-meta-models-muse-glimmer-30b-modalities-2026-12-20"
+audio_input = "togetherai-meta-models-muse-glimmer-30b-modalities-2026-12-20"
+video_input = "togetherai-meta-models-muse-glimmer-30b-modalities-2026-12-20"
+
+[reasoning]
+status = "advertised"
 
 [cache]
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
 
+[request_guidance]
+reasoningControls = { note = "The Together deployment example returns reasoning separately. Leave effort unset and avoid stopping on the end-of-message token, which cuts off tool calls.", evidence_ref = "togetherai-meta-models-muse-glimmer-30b-together-deployment-2026-12-20" }
+
 [limits]
 context_tokens = 131072
 context_evidence_ref = "togetherai-meta-models-muse-glimmer-30b-model-2026-12-15"
-output_bound = "remaining_context"
-output_evidence_ref = "togetherai-context-bound-2026-12-18"
+max_output_tokens = 32768
+output_evidence_ref = "togetherai-meta-models-muse-glimmer-30b-together-deployment-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "togetherai-meta-models-muse-glimmer-30b-model-2026-12-15"

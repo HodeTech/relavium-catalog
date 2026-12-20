@@ -11,11 +11,18 @@ streaming = true
 vision = false
 video_input = false
 audio_input = false
+tools = false
+tools_status = "unsupported"
+tools_source_ref = "nvidia-nvidia-nemotron-3-ultra-550b-a55b-request-2026-12-20"
+structured_output = false
+parallel_tools = false
 
 [capabilities.feature_sources]
 vision = "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18"
 video_input = "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18"
 audio_input = "nvidia-nemotron-3-ultra-550b-a55b-modalities-2026-12-18"
+structured_output = "nvidia-nvidia-nemotron-3-ultra-550b-a55b-request-2026-12-20"
+parallel_tools = "nvidia-nvidia-nemotron-3-ultra-550b-a55b-request-2026-12-20"
 
 [reasoning]
 status = "advertised"
@@ -24,6 +31,13 @@ defaultEffort = "high"
 defaultEnabled = true
 budgetTokens = { min = 0, max = 32768 }
 defaultBudgetTokens = 16384
+
+[billing_basis]
+kind = "developer_access"
+evidence_ref = "nvidia-developer-access-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "The hosted request schema rejects extra fields and exposes no cache setting. Do not assume server-side reuse.", evidence_ref = "nvidia-nvidia-nemotron-3-ultra-550b-a55b-request-2026-12-20" }
 
 [limits]
 context_tokens = 1048576

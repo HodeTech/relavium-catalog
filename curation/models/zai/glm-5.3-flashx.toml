@@ -13,6 +13,12 @@ tools = true
 vision = true
 structured_output = true
 prompt_cache = true
+audio_input = false
+video_input = true
+
+[capabilities.feature_sources]
+audio_input = "zai-glm-5.3-flashx-modalities-2026-12-20"
+video_input = "zai-glm-5.3-flashx-modalities-2026-12-20"
 
 [reasoning]
 status = "documented"

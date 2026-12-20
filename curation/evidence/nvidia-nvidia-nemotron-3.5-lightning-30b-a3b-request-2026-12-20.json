@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-nvidia-nemotron-3.5-lightning-30b-a3b-request-2026-12-20",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/apireference.md",
+  "retrievedAt": "2026-12-20T00:30:23Z",
+  "effectiveFrom": "2026-12-20T00:30:23Z",
+  "method": "published_documentation",
+  "sourceSha256": "d4571509aede947eeb5b5aa67f4f4f2d6be4a694310d5a65c63c5db6684e4656",
+  "metadataRoutes": [
+    "default"
+  ]
+}

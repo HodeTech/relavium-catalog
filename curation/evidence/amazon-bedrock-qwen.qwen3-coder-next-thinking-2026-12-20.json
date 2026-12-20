@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-qwen.qwen3-coder-next-thinking-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "qwen.qwen3-coder-next",
+  "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Coder-Next/raw/main/README.md",
+  "retrievedAt": "2026-12-20T00:32:00Z",
+  "effectiveFrom": "2026-12-20T00:32:00Z",
+  "method": "published_documentation",
+  "sourceSha256": "548db6d595e3bd88d7f6e7f4eae8e66ce8e6f980fd5ce52d7daf222e38559af6",
+  "metadataRoutes": [
+    "mantle-chat"
+  ]
+}

@@ -12,9 +12,19 @@ tools = true
 structured_output = true
 prompt_cache = true
 reasoning = true
+vision = true
+audio_input = false
+video_input = true
+
+[capabilities.feature_sources]
+vision = "togetherai-minimaxai-minimax-m3.1-flash-modalities-2026-12-20"
+audio_input = "togetherai-minimaxai-minimax-m3.1-flash-modalities-2026-12-20"
+video_input = "togetherai-minimaxai-minimax-m3.1-flash-modalities-2026-12-20"
 
 [reasoning]
 status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+effort_evidence_ref = "togetherai-minimaxai-minimax-m3.1-flash-modalities-2026-12-20"
 toggle = true
 defaultEnabled = true
 

@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-nvidia.nemotron-super-3-120b-runtime-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "nvidia.nemotron-super-3-120b",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nemotron-super-3-120b.html",
+  "retrievedAt": "2026-12-19T23:09:20Z",
+  "effectiveFrom": "2026-12-19T23:09:20Z",
+  "method": "published_documentation",
+  "sourceSha256": "5d7830be5f859cf45a7a32dbd6e15bd895e44c2a073e6ba5adfd18f48bab0f12",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -14,6 +14,10 @@ vision = true
 video_input = true
 structured_output = true
 prompt_cache = true
+audio_input = false
+
+[capabilities.feature_sources]
+audio_input = "zai-glm-5.3-flashx-legal-modalities-2026-12-20"
 
 [reasoning]
 status = "documented"

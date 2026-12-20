@@ -1,0 +1,13 @@
+{
+  "id": "deepseek-flash-parallel-2026-12-20",
+  "provider": "deepseek",
+  "appliesTo": "deepseek-flash",
+  "sourceUrl": "https://api-docs.deepseek.com/updates/",
+  "retrievedAt": "2026-12-19T23:09:06Z",
+  "effectiveFrom": "2026-12-19T23:09:06Z",
+  "method": "published_documentation",
+  "sourceSha256": "1b3bcc8cc8642688d9ee2ff61a7db1e0db072abd04ea4538bd8378e97982d386",
+  "metadataRoutes": [
+    "default"
+  ]
+}

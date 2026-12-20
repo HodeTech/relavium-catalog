@@ -1,0 +1,13 @@
+{
+  "id": "zai-glm-5.4-modalities-2026-12-20",
+  "provider": "zai",
+  "appliesTo": "glm-5.4",
+  "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4.md",
+  "retrievedAt": "2026-12-19T23:09:23Z",
+  "effectiveFrom": "2026-12-19T23:09:23Z",
+  "method": "published_documentation",
+  "sourceSha256": "46893a840cf386e5080d6d17cd12af4b4c4504841070f80d9325184845e08cb1",
+  "metadataRoutes": [
+    "default"
+  ]
+}

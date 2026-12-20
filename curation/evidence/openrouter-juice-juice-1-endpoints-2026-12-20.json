@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-juice-juice-1-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "juice/juice-1",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/juice/juice-1/endpoints",
+  "retrievedAt": "2026-12-19T23:09:10Z",
+  "effectiveFrom": "2026-12-19T23:09:10Z",
+  "method": "provider_api",
+  "sourceSha256": "0f89c98be0195cd94c39e65b61ab20627a3d98d1130ecec15aac08cce5b3d6ac",
+  "metadataRoutes": [
+    "default"
+  ]
+}

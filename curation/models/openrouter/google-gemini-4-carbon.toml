@@ -29,6 +29,16 @@ defaultEffort = "medium"
 mode = "automatic_and_explicit"
 evidence_ref = "openrouter-prompt-caching-2026-12-18"
 
+[routing]
+activeEndpoints = 5
+toolEndpoints = 5
+parallelToolEndpoints = 0
+structuredEndpoints = 5
+implicitEndpoints = 5
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-google-gemini-4-carbon-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-google-gemini-4-carbon-settings-2026-12-18"

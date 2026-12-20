@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-zai-org-glm-5.3-flash-rates-2026-12-20",
+  "provider": "deepinfra",
+  "appliesTo": "zai-org/GLM-5.3-Flash",
+  "sourceUrl": "https://api.deepinfra.com/models/zai-org/GLM-5.3-Flash",
+  "retrievedAt": "2026-12-19T23:09:27Z",
+  "effectiveFrom": "2026-12-19T23:09:27Z",
+  "method": "provider_api",
+  "sourceSha256": "6e31db27aa122e82696b0df53405249fb28f34165a661974442ed0da69299fd9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

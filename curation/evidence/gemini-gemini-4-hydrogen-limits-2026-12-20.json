@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-hydrogen-limits-2026-12-20",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-hydrogen",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+  "retrievedAt": "2026-12-19T23:10:25Z",
+  "effectiveFrom": "2026-12-19T23:10:25Z",
+  "method": "published_documentation",
+  "sourceSha256": "a253c775a3cee581ac693b01c4417d6d6f082271ce5a6bc8cec1166db09afa37",
+  "metadataRoutes": [
+    "default"
+  ]
+}

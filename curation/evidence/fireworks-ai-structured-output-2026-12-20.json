@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-structured-output-2026-12-20",
+  "provider": "fireworks-ai",
+  "appliesTo": "fireworks-ai",
+  "sourceUrl": "https://docs.fireworks.ai/structured-responses/structured-response-formatting.md",
+  "retrievedAt": "2026-12-19T23:09:18Z",
+  "effectiveFrom": "2026-12-19T23:09:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "7f5375b7e6db7a72f8f85049c2a6e8e62b4f7e8caba7ab78bd9754acce9c4c42",
+  "metadataRoutes": [
+    "default"
+  ]
+}

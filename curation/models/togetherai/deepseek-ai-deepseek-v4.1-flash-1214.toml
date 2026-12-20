@@ -14,8 +14,12 @@ structured_output = true
 prompt_cache = true
 vision = true
 parallel_tools = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
+audio_input = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-modalities-2026-12-20"
+video_input = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-modalities-2026-12-20"
 vision = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-features-2026-12-18"
 parallel_tools = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-features-2026-12-18"
 

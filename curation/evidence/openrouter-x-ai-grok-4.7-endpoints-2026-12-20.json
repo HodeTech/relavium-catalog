@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-x-ai-grok-4.7-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "x-ai/grok-4.7",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/x-ai/grok-4.7/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "23e9edfd992c62f759140cf2f671bb2a98e2636cc8b6d5df129737e92d2cb891",
+  "metadataRoutes": [
+    "default"
+  ]
+}

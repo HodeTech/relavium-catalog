@@ -14,10 +14,12 @@ reasoning = true
 streaming = true
 vision = true
 parallel_tools = true
+structured_output = true
 
 [capabilities.feature_sources]
 streaming = "fireworks-ai-chat-streaming-2026-12-18"
 parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
 
 [reasoning]
 status = "documented"

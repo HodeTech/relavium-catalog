@@ -28,6 +28,16 @@ mode = "automatic"
 status = "advertised"
 evidence_ref = "openrouter-nex-agi-nex-ic-implicit-2026-12-18"
 
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 0
+structuredEndpoints = 1
+implicitEndpoints = 1
+minContext = 262144
+maxContext = 262144
+evidence_ref = "openrouter-nex-agi-nex-ic-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "openrouter-nex-agi-nex-ic-offer-2026-12-18"

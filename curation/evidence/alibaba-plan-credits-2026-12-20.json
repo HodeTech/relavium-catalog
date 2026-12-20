@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-plan-credits-2026-12-20",
+  "provider": "alibaba",
+  "appliesTo": "alibaba",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/token-plan-usage-quota",
+  "retrievedAt": "2026-12-19T23:09:28Z",
+  "effectiveFrom": "2026-12-19T23:09:28Z",
+  "method": "published_documentation",
+  "sourceSha256": "6a04a3fbf7ecc88910d99de5b5f025eaaa448a84a7a6a6a0a0febc8fe58361ea",
+  "metadataRoutes": [
+    "default"
+  ]
+}

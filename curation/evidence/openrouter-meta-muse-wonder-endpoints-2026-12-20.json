@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-muse-wonder-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "meta/muse-wonder",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/meta/muse-wonder/endpoints",
+  "retrievedAt": "2026-12-19T23:09:10Z",
+  "effectiveFrom": "2026-12-19T23:09:10Z",
+  "method": "provider_api",
+  "sourceSha256": "f7a2e3ddd7e3e77711e0550443633f0dcb9b328ffb8f5ff1ba620f61ef9613b1",
+  "metadataRoutes": [
+    "default"
+  ]
+}

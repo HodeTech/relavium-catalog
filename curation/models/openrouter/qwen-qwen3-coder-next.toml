@@ -29,6 +29,16 @@ mode = "automatic"
 evidence_ref = "openrouter-qwen-qwen3-coder-next-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 0
+structuredEndpoints = 1
+implicitEndpoints = 1
+minContext = 262144
+maxContext = 262144
+evidence_ref = "openrouter-qwen-qwen3-coder-next-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "openrouter-qwen-qwen3-coder-next-settings-2026-12-18"

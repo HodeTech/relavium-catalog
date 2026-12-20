@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-zai-org-glm-5.3-flash-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "zai-org/GLM-5.3-Flash",
+  "sourceUrl": "https://www.together.ai/models/glm-5-3-flash",
+  "retrievedAt": "2026-12-19T23:18:17Z",
+  "effectiveFrom": "2026-12-19T23:18:17Z",
+  "method": "published_documentation",
+  "sourceSha256": "85f89c1e491f7299e36cc68d02965ab1f603e5d56a2239baae81855c918dfea6",
+  "metadataRoutes": [
+    "default"
+  ]
+}

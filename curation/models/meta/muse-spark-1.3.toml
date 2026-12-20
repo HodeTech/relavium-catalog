@@ -16,6 +16,10 @@ reasoning = true
 vision = true
 audio_input = true
 prompt_cache = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+parallel_tools = "meta-responses-schema-2026-12-20"
 
 [reasoning]
 status = "documented"

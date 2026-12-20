@@ -35,6 +35,16 @@ minPromptTokens = 1024
 explicitTtlSeconds = [1800, 43200]
 defaultExplicitTtlSeconds = 1800
 
+[routing]
+activeEndpoints = 6
+toolEndpoints = 6
+parallelToolEndpoints = 0
+structuredEndpoints = 6
+implicitEndpoints = 0
+minContext = 1050000
+maxContext = 1050000
+evidence_ref = "openrouter-openai-gpt-6-luna-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1050000
 context_evidence_ref = "openrouter-openai-gpt-6-luna-settings-2026-12-18"

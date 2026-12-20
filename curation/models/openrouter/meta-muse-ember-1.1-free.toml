@@ -18,6 +18,9 @@ reasoning = true
 status = "advertised"
 effortValues = ["max", "xhigh", "high", "medium", "low", "minimal"]
 
+[request_guidance]
+availability = { note = "OpenRouter returned no endpoints for this exact ID. Do not route to it or silently substitute another variant.", evidence_ref = "openrouter-meta-muse-ember-1.1-free-empty-2026-12-20" }
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-meta-muse-ember-1.1-free-model-2026-12-15"

@@ -151,6 +151,7 @@ test("sorts exact output limits in either direction and leaves missing limits la
   const models = Object.entries(limits).map(([id, max]) => ({
     provider: "lab", route: "default", id, name: id, prices: [], limits: { max_output_tokens: max },
   }));
+  models.find(row => row.id === "unknown").limits.default_visible_output_tokens = "128000";
   const data = prepare({ schema: 1, mode: "draft", providers, models, sources: {} });
   const url = new URL("https://example.com/?sort=maxOutput");
   const state = readState(url);
@@ -317,4 +318,50 @@ test("a missing feature citation cannot inherit the general capability source", 
   assert.deepEqual(model.capabilities, { sourceRef: "general", streaming: true, audioInput: false,
     featureSources: { audioInput: "media" } });
   assert.equal(capabilities.vision, true);
+});
+
+test("billing terms and request guidance need independent evidence and enable no features", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const billingBasis = { kind: "plan_credits", sourceRef: "terms" };
+  const requestGuidance = { toolCalling: { note: "Omit tools.", sourceRef: "guide" } };
+  const models = [{ id: "m", provider: "lab", route: "default", name: "M", limits: {}, prices: [],
+    billingBasis, requestGuidance }];
+  const load = sources => prepare({ schema: 1, mode: "public", providers, models, sources });
+  const hidden = [...load({}).models.values()][0];
+  assert.equal(hidden.billingBasis, undefined);
+  assert.equal(hidden.price.status, "missing");
+  assert.deepEqual(hidden.requestGuidance, {});
+  const data = load({ terms: {}, guide: {} });
+  const shown = [...data.models.values()][0];
+  assert.deepEqual(shown.price, { status: "plan_credits", pair: null });
+  assert.deepEqual(shown.requestGuidance, requestGuidance);
+  const query = readState(new URL("https://example.com/?price=plan_credits"));
+  assert.deepEqual(matchModels(data, query).map(row => row.id), ["m"]);
+  assert.deepEqual(matchModels(data, { ...query, capability: "tools" }), []);
+});
+
+test("a cache hit example needs its own public source", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const cache = { mode: "prefix_matching", sourceRef: "pricing", exampleSourceRef: "example" };
+  const models = [{ id: "m", provider: "lab", route: "default", name: "M", limits: {}, prices: [], cache }];
+  const read = sources => [...prepare({ schema: 1, mode: "public", providers, models, sources }).models.values()][0].cache;
+  assert.deepEqual(read({ pricing: {} }), { mode: "prefix_matching", sourceRef: "pricing" });
+  assert.equal(read({ example: {} }), undefined);
+  assert.deepEqual(read({ pricing: {}, example: {} }), cache);
+});
+
+test("withheld endpoint and effort sources cannot qualify a public route", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "default" }] }];
+  const reasoning = { status: "documented", sourceRef: "guide", effortSourceRef: "levels",
+    effortValues: ["low", "high"], defaultEffort: "high", toggle: true, toggleEffortValues: ["low"] };
+  const routing = { sourceRef: "inventory", activeEndpoints: 2 };
+  const models = [{ id: "m", provider: "lab", route: "default", name: "Model", limits: {}, prices: [],
+    reasoning, routing }];
+  const catalog = { schema: 1, mode: "public", providers, models };
+  const hidden = [...prepare({ ...catalog, sources: { guide: {} } }).models.values()][0];
+  assert.deepEqual(hidden.reasoning, { status: "documented", sourceRef: "guide" });
+  assert.equal(hidden.routing, undefined);
+  const shown = [...prepare({ ...catalog, sources: { guide: {}, levels: {}, inventory: {} } }).models.values()][0];
+  assert.deepEqual(shown.reasoning, reasoning);
+  assert.deepEqual(shown.routing, routing);
 });

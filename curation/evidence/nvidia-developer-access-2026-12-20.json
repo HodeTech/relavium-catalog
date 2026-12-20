@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-developer-access-2026-12-20",
+  "provider": "nvidia",
+  "appliesTo": "nvidia",
+  "sourceUrl": "https://developer.nvidia.com/nim",
+  "retrievedAt": "2026-12-20T00:29:18Z",
+  "effectiveFrom": "2026-12-20T00:29:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "59a69e8f8e52f6d0a9f72fc163ed3e294a8225718ed38836d2a688d7dda0de3c",
+  "metadataRoutes": [
+    "default"
+  ]
+}

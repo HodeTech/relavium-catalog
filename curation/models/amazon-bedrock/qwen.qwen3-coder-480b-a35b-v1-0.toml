@@ -5,6 +5,8 @@ status = "deprecated"
 retirement_date = "2027-03-30"
 lifecycle_evidence_ref = "amazon-bedrock-qwen-qwen3-coder-480b-a35b-v1-0-lifecycle-2026-12-07"
 
+reasoning_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-thinking-2026-12-20"
+
 [capabilities]
 status = "documented"
 tools_status = "documented"
@@ -16,6 +18,13 @@ vision = false
 audio_input = false
 tools = true
 video_input = false
+reasoning = false
+
+[reasoning]
+status = "unsupported"
+
+[request_guidance]
+cacheMode = { note = "AWS omits this ID from its explicit checkpoint table. Leave out cache checkpoints and do not assume an automatic discount.", evidence_ref = "amazon-bedrock-default-checkpoints-2026-12-20" }
 
 [limits]
 context_label = "256K"

@@ -33,6 +33,16 @@ mode = "automatic"
 evidence_ref = "openrouter-mistralai-mistral-5-nano-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 0
+structuredEndpoints = 2
+implicitEndpoints = 2
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-mistralai-mistral-5-nano-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-mistralai-mistral-5-nano-model-2026-12-17"

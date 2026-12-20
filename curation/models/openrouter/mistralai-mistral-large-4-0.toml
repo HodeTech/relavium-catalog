@@ -33,6 +33,16 @@ mode = "automatic"
 evidence_ref = "openrouter-mistralai-mistral-large-4-0-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 0
+structuredEndpoints = 1
+implicitEndpoints = 1
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-mistralai-mistral-large-4-0-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-mistralai-mistral-large-4-0-settings-2026-12-18"

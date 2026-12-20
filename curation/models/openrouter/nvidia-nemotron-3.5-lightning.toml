@@ -31,6 +31,16 @@ mode = "automatic"
 evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 5
+toolEndpoints = 5
+parallelToolEndpoints = 0
+structuredEndpoints = 5
+implicitEndpoints = 5
+minContext = 262144
+maxContext = 262144
+evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-18"

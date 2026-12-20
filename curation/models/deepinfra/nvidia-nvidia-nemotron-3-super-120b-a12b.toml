@@ -30,6 +30,8 @@ evidence_ref = "deepinfra-global-cache-2026-12-15"
 [limits]
 context_tokens = 262144
 context_evidence_ref = "deepinfra-nvidia-nvidia-nemotron-3-super-120b-a12b-public-model"
+output_bound = "remaining_context"
+output_evidence_ref = "deepinfra-chat-context-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"

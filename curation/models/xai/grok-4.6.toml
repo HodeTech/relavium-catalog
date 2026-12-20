@@ -35,6 +35,8 @@ evidence_ref = "xai-prompt-cache-controls"
 [limits]
 context_tokens = 500000
 context_evidence_ref = "xai-grok-4.6-model-2026-12-15"
+default_visible_output_tokens = 128000
+output_evidence_ref = "xai-responses-output-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "xai-global-rates-2026-12-15"

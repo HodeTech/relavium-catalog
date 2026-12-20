@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-rates-2026-12-20",
+  "provider": "deepinfra",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "sourceUrl": "https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "retrievedAt": "2026-12-19T23:09:26Z",
+  "effectiveFrom": "2026-12-19T23:09:26Z",
+  "method": "provider_api",
+  "sourceSha256": "4fe3b2330f1a06df21f1461581b96a731e3a784d38cde7a8591c27286645711f",
+  "metadataRoutes": [
+    "default"
+  ]
+}

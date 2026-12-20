@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-qwen.qwen3-coder-480b-a35b-v1-0-thinking-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "qwen.qwen3-coder-480b-a35b-v1:0",
+  "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct/raw/main/README.md",
+  "retrievedAt": "2026-12-20T00:31:59Z",
+  "effectiveFrom": "2026-12-20T00:31:59Z",
+  "method": "published_documentation",
+  "sourceSha256": "435afee9137a46ceb1e510fb8d2cef921d69ca1f5f7d5a1d9252ba22ebe21149",
+  "metadataRoutes": [
+    "default"
+  ]
+}

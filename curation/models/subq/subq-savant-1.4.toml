@@ -13,6 +13,14 @@ streaming = true
 vision = true
 structured_output = true
 prompt_cache = true
+parallel_tools = true
+audio_input = false
+video_input = false
+
+[capabilities.feature_sources]
+parallel_tools = "subq-savant-parallel-2026-12-20"
+audio_input = "subq-savant-inputs-2026-12-20"
+video_input = "subq-savant-inputs-2026-12-20"
 
 [reasoning]
 status = "documented"

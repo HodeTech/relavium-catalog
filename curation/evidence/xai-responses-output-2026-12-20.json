@@ -1,0 +1,13 @@
+{
+  "id": "xai-responses-output-2026-12-20",
+  "provider": "xai",
+  "appliesTo": "xai",
+  "sourceUrl": "https://docs.grok.com/developers/rest-api-reference/inference/responses.md",
+  "retrievedAt": "2026-12-19T23:09:21Z",
+  "effectiveFrom": "2026-12-19T23:09:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "216235d8d191bb3dab0522cd59d001392ab3ebb2faccbcbf19c8f4b90eb050c2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

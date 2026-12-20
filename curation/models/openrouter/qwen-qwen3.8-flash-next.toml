@@ -14,6 +14,9 @@ reasoning = true
 [reasoning]
 status = "advertised"
 
+[request_guidance]
+availability = { note = "OpenRouter returned no endpoints for this exact ID. Do not route to it or silently substitute another variant.", evidence_ref = "openrouter-qwen-qwen3.8-flash-next-empty-2026-12-20" }
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "openrouter-qwen-qwen3.8-flash-next-model-2026-12-15"

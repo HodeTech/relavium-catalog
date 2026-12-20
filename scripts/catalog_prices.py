@@ -283,6 +283,7 @@ EDITORIAL_REASONING_FIELDS = {
     "defaultEffort", "supportsTokenBudget", "persistent", "defaultBudgetTokens", "toggleEffortValues",
     "effortBudgetExclusive",
 }
+CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
 CACHE_DETAILS = {"minPromptTokens", "explicitTtlSeconds", "defaultExplicitTtlSeconds", "automaticRequiresOptIn"}
 
 
@@ -297,6 +298,19 @@ def tool_calling_status(capabilities):
     if tools is False and documented:
         return "unsupported"
     return "unverified"
+
+
+def missing_controls(capabilities, reasoning, cache):
+    """Request guidance is independent of support and never closes a capability gap."""
+    missing = [key for key, value in (("toolCalling", tool_calling_status(capabilities)),
+                                      ("reasoningControls", reasoning["status"]),
+                                      ("cacheMode", cache["mode"])) if value == "unverified"]
+    if cache["mode"] == "prefix_matching":
+        missing.append("cacheMode")
+    if reasoning["status"] == "advertised" and not any(reasoning.get(field) for field in (
+            "effortValues", "effortRange", "toggle", "effortForwarded", "supportsTokenBudget", "budgetTokens")):
+        missing.append("reasoningControls")
+    return missing
 
 
 def require_model_evidence(ref, evidence, provider, model, route, path, *, documented=False):
@@ -324,6 +338,38 @@ def serving_profile_sha256(provider, route, model):
         "model_override": overrides,
     }
     return sha256(json.dumps(facts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+ROUTING_COUNTS = {"toolEndpoints", "parallelToolEndpoints", "structuredEndpoints", "implicitEndpoints"}
+ROUTING_FIELDS = ROUTING_COUNTS | {"activeEndpoints", "minContext", "maxContext", "evidence_ref"}
+
+
+def validate_routing(source, evidence, provider, model, route, path):
+    report = source["routing"]
+    require(provider == "openrouter" and route == "default" and isinstance(report, dict)
+            and set(report) == ROUTING_FIELDS and positive(report["activeEndpoints"])
+            and all(type(report[k]) is int and 0 <= report[k] <= report["activeEndpoints"] for k in ROUTING_COUNTS)
+            and report["parallelToolEndpoints"] <= report["toolEndpoints"]
+            and positive(report["minContext"]) and positive(report["maxContext"])
+            and report["minContext"] <= report["maxContext"] <= source.get("limits", {}).get("context_tokens", 0),
+            path, "Invalid active endpoint coverage")
+    for name, count in (("tools", "toolEndpoints"), ("parallel_tools", "parallelToolEndpoints"),
+                        ("structured_output", "structuredEndpoints")):
+        require(bool(source["capabilities"].get(name)) == bool(report[count]), path,
+                "Endpoint coverage must agree with the advertised feature")
+    cache = source["cache"]
+    if cache.get("status") == "advertised":
+        require((cache["mode"] == "automatic" and report["implicitEndpoints"] == report["activeEndpoints"])
+                or (cache["mode"] == "endpoint_dependent"
+                    and all(cache[k] == report[k] for k in ("activeEndpoints", "implicitEndpoints"))),
+                path, "Endpoint coverage contradicts the cache observation")
+    ref = report["evidence_ref"]
+    require_model_evidence(ref, evidence, provider, model, route, path)
+    record = evidence[ref]
+    require(record["method"] == "provider_api" and record.get("sourceSha256")
+            and record["appliesTo"] == model and record["metadataRoutes"] == [route]
+            and record["sourceUrl"] == f"https://openrouter.ai/api/v1/models/{model}/endpoints",
+            path, "Use the exact hashed endpoint listing for this deployment")
 
 
 def validate_model_metadata(source, evidence, provider, model, route, path, provider_record=None):
@@ -418,9 +464,16 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         require(provider_record is not None and tools["toolRoundTrip"]["profileSha256"] == serving_profile_sha256(provider_record, route, model),
                 path, "The tool round trip must qualify the current recipient and request profile")
 
-    require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status"},
+    require(set(reasoning) <= REASONING_FIELDS | EDITORIAL_REASONING_FIELDS | {"status", "effort_evidence_ref"},
             path, "Unknown reasoning field")
     reason_status = reasoning.get("status")
+    if "effort_evidence_ref" in reasoning:
+        ref = reasoning["effort_evidence_ref"]
+        require(reason_status == "documented" and "effortValues" in reasoning, path,
+                "An effort citation requires documented effort levels")
+        require_model_evidence(ref, evidence, provider, model, route, path, documented=True)
+        require(evidence[ref]["appliesTo"] == model and evidence[ref]["metadataRoutes"] == [route],
+                path, "Use the exact deployment's documented effort values")
     controls = REASONING_FIELDS & reasoning.keys()
     require(isinstance(reason_status, str) and
             reason_status in {"documented", "advertised", "unverified", "unsupported", "no_effort_control", "no_reasoning_parameter"},
@@ -532,10 +585,21 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                 and positive(limits["default_output_tokens"])
                 and limits["default_output_tokens"] <= limits["context_tokens"],
                 path, "A default output budget must fit the documented shared context")
+    if "default_visible_output_tokens" in limits:
+        value = limits["default_visible_output_tokens"]
+        require(positive(value) and positive(limits.get("context_tokens")) and value <= limits["context_tokens"]
+                and not {"output_bound", "max_output_tokens", "output_label", "output_by_thinking"}.intersection(limits),
+                path, "A visible answer default must fit the window and cannot supply a maximum")
+        require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
+                               documented=True)
     if "output_bound" in limits:
-        require(limits["output_bound"] == "remaining_context" and positive(limits.get("context_tokens"))
+        # A shared budget remains meaningful when only an approximate context size is published.
+        window = limits.get("context_label")
+        shorthand = isinstance(window, str) and CONTEXT_LABEL.fullmatch(window)
+        require(limits["output_bound"] == "remaining_context"
+                and (positive(limits.get("context_tokens")) or (shorthand and "context_tokens" not in limits))
                 and not {"output_label", "max_output_tokens", "output_by_thinking"}.intersection(limits),
-                path, "A shared output bound needs an exact context window and no standalone maximum")
+                path, "A shared output bound needs a context window and no standalone maximum")
         require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
                                documented=True)
     if "output_by_thinking" in limits:
@@ -548,12 +612,21 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                                documented=True)
 
     counts = {"implicitEndpoints", "activeEndpoints"}
-    require(set(cache) <= {"mode", "evidence_ref", "status"} | CACHE_DETAILS | counts, path, "Unknown cache field")
+    require(set(cache) <= {"mode", "evidence_ref", "implicit_example_ref", "status"} | CACHE_DETAILS | counts,
+            path, "Unknown cache field")
     mode = cache.get("mode")
     require(isinstance(mode, str) and
             mode in {"unverified", "unsupported", "automatic", "explicit", "automatic_and_explicit",
                      "endpoint_dependent", "prefix_matching"},
             path, "Use an explicit prompt cache mode")
+    if "implicit_example_ref" in cache:
+        ref = cache["implicit_example_ref"]
+        require_model_evidence(ref, evidence, provider, model, route, path, documented=True)
+        example = evidence[ref]
+        require(mode == "prefix_matching" and example["method"] == "published_documentation"
+                and example["appliesTo"] == model and example["metadataRoutes"] == [route]
+                and example.get("sourceSha256"), path,
+                "A prefix hit example requires hashed documentation for this exact deployment")
     if counts.intersection(cache) or mode == "endpoint_dependent":
         require(mode == "endpoint_dependent" and cache.get("status") == "advertised"
                 and all(positive(cache.get(name)) for name in counts)
@@ -594,6 +667,40 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                                documented=True)
         require(capabilities.get("prompt_cache") is (mode != "unsupported"), path,
                 "Cache mode must agree with the prompt_cache capability")
+    if "billing_basis" in source:
+        basis = source["billing_basis"]
+        require(isinstance(basis, dict) and set(basis) == {"kind", "evidence_ref"}
+                and not source.get("price_observations") and route == "default"
+                and (provider, basis.get("kind")) in (("alibaba", "plan_credits"), ("nvidia", "developer_access")),
+                path, "Expected a supported non-metered billing description without token price observations")
+        ref = basis["evidence_ref"]
+        require_model_evidence(ref, evidence, provider, model, route, path, documented=True)
+        require(evidence[ref]["method"] == "published_documentation" and evidence[ref].get("sourceSha256")
+                and evidence[ref]["metadataRoutes"] == [route], path,
+                "Billing terms need hashed provider documentation scoped to the serving route")
+    if "routing" in source:
+        validate_routing(source, evidence, provider, model, route, path)
+    if "request_guidance" in source:
+        guidance = source["request_guidance"]
+        require(isinstance(guidance, dict) and guidance
+                and (set(guidance) == {"availability"}
+                     or set(guidance) <= set(missing_controls(capabilities, reasoning, cache))), path,
+                "Review request guidance when a control becomes available")
+        for item in guidance.values():
+            require(isinstance(item, dict) and set(item) == {"note", "evidence_ref"}
+                    and text(item["note"]) and len(item["note"]) <= 320, path,
+                    "Request guidance needs a short note and a serving reference")
+            ref = item["evidence_ref"]
+            require_model_evidence(ref, evidence, provider, model, route, path)
+            record = evidence[ref]
+            if "availability" in guidance:
+                require(record.get("sourceSha256") and record["appliesTo"] == model
+                        and record["metadataRoutes"] == [route], path,
+                        "Availability requires a hashed reference to this exact deployment")
+            require(record["method"] == "published_documentation"
+                    or (record["method"] == "provider_api" and record.get("sourceSha256")
+                        and record["appliesTo"] == model and record["metadataRoutes"] == [route]),
+                    path, "Cite the serving documentation or an exact hashed endpoint listing")
 
 
 def audit_source(root, *, include_all_evidence=False, validate_metadata=True):

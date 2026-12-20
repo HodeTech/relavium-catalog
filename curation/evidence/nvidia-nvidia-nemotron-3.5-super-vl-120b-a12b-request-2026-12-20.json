@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-nvidia-nemotron-3.5-super-vl-120b-a12b-request-2026-12-20",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference.md",
+  "retrievedAt": "2026-12-20T00:30:21Z",
+  "effectiveFrom": "2026-12-20T00:30:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "b0945b4fffd6690a08dd45fc5bdfbfe0d656a5528fb687ef83b54e4493ace540",
+  "metadataRoutes": [
+    "default"
+  ]
+}

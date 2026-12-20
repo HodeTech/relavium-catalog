@@ -31,6 +31,9 @@ defaultEnabled = true
 mode = "prefix_matching"
 evidence_ref = "xiaomi-mimo-prefix-cache-2026-12-18"
 
+[request_guidance]
+cacheMode = { note = "Check usage.prompt_tokens_details.cached_tokens for actual reuse. The Chat Completions request reference has no cache switch.", evidence_ref = "xiaomi-chat-cache-usage-2026-12-20" }
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "xiaomi-limits-23836b9a8429f6919c"

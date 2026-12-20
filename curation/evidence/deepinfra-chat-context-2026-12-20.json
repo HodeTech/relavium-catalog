@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-chat-context-2026-12-20",
+  "provider": "deepinfra",
+  "appliesTo": "deepinfra",
+  "sourceUrl": "https://docs.deepinfra.com/api-reference/chat-completions/openai-chat-completions.md",
+  "retrievedAt": "2026-12-19T23:57:06Z",
+  "effectiveFrom": "2026-12-19T23:57:06Z",
+  "method": "published_documentation",
+  "sourceSha256": "8cc3ccbae3e3d6c040e500670a835b46a09b78490cb5b2b0c807900f7e82000a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

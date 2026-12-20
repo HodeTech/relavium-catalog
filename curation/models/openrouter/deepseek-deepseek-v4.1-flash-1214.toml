@@ -34,6 +34,16 @@ mode = "automatic"
 evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 62
+toolEndpoints = 61
+parallelToolEndpoints = 13
+structuredEndpoints = 58
+implicitEndpoints = 62
+minContext = 262144
+maxContext = 1048576
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"

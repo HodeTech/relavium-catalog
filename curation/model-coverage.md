@@ -1,5 +1,132 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2026-12-20
+
+The [deployment audit](../docs/reference/model-coverage-2026-12-20.md)
+covers 195 routes across 20 providers. The browser candidate includes 153.
+This review adds five chat routes and updates 124 existing records. Each of
+the 122 new evidence records includes a source hash and UTC timestamp.
+The review date follows Istanbul time.
+
+| Serving API | Exact model ID | Reasoning and routing |
+|---|---|---|
+| [DeepInfra](https://deepinfra.com/meta-models/Muse-Glimmer-1.5-30B) | `meta-models/Muse-Glimmer-1.5-30B` | Default xhigh. The 1,048,576-token context does not establish a standalone Chat Completions output cap. |
+| [OpenRouter](https://openrouter.ai/api/v1/model/meta/muse-glimmer-1.5) | `meta/muse-glimmer-1.5` | Mandatory reasoning, default medium. Both active endpoints reported automatic caching. |
+| [OpenRouter](https://openrouter.ai/api/v1/model/moonshotai/kimi-k3:tee) | `moonshotai/kimi-k3:tee` | Separate TEE route, default max. The provider lists none as an option. |
+| [OpenRouter](https://openrouter.ai/api/v1/model/prime-intellect/intellect-4) | `prime-intellect/intellect-4` | Text only. Mandatory reasoning defaults to max. The endpoint reported implicit caching. |
+| [OpenRouter](https://openrouter.ai/api/v1/model/prime-intellect/intellect-4:free) | `prime-intellect/intellect-4:free` | Same effort levels. Its endpoint reported no implicit caching. [Free request limits](https://openrouter.ai/docs/api/reference/limits) apply. |
+
+### Listing changes
+
+The [OpenRouter listing](https://openrouter.ai/api/v1/models) grew from
+475 to 479 IDs. Seven appeared. The two asynchronous batch variants and
+the moving Kimi TEE alias stay outside the fixed chat selection. The
+three removed GLM IDs were outside curation. The [DeepInfra list](https://api.deepinfra.com/models/list)
+grew from 422 to 423. EVREN and NVIDIA retained their respective 15 and 33 IDs.
+Two absent OpenRouter IDs and the retired Together Qwen pair remain outside
+the browser. Their identities and historical observations stay in the draft.
+
+The [offline comparison](#inventory-refresh-2026-12-18) matched 69 exact
+deployments and completed 1,474 field checks across OpenRouter, DeepInfra
+and EVREN. The [endpoint table](../docs/reference/model-coverage-2026-12-20.md#openrouter-endpoint-coverage)
+covers 454 active endpoints on 50 listed OpenRouter routes. Endpoint status
+is a snapshot. An account may have different access, quotas and routing.
+
+For [Qwen4 35B A3B](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints),
+17 of 18 active endpoints reported tools, one also reported parallel calls
+and 16 reported implicit caching. Context windows ranged from 262,144 to
+1,048,576 tokens. The [top provider](https://openrouter.ai/api/v1/model/qwen/qwen4-35b-a3b)
+listed 500,000. One of ten DeepSeek V4 Pro endpoints reported parallel calls.
+Gemma 4 31B now has 17 of 23 reporting automatic caching. The latter two
+models remain draft only. See the [price review](pricing-observations.md#december-20-inventory-refresh).
+
+### Other provider updates
+
+The direct Google pages for [Carbon](https://aistudio.google.com/docs/models/gemini-4-carbon),
+[Hydrogen](https://aistudio.google.com/docs/models/gemini-4-hydrogen) and
+[Neon](https://aistudio.google.com/docs/models/gemini-4-neon) shorten their
+display names. The three API IDs retain `gemini-4-`. The synchronous route
+keeps its 65,536-token limit. [Long decode](https://aistudio.google.com/docs/long-decode)
+can require additional requests.
+
+Eleven Together AI cards supplied 26 missing input declarations.
+[MiniMax M3.1 Flash](https://www.together.ai/models/minimax-m3-1-flash)
+documents five effort values alongside the [hybrid toggle](https://docs.together.ai/docs/inference/chat/reasoning).
+The [Together deployment guide](https://dev.meta.ai/docs/muse-glimmer/deploy)
+specifies 32,768 output tokens per request on `meta-models/Muse-Glimmer-30B`.
+It describes reasoning output without a documented selector on this route.
+
+### Follow-up on missing fields
+
+This pass updated 38 routes with 21 supporting records. It added 11 audio
+and nine video declarations, ten parallel tool declarations, six structured
+output declarations and 14 shared output constraints. The [route audit](../docs/reference/model-coverage-2026-12-20.md#coverage)
+tracks the remaining gaps across both the selection and the full draft.
+
+- [DeepInfra Chat Completions](https://docs.deepinfra.com/api-reference/chat-completions/openai-chat-completions.md),
+  [Meta Responses](https://dev.meta.ai/docs/api-reference/responses/schemas.md)
+  and [Fireworks Chat Completions](https://docs.fireworks.ai/api-reference/post-chatcompletions.md)
+  document shared context limits. DeepInfra caps generation at the smaller
+  of 65,536 tokens and the remaining context when the caller explicitly sends
+  `max_tokens: null`. Omitting the parameter can give a different result.
+- [xAI Responses](https://docs.grok.com/developers/rest-api-reference/inference/responses.md)
+  defaults to 128,000 visible output tokens on the six direct routes.
+  Reasoning and function calls fall outside that budget. The caller can ask
+  for more tokens. The maximum remains open.
+- [Fireworks JSON schema mode](https://docs.fireworks.ai/structured-responses/structured-response-formatting.md)
+  suppresses reasoning output. [Fireworks video input](https://docs.fireworks.ai/guides/video-audio-inputs.md)
+  supports MiniMax M3.1 Flash on serverless. It remains disabled for M4.
+- [SubQ Chat Completions](https://docs.subq.ai/endpoints/chat-completions-api/)
+  excludes audio and video. [Z.ai GLM-5.3](https://docs.z.ai/guides/llm/glm-5.3)
+  accepts text only. The [Flash variants](https://docs.z.ai/guides/vlm/glm-5.3-flash)
+  and [GLM-5.4](https://docs.z.ai/guides/llm/glm-5.4) accept video.
+  Inputs on [DeepInfra Kimi K3.1 Pro](https://deepinfra.com/moonshotai/Kimi-K3.1-Pro)
+  and [Flash 1214](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214)
+  follow their own modality lists.
+- Parallel tool calls are documented for Meta Responses,
+  [SubQ Savant](https://docs.subq.ai/using-the-api/function-calling/),
+  [DeepSeek Flash](https://api-docs.deepseek.com/updates/) and
+  [Qwen3.8 Max and Flash](https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling).
+  These declarations leave live tool round trips open.
+- The [Xiaomi image example](https://mimo.mi.com/docs/en-US/quick-start/usage-guide/multimodal-understanding/image-understanding.md)
+  records a prefix hit without an explicit cache setting for MiMo V2.6 Pro.
+  The other MiMo variants retain their own published evidence.
+
+### Model portals and request parameters
+
+The portal review updated 44 records and added 27 source captures. It
+covered all 34 selected routes flagged in the previous pass, four
+additional OpenRouter cache reports and six archived routes.
+
+- Qwen documents [Coder Next](https://huggingface.co/Qwen/Qwen3-Coder-Next)
+  and [Coder 480B A35B Instruct](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct)
+  as non-thinking models. Both Bedrock records exclude reasoning controls.
+- The [Fireworks MiniMax M3.1 Flash card](https://fireworks.ai/models/fireworks/minimax-m3p1-flash/)
+  now describes adjustable effort from low to max with thinking always on.
+  Only the two published endpoints of the range are recorded. The
+  [Together Kimi K3.1 Pro example](https://www.together.ai/blog/kimi-k3-1-pro-api)
+  states that reasoning starts enabled and counts toward output billing.
+  Its adjustable settings remain open.
+- NVIDIA's hosted schemas for [Ultra](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/apireference.md)
+  and [Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/apireference.md)
+  reject undeclared request fields. Neither accepts `tools`,
+  `parallel_tool_calls` or `response_format`. The [Super VL schema](https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference.md)
+  includes all three fields. This distinction applies to the hosted API.
+- The [billing review](pricing-observations.md#december-20-inventory-refresh)
+  covers the three Token Plan and three developer endpoints without unit prices.
+  The [request notes](../docs/reference/model-coverage-2026-12-20.md#request-guidance)
+  cite the source for each open control. A note never enables a feature.
+- Six archived offers require a fresh availability review before selection.
+  The two missing OpenRouter IDs have empty endpoint arrays. Together
+  lists two Qwen removals. NVIDIA deprecated the free Super 120B endpoint
+  and Fireworks excludes GPT OSS 120B from serverless inference.
+
+Signed setup 1/4 remains at 138 routes. The browser candidate differs on
+110 retained routes, adds 19 and omits four. Five profiles have recorded
+visible streams and four have tool round trips. The five new IDs have
+provider evidence only. The reviewed endpoint counts never enable tools
+or streaming in the client.
+
 ## Inventory refresh 2026-12-18
 
 The [deployment audit](../docs/reference/model-coverage-2026-12-18.md)

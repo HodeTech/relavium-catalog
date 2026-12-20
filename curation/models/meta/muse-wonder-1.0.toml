@@ -16,6 +16,10 @@ reasoning = true
 vision = true
 audio_input = true
 prompt_cache = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+parallel_tools = "meta-responses-schema-2026-12-20"
 
 [reasoning]
 status = "documented"
@@ -30,6 +34,8 @@ evidence_ref = "meta-prompt-cache"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "meta-limits-ad9f1bdbbb51a32891"
+output_bound = "remaining_context"
+output_evidence_ref = "meta-responses-schema-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "meta-pricing-dev-meta-ai-022cf29c46-2026-12-06"

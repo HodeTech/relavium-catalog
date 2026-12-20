@@ -13,8 +13,12 @@ streaming = true
 structured_output = true
 prompt_cache = true
 vision = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
+audio_input = "togetherai-tencent-hy4-modalities-2026-12-20"
+video_input = "togetherai-tencent-hy4-modalities-2026-12-20"
 vision = "togetherai-serverless-vision-2026-12-18"
 
 [reasoning]

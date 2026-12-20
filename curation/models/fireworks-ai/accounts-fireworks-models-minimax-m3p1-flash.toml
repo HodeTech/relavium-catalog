@@ -1,7 +1,7 @@
 id = "accounts/fireworks/models/minimax-m3p1-flash"
 name = "MiniMax M3.1 Flash"
 kind = "chat"
-reasoning_evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m3p1-flash-model-2026-12-18"
+reasoning_evidence_ref = "fireworks-ai-minimax-m3p1-flash-effort-2026-12-20"
 
 [capabilities]
 status = "documented"
@@ -13,14 +13,19 @@ prompt_cache = true
 streaming = true
 parallel_tools = true
 reasoning = true
+structured_output = true
+video_input = true
 
 [capabilities.feature_sources]
 streaming = "fireworks-ai-chat-streaming-2026-12-18"
 parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+video_input = "fireworks-ai-serverless-video-2026-12-20"
 
 [reasoning]
 status = "advertised"
 mandatory = true
+effortValues = ["low", "max"]
 
 [cache]
 mode = "automatic"
@@ -29,6 +34,8 @@ evidence_ref = "fireworks-cache-controls"
 [limits]
 context_label = "1040K"
 context_evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m3p1-flash-model-2026-12-18"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m3p1-flash-rates-2026-12-18"

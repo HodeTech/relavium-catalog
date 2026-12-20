@@ -14,9 +14,13 @@ structured_output = true
 vision = true
 prompt_cache = true
 parallel_tools = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
 parallel_tools = "deepinfra-parallel-functions-2026-12-18"
+audio_input = "deepinfra-moonshotai-kimi-k3.1-pro-inputs-2026-12-20"
+video_input = "deepinfra-moonshotai-kimi-k3.1-pro-inputs-2026-12-20"
 
 [reasoning]
 status = "documented"

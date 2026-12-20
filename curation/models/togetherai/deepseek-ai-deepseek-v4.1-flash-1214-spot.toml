@@ -15,6 +15,10 @@ streaming = "together-serverless-chat-capabilities"
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
 
+[request_guidance]
+reasoningControls = { note = "Use the Spot model ID without a reasoning override. The reasoning guide gives no effort mapping for this tier.", evidence_ref = "togetherai-reasoning-controls-2026-12-20" }
+toolCalling = { note = "Together lists function calling for Standard and Fast. The 1214 Spot row has a dash in that column. Omit tools on this tier.", evidence_ref = "togetherai-flash-1214-spot-features-2026-12-20" }
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-spot-model-2026-12-17"

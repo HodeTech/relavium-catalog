@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-tencent-hy4-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "tencent/Hy4",
+  "sourceUrl": "https://www.together.ai/models/tencent-hy4",
+  "retrievedAt": "2026-12-19T23:18:18Z",
+  "effectiveFrom": "2026-12-19T23:18:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "129ec06337930480fc078d1bb3bfa2e7437828751dc94ca17a7fbea31b7c91d1",
+  "metadataRoutes": [
+    "default"
+  ]
+}

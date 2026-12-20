@@ -28,7 +28,7 @@ WIRE_DECIMAL_PLACES = 12
 WIRE_DECIMAL_SCALE = 10**WIRE_DECIMAL_PLACES
 WIRE_SAFE_INTEGER = 2**53 - 1
 EDITORIAL_LIMITS = {"context_label", "output_label", "context_evidence_ref", "output_evidence_ref",
-                    "output_by_thinking", "output_bound", "default_output_tokens",
+                    "output_by_thinking", "output_bound", "default_output_tokens", "default_visible_output_tokens",
                     "setup_max_output_tokens", "setup_output_evidence_ref"}
 
 
@@ -38,7 +38,8 @@ def streaming_qualified(raw, evidence):
 
 
 def model_for_wire(raw, evidence):
-    editorial = {"price_observations", "limits", "capabilities", "reasoning", "cache",
+    editorial = {"price_observations", "billing_basis", "request_guidance", "limits",
+                 "capabilities", "reasoning", "cache", "routing",
                  "reasoning_evidence_ref", "lifecycle_evidence_ref", "retirement_date"}
     model = {key: value for key, value in raw.items() if key not in editorial}
     limits = {key: value for key, value in raw.get("limits", {}).items() if key not in EDITORIAL_LIMITS}
@@ -239,6 +240,9 @@ def normalize(root, channel, epoch, sequence):
         reasoning_ref = row.get("reasoning_evidence_ref")
         if reasoning_ref is not None and row["reasoning"]["status"] == "documented":
             reasoning_evidence[deployment] = record_evidence(reasoning_ref, deployment)
+        effort_ref = row["reasoning"].get("effort_evidence_ref")
+        if effort_ref is not None:
+            record_evidence(effort_ref, deployment)
         if row["capabilities"]["status"] == "documented":
             record_evidence(row["capabilities"].get("evidence_ref", reasoning_ref), deployment)
             for ref in dict.fromkeys(row["capabilities"].get("feature_sources", {}).values()):
@@ -255,6 +259,12 @@ def normalize(root, channel, epoch, sequence):
         cache_ref = row["cache"].get("evidence_ref")
         if cache_ref is not None:
             record_evidence(cache_ref, deployment)
+        cache_example = row["cache"].get("implicit_example_ref")
+        if cache_example is not None:
+            record_evidence(cache_example, deployment)
+        billing_ref = row.get("billing_basis", {}).get("evidence_ref")
+        if billing_ref is not None:
+            record_evidence(billing_ref, deployment)
         lifecycle_ref = row.get("lifecycle_evidence_ref")
         if lifecycle_ref is not None:
             record_evidence(lifecycle_ref, deployment)
@@ -263,7 +273,8 @@ def normalize(root, channel, epoch, sequence):
         metadata_evidence[deployment] = {
             table: ref
             for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
-                               ("reasoning", reasoning_ref), ("cache", cache_ref),
+                               ("reasoning", reasoning_ref), ("effort", effort_ref), ("cache", cache_ref),
+                               ("cacheExample", cache_example), ("billingBasis", billing_ref),
                                ("streaming", streaming_ref), ("toolSource", tools_source), ("tools", tools_ref),
                                ("lifecycle", lifecycle_ref))
             if ref is not None
@@ -271,6 +282,10 @@ def normalize(root, channel, epoch, sequence):
         metadata_evidence[deployment].update({
             "feature." + field: ref for field, ref in row["capabilities"].get("feature_sources", {}).items()
         })
+        for field, guidance in row.get("request_guidance", {}).items():
+            ref = guidance["evidence_ref"]
+            record_evidence(ref, deployment)
+            metadata_evidence[deployment]["guidance." + field] = ref
         if not {"context_tokens", "max_output_tokens"} <= wire_model.get("limits", {}).keys():
             missing_limits.append(deployment)
         route_record = (definitions[provider] if route == "default" else
@@ -281,6 +296,9 @@ def normalize(root, channel, epoch, sequence):
             "baseUrl": route_record["base_url"], "auth": route_record["auth"]["mode"],
             "discovery": route_record.get("discovery", {}),
             "limits": row.get("limits", {}),
+            **({"routing": row["routing"]} if "routing" in row else {}),
+            **({"billingBasis": row["billing_basis"]} if "billing_basis" in row else {}),
+            **({"requestGuidance": row["request_guidance"]} if "request_guidance" in row else {}),
             "lifecycle": {key: row[key] for key in ("status", "retires_at", "retirement_date", "replacement") if key in row},
             "lifecycleEvidenceRef": lifecycle_ref,
             "capabilities": row["capabilities"], "reasoning": row["reasoning"], "cache": row["cache"],

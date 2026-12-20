@@ -12,7 +12,8 @@ import tempfile
 import tomllib
 
 from build_catalog_site import ROOT, json_bytes, project_source
-from catalog_prices import FEATURE_SOURCE_FIELDS, CatalogError, audit_source, read_record, require, unique_object, utc
+from catalog_prices import (FEATURE_SOURCE_FIELDS, ROUTING_FIELDS, CatalogError, audit_source,
+                            missing_controls, read_record, require, unique_object, utc)
 from normalize_catalog import normalize, wire_evidence
 from native_floor import compare_native
 
@@ -89,6 +90,8 @@ def snapshot(root, *, metadata_evidence=None):
         item = rows[provider, route, model]
         references = set(report["metadataEvidenceRefs"]["/".join((provider, route, model))].values())
         references.update(item["priceEvidenceRefs"])
+        if "routing" in item:
+            references.add(item["routing"]["evidence_ref"])
         references.update(value for field, value in item["limits"].items() if field.endswith("_evidence_ref"))
         item["evidence"] = {ref: digest(evidence[ref]) for ref in references}
         item["observations"] = digest(raw.get("price_observations", []))
@@ -296,13 +299,23 @@ def is_metadata_addition(change):
         return True
     if field.startswith("evidence.capabilities.feature_sources."):
         return field.removeprefix("evidence.capabilities.feature_sources.") in FEATURE_SOURCE_FIELDS
+    if field.startswith("evidence.requestGuidance."):
+        parts = field.split(".")
+        return (len(parts) == 4 and parts[2] in {"toolCalling", "cacheMode", "reasoningControls", "availability"}
+                and parts[3] in {"note", "evidence_ref"})
+    if field.startswith("evidence.routing."):
+        return field.removeprefix("evidence.routing.") in ROUTING_FIELDS
     if field == "evidence.limits.output_bound":
         return change["after"] == "remaining_context"
+    if field == "evidence.limits.default_visible_output_tokens":
+        return change["after"] == 128000
+    if field == "evidence.cache.implicit_example_ref":
+        return change["after"] == "xiaomi-mimo-v2.6-pro-cache-example-2026-12-20"
     if field in {"evidence.reasoning.effortBudgetExclusive", "evidence.capabilities.streaming"}:
         return change["after"] is True
     if field in {
         "evidence.limits.output_by_thinking.enabled", "evidence.limits.output_by_thinking.disabled",
-        "evidence.reasoning.effortForwarded", "evidence.reasoning.defaultEffort",
+        "evidence.reasoning.effortForwarded", "evidence.reasoning.defaultEffort", "evidence.reasoning.effort_evidence_ref",
         "evidence.reasoning.defaultEnabled", "evidence.reasoning.mandatory",
         "evidence.reasoning.supportsTokenBudget", "evidence.reasoning.persistent",
         "evidence.reasoning.defaultBudgetTokens", "evidence.reasoning.budgetTokens.min",
@@ -377,6 +390,29 @@ def reviewed_existing_rows(before, rows, update):
             # Pin every changed value above. Permit only new, separately
             # reviewed model facts and the scoped corrections below.
             delta = field_changes(expected, rows[key])
+            # These six listings describe how access is billed. They have no token tariff.
+            if key[:2] in {("alibaba", "default"), ("nvidia", "default")} and "billingBasis" in latest:
+                kind, ref = (("plan_credits", "alibaba-plan-credits-2026-12-20") if key[0] == "alibaba"
+                             else ("developer_access", "nvidia-developer-access-2026-12-20"))
+                allowed = {"evidence.billingBasis.kind": (None, kind),
+                           "evidence.billingBasis.evidence_ref": (None, ref)}
+                delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
+            if key[:2] == ("nvidia", "default") and key[2] in {
+                    "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"}:
+                # Both hosted ChatRequest schemas reject extra fields and lack tools.
+                ref = "nvidia-" + key[2].replace("/", "-") + "-request-2026-12-20"
+                allowed = {"evidence.capabilities.tools_source_ref": (None, ref),
+                           "evidence.capabilities.tools": (None, False), "model.capabilities.tools": (None, False),
+                           "evidence.capabilities.tools_status": ("unverified", "unsupported"),
+                           "evidence.toolCallingStatus": ("unverified", "unsupported")}
+                if latest["capabilities"].get("tools_source_ref") == ref and ref in latest["evidence"]:
+                    delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
+            if key in {("amazon-bedrock", "default", "qwen.qwen3-coder-480b-a35b-v1:0"),
+                       ("amazon-bedrock", "mantle-chat", "qwen.qwen3-coder-next")}:
+                ref = "amazon-bedrock-" + key[2].replace(":", "-") + "-thinking-2026-12-20"
+                if ref in latest["evidence"] and latest["capabilities"].get("reasoning") is False:
+                    delta = [c for c in delta if c != {
+                        "field": "evidence.reasoning.status", "before": "unverified", "after": "unsupported"}]
             if key in notes:
                 # The note-only review pins the complete observation delta.
                 # Price references and the independently checked tariff stay fixed.
@@ -389,6 +425,15 @@ def reviewed_existing_rows(before, rows, update):
                 delta = [c for c in delta if c != {
                     "field": "evidence.cache.evidence_ref", "before": "gemini-cache-controls",
                     "after": "gemini-implicit-minimum-2026-12-18"}]
+            if (key[:2] == ("gemini", "default")
+                    and key[2] in {"gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"}):
+                # The current model pages shorten the label but keep the original API ID.
+                label = key[2].split("-")[-1].capitalize()
+                ref = f"gemini-{key[2]}-limits-2026-12-20"
+                if ref in latest["evidence"] and latest["limits"].get("context_evidence_ref") == ref:
+                    allowed = {"display.name": (f"Gemini 4 {label}", f"Gemini {label}"),
+                               "evidence.limits.context_evidence_ref": (None, ref)}
+                    delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
             if key[0] == "minimax" and "minimax-messages-parameters-2026-12-18" in latest["evidence"]:
                 # The Messages parameter table now covers these two controls.
                 old_ref = "minimax-" + key[2].lower() + "-controls-2026-12-15"
@@ -560,17 +605,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         counts["rateCandidates"] += int(item["priceCandidate"] == "normalized_candidate_only")
         # Separate optional editorial gaps from prerequisites for actually
         # running a model. A listed feature cannot satisfy a conformance check.
-        pending = [name for name, value in (
-            ("toolCalling", item["toolCallingStatus"]),
-            ("reasoningControls", item["reasoning"]["status"]),
-            ("cacheMode", item["cache"]["mode"]),
-        ) if value == "unverified"]
-        if item["cache"]["mode"] == "prefix_matching":
-            pending.append("cacheMode")
-        reasoning = item["reasoning"]
-        if reasoning["status"] == "advertised" and not any(reasoning.get(field) for field in (
-                "effortValues", "effortRange", "toggle", "effortForwarded", "supportsTokenBudget", "budgetTokens")):
-            pending.append("reasoningControls")
+        pending = missing_controls(item["capabilities"], item["reasoning"], item["cache"])
         if not item["limits"].get("context_tokens"):
             pending.append("exactContext")
         if not item["limits"].get("max_output_tokens") and not item["limits"].get("output_by_thinking"):
@@ -580,6 +615,8 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         coverage.append({"deployment": list(key), "selected": row["selected"], "distribution": lane,
                          "unreportedCapabilities": sorted(FEATURE_SOURCE_FIELDS - item["capabilities"].keys()),
                          "hasPriceObservation": bool(item["priceEvidenceRefs"]),
+                         **({"billingBasis": item["billingBasis"]} if "billingBasis" in item else {}),
+                         **({"requestGuidance": item["requestGuidance"]} if "requestGuidance" in item else {}),
                          "missingFacts": pending,
                          "packagedToolClaim": (packaged_row["model"].get("capabilities", {}).get("tools")
                                                if packaged_row else None),
@@ -587,6 +624,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
                          "exclusion": None if row["selected"] else "outside_reviewed_public_selection",
                          "protocol": row["profile"]["protocol"], "preset": row["profile"]["preset"],
                          "source": item["sourceFile"], "limits": item["limits"],
+                         **({"routing": item["routing"]} if "routing" in item else {}),
                          **({"toolClaim": item["toolCallingStatus"]} if "toolCalling" not in pending else {}),
                          "toolProof": row["profile"]["toolProof"],
                          "stream": item["textStreamQualification"], "price": item["priceCandidate"],

@@ -81,9 +81,22 @@ export function prepare(data) {
     }
     const price = row.pricingIncomplete ? { status: "incomplete", pair: null } : summarizePrice(row.prices);
     const model = { ...row, key, price, shorthandContext: shorthandContext(row.limits.context_label) };
+    if (row.requestGuidance) {
+      model.requestGuidance = Object.fromEntries(Object.entries(row.requestGuidance)
+        .filter(([, item]) => item?.sourceRef && Object.hasOwn(data.sources, item.sourceRef)));
+    }
+    if (row.billingBasis) {
+      const { kind, sourceRef } = row.billingBasis;
+      if (price.status === "missing" && ["plan_credits", "developer_access"].includes(kind) &&
+          sourceRef && Object.hasOwn(data.sources, sourceRef)) {
+        model.price = { status: kind, pair: null };
+      } else {
+        delete model.billingBasis;
+      }
+    }
     // Older public projections retain some source claims after withholding
     // the source itself. Exact conformance is independent of public links.
-    for (const key of ["toolCalling", "reasoning", "cache", "capabilities"]) {
+    for (const key of ["toolCalling", "reasoning", "cache", "capabilities", "routing"]) {
       const claim = row[key];
       if (!claim) continue;
       if (key === "toolCalling" && claim.status === "verified") continue;
@@ -93,6 +106,18 @@ export function prepare(data) {
         if (key === "capabilities" && claim.streamingVerified === true && claim.streaming === true) {
           model.capabilities = { streaming: true, streamingVerified: true };
         }
+      } else if (data.mode === "public" && key === "cache" && claim.exampleSourceRef &&
+                 !Object.hasOwn(data.sources, claim.exampleSourceRef)) {
+        model.cache = { ...claim };
+        delete model.cache.exampleSourceRef;
+      } else if (data.mode === "public" && key === "reasoning" && claim.effortSourceRef &&
+                 !Object.hasOwn(data.sources, claim.effortSourceRef)) {
+        const controls = { ...claim };
+        if (controls.toggleEffortValues) delete controls.toggle;
+        for (const field of ["effortSourceRef", "effortValues", "effortAliases", "defaultEffort", "toggleEffortValues"]) {
+          delete controls[field];
+        }
+        model.reasoning = controls;
       } else if (data.mode === "public" && key === "capabilities" && claim.featureSources) {
         const featureSources = { ...claim.featureSources };
         model.capabilities = { ...claim, featureSources };
@@ -120,6 +145,8 @@ export function prepare(data) {
 
 export const priceNames = {
   comparable: "Comparable USD",
+  plan_credits: "Token Plan credits",
+  developer_access: "Free developer access",
   scoped: "Scope varies",
   observed: "Observation only",
   incomplete: "Partial tariff evidence",

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-openai-gpt-6-luna-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6-luna",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/openai/gpt-6-luna/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "d0532cf5078a179e28edc3d677a5bfda08c175e58a2cc664aeab522a1042d4b9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

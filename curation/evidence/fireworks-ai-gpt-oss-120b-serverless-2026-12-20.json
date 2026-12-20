@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-gpt-oss-120b-serverless-2026-12-20",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/gpt-oss-120b",
+  "sourceUrl": "https://fireworks.ai/models/fireworks/gpt-oss-120b",
+  "retrievedAt": "2026-12-19T23:22:09Z",
+  "effectiveFrom": "2026-12-19T23:22:09Z",
+  "method": "published_documentation",
+  "sourceSha256": "16ad98051f24379bfb833ae6be04144c7fd20c09d14b84cf11e20ea4ded48da2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

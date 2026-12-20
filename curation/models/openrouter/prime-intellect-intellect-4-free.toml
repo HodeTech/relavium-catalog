@@ -1,0 +1,56 @@
+id = "prime-intellect/intellect-4:free"
+name = "INTELLECT-4 (free)"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-prime-intellect-intellect-4-free-offer-2026-12-20"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-prime-intellect-intellect-4-free-offer-2026-12-20"
+tools = true
+vision = false
+audio_input = false
+video_input = false
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "high", "low"]
+mandatory = true
+defaultEffort = "max"
+
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 1
+structuredEndpoints = 1
+implicitEndpoints = 0
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-prime-intellect-intellect-4-free-endpoints-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-prime-intellect-intellect-4-free-endpoints-2026-12-20" }
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-prime-intellect-intellect-4-free-offer-2026-12-20"
+max_output_tokens = 131072
+output_evidence_ref = "openrouter-prime-intellect-intellect-4-free-offer-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "openrouter-prime-intellect-intellect-4-free-offer-2026-12-20"
+route = "default"
+unit = "USD"
+scope = "Free variant"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+]

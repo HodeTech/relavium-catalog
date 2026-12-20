@@ -3,3 +3,6 @@ name = "Nemotron 3 Super 120B A12B"
 kind = "chat"
 status = "deprecated"
 lifecycle_evidence_ref = "nvidia-nemotron-3-super-hosted-lifecycle-2026-12-07"
+
+[request_guidance]
+availability = { note = "NVIDIA has deprecated this hosted endpoint. A partner endpoint or downloadable model has different access requirements.", evidence_ref = "nvidia-super-hosted-retirement-2026-12-20" }

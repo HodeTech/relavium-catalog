@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-llama-llama-4-maverick-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "meta-llama/llama-4-maverick",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/meta-llama/llama-4-maverick/endpoints",
+  "retrievedAt": "2026-12-19T23:09:10Z",
+  "effectiveFrom": "2026-12-19T23:09:10Z",
+  "method": "provider_api",
+  "sourceSha256": "c8315f4d77da16c7b9560bc4fe677db179cb5eb04a6af5451c8bc67c5e27cb5d",
+  "metadataRoutes": [
+    "default"
+  ]
+}
