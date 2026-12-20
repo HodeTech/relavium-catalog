@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-super-hosted-retirement-2026-12-20",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-super-120b-a12b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b",
+  "retrievedAt": "2026-12-20T00:42:21Z",
+  "effectiveFrom": "2026-12-20T00:42:21Z",
+  "method": "published_documentation",
+  "sourceSha256": "14917388fcf705b9dab008fce97f9d9f67e29746255fa1eb2f3d38f7a410999e",
+  "metadataRoutes": [
+    "default"
+  ]
+}

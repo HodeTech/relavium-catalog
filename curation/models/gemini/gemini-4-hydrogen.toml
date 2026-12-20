@@ -1,5 +1,5 @@
 id = "gemini-4-hydrogen"
-name = "Gemini 4 Hydrogen"
+name = "Gemini Hydrogen"
 kind = "chat"
 reasoning_evidence_ref = "gemini-reasoning-controls"
 
@@ -39,7 +39,9 @@ minPromptTokens = 4096
 
 [limits]
 context_tokens = 1048576
+context_evidence_ref = "gemini-gemini-4-hydrogen-limits-2026-12-20"
 max_output_tokens = 65536
+output_evidence_ref = "gemini-gemini-4-hydrogen-limits-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "gemini-pricing-aistudio-google-com-5f77295502-2026-12-06"

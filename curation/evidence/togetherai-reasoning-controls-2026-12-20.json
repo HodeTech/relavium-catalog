@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-reasoning-controls-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "togetherai",
+  "sourceUrl": "https://docs.together.ai/docs/inference/chat/reasoning.md",
+  "retrievedAt": "2026-12-19T23:09:27Z",
+  "effectiveFrom": "2026-12-19T23:09:27Z",
+  "method": "published_documentation",
+  "sourceSha256": "dd317c9fc369b81327d0c0bb488c98bcc34b0f0b9ec3ac6930636360cb1e7612",
+  "metadataRoutes": [
+    "default"
+  ]
+}

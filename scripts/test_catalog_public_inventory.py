@@ -9,6 +9,23 @@ from compare_catalog import CatalogError
 
 
 class PublicInventoryTest(unittest.TestCase):
+    def test_endpoints_must_support_parallel_calls_and_tools_together(self):
+        active = {"status": 0, "context_length": 2048, "supports_implicit_caching": False,
+                  "supported_parameters": ["tools", "parallel_tool_calls"]}
+        row = {"id": "a/b", "capabilities": {"tools": True, "parallel_tools": True},
+               "routing": {"activeEndpoints": 2, "toolEndpoints": 1, "parallelToolEndpoints": 1,
+                           "structuredEndpoints": 0, "implicitEndpoints": 0, "evidence_ref": "ref",
+                           "minContext": 1024, "maxContext": 2048}}
+        other = {**active, "context_length": 1024, "supported_parameters": ["parallel_tool_calls"]}
+        data = {"id": "a/b", "endpoints": [active, other, {**active, "status": -1}]}
+        self.assertEqual(endpoint_issues(row, data), [])
+        for change in ({"supported_parameters": ["tools"]}, {"context_length": 4096},
+                       {"context_length": True}, {"supports_implicit_caching": None},
+                       {"supported_parameters": "tools"}, {"status": False}):
+            with self.subTest(change=change):
+                data["endpoints"][0] = {**active, **change}
+                self.assertIn("endpoint_coverage", endpoint_issues(row, data))
+
     def test_listing_changes_preserve_exact_variants_and_aliases(self):
         self.assertEqual(listing_changes({"a/b": {}, "a/b:free": {}},
                                          {"a/b": {"new": True}, "~a/b-latest": {}, "a/b:batch": {}}),
@@ -90,6 +107,16 @@ class PublicInventoryTest(unittest.TestCase):
         remote = {"tags": ["tools"], "max_tokens": 4096,
                   "pricing": {"cents_per_input_token": "0.000123", "cents_per_output_token": "0.000123"}}
         self.assertEqual(review("deepinfra", row, remote)[1], [])
+        remote["pricing"]["rate_per_input_token_cached"] = "0.33333333"
+        self.assertEqual(review("deepinfra", row, remote)[1], ["cache_read_tokens"])
+        rates = row["price_observations"][0]["rates"]
+        rates.append({**rates[0], "meter": "cache_read_tokens", "amount": "0.41"})
+        self.assertEqual(review("deepinfra", row, remote)[1], [])
+        rates[-1]["amount"] = "0.42"
+        self.assertEqual(review("deepinfra", row, remote)[1], ["cache_read_tokens"])
+        del remote["pricing"]["rate_per_input_token_cached"]
+        self.assertEqual(review("deepinfra", row, remote)[1], ["cache_read_tokens"])
+        rates.pop()
         row["price_observations"][0]["unit"] = "evren:CR"
         row["price_observations"][0]["rates"][0]["quantity_unit"] = "requests"
         self.assertEqual(review("deepinfra", row, remote)[1], ["currency", "quantity"])

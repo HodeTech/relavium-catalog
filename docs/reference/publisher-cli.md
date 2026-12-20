@@ -188,21 +188,31 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-18)
-covers 148 of 190 deployments. The pinned client and browser share 134.
-The [full review](model-coverage-2026-12-18.md)
-lists 17 selected routes with missing reasoning controls and 18 without
-a confirmed cache mode. `missingFacts` includes `reasoningControls` for
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-20)
+covers 153 of 195 deployments. The pinned client and browser share 134.
+The [full review](model-coverage-2026-12-20.md)
+lists 14 selected routes with missing reasoning controls, nine with
+open tool support and 19 without a confirmed cache mode. The 42 questions
+affect 30 deployments. The `requestGuidance` field carries source-linked
+request notes separately from the remaining gaps. The `billingBasis`
+field distinguishes plan credits and developer access when the provider
+offers no applicable tariff. Both fields stay outside the runtime model.
+`missingFacts` includes `reasoningControls` for
 support announcements that supply no usable setting. A confirmed absence
 of a parameter counts as a resolved fact.
-Use `summary.allDrafts` for counts across all 190 records. Each `coverage`
+Use `summary.allDrafts` for counts across all 195 records. Each `coverage`
 row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
 An explicit negative capability is recorded. A missing tool declaration
 omits `toolClaim` and adds `toolCalling` to `missingFacts`. A shared context
 constraint resolves `publishedMaximumOutput` while leaving `exactMaximumOutput`
-open. Default budgets, mixed endpoint counts and prefix-hit observations
-cannot set a runtime maximum or enable caching.
-Fourteen additions and four removals hold setup generation until the client
+open. Ten selected routes lack both a shared constraint and an output
+cap, including six with a default visible answer budget. The field
+`default_visible_output_tokens` is excluded from the runtime limits.
+Prefix-hit examples require an exact model and route citation with a
+source hash. An example alone leaves `cacheMode` open.
+The optional `routing` object records active OpenRouter endpoint counts,
+context range and evidence. It stays outside the client payload.
+Nineteen additions and four removals hold setup generation until the client
 is reconciled. Provider connections are unchanged. Four tool round trips
 and five stream records are separate from provider capability declarations.
 Only 29 selected rows have normalized

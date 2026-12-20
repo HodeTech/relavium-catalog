@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-mimo-v2.6-pro-cache-example-2026-12-20",
+  "provider": "xiaomi",
+  "appliesTo": "mimo-v2.6-pro",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/multimodal-understanding/image-understanding.md",
+  "retrievedAt": "2026-12-20T00:02:51Z",
+  "effectiveFrom": "2026-12-20T00:02:51Z",
+  "method": "published_documentation",
+  "sourceSha256": "c843e5a6c1ecb08f83b240b3f5efe9c2d9d038b7e5f620399ac88764a013d6d9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

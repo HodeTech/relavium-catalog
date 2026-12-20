@@ -185,11 +185,11 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-18 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-18)
-includes 148 deployments across 20 providers and 262 price observations
-on 139 deployments. Compared with signed setup 1/4 it adds 14 rows and
+The [2026-12-20 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-20)
+includes 153 deployments across 20 providers and 270 price observations
+on 147 deployments. Compared with signed setup 1/4 it adds 19 rows and
 leaves out two unlisted OpenRouter variants and two Together AI Qwen
-models scheduled for removal on December 18. A link to the free
+models removed from serverless on December 18. A link to the free
 Muse Ember 1.1 route cannot select the paid route.
 Feature-specific links identify the source for each exception to the
 general capability citation. The browser shows conditional output limits
@@ -197,15 +197,40 @@ and shared context constraints without ranking them as fixed maxima.
 Choose **Show tested streams** to restrict the current results to routes
 with a recorded visible text stream. Five rows carry the **Stream tested**
 badge. Provider documentation alone cannot qualify a stream. The
-[route audit](model-coverage-2026-12-18.md) separates stream and tool proofs.
+[route audit](model-coverage-2026-12-20.md) separates stream and tool proofs.
+The pricing filter includes **Token Plan credits** and **Free developer access**.
+Open **View billing** for terms and a provider link. Neither category
+enters numeric comparisons. Request notes explain which parameters to omit,
+how to check reuse and where an API differs from another service tier.
+Each note needs its own public citation and cannot qualify a capability filter.
+An archived route stays outside the browser selection until its availability
+warning has been reviewed. The draft still shows historical details.
+The publication policy can approve an exact `documentation_pages` URL for
+a model author's card without approving other pages on the same host.
+OpenRouter details and comparisons show the active endpoint count, context
+range, tool and structured output coverage. Parallel calls count only on
+endpoints that list both tools and parallel calls. Each snapshot has a
+model-specific source. The implicit caching flag and documented caching
+controls can differ. An endpoint flag cannot prove a cache hit.
 When cache support varies across active endpoints, the detail shows the
 observed fraction. A matching prefix alone leaves the activation method open.
+For MiMo V2.6 Pro the cache details link to the request and response
+showing a hit without a cache setting. Removing the example citation
+also removes that observation while preserving the pricing guide.
 For Gemini Helium the shared context view labels the default output budget
-separately from a fixed maximum.
+separately from a fixed maximum. Direct Grok routes show the default
+visible answer budget. Sorting by maximum output ignores both defaults.
+Fireworks structured output details flag that JSON schema mode suppresses
+reasoning output.
 The browser identifies sources that require authentication,
 including EVREN's model controls. The link identifies the endpoint. The site
 never fetches account data. A partial price flag means one or more rates
 were omitted from the public projection, including when no tier can be shown.
+For a single unchanged quote, `price_confirmations` pins the SHA-256 of
+the normalized browser price with its original citation. A separate public
+API capture must match the provider, model and serving route. Any change
+to the quote requires a fresh review. The original quote and its source
+stay in the draft and billing input.
 Only the individually reviewed OpenRouter records in the
 [publication policy](../../curation/browser-publication.toml) are included.
 See the [comparison procedure](publisher-cli.md#reproduce-the-pinned-inputs).

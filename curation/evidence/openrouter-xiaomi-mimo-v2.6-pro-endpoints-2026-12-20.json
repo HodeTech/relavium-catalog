@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-xiaomi-mimo-v2.6-pro-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "xiaomi/mimo-v2.6-pro",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/xiaomi/mimo-v2.6-pro/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "cb9444c2d6bc4b14b1c4af6b9c3ec41356a63f5f81d9e8f31d7ca734ba5fb019",
+  "metadataRoutes": [
+    "default"
+  ]
+}

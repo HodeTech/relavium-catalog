@@ -13,9 +13,13 @@ tools = true
 vision = true
 prompt_cache = true
 structured_output = true
+audio_input = false
+video_input = true
 
 [capabilities.feature_sources]
 structured_output = "zai-chat-json-2026-12-18"
+audio_input = "zai-glm-5.4-modalities-2026-12-20"
+video_input = "zai-glm-5.4-modalities-2026-12-20"
 
 [reasoning]
 status = "documented"

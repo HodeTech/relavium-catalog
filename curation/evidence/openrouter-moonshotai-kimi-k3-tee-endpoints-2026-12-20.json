@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-moonshotai-kimi-k3-tee-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "moonshotai/kimi-k3:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3:tee/endpoints",
+  "retrievedAt": "2026-12-19T23:09:30Z",
+  "effectiveFrom": "2026-12-19T23:09:30Z",
+  "method": "provider_api",
+  "sourceSha256": "1fbb17e1f300b1de9ef819ddee92a825bfa09df708170972ea833d95e6ad45ff",
+  "metadataRoutes": [
+    "default"
+  ]
+}

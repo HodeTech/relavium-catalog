@@ -28,6 +28,9 @@ status = "advertised"
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
 
+[request_guidance]
+reasoningControls = { note = "Leave the reasoning toggle and effort unset. Together lists no model-specific controls for this hosted Muse Spark Open deployment.", evidence_ref = "togetherai-reasoning-controls-2026-12-20" }
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "togetherai-meta-models-muse-spark-open-816b-a42b-model-2026-12-15"

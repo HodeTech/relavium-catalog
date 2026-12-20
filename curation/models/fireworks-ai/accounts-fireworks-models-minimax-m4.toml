@@ -11,18 +11,27 @@ vision = true
 prompt_cache = true
 streaming = true
 parallel_tools = true
+structured_output = true
+video_input = false
 
 [capabilities.feature_sources]
 streaming = "fireworks-ai-chat-streaming-2026-12-18"
 parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+video_input = "fireworks-ai-serverless-video-2026-12-20"
 
 [cache]
 mode = "automatic"
 evidence_ref = "fireworks-cache-controls"
 
+[request_guidance]
+reasoningControls = { note = "Leave reasoning_effort unset. The Fireworks Chat Completions guide lists no M4 effort mapping. JSON schema mode suppresses reasoning output.", evidence_ref = "fireworks-ai-chat-window-2026-12-20" }
+
 [limits]
 context_label = "1040K"
 context_evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-model-2026-12-17"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-rates-2026-12-17"

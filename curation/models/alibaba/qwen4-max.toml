@@ -16,6 +16,7 @@ structured_output = true
 prompt_cache = true
 streaming = true
 parallel_tools = true
+audio_input = false
 
 [capabilities.feature_sources]
 vision = "alibaba-qwen4-max-features-2026-12-18"
@@ -23,6 +24,7 @@ video_input = "alibaba-qwen4-max-features-2026-12-18"
 structured_output = "alibaba-qwen4-max-features-2026-12-18"
 streaming = "alibaba-qwen4-max-features-2026-12-18"
 parallel_tools = "alibaba-qwen4-max-features-2026-12-18"
+audio_input = "alibaba-qwen4-max-inputs-2026-12-20"
 
 [reasoning]
 status = "documented"
@@ -41,6 +43,10 @@ evidence_ref = "alibaba-singapore-cache-2026-12-18"
 minPromptTokens = 1024
 explicitTtlSeconds = [300]
 defaultExplicitTtlSeconds = 300
+
+[billing_basis]
+kind = "plan_credits"
+evidence_ref = "alibaba-plan-credits-2026-12-20"
 
 [limits]
 context_tokens = 1000000

@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-deepseek.v3.2-runtime-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "deepseek.v3.2",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html",
+  "retrievedAt": "2026-12-19T23:09:19Z",
+  "effectiveFrom": "2026-12-19T23:09:19Z",
+  "method": "published_documentation",
+  "sourceSha256": "b7d558c4bd0a5fd11fba1e9bb7b46d0f24e19b7e7b5e177decdc194f72249dba",
+  "metadataRoutes": [
+    "default"
+  ]
+}

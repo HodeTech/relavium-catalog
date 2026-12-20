@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-mantle-chat-checkpoints-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "amazon-bedrock",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.md",
+  "retrievedAt": "2026-12-19T23:09:19Z",
+  "effectiveFrom": "2026-12-19T23:09:19Z",
+  "method": "published_documentation",
+  "sourceSha256": "cdb6ec8946fe62a7ce1e117ade3bbccdfa12d0422d356774c9be236f3768c032",
+  "metadataRoutes": [
+    "mantle-chat"
+  ]
+}

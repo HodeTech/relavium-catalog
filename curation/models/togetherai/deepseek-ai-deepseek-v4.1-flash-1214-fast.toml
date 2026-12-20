@@ -18,6 +18,9 @@ streaming = "together-serverless-chat-capabilities"
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
 
+[request_guidance]
+reasoningControls = { note = "Use the Fast model ID without a reasoning override. The reasoning guide gives no effort mapping for this tier.", evidence_ref = "togetherai-reasoning-controls-2026-12-20" }
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-fast-model-2026-12-18"

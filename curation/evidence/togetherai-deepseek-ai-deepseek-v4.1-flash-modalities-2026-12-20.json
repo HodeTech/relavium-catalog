@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-deepseek-ai-deepseek-v4.1-flash-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "sourceUrl": "https://www.together.ai/models/deepseek-v4-1-flash",
+  "retrievedAt": "2026-12-19T23:18:17Z",
+  "effectiveFrom": "2026-12-19T23:18:17Z",
+  "method": "published_documentation",
+  "sourceSha256": "e8c062b2fbe8f4bbb6635945f906d5dcc1afa05c29d24cb0b777992f5f2ffcda",
+  "metadataRoutes": [
+    "default"
+  ]
+}

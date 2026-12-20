@@ -11,7 +11,8 @@ import tomllib
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from catalog_prices import CACHE_DETAILS, EDITORIAL_REASONING_FIELDS, CatalogError, audit_source, positive, public_https, read_record, require, text, tool_calling_status
+from catalog_prices import (CACHE_DETAILS, CONTEXT_LABEL, EDITORIAL_REASONING_FIELDS, CatalogError, audit_source,
+                            positive, public_https, read_record, require, text, tool_calling_status)
 from normalize_catalog import streaming_qualified
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +50,6 @@ DISPLAY_FLAGS = {
     "prompt_cache": "promptCache",
     "reasoning": "reasoning",
 }
-CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
 
 
 def price_for_browser(observation):
@@ -130,7 +130,9 @@ def allowed_documentation(value, policy):
     if not public_https(value):
         return False
     url = urlsplit(value)
-    return url.hostname in policy["documentation"] and not url.query and url.port is None
+    pages = policy.get("documentation_pages", [])
+    return (not url.query and url.port is None
+            and (url.hostname in policy["documentation"] or (isinstance(pages, list) and value in pages)))
 
 
 def allowed_evidence(record, policy):
@@ -138,6 +140,22 @@ def allowed_evidence(record, policy):
         return (record["sourceUrl"] in policy.get("public_feeds", []) or
                 record["sourceUrl"] in policy.get("authenticated_feeds", []))
     return record["method"] == "published_documentation" and allowed_documentation(record["sourceUrl"], policy)
+
+
+def confirmed_price(prices, confirmation, evidence, policy, provider, model, route):
+    """Cite an exact public recheck of one unchanged tariff without rewriting its billing source."""
+    require(isinstance(confirmation, dict) and set(confirmation) == {"source", "sha256"}
+            and text(confirmation["source"]) and len(prices) == 1
+            and hashlib.sha256(json_bytes(prices[0])).hexdigest() == confirmation["sha256"],
+            model, "Price confirmation requires a single unchanged observation")
+    ref = confirmation["source"]
+    record = evidence.get(ref, {})
+    require(record.get("provider") == provider and record.get("appliesTo") == model
+            and record.get("metadataRoutes") == [route] and record.get("method") == "provider_api"
+            and record.get("sourceSha256") and record["sourceUrl"] in policy.get("public_feeds", [])
+            and not allowed_evidence(evidence[prices[0]["evidence_ref"]], policy),
+            model, "Price confirmation requires a public, hashed API source for this exact deployment")
+    return {**prices[0], "evidence_ref": ref}
 
 
 def display_metadata(entry, evidence, policy, sources_used):
@@ -153,6 +171,13 @@ def display_metadata(entry, evidence, policy, sources_used):
         tools.update(public_reference(capabilities.get("tools_source_ref", capabilities.get("evidence_ref"))))
 
     result = {}
+    for field, guidance in entry.get("request_guidance", {}).items():
+        if source := public_reference(guidance["evidence_ref"]):
+            result.setdefault("requestGuidance", {})[field] = {"note": guidance["note"], **source}
+    if "billing_basis" in entry:
+        basis = entry["billing_basis"]
+        if source := public_reference(basis["evidence_ref"]):
+            result["billingBasis"] = {"kind": basis["kind"], **source}
     if tools["status"] == "verified" or (tools.get("sourceRef") and tools["status"] != "unverified"):
         result["toolCalling"] = tools
 
@@ -194,13 +219,27 @@ def display_metadata(entry, evidence, policy, sources_used):
         for field in ("budgetTokens", "effortRange"):
             if field in reasoning:
                 controls[field] = {key: str(value) for key, value in reasoning[field].items()}
+        if "effort_evidence_ref" in reasoning:
+            source = public_reference(reasoning["effort_evidence_ref"])
+            if source:
+                controls["effortSourceRef"] = source["sourceRef"]
+            else:
+                for field in ("effortValues", "effortAliases", "defaultEffort", "toggleEffortValues"):
+                    controls.pop(field, None)
+                if "toggleEffortValues" in reasoning:
+                    controls.pop("toggle", None)
         result["reasoning"] = {"status": reasoning["status"], **reasoning_source, **controls}
+
+    if "routing" in entry and (source := public_reference(entry["routing"]["evidence_ref"])):
+        result["routing"] = {**source, **{k: v for k, v in entry["routing"].items() if k != "evidence_ref"}}
 
     cache = entry["cache"]
     cache_source = public_reference(cache.get("evidence_ref"))
     if cache_source:
         details = {key: value for key, value in cache.items() if key in CACHE_DETAILS}
         result["cache"] = {"mode": cache["mode"], **cache_source, **details}
+        if example := public_reference(cache.get("implicit_example_ref")):
+            result["cache"]["exampleSourceRef"] = example["sourceRef"]
         if cache.get("status") == "advertised":
             result["cache"]["status"] = "advertised"
             if cache["mode"] == "endpoint_dependent":
@@ -226,6 +265,12 @@ def project_source(source, review=None):
         require(policies and policies.keys() <= provider_records.keys(), "Browser source review", "Unknown provider")
         exact_models = {(provider, model) for _path, provider, model, _route, _entry in model_records}
         for provider, policy in policies.items():
+            confirmations = policy.get("price_confirmations", {})
+            require(isinstance(confirmations, dict)
+                    and all((provider, model) in exact_models and len(model_routes[provider, model]) == 1
+                            and model not in policy.get("excluded_models", [])
+                            and ("included_models" not in policy or model in policy["included_models"])
+                            for model in confirmations), provider, "Expected unambiguous public model prices")
             if "included_models" in policy:
                 included = policy["included_models"]
                 require(isinstance(included, list) and included and "excluded_models" not in policy
@@ -265,6 +310,8 @@ def project_source(source, review=None):
             if (policy is None or model in policy.get("excluded_models", [])
                     or ("included_models" in policy and model not in policy["included_models"])):
                 continue
+            require("availability" not in entry.get("request_guidance", {}), path,
+                    "Recheck the unavailable deployment before restoring public selection")
             model_refs = [ref for ref in model_sources[provider, model]
                           if route in evidence[ref].get("metadataRoutes", default_evidence_routes)]
             inventory = policy.get("inventory")
@@ -293,15 +340,19 @@ def project_source(source, review=None):
             limits["output_bound"] = input_limits["output_bound"]
             if "default_output_tokens" in input_limits:
                 limits["default_output_tokens"] = str(input_limits["default_output_tokens"])
+        if "default_visible_output_tokens" in input_limits:
+            limits["default_visible_output_tokens"] = str(input_limits["default_visible_output_tokens"])
         limit_sources = {}
         for field, fields in (("context", ("context_tokens", "context_label")),
                               ("setup_output", ("setup_max_output_tokens",)),
-                              ("output", ("max_output_tokens", "output_label", "output_by_thinking", "output_bound"))):
+                              ("output", ("max_output_tokens", "output_label", "output_by_thinking", "output_bound",
+                                          "default_visible_output_tokens"))):
             ref = input_limits.get(f"{field}_evidence_ref")
             if ref is None:
                 continue
             record = evidence.get(ref) if text(ref) else None
-            targets = {model, provider} if field == "output" and "output_bound" in limits else {model}
+            route_wide = field == "output" and ("output_bound" in limits or "default_visible_output_tokens" in limits)
+            targets = {model, provider} if route_wide else {model}
             require(record and record["provider"] == provider and record["appliesTo"] in targets
                     and route in record.get("metadataRoutes", default_evidence_routes)
                     and any(field in limits for field in fields), path, f"Invalid {field} limit evidence")
@@ -311,6 +362,10 @@ def project_source(source, review=None):
         model_prices = prices[provider, route, model]
         if policies is not None:
             model_prices = [price for price in model_prices if "superseded_by" not in price]
+            confirmations = policy.get("price_confirmations", {})
+            if model in confirmations:
+                model_prices = [confirmed_price(model_prices, confirmations[model], evidence, policy,
+                                                provider, model, route)]
         row = {
             "provider": provider,
             "id": model,

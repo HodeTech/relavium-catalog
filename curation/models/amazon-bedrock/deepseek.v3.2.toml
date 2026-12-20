@@ -13,6 +13,11 @@ vision = false
 audio_input = false
 video_input = false
 
+[request_guidance]
+toolCalling = { note = "AWS lists client-side tools for Mantle. This route uses Bedrock Runtime. Check Runtime tool support separately before sending function definitions.", evidence_ref = "amazon-bedrock-deepseek.v3.2-runtime-2026-12-20" }
+reasoningControls = { note = "The Runtime model card gives no thinking switch or effort levels. Omit reasoning_effort and thinking on the initial chat request.", evidence_ref = "amazon-bedrock-deepseek.v3.2-runtime-2026-12-20" }
+cacheMode = { note = "AWS omits this ID from its explicit checkpoint table. Leave out cache checkpoints and do not assume an automatic discount.", evidence_ref = "amazon-bedrock-default-checkpoints-2026-12-20" }
+
 [limits]
 context_label = "164K"
 context_evidence_ref = "amazon-bedrock-deepseek.v3.2-model"

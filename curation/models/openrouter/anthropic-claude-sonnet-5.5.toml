@@ -35,6 +35,16 @@ defaultExplicitTtlSeconds = 300
 minPromptTokens = 512
 automaticRequiresOptIn = true
 
+[routing]
+activeEndpoints = 5
+toolEndpoints = 5
+parallelToolEndpoints = 0
+structuredEndpoints = 3
+implicitEndpoints = 0
+minContext = 1000000
+maxContext = 1000000
+evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"

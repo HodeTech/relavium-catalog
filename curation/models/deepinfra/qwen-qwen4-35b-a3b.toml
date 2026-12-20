@@ -31,6 +31,8 @@ evidence_ref = "deepinfra-global-cache-2026-12-15"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "deepinfra-qwen-qwen4-35b-a3b-model-2026-12-15"
+output_bound = "remaining_context"
+output_evidence_ref = "deepinfra-chat-context-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "deepinfra-qwen-qwen4-35b-a3b-model-2026-12-15"

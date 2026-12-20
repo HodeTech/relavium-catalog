@@ -14,8 +14,10 @@ structured_output = true
 reasoning = true
 audio_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-20"
 audio_input = "openrouter-qwen-qwen4-35b-a3b-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
 
@@ -32,6 +34,16 @@ status = "advertised"
 implicitEndpoints = 16
 activeEndpoints = 18
 evidence_ref = "openrouter-qwen-qwen4-35b-a3b-partial-cache-2026-12-18"
+
+[routing]
+activeEndpoints = 18
+toolEndpoints = 17
+parallelToolEndpoints = 1
+structuredEndpoints = 18
+implicitEndpoints = 16
+minContext = 262144
+maxContext = 1048576
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-20"
 
 [limits]
 context_tokens = 1048576
@@ -73,8 +85,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing on December 18"
 observation_only = true
+superseded_by = "openrouter-qwen-qwen4-35b-a3b-offer-2026-12-20"
 rates = [
   { meter = "input_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.36", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-offer-2026-12-20"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 20"
+observation_only = true
+notes = ["The top provider lists a 500,000-token window. The model listing omits the cache read rate."]
+rates = [
+  { meter = "input_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
 ]

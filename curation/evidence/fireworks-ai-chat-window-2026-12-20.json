@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-chat-window-2026-12-20",
+  "provider": "fireworks-ai",
+  "appliesTo": "fireworks-ai",
+  "sourceUrl": "https://docs.fireworks.ai/api-reference/post-chatcompletions.md",
+  "retrievedAt": "2026-12-19T23:09:18Z",
+  "effectiveFrom": "2026-12-19T23:09:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "b3a7f6eda57367fdc4f5b93579c19db685365ae021e2b6966e8987de1e7c2d90",
+  "metadataRoutes": [
+    "default"
+  ]
+}

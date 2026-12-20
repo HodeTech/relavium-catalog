@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-amazon-nova-2-lite-v1-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "amazon/nova-2-lite-v1",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/amazon/nova-2-lite-v1/endpoints",
+  "retrievedAt": "2026-12-19T23:09:10Z",
+  "effectiveFrom": "2026-12-19T23:09:10Z",
+  "method": "provider_api",
+  "sourceSha256": "32a9e2055ea9ac1e05fba1d64577b58125b0207cb57383aa144e84470ff5dab7",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -22,6 +22,19 @@ streaming = "openrouter-streaming-2026-12-18"
 status = "no_effort_control"
 mandatory = false
 
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 0
+structuredEndpoints = 0
+implicitEndpoints = 0
+minContext = 1000000
+maxContext = 1000000
+evidence_ref = "openrouter-amazon-nova-2-lite-v1-endpoints-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-amazon-nova-2-lite-v1-endpoints-2026-12-20" }
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "openrouter-amazon-nova-2-lite-v1-settings-2026-12-18"

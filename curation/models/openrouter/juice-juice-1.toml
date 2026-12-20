@@ -19,6 +19,20 @@ streaming = "openrouter-streaming-2026-12-18"
 [reasoning]
 status = "no_reasoning_parameter"
 
+[routing]
+activeEndpoints = 1
+toolEndpoints = 0
+parallelToolEndpoints = 0
+structuredEndpoints = 0
+implicitEndpoints = 0
+minContext = 32000
+maxContext = 32000
+evidence_ref = "openrouter-juice-juice-1-endpoints-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-juice-juice-1-endpoints-2026-12-20" }
+toolCalling = { note = "No active endpoint lists the tools parameter. Choose a route with a recorded tool round trip for function calls.", evidence_ref = "openrouter-juice-juice-1-endpoints-2026-12-20" }
+
 [limits]
 context_tokens = 32000
 context_evidence_ref = "openrouter-juice-juice-1-model-2026-12-15"

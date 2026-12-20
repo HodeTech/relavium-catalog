@@ -1,7 +1,7 @@
 id = "moonshotai/Kimi-K3.1-Pro"
 name = "Kimi K3.1 Pro"
 kind = "chat"
-reasoning_evidence_ref = "togetherai-moonshotai-kimi-k3.1-pro-reasoning-2026-12-18"
+reasoning_evidence_ref = "togetherai-kimi-k3p1-default-2026-12-20"
 
 [capabilities]
 reasoning = true
@@ -13,16 +13,24 @@ tools = true
 structured_output = true
 prompt_cache = true
 vision = true
+audio_input = false
+video_input = false
 
 [capabilities.feature_sources]
+audio_input = "togetherai-moonshotai-kimi-k3.1-pro-modalities-2026-12-20"
+video_input = "togetherai-moonshotai-kimi-k3.1-pro-modalities-2026-12-20"
 vision = "togetherai-serverless-vision-2026-12-18"
 
 [reasoning]
 status = "advertised"
+defaultEnabled = true
 
 [cache]
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
+
+[request_guidance]
+reasoningControls = { note = "Together returns reasoning_content separately and charges reasoning tokens at the output rate. Budget for both reasoning and the answer.", evidence_ref = "togetherai-kimi-k3p1-default-2026-12-20" }
 
 [limits]
 context_tokens = 1048576

@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-carbon-limits-2026-12-20",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-carbon",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+  "retrievedAt": "2026-12-19T23:10:25Z",
+  "effectiveFrom": "2026-12-19T23:10:25Z",
+  "method": "published_documentation",
+  "sourceSha256": "8fd4a1daab7abda7419b296d9a4b5c2b119bcca509b42e3caeeff58d9234c4d6",
+  "metadataRoutes": [
+    "default"
+  ]
+}

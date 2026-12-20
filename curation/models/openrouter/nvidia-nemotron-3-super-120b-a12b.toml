@@ -29,6 +29,19 @@ defaultEnabled = true
 defaultEffort = "medium"
 supportsTokenBudget = true
 
+[routing]
+activeEndpoints = 3
+toolEndpoints = 3
+parallelToolEndpoints = 0
+structuredEndpoints = 3
+implicitEndpoints = 0
+minContext = 262144
+maxContext = 262144
+evidence_ref = "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-20" }
+
 [limits]
 context_tokens = 262144
 context_evidence_ref = "openrouter-nvidia-nemotron-3-super-120b-a12b-settings-2026-12-18"

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-prime-intellect-intellect-4-offer-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "prime-intellect/intellect-4",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/prime-intellect/intellect-4",
+  "retrievedAt": "2026-12-19T23:09:30Z",
+  "effectiveFrom": "2026-12-19T23:09:30Z",
+  "method": "provider_api",
+  "sourceSha256": "fdb6f468070a8b357496784ed8c0f9fa06e5c9ba74815fd0500396dd8b176ccb",
+  "metadataRoutes": [
+    "default"
+  ]
+}

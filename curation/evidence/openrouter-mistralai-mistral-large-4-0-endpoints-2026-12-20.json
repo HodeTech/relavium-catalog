@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-mistralai-mistral-large-4-0-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "mistralai/mistral-large-4-0",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/mistralai/mistral-large-4-0/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "ebfec646b1d194432a8ec074d3b61b14f6a90167df026fa0480a3eeec76838c9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

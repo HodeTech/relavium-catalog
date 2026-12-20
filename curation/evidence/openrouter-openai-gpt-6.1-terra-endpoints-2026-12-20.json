@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-openai-gpt-6.1-terra-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6.1-terra",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/openai/gpt-6.1-terra/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "05cc2166c9fbcf96e7e692d387e69ad232d4ec1f645f6cc1c26c06e48d314f8a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

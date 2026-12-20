@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-openai.gpt-oss-120b-1-0-runtime-2026-12-20",
+  "provider": "amazon-bedrock",
+  "appliesTo": "openai.gpt-oss-120b-1:0",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html",
+  "retrievedAt": "2026-12-19T23:09:20Z",
+  "effectiveFrom": "2026-12-19T23:09:20Z",
+  "method": "published_documentation",
+  "sourceSha256": "f2a012ea973ac4fb4a1b6bdf40779ec15c41d80c0961badf80094200f1431cc9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

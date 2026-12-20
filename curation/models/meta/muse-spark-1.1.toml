@@ -15,6 +15,10 @@ audio_input = true
 structured_output = true
 reasoning = true
 prompt_cache = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+parallel_tools = "meta-responses-schema-2026-12-20"
 
 [reasoning]
 status = "documented"
@@ -29,6 +33,8 @@ evidence_ref = "meta-prompt-cache"
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "meta-muse-spark-1.1-model-2026-12-15"
+output_bound = "remaining_context"
+output_evidence_ref = "meta-responses-schema-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "meta-global-rates-2026-12-15"

@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-zai-org-glm-5.3-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "zai-org/GLM-5.3",
+  "sourceUrl": "https://www.together.ai/models/glm-5-3",
+  "retrievedAt": "2026-12-19T23:18:17Z",
+  "effectiveFrom": "2026-12-19T23:18:17Z",
+  "method": "published_documentation",
+  "sourceSha256": "99cb4dcf5106bfcd5592fe0cde0cdb9292063c7cd7bcc5d1a5d3f2cab2c7f8d8",
+  "metadataRoutes": [
+    "default"
+  ]
+}

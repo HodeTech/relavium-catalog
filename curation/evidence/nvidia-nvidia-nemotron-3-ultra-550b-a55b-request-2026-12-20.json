@@ -1,0 +1,13 @@
+{
+  "id": "nvidia-nvidia-nemotron-3-ultra-550b-a55b-request-2026-12-20",
+  "provider": "nvidia",
+  "appliesTo": "nvidia/nemotron-3-ultra-550b-a55b",
+  "sourceUrl": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/apireference.md",
+  "retrievedAt": "2026-12-20T00:30:22Z",
+  "effectiveFrom": "2026-12-20T00:30:22Z",
+  "method": "published_documentation",
+  "sourceSha256": "0ac081fa97b3c6f56698e8cfe536eca88715cff7e18619456bcefb5835ee17f4",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-moonshotai-kimi-k3.1-pro-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://www.together.ai/models/kimi-k3-1-pro",
+  "retrievedAt": "2026-12-19T23:18:17Z",
+  "effectiveFrom": "2026-12-19T23:18:17Z",
+  "method": "published_documentation",
+  "sourceSha256": "bcfa53b959fc4152cb95ae347ebb1f7f6360f0636732e1bead5c215b5df4e460",
+  "metadataRoutes": [
+    "default"
+  ]
+}

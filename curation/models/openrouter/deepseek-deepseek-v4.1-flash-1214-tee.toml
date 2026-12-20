@@ -31,6 +31,16 @@ mode = "automatic"
 status = "advertised"
 evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-implicit-2026-12-18"
 
+[routing]
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 0
+structuredEndpoints = 2
+implicitEndpoints = 2
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"

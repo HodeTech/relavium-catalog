@@ -1,0 +1,13 @@
+{
+  "id": "meta-responses-schema-2026-12-20",
+  "provider": "meta",
+  "appliesTo": "meta",
+  "sourceUrl": "https://dev.meta.ai/docs/api-reference/responses/schemas.md",
+  "retrievedAt": "2026-12-19T23:57:05Z",
+  "effectiveFrom": "2026-12-19T23:57:05Z",
+  "method": "published_documentation",
+  "sourceSha256": "bfaf7d25b3ec31cb2dbf0dbadf49a0e1270f286a3fa58b20f5fa2cbb795ea9fd",
+  "metadataRoutes": [
+    "default"
+  ]
+}

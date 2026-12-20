@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-prime-intellect-intellect-4-free-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "prime-intellect/intellect-4:free",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/prime-intellect/intellect-4:free/endpoints",
+  "retrievedAt": "2026-12-19T23:09:30Z",
+  "effectiveFrom": "2026-12-19T23:09:30Z",
+  "method": "provider_api",
+  "sourceSha256": "730b45af8e9ef4b0869a89ddcfca1c3e2efed273cd82e379ab7ea08801999af8",
+  "metadataRoutes": [
+    "default"
+  ]
+}

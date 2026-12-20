@@ -261,8 +261,16 @@ function exactUsd(amount) {
   return `$${amount}`;
 }
 
+function requestFact(guide, fact) {
+  if (!guide) return fact;
+  return el("span", "feature-value", fact, el("span", "feature-note", guide.note),
+    factSource(guide.sourceRef, "Request guidance source"));
+}
+
 function toolFact(model, compact = false) {
   const status = model.toolCalling?.status;
+  const guide = model.requestGuidance?.toolCalling;
+  if (!status && guide) return compact ? "Omit tools" : requestFact(guide, "Start without tools");
   if (!status) return el("span", "muted", "Not listed");
   return el("span", `fact-status ${status}`, compact ? shortToolLabels[status] : toolCallingLabels[status]);
 }
@@ -271,12 +279,44 @@ function capabilityFact(model, key) {
   const capabilities = model.capabilities;
   if (key === "streaming" && verifiedStream(model)) return "Verified on this route";
   if (capabilities?.[key] === undefined) return "Not listed";
+  if (key === "structuredOutput" && capabilities[key] && model.provider === "fireworks-ai" && model.route === "default") {
+    return el("span", "feature-value", "Documented",
+      el("span", "feature-note", "JSON schema mode suppresses reasoning output."));
+  }
+  if (key === "parallelTools" && capabilities[key] && model.routing) {
+    return `Provider-reported · ${model.routing.parallelToolEndpoints} of ${model.routing.activeEndpoints} active endpoints`;
+  }
   if (capabilities.status === "advertised") return capabilities[key] ? "Provider-reported" : "Provider reports no support";
   return capabilities[key] ? "Documented" : "Unsupported";
 }
 
+function routingFact(model) {
+  const report = model.routing;
+  if (!report) return "Not listed";
+  const { activeEndpoints, toolEndpoints, parallelToolEndpoints, structuredEndpoints,
+    minContext, maxContext, implicitEndpoints } = report;
+  const range = minContext === maxContext ? format(minContext) : `${format(minContext)}–${format(maxContext)}`;
+  const note = text => el("span", "feature-note", text);
+  return el("span", "feature-value",
+    `${activeEndpoints} active ${activeEndpoints === 1 ? "endpoint" : "endpoints"} at review`,
+    note(`Context · ${range} tokens`),
+    note(`Reported tools · ${toolEndpoints} of ${activeEndpoints}`),
+    !parallelToolEndpoints ? note("No endpoint reported parallel tool calls") : "",
+    note(`Structured output · ${structuredEndpoints} of ${activeEndpoints}`),
+    !model.cache || model.cache.status !== "advertised"
+      ? note(`Implicit cache flag · ${implicitEndpoints} of ${activeEndpoints} endpoints`) : "",
+    model.cache && model.cache.status !== "advertised" && implicitEndpoints < activeEndpoints
+      ? note("The guide describes caching controls. Endpoint flags vary and do not predict a cache hit.") : "",
+    note("Availability and limits can change with routing."));
+}
+
 function reasoningFact(model, compact = false) {
   const controls = model.reasoning;
+  const guide = model.requestGuidance?.reasoningControls;
+  if (guide) {
+    const label = controls?.defaultEnabled === true ? "On by default" : "Use the provider default";
+    return requestFact(guide, label);
+  }
   const status = reasoningLabels[controls?.status];
   if (!status) return "Not listed";
   if (controls.status === "advertised" && !capabilityFilters.reasoning[1](model) && controls.mandatory === undefined) {
@@ -293,6 +333,7 @@ function reasoningFact(model, compact = false) {
       ? note(controls.defaultEnabled ? "On by default" : "Off by default") : "",
     controls.defaultEffort ? note(`Default effort · ${controls.defaultEffort}`) : "",
     values?.length ? el("span", "effort-values", ...values.map(value => el("code", "", value))) : "",
+    !compact && controls.effortSourceRef ? factSource(controls.effortSourceRef, "Effort levels source") : "",
     range ? note(`Integer effort · ${format(range.min)}–${format(range.max)}`) : "",
     controls.toggleEffortValues ? note(`Thinking can be disabled at ${controls.toggleEffortValues.join(", ")} only`)
       : controls.toggle ? note("Thinking toggle") : "",
@@ -311,10 +352,17 @@ function reasoningFact(model, compact = false) {
 }
 
 function cacheFact(model) {
+  const guide = model.requestGuidance?.cacheMode;
+  if (guide && !model.cache) return requestFact(guide,
+    model.capabilities?.promptCache ? "Prompt caching documented" : "Cache behavior");
   if (!model.cache) return capabilityFact(model, "promptCache");
   if (model.cache.mode === "prefix_matching") {
-    return el("span", "feature-value", "Matching prompt prefixes",
-      el("span", "feature-note", "Cache hits documented · activation method not listed"));
+    const example = model.cache.exampleSourceRef;
+    return requestFact(guide, el("span", "feature-value", "Matching prompt prefixes",
+      el("span", "feature-note", example
+        ? "The provider shows a cache hit without a cache setting. Activation rules are unspecified."
+        : "Cache hits documented · activation method not listed"),
+      example ? factSource(example, "Cache hit example") : ""));
   }
   if (model.cache.mode === "endpoint_dependent") {
     const { implicitEndpoints, activeEndpoints } = model.cache;
@@ -341,6 +389,11 @@ function contextValue(model) {
 }
 
 function outputValue(model, includeSetup = true) {
+  if (model.limits.default_visible_output_tokens) {
+    const budget = format(model.limits.default_visible_output_tokens);
+    return el("span", "feature-value", `Default · ${budget}`,
+      el("span", "feature-note", "Visible answer only. Larger requests are allowed."));
+  }
   if (includeSetup && model.limits.setup_max_output_tokens) {
     return el("span", "feature-value", format(model.limits.max_output_tokens),
       el("span", "feature-note", "Setup limit · " + format(model.limits.setup_max_output_tokens)));
@@ -653,7 +706,10 @@ function showDetail(model) {
   const reasoningSource = model.reasoning?.sourceRef;
   const cacheSource = model.cache?.sourceRef ?? (model.capabilities?.promptCache !== undefined ? capSource : undefined);
   const cited = new Set([limitSources.context, limitSources.output, limitSources.setup_output, lifecycleRef, toolSource, capSource,
-    reasoningSource, cacheSource, ...Object.values(model.capabilities?.featureSources ?? {})]);
+    model.billingBasis?.sourceRef,
+    ...Object.values(model.requestGuidance ?? {}).map(item => item.sourceRef),
+    reasoningSource, model.reasoning?.effortSourceRef, cacheSource, model.cache?.exampleSourceRef, model.routing?.sourceRef,
+    ...Object.values(model.capabilities?.featureSources ?? {})]);
   const records = (model.modelSources ?? []).filter(ref => !cited.has(ref)).map(ref => data.sources[ref]).filter(Boolean);
   const modelSources = records.filter(record => record.sourceUrl).map(record => el("li", "",
     external(record.sourceUrl, new URL(record.sourceUrl).hostname + (record.requiresAuthentication ? " (API key required)" : "")),
@@ -662,8 +718,10 @@ function showDetail(model) {
     el("span", "feature-value", value, factSource(ref, `${label} source`)));
   const overview = el("dl", "overview-metrics",
     detailTerm("Context window", contextValue(model), limitSources.context),
-    ...(model.limits.max_output_tokens || model.limits.output_label || model.limits.output_by_thinking || model.limits.output_bound
-      ? [detailTerm(model.limits.output_bound ? "Output constraint" : "Maximum output", outputValue(model, false), limitSources.output)] : []),
+    ...(model.limits.default_visible_output_tokens
+      ? [detailTerm("Visible output budget", outputValue(model, false), limitSources.output)]
+      : model.limits.max_output_tokens || model.limits.output_label || model.limits.output_by_thinking || model.limits.output_bound
+        ? [detailTerm(model.limits.output_bound ? "Output constraint" : "Maximum output", outputValue(model, false), limitSources.output)] : []),
     ...(model.price.pair ? [
       term("Input / 1M tokens", exactUsd(model.price.pair[0])),
       term("Output / 1M tokens", exactUsd(model.price.pair[1])),
@@ -671,18 +729,29 @@ function showDetail(model) {
   const features = el("dl", "detail-facts capability-facts",
     ...(model.limits.setup_max_output_tokens
       ? [detailTerm("Setup output limit", format(model.limits.setup_max_output_tokens), limitSources.setup_output)] : []),
-    ...(model.toolCalling ? [detailTerm("Tool calling", toolFact(model), toolSource)] : []),
+    ...(model.toolCalling ? [detailTerm("Tool calling", toolFact(model), toolSource)]
+      : model.requestGuidance?.toolCalling ? [term("Tool calling", toolFact(model))] : []),
+    ...(model.routing ? [detailTerm("Endpoint coverage", routingFact(model), model.routing.sourceRef)] : []),
     ...Object.entries(capabilityNames).filter(([key]) => model.capabilities?.[key] !== undefined)
       .map(([key, label]) => {
         const source = model.capabilities.featureSources?.[key];
         return source ? detailTerm(label, capabilityFact(model, key), source) : term(label, capabilityFact(model, key));
       }),
-    ...(model.reasoning ? [detailTerm("Reasoning controls", reasoningFact(model), reasoningSource)] : []),
+    ...(model.reasoning ? [detailTerm("Reasoning controls", reasoningFact(model), reasoningSource)]
+      : model.requestGuidance?.reasoningControls ? [term("Reasoning controls", reasoningFact(model))] : []),
     ...(model.cache || model.capabilities?.promptCache !== undefined
-      ? [detailTerm("Prompt caching", cacheFact(model), cacheSource)] : []));
+      ? [detailTerm("Prompt caching", cacheFact(model), cacheSource)]
+      : model.requestGuidance?.cacheMode ? [term("Prompt caching", cacheFact(model))] : []));
   const capabilitySources = capSource ? el("p", "section-source", factSource(capSource, "Source for capability claims")) : "";
-  const prices = model.prices.length ? model.prices.map(tariff) :
-    model.pricingIncomplete ? [] : [el("p", "muted", "No price has been recorded for this route.")];
+  const basis = model.billingBasis;
+  const availability = model.requestGuidance?.availability;
+  const prices = basis ? [el("div", "feature-value", priceNames[basis.kind],
+    el("p", "muted", basis.kind === "plan_credits"
+      ? "Input, cached and output tokens consume plan credits at model-specific rates. Requests stop when the plan and usage packs run out. There is no automatic switch to pay-as-you-go billing."
+      : "NVIDIA Developer Program members can use the hosted API for development and testing at no charge. Production deployments have separate terms."),
+    factSource(basis.sourceRef, "Billing terms"))] : model.prices.length ? model.prices.map(tariff) :
+    model.pricingIncomplete ? [] : [el("p", "muted", availability
+      ? "No current tariff applies to this archived listing." : "No price has been recorded for this route.")];
   const billing = modelSection("Pricing",
     el("p", "muted", model.pricingIncomplete ? "Some tariff evidence is pending publication review."
       : model.prices.length ? "Rates are listed by tariff scope and unit." : ""),
@@ -690,13 +759,14 @@ function showDetail(model) {
   const priceHeading = billing.querySelector("h3");
   priceHeading.tabIndex = -1;
   return [
+    availability ? requestFact(availability, "Archived route") : "",
     overview,
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
       action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
     el("div", "detail-actions", comparisonToggle(model),
       action("Copy link", "button secondary", event => copy(stateUrl({ ...state, ...tabState("models"),
         model: model.key, selected: [] }, location.href).href, "Model link", event.currentTarget)),
-      model.prices.length ? action("View tariffs ↓", "text-button", () => {
+      model.prices.length || basis ? action(basis ? "View billing ↓" : "View tariffs ↓", "text-button", () => {
         priceHeading.scrollIntoView({ block: "start" });
         priceHeading.focus({ preventScroll: true });
       }) : ""),
@@ -779,6 +849,7 @@ function comparison() {
     { label: "Prompt caching", value: cacheFact },
   ]], ["Route details", [
     { label: "API model ID", value: model => el("code", "model-id", model.id) },
+    ...(selected.some(model => model.routing) ? [{ label: "Endpoint coverage", value: routingFact }] : []),
     ...(selected.some(model => model.developer) ? [{ label: "Model developer", value: model => model.developer ?? "Unknown" }] : []),
     { label: "Provider route", value: model => model.route },
     { label: "API protocol", value: model => data.providers.get(model.provider).routes.find(route => route.id === model.route).protocol },

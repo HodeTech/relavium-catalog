@@ -19,6 +19,10 @@ video_input = false
 status = "documented"
 effortValues = ["none", "low", "medium", "high"]
 
+[request_guidance]
+toolCalling = { note = "AWS lists client-side tools for Mantle. This route uses Bedrock Runtime. Check Runtime tool support separately before sending function definitions.", evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-runtime-2026-12-20" }
+cacheMode = { note = "AWS omits this ID from its explicit checkpoint table. Leave out cache checkpoints and do not assume an automatic discount.", evidence_ref = "amazon-bedrock-default-checkpoints-2026-12-20" }
+
 [limits]
 context_label = "256K"
 context_evidence_ref = "amazon-bedrock-nvidia.nemotron-super-3-120b-model"

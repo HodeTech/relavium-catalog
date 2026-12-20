@@ -26,6 +26,19 @@ mandatory = false
 defaultEnabled = true
 defaultEffort = "high"
 
+[routing]
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 0
+structuredEndpoints = 2
+implicitEndpoints = 0
+minContext = 1000000
+maxContext = 1000000
+evidence_ref = "openrouter-qwen-qwen4-max-endpoints-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-qwen-qwen4-max-endpoints-2026-12-20" }
+
 [limits]
 context_tokens = 1000000
 context_evidence_ref = "openrouter-qwen-qwen4-max-settings-2026-12-18"

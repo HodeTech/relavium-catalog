@@ -10,6 +10,25 @@ from normalize_catalog import model_for_wire, normalize, normalize_prices
 
 
 class NormalizeCatalogTest(unittest.TestCase):
+    def test_billing_terms_and_request_advice_never_set_wire_fields(self):
+        doc = {"provider": "nvidia", "appliesTo": "abc", "metadataRoutes": ["default"],
+               "method": "published_documentation", "sourceSha256": "d" * 64}
+        note = {"note": "Omit the cache switch.", "evidence_ref": "doc"}
+        row = {"capabilities": {"status": "unverified"}, "cache": {"mode": "unverified"},
+               "reasoning": {"status": "unverified"}, "request_guidance": {"cacheMode": note},
+               "billing_basis": {"kind": "developer_access", "evidence_ref": "doc"}}
+        evidence = {"doc": doc}
+        validate_model_metadata(row, evidence, "nvidia", "abc", "default", "source")
+        self.assertEqual(model_for_wire(row, evidence), {})
+        for invalid in ({"billing_basis": {"kind": "plan_credits", "evidence_ref": "doc"}},
+                        {"price_observations": [{"unit": "USD"}]},
+                        {"request_guidance": {"streaming": note}},
+                        {"request_guidance": {"cacheMode": {**note, "note": ""}}},
+                        {"request_guidance": {"cacheMode": {**note, "evidence_ref": "missing"}}},
+                        {"cache": {"mode": "unsupported", "evidence_ref": "doc"}}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                validate_model_metadata({**row, **invalid}, evidence, "nvidia", "abc", "default", "source")
+
     def test_retirement_date_never_assumes_a_cutoff_instant(self):
         doc = {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
                "method": "published_documentation"}
@@ -38,6 +57,9 @@ class NormalizeCatalogTest(unittest.TestCase):
             validate_model_metadata(candidate, evidence, "lab", "abc", "default", "source")
 
         check(row)
+        check({**row, "reasoning": {**row["reasoning"], "effort_evidence_ref": "media"}})
+        with self.assertRaises(CatalogError):
+            check({**row, "reasoning": {**row["reasoning"], "effort_evidence_ref": "other"}})
         wire = model_for_wire(row, evidence)
         self.assertEqual(wire["limits"], {"context_tokens": 1024})
         self.assertEqual(wire["reasoning"], {"toggle": True, "effortValues": ["high", "low"]})
@@ -46,6 +68,20 @@ class NormalizeCatalogTest(unittest.TestCase):
                   "default_output_tokens": 256}
         check({**row, "limits": shared})
         self.assertEqual(model_for_wire({**row, "limits": shared}, evidence)["limits"], {"context_tokens": 1024})
+        approximate = {"context_label": "1040K", "output_bound": "remaining_context", "output_evidence_ref": "doc"}
+        check({**row, "limits": approximate})
+        self.assertNotIn("limits", model_for_wire({**row, "limits": approximate}, evidence))
+        for invalid in ("", "0K", "unknown", "1040"):
+            with self.subTest(label=invalid), self.assertRaises(CatalogError):
+                check({**row, "limits": {**approximate, "context_label": invalid}})
+        visible = {"context_tokens": 1024, "default_visible_output_tokens": 256, "output_evidence_ref": "doc"}
+        check({**row, "limits": visible})
+        self.assertEqual(model_for_wire({**row, "limits": visible}, evidence)["limits"], {"context_tokens": 1024})
+        for invalid in ({"max_output_tokens": 512}, {"output_bound": "remaining_context"},
+                        {"output_evidence_ref": "other"}, {"default_visible_output_tokens": False},
+                        {"default_visible_output_tokens": 1025}, {"default_visible_output_tokens": 0}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                check({**row, "limits": {**visible, **invalid}})
         for invalid in (False, True, 0, -10, 1025, "256"):
             with self.subTest(default=invalid), self.assertRaises(CatalogError):
                 check({**row, "limits": {**shared, "default_output_tokens": invalid}})
@@ -112,6 +148,15 @@ class NormalizeCatalogTest(unittest.TestCase):
         prefix = {**row, "cache": {"mode": "prefix_matching", "evidence_ref": "doc"}}
         validate_model_metadata(prefix, evidence, "lab", "abc", "default", "source")
         self.assertNotIn("prompt_cache", model_for_wire(prefix, evidence)["capabilities"])
+        example = {**prefix, "cache": {**prefix["cache"], "implicit_example_ref": "example"}}
+        source = {**evidence["doc"], "sourceSha256": "a" * 64}
+        validate_model_metadata(example, {**evidence, "example": source}, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire(example, evidence), model_for_wire(prefix, evidence))
+        for invalid in ({"appliesTo": "lab"}, {"metadataRoutes": ["default", "other"]},
+                        {"sourceSha256": ""}, {"method": "provider_api"}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                validate_model_metadata(example, {**evidence, "example": {**source, **invalid}},
+                                        "lab", "abc", "default", "source")
         for section, invalid in {
                 "reasoning": [{"defaultEffort": "unknown"}, {"mandatory": 1}, {"toggle": True},
                               {"defaultEnabled": False}, {"effortValues": ["high", "none"]},
@@ -154,6 +199,30 @@ class NormalizeCatalogTest(unittest.TestCase):
             with self.assertRaises(CatalogError):
                 validate_model_metadata({**row, "cache": {**row["cache"], "mode": mode}},
                                         evidence, "lab", "abc", "default", "source")
+
+    def test_endpoint_coverage_needs_the_exact_feed_and_stays_out_of_the_wire(self):
+        evidence = {"ref": {"provider": "openrouter", "appliesTo": "a/b", "metadataRoutes": ["default"],
+                            "method": "provider_api", "sourceSha256": "a" * 64,
+                            "sourceUrl": "https://openrouter.ai/api/v1/models/a/b/endpoints"}}
+        report = {"activeEndpoints": 2, "toolEndpoints": 1, "parallelToolEndpoints": 1,
+                  "structuredEndpoints": 0, "implicitEndpoints": 0, "evidence_ref": "ref",
+                  "minContext": 1024, "maxContext": 2048}
+        row = {"capabilities": {"status": "advertised", "tools": True, "tools_status": "advertised",
+                                "parallel_tools": True, "evidence_ref": "ref"},
+               "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"},
+               "limits": {"context_tokens": 2048}, "routing": report}
+        def check(candidate):
+            validate_model_metadata(candidate, evidence, "openrouter", "a/b", "default", "source")
+        check(row)
+        self.assertEqual(model_for_wire(row, evidence), {"limits": {"context_tokens": 2048}})
+        for bad in ({"activeEndpoints": True}, {"implicitEndpoints": -1}, {"implicitEndpoints": 3},
+                    {"parallelToolEndpoints": 2}, {"parallelToolEndpoints": 0}, {"minContext": 2049},
+                    {"maxContext": 4096}, {"structuredEndpoints": 1}, {"unexpected": 0}):
+            with self.subTest(change=bad), self.assertRaises(CatalogError):
+                check({**row, "routing": {**report, **bad}})
+        evidence["ref"]["sourceUrl"] = "https://openrouter.ai/api/v1/models/a/b:free/endpoints"
+        with self.assertRaises(CatalogError):
+            check(row)
 
     def test_negative_inventory_declarations_survive_normalization(self):
         model = {"capabilities": {"status": "advertised", "streaming": False, "tools": False},

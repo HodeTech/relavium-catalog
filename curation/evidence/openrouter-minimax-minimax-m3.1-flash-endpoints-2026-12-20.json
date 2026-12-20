@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-minimax-minimax-m3.1-flash-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "minimax/minimax-m3.1-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/minimax/minimax-m3.1-flash/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "92ef26628849459162d45d75fad184771217a28552f029dd67327e77d3a0ec72",
+  "metadataRoutes": [
+    "default"
+  ]
+}

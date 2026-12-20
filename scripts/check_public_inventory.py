@@ -151,7 +151,40 @@ def review(provider, row, live):
         elif provider == "deepinfra" and i == 0:
             for side in ("input", "output"):
                 check(side, Decimal(prices["cents_per_" + side + "_token"]) / 100, rates[side + "_tokens"])
+            # The feed rounds the cached fraction to eight decimal places.
+            # Compare fractions without rounding the USD quote or treating absence as free.
+            cached = rates.get("cache_read_tokens")
+            multiplier = prices.get("rate_per_input_token_cached")
+            if rates["input_tokens"]:
+                fraction = None if cached is None else (cached / rates["input_tokens"]).quantize(Decimal("1e-8"))
+                check("cache_read_tokens", None if multiplier is None else Decimal(multiplier), fraction)
+            elif multiplier is not None or cached is not None:
+                check("cache_read_tokens", Decimal(0) if multiplier is not None else None, cached)
     return checks, errors
+
+
+def routing_summary(active):
+    """Count simultaneous support on each live upstream, never a union of parameters."""
+    parameters = []
+    for endpoint in active:
+        params = endpoint.get("supported_parameters")
+        context = endpoint.get("context_length")
+        if (not isinstance(params, list) or not all(isinstance(p, str) for p in params)
+                or type(context) is not int or context <= 0
+                or type(endpoint.get("supports_implicit_caching")) is not bool):
+            return None
+        parameters.append(set(params))
+    if not parameters:
+        return None
+    return {
+        "activeEndpoints": len(active),
+        "toolEndpoints": sum("tools" in p for p in parameters),
+        "parallelToolEndpoints": sum({"tools", "parallel_tool_calls"} <= p for p in parameters),
+        "structuredEndpoints": sum("structured_outputs" in p for p in parameters),
+        "implicitEndpoints": sum(e["supports_implicit_caching"] for e in active),
+        "minContext": min(e["context_length"] for e in active),
+        "maxContext": max(e["context_length"] for e in active),
+    }
 
 
 def endpoint_issues(row, data):
@@ -168,6 +201,10 @@ def endpoint_issues(row, data):
     elif row["capabilities"].get("tools") and not any(
             isinstance(e.get("supported_parameters"), list) and "tools" in e["supported_parameters"] for e in active):
         issues.append("endpoint_tools")
+    if "routing" in row:
+        observed = routing_summary(active)
+        if observed is None or observed != {k: v for k, v in row["routing"].items() if k != "evidence_ref"}:
+            issues.append("endpoint_coverage")
     cache = row.get("cache", {})
     if cache.get("status") == "advertised":
         if cache.get("mode") == "endpoint_dependent":
@@ -175,7 +212,7 @@ def endpoint_issues(row, data):
                     or cache["activeEndpoints"] != len(active)
                     or cache["implicitEndpoints"] != sum(e.get("supports_implicit_caching") is True for e in active)):
                 issues.append("implicit_caching")
-        elif not all(e.get("supports_implicit_caching") is True for e in endpoints):
+        elif not all(e.get("supports_implicit_caching") is True for e in active):
             issues.append("implicit_caching")
     return issues
 

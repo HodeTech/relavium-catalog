@@ -1,0 +1,13 @@
+{
+  "id": "gemini-gemini-4-neon-limits-2026-12-20",
+  "provider": "gemini",
+  "appliesTo": "gemini-4-neon",
+  "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
+  "retrievedAt": "2026-12-19T23:10:25Z",
+  "effectiveFrom": "2026-12-19T23:10:25Z",
+  "method": "published_documentation",
+  "sourceSha256": "3978ab144962e2d454111b48a04e98cd498f099b2c7dbb74737208be8401452b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

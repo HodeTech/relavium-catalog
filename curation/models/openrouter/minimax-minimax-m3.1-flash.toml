@@ -32,6 +32,16 @@ mode = "automatic"
 evidence_ref = "openrouter-minimax-minimax-m3.1-flash-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 11
+toolEndpoints = 11
+parallelToolEndpoints = 2
+structuredEndpoints = 9
+implicitEndpoints = 11
+minContext = 1000000
+maxContext = 1048576
+evidence_ref = "openrouter-minimax-minimax-m3.1-flash-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-minimax-minimax-m3.1-flash-settings-2026-12-18"

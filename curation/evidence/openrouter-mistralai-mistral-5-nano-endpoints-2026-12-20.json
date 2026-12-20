@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-mistralai-mistral-5-nano-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "mistralai/mistral-5-nano",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/mistralai/mistral-5-nano/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "7e25a5d85118e240d9a998a467a25a8eb3f95933906f2cf99eb4d14c9f144bfc",
+  "metadataRoutes": [
+    "default"
+  ]
+}

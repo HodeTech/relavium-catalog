@@ -16,10 +16,12 @@ structured_output = true
 vision = true
 audio_input = false
 video_input = false
+parallel_tools = true
 
 [capabilities.feature_sources]
 audio_input = "deepseek-chat-parts-2026-12-18"
 video_input = "deepseek-chat-parts-2026-12-18"
+parallel_tools = "deepseek-flash-parallel-2026-12-20"
 
 [reasoning]
 status = "documented"

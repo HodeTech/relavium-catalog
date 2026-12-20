@@ -6,6 +6,50 @@ synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 20 inventory refresh
+
+The [browser selection](model-coverage.md#inventory-refresh-2026-12-20)
+shows 270 observations for 147 of 153 routes. The draft retains 359
+observations for 187 of 195, including 35 superseded quotes.
+The amounts below are USD per million tokens. A dash indicates that the
+listing does not quote that meter. The signed setup and its prices are unchanged.
+
+| Deployment | Input | Output | Cache read |
+|---|---:|---:|---:|
+| [DeepInfra Muse Glimmer 1.5 30B](models/deepinfra/meta-models-muse-glimmer-1.5-30b.toml) | 0.30 | 1.20 | 0.04 |
+| [OpenRouter Muse Glimmer 1.5](models/openrouter/meta-muse-glimmer-1.5.toml) | 0.30 | 1.20 | 0.04 |
+| [OpenRouter Kimi K3 TEE](models/openrouter/moonshotai-kimi-k3-tee.toml) | 1.85 | 9.50 | 0.140045 |
+| [OpenRouter INTELLECT-4](models/openrouter/prime-intellect-intellect-4.toml) | 0.10 | 0.40 | 0.01 |
+| [OpenRouter INTELLECT-4 free](models/openrouter/prime-intellect-intellect-4-free.toml) | 0 | 0 | — |
+| [OpenRouter Qwen4 35B A3B](models/openrouter/qwen-qwen4-35b-a3b.toml) | 0.02 | 0.15 | — |
+
+The former Qwen quote of 0.06 input, 0.36 output and 0.003 cache read
+remains in the draft. Some endpoints still report automatic caching.
+The current listing supplies no common cache-read price.
+
+Three unchanged DeepInfra Standard quotes have separate public confirmations.
+The [Nemotron 3.5 Super VL](https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL),
+[gpt-oss-120b](https://api.deepinfra.com/models/openai/gpt-oss-120b) and
+[GLM-5.3 Flash](https://api.deepinfra.com/models/zai-org/GLM-5.3-Flash)
+records confirm the input, output and cached fractions. The cached rates are
+0.02, 0.0185 and 0.03 respectively. The browser policy binds the complete
+normalized quote to a model-specific API capture. This keeps the bulk feed
+private to the review and preserves the original billing references.
+
+Six selected routes have documented billing terms without a token rate.
+On the three [Alibaba Singapore Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-usage-quota)
+routes, input, cached and output tokens consume plan credits. Exhausting
+the plan and usage packs blocks calls. No automatic pay-as-you-go
+conversion occurs. A credit example for another Qwen model cannot
+establish the cost of these three IDs.
+
+[NVIDIA Developer Program](https://developer.nvidia.com/nim) access covers
+development and testing on the three hosted NIM routes at no charge.
+Production terms depend on the deployment. The browser can filter each
+billing arrangement separately. These entries have no numeric price,
+participate in no lowest-price comparison and leave runtime rates unchanged.
+Two additional draft gaps involve excluded endpoints.
+
 ## December 18 inventory refresh
 
 The [browser candidate](model-coverage.md#inventory-refresh-2026-12-18)

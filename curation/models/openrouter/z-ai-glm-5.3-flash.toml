@@ -33,6 +33,16 @@ mode = "automatic"
 evidence_ref = "openrouter-z-ai-glm-5.3-flash-implicit-2026-12-17"
 status = "advertised"
 
+[routing]
+activeEndpoints = 45
+toolEndpoints = 45
+parallelToolEndpoints = 7
+structuredEndpoints = 44
+implicitEndpoints = 45
+minContext = 524288
+maxContext = 1048576
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-endpoints-2026-12-20"
+
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-z-ai-glm-5.3-flash-settings-2026-12-18"

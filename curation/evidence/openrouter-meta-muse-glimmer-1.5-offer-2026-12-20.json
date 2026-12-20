@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-muse-glimmer-1.5-offer-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "meta/muse-glimmer-1.5",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/meta/muse-glimmer-1.5",
+  "retrievedAt": "2026-12-19T23:09:30Z",
+  "effectiveFrom": "2026-12-19T23:09:30Z",
+  "method": "provider_api",
+  "sourceSha256": "658429d2dba456c656ffb92b948f532455c53a0248c8096c654a714761eb2ae6",
+  "metadataRoutes": [
+    "default"
+  ]
+}

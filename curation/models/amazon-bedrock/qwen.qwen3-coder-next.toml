@@ -5,6 +5,8 @@ status = "active"
 lifecycle_evidence_ref = "amazon-bedrock-qwen-qwen3-coder-next-lifecycle-2026-12-07"
 route = "mantle-chat"
 
+reasoning_evidence_ref = "amazon-bedrock-qwen.qwen3-coder-next-thinking-2026-12-20"
+
 [capabilities]
 status = "documented"
 tools_status = "documented"
@@ -15,9 +17,16 @@ vision = false
 audio_input = false
 video_input = false
 streaming = true
+reasoning = false
 
 [capabilities.feature_sources]
 streaming = "amazon-bedrock-mantle-chat-streaming-2026-12-18"
+
+[reasoning]
+status = "unsupported"
+
+[request_guidance]
+cacheMode = { note = "AWS omits this ID from its explicit checkpoint table. Leave out cache checkpoints and do not assume an automatic discount.", evidence_ref = "amazon-bedrock-mantle-chat-checkpoints-2026-12-20" }
 
 [limits]
 context_label = "256K"

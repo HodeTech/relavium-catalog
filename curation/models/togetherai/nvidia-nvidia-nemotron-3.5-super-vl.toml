@@ -11,13 +11,20 @@ tools = true
 structured_output = true
 prompt_cache = true
 vision = true
+audio_input = false
+video_input = true
 
 [capabilities.feature_sources]
+audio_input = "togetherai-nvidia-nvidia-nemotron-3.5-super-vl-modalities-2026-12-20"
+video_input = "togetherai-nvidia-nvidia-nemotron-3.5-super-vl-modalities-2026-12-20"
 vision = "togetherai-serverless-vision-2026-12-18"
 
 [cache]
 mode = "automatic"
 evidence_ref = "together-serverless-cache"
+
+[request_guidance]
+reasoningControls = { note = "Send the Together chat request without reasoning overrides. The reasoning guide gives no Super VL settings for this service.", evidence_ref = "togetherai-reasoning-controls-2026-12-20" }
 
 [limits]
 context_tokens = 262144

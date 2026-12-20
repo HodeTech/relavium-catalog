@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-thinkingmachines-inkling-2-small-modalities-2026-12-20",
+  "provider": "togetherai",
+  "appliesTo": "thinkingmachines/Inkling-2-Small",
+  "sourceUrl": "https://www.together.ai/models/inkling-2-small",
+  "retrievedAt": "2026-12-19T23:09:22Z",
+  "effectiveFrom": "2026-12-19T23:09:22Z",
+  "method": "published_documentation",
+  "sourceSha256": "9316cec32806705a1e3d8cd04fb8e12f00180896171e623a721739d5ad657a79",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-openai-gpt-6.2-astra-endpoints-2026-12-20",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6.2-astra",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/openai/gpt-6.2-astra/endpoints",
+  "retrievedAt": "2026-12-19T23:09:11Z",
+  "effectiveFrom": "2026-12-19T23:09:11Z",
+  "method": "provider_api",
+  "sourceSha256": "54eb1e242626443f3a704efe8cb0ff143fdd4332f0893a5ec7b2f4bd13d4dc39",
+  "metadataRoutes": [
+    "default"
+  ]
+}

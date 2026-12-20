@@ -1,5 +1,5 @@
 id = "gemini-4-neon"
-name = "Gemini 4 Neon"
+name = "Gemini Neon"
 kind = "chat"
 reasoning_evidence_ref = "gemini-reasoning-controls"
 
@@ -39,7 +39,9 @@ minPromptTokens = 4096
 
 [limits]
 context_tokens = 1048576
+context_evidence_ref = "gemini-gemini-4-neon-limits-2026-12-20"
 max_output_tokens = 65536
+output_evidence_ref = "gemini-gemini-4-neon-limits-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "gemini-pricing-aistudio-google-com-93965bc4d3-2026-12-06"

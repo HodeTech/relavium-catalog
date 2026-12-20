@@ -12,15 +12,20 @@ evidence_ref = "fireworks-cache-controls"
 vision = false
 streaming = true
 parallel_tools = true
+structured_output = true
 
 [capabilities.feature_sources]
 vision = "fireworks-ai-glm-5p3-features-2026-12-18"
 streaming = "fireworks-ai-chat-streaming-2026-12-18"
 parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
 
 [cache]
 mode = "automatic"
 evidence_ref = "fireworks-cache-controls"
+
+[request_guidance]
+reasoningControls = { note = "Fireworks describes effort settings for GLM 5.2. The table gives no equivalent mapping for GLM 5.3. Leave reasoning_effort unset.", evidence_ref = "fireworks-ai-chat-window-2026-12-20" }
 
 [limits]
 context_label = "1040K"

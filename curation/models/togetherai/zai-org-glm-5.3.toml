@@ -12,6 +12,14 @@ streaming = true
 tools = true
 structured_output = true
 prompt_cache = true
+vision = false
+audio_input = false
+video_input = false
+
+[capabilities.feature_sources]
+vision = "togetherai-zai-org-glm-5.3-modalities-2026-12-20"
+audio_input = "togetherai-zai-org-glm-5.3-modalities-2026-12-20"
+video_input = "togetherai-zai-org-glm-5.3-modalities-2026-12-20"
 
 [reasoning]
 status = "documented"
