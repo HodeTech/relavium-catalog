@@ -303,8 +303,7 @@ function routingFact(model) {
     note(`Reported tools · ${toolEndpoints} of ${activeEndpoints}`),
     !parallelToolEndpoints ? note("No endpoint reported parallel tool calls") : "",
     note(`Structured output · ${structuredEndpoints} of ${activeEndpoints}`),
-    !model.cache || model.cache.status !== "advertised"
-      ? note(`Implicit cache flag · ${implicitEndpoints} of ${activeEndpoints} endpoints`) : "",
+    note(`Implicit cache flag · ${implicitEndpoints} of ${activeEndpoints} ${activeEndpoints === 1 ? "endpoint" : "endpoints"}`),
     model.cache && model.cache.status !== "advertised" && implicitEndpoints < activeEndpoints
       ? note("The guide describes caching controls. Endpoint flags vary and do not predict a cache hit.") : "",
     note("Availability and limits can change with routing."));
@@ -706,7 +705,7 @@ function showDetail(model) {
   const reasoningSource = model.reasoning?.sourceRef;
   const cacheSource = model.cache?.sourceRef ?? (model.capabilities?.promptCache !== undefined ? capSource : undefined);
   const cited = new Set([limitSources.context, limitSources.output, limitSources.setup_output, lifecycleRef, toolSource, capSource,
-    model.billingBasis?.sourceRef,
+    model.billingBasis?.sourceRef, model.billingBasis?.usageSourceRef,
     ...Object.values(model.requestGuidance ?? {}).map(item => item.sourceRef),
     reasoningSource, model.reasoning?.effortSourceRef, cacheSource, model.cache?.exampleSourceRef, model.routing?.sourceRef,
     ...Object.values(model.capabilities?.featureSources ?? {})]);
@@ -749,7 +748,11 @@ function showDetail(model) {
     el("p", "muted", basis.kind === "plan_credits"
       ? "Input, cached and output tokens consume plan credits at model-specific rates. Requests stop when the plan and usage packs run out. There is no automatic switch to pay-as-you-go billing."
       : "NVIDIA Developer Program members can use the hosted API for development and testing at no charge. Production deployments have separate terms."),
-    factSource(basis.sourceRef, "Billing terms"))] : model.prices.length ? model.prices.map(tariff) :
+    basis.note ? el("p", "muted", basis.note) : "",
+    factSource(basis.sourceRef, "Billing terms"),
+    basis.usageSourceRef ? el("p", "muted",
+      "Use this plan only for interactive coding or agent sessions. Alibaba excludes automated scripts, batch jobs and application backends. ",
+      factSource(basis.usageSourceRef, "Token Plan usage rules")) : "")] : model.prices.length ? model.prices.map(tariff) :
     model.pricingIncomplete ? [] : [el("p", "muted", availability
       ? "No current tariff applies to this archived listing." : "No price has been recorded for this route.")];
   const billing = modelSection("Pricing",

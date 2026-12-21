@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -177,7 +178,13 @@ def display_metadata(entry, evidence, policy, sources_used):
     if "billing_basis" in entry:
         basis = entry["billing_basis"]
         if source := public_reference(basis["evidence_ref"]):
-            result["billingBasis"] = {"kind": basis["kind"], **source}
+            result["billingBasis"] = {**source, "kind": basis["kind"]}
+            if "note" in basis:
+                result["billingBasis"]["note"] = basis["note"]
+            if "usage_evidence_ref" in basis:
+                usage = public_reference(basis["usage_evidence_ref"])
+                require(usage, entry["id"], "Review the Token Plan usage policy before publication")
+                result["billingBasis"]["usageSourceRef"] = usage["sourceRef"]
     if tools["status"] == "verified" or (tools.get("sourceRef") and tools["status"] != "unverified"):
         result["toolCalling"] = tools
 
@@ -262,6 +269,10 @@ def project_source(source, review=None):
         model_routes[provider, model].add(route)
     developers = {}
     if policies is not None:
+        try:
+            reviewed_on = date.fromisoformat(review["reviewed_on"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CatalogError("Browser source review: Expected an ISO review date") from exc
         require(policies and policies.keys() <= provider_records.keys(), "Browser source review", "Unknown provider")
         exact_models = {(provider, model) for _path, provider, model, _route, _entry in model_records}
         for provider, policy in policies.items():
@@ -310,8 +321,13 @@ def project_source(source, review=None):
             if (policy is None or model in policy.get("excluded_models", [])
                     or ("included_models" in policy and model not in policy["included_models"])):
                 continue
-            require("availability" not in entry.get("request_guidance", {}), path,
+            require("availability" not in entry.get("request_guidance", {}) and entry.get("status") != "retired", path,
                     "Recheck the unavailable deployment before restoring public selection")
+            # Use the review date for reproducible historical builds. A date
+            # without a time calls for review, not an invented UTC cutoff.
+            if "retirement_date" in entry:
+                require(reviewed_on < date.fromisoformat(entry["retirement_date"]), path,
+                        "Recheck public selection at the announced retirement date")
             model_refs = [ref for ref in model_sources[provider, model]
                           if route in evidence[ref].get("metadataRoutes", default_evidence_routes)]
             inventory = policy.get("inventory")

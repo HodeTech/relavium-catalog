@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-21",
+  "provider": "openrouter",
+  "appliesTo": "thinkingmachines/inkling-2-small:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small:tee/endpoints",
+  "retrievedAt": "2026-12-21T10:05:25Z",
+  "effectiveFrom": "2026-12-21T10:05:25Z",
+  "method": "provider_api",
+  "sourceSha256": "5aa1df29275e99ca99a9c5cc3125cf1ee64b2bca7d85e608b7210c629f56395d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

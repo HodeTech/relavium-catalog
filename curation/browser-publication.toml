@@ -1,8 +1,8 @@
 # Editorial browser release. See docs/reference/catalog-browser.md.
-reviewed_on = "2026-12-20"
+reviewed_on = "2026-12-21"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "0eecaca333528c4d088b6275fe8f848ab8347493cf3f98c08e12cd3a948c7cea"
+projection_sha256 = "7b46257527ba180e6fa2cf456dcf29ee8880bac6661caa36a49d769c30d150a1"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -152,6 +152,7 @@ documentation = ["developers.openai.com"]
 [providers.openrouter]
 documentation = ["openrouter.ai"]
 included_models = [
+  "thinkingmachines/inkling-2-small:tee",
   "meta/muse-glimmer-1.5", "moonshotai/kimi-k3:tee", "prime-intellect/intellect-4", "prime-intellect/intellect-4:free",
   "google/gemini-helium",
   "deepseek/deepseek-v4.1-flash-1214:tee",
@@ -225,9 +226,18 @@ public_feeds = [
   "https://openrouter.ai/api/v1/model/prime-intellect/intellect-4",
   "https://openrouter.ai/api/v1/models/prime-intellect/intellect-4:free/endpoints",
   "https://openrouter.ai/api/v1/model/prime-intellect/intellect-4:free",
+  "https://openrouter.ai/api/v1/model/amazon/ergo-1.0",
+  "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4-pro",
+  "https://openrouter.ai/api/v1/model/deepseek/deepseek-v4.1-flash",
+  "https://openrouter.ai/api/v1/model/moonshotai/kimi-k3.1-pro",
+  "https://openrouter.ai/api/v1/model/nvidia/nemotron-3.5-lightning",
+  "https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/thinkingmachines/inkling-2-small:tee",
+  "https://openrouter.ai/api/v1/model/z-ai/glm-5.3",
 ]
 
 [providers.openrouter.models_by_developer]
+"Thinking Machines" = ["thinkingmachines/inkling-2-small:tee"]
 "OpenAI" = ["openai/gpt-6.3-astra"]
 "DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1214:tee"]
 "Google" = ["google/gemini-helium"]

@@ -1,0 +1,60 @@
+id = "thinkingmachines/inkling-2-small:tee"
+name = "Inkling 2 Small (TEE)"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-offer-2026-12-21"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-offer-2026-12-21"
+tools = true
+vision = true
+audio_input = false
+video_input = false
+streaming = true
+structured_output = true
+reasoning = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "high", "medium", "low", "minimal"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "high"
+
+[cache]
+mode = "automatic"
+status = "advertised"
+evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-21"
+
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 0
+structuredEndpoints = 1
+implicitEndpoints = 1
+minContext = 524288
+maxContext = 524288
+evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-21"
+
+[limits]
+context_tokens = 524288
+context_evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-offer-2026-12-21"
+max_output_tokens = 471859
+output_evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-offer-2026-12-21"
+
+[[price_observations]]
+evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-offer-2026-12-21"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+]

@@ -265,6 +265,9 @@ def normalize(root, channel, epoch, sequence):
         billing_ref = row.get("billing_basis", {}).get("evidence_ref")
         if billing_ref is not None:
             record_evidence(billing_ref, deployment)
+        usage_ref = row.get("billing_basis", {}).get("usage_evidence_ref")
+        if usage_ref is not None:
+            record_evidence(usage_ref, deployment)
         lifecycle_ref = row.get("lifecycle_evidence_ref")
         if lifecycle_ref is not None:
             record_evidence(lifecycle_ref, deployment)
@@ -274,7 +277,7 @@ def normalize(root, channel, epoch, sequence):
             table: ref
             for table, ref in (("capabilities", row["capabilities"].get("evidence_ref", reasoning_ref)),
                                ("reasoning", reasoning_ref), ("effort", effort_ref), ("cache", cache_ref),
-                               ("cacheExample", cache_example), ("billingBasis", billing_ref),
+                               ("cacheExample", cache_example), ("billingBasis", billing_ref), ("usage", usage_ref),
                                ("streaming", streaming_ref), ("toolSource", tools_source), ("tools", tools_ref),
                                ("lifecycle", lifecycle_ref))
             if ref is not None

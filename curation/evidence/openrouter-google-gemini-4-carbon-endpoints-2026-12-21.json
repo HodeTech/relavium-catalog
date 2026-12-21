@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemini-4-carbon-endpoints-2026-12-21",
+  "provider": "openrouter",
+  "appliesTo": "google/gemini-4-carbon",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/google/gemini-4-carbon/endpoints",
+  "retrievedAt": "2026-12-21T10:04:38Z",
+  "effectiveFrom": "2026-12-21T10:04:38Z",
+  "method": "provider_api",
+  "sourceSha256": "59ee77d619f5cb0253bd48ea700e1c2eb39ec57b5974cb15132e3f9dcd50faba",
+  "metadataRoutes": [
+    "default"
+  ]
+}

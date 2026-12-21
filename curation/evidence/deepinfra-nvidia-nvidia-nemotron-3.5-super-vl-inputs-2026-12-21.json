@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-inputs-2026-12-21",
+  "provider": "deepinfra",
+  "appliesTo": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "sourceUrl": "https://deepinfra.com/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "retrievedAt": "2026-12-21T10:04:58Z",
+  "effectiveFrom": "2026-12-21T10:04:58Z",
+  "method": "published_documentation",
+  "sourceSha256": "3766a909c3c8a48a41377f295340cf9c01498b37f4192254ce5722dbd93c7011",
+  "metadataRoutes": [
+    "default"
+  ]
+}

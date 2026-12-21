@@ -111,7 +111,12 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
             historical = [price for model in data["models"] for price in model["prices"] if "superseded_by" in price]
-            self.assertEqual(len(historical), 35)
+            self.assertEqual(len(historical), 43)
+            routed = {row["id"]: row for row in data["models"] if row["provider"] == "openrouter"}
+            for model, limit in [("moonshotai/kimi-k3.1-pro", "943718"),
+                                 ("nvidia/nemotron-3.5-lightning", "235929")]:
+                self.assertEqual(routed[model]["limits"]["max_output_tokens"], limit)
+            self.assertEqual(routed["moonshotai/kimi-k3.1-pro"]["routing"]["activeEndpoints"], 42)
             glm = next(row for row in data["models"] if row["id"] == "z-ai/glm-5.3-flash")
             latest, = [price for price in glm["prices"] if "superseded_by" not in price]
             self.assertEqual({rate["meter"]: rate["amount"] for rate in latest["rates"]},
@@ -128,6 +133,8 @@ class CatalogSiteTests(unittest.TestCase):
             feature_refs.update(model["cache"]["exampleSourceRef"] for model in data["models"]
                                 if "exampleSourceRef" in model.get("cache", {}))
             feature_refs.update(model["billingBasis"]["sourceRef"] for model in data["models"] if "billingBasis" in model)
+            feature_refs.update(model["billingBasis"]["usageSourceRef"] for model in data["models"]
+                                if "usageSourceRef" in model.get("billingBasis", {}))
             feature_refs.update(note["sourceRef"] for model in data["models"]
                                 for note in model.get("requestGuidance", {}).values())
             self.assertEqual(set(data["sources"]), set(evidence) | limit_refs | lifecycle_refs | tool_refs | feature_refs)
@@ -145,6 +152,14 @@ class CatalogSiteTests(unittest.TestCase):
         policy["providers"]["fireworks-ai"]["excluded_models"].remove("accounts/fireworks/models/gpt-oss-120b")
         with self.assertRaisesRegex(CatalogError, "Recheck the unavailable deployment"):
             project_source(source, policy)
+
+    def test_announced_retirement_holds_a_new_review_without_breaking_older_builds(self):
+        source = ROOT / "curation"
+        policy = tomllib.loads((source / "browser-publication.toml").read_text())
+        self.assertTrue(project_source(source, {**policy, "reviewed_on": "2027-03-29"})["models"])
+        for day in ("2027-03-30", "2027-03-31"):
+            with self.subTest(day=day), self.assertRaisesRegex(CatalogError, "announced retirement"):
+                project_source(source, {**policy, "reviewed_on": day})
 
     def test_invalid_source_leaves_no_visible_or_partial_output(self):
         with tempfile.TemporaryDirectory() as parent:
@@ -236,9 +251,9 @@ class CatalogSiteTests(unittest.TestCase):
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 153)
-            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 270)
-            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 147)
+            self.assertEqual(len(data["models"]), 154)
+            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 271)
+            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 148)
             self.assertFalse(any("superseded_by" in price for model in data["models"] for price in model["prices"]))
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
                              ["deepseek/deepseek-v4.1-flash-1214:tee", "deepseek/deepseek-v4.1-flash-1214",
@@ -246,7 +261,8 @@ class CatalogSiteTests(unittest.TestCase):
                               "meta/muse-glimmer-1.5", "mistralai/mistral-5-flash", "mistralai/mistral-5-nano",
                               "moonshotai/kimi-k3:tee", "nex-agi/nex-ic",
                               "openai/gpt-6.3-astra", "prime-intellect/intellect-4:free",
-                              "prime-intellect/intellect-4", "qwen/qwen4-35b-a3b"])
+                              "prime-intellect/intellect-4", "qwen/qwen4-35b-a3b",
+                              "thinkingmachines/inkling-2-small:tee"])
             self.assertNotIn("https://openrouter.ai/api/v1/models",
                              {source["sourceUrl"] for source in data["sources"].values()})
             self.assertNotIn("openrouter-public-inventory-recheck-2026-12-17", data["sources"])
@@ -316,6 +332,28 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(free["routing"]["implicitEndpoints"], 0)
             self.assertEqual(free["reasoning"]["defaultEffort"], "max")
             self.assertTrue(free["reasoning"]["mandatory"])
+            inkling = exact_model["openrouter", "default", "thinkingmachines/inkling-2-small:tee"]
+            self.assertEqual(inkling["developer"], "Thinking Machines")
+            self.assertEqual(inkling["routing"]["implicitEndpoints"], 1)
+            self.assertEqual(inkling["cache"]["mode"], "automatic")
+            self.assertTrue(inkling["reasoning"]["mandatory"])
+            self.assertEqual(inkling["reasoning"]["defaultEffort"], "high")
+            self.assertEqual(inkling["reasoning"]["effortValues"], ["max", "high", "medium", "low", "minimal"])
+            self.assertEqual(inkling["limits"]["max_output_tokens"], "471859")
+            self.assertEqual(inkling["toolCalling"]["status"], "advertised")
+            self.assertNotIn("streamingVerified", inkling["capabilities"])
+            for model in ("deepseek-ai/DeepSeek-V4.1-Flash", "inclusionAI/Ling-3.2-flash",
+                          "nvidia/NVIDIA-Nemotron-3.5-Super-VL"):
+                caps = exact_model["deepinfra", "default", model]["capabilities"]
+                self.assertFalse(caps["audioInput"])
+                self.assertEqual(caps["videoInput"], model != "deepseek-ai/DeepSeek-V4.1-Flash")
+            savant = exact_model["subq", "default", "subq-savant-1.4"]
+            self.assertEqual(len(savant["prices"]), 2)
+            for price in savant["prices"]:
+                self.assertTrue(price["observation_only"])
+                self.assertEqual({r["meter"]: r["amount"] for r in price["rates"]},
+                                 {"input_tokens": "0.2" if "image" in price["scope"] else "0.1",
+                                  "cache_read_tokens": "0.01", "output_tokens": "0.5"})
             direct = exact_model["deepinfra", "default", "meta-models/Muse-Glimmer-1.5-30B"]
             routed = exact_model["openrouter", "default", "meta/muse-glimmer-1.5"]
             self.assertEqual(direct["reasoning"]["defaultEffort"], "xhigh")
@@ -403,6 +441,16 @@ class CatalogSiteTests(unittest.TestCase):
                 if provider == "alibaba":
                     self.assertFalse(row["capabilities"]["audioInput"])
                     self.assertTrue(row["capabilities"]["parallelTools"])
+                    basis = row["billingBasis"]
+                    self.assertTrue(data["sources"][basis["usageSourceRef"]]["sourceUrl"].endswith(
+                        "/token-plan-permissions-and-usage"))
+                    if model in ("qwen3.8-flash", "qwen3.8-max"):
+                        self.assertIn("22:00 to 08:00", basis["note"])
+                        self.assertIn("Personal Edition offers a limited-time 60%", basis["note"])
+                        self.assertTrue(data["sources"][basis["sourceRef"]]["sourceUrl"].endswith(
+                            "/token-plan-personal-overview"))
+                    else:
+                        self.assertNotIn("note", row["billingBasis"])
                 if provider == "subq":
                     self.assertFalse(row["capabilities"]["audioInput"])
                     self.assertFalse(row["capabilities"]["videoInput"])

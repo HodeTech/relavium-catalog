@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-thinkingmachines-inkling-2-small-tee-offer-2026-12-21",
+  "provider": "openrouter",
+  "appliesTo": "thinkingmachines/inkling-2-small:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/thinkingmachines/inkling-2-small:tee",
+  "retrievedAt": "2026-12-21T10:05:25Z",
+  "effectiveFrom": "2026-12-21T10:05:25Z",
+  "method": "provider_api",
+  "sourceSha256": "237eab96fdc2b61fabf222b04a88e5de9ae203954a4a10ce8432d400657f6a4c",
+  "metadataRoutes": [
+    "default"
+  ]
+}

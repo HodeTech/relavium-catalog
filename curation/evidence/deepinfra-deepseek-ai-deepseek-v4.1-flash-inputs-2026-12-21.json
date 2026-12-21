@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4.1-flash-inputs-2026-12-21",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "sourceUrl": "https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash",
+  "retrievedAt": "2026-12-21T10:04:58Z",
+  "effectiveFrom": "2026-12-21T10:04:58Z",
+  "method": "published_documentation",
+  "sourceSha256": "25908a421cd8707efe8bed7aa5360c655a88a2a8019c390e280f196e37d0e887",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-moonshotai-kimi-k3.1-pro-endpoints-2026-12-21",
+  "provider": "openrouter",
+  "appliesTo": "moonshotai/kimi-k3.1-pro",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.1-pro/endpoints",
+  "retrievedAt": "2026-12-21T10:04:39Z",
+  "effectiveFrom": "2026-12-21T10:04:39Z",
+  "method": "provider_api",
+  "sourceSha256": "f70f59312f087826c88c01ed5bbb80a6745e350cd7297f8b46300d7eaa077944",
+  "metadataRoutes": [
+    "default"
+  ]
+}

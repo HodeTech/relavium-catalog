@@ -73,8 +73,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-offer-2026-12-21"
 rates = [
   { meter = "input_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.48", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.018", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-offer-2026-12-21"
+route = "default"
+unit = "USD"
+scope = "Standard routing on December 21"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.13", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.59", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.002", per = 1000000, quantity_unit = "tokens" },
 ]
