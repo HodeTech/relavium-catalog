@@ -40,6 +40,9 @@ context_evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
 output_label = "128K"
 output_evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-model"
 
+[request_guidance]
+access = { note = "Bedrock requires aws_review for Fable 5.2 and retains inputs and outputs for abuse detection. Confirm the account retention policy before sending data.", evidence_ref = "amazon-bedrock-us.anthropic.claude-fable-5-2-retention-2026-12-22" }
+
 [[price_observations]]
 evidence_ref = "amazon-bedrock-pricing-pricing-us-east-1-amazonaws-com-d67e4fefb0-2026-12-06"
 route = "messages"

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-claude-caching-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "openrouter",
+  "sourceUrl": "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+  "retrievedAt": "2026-12-21T22:37:08Z",
+  "effectiveFrom": "2026-12-21T22:37:08Z",
+  "method": "published_documentation",
+  "sourceSha256": "69382c91a1a4e83a6f67ba3136d03b7a2022e07c28a6aba45a7790f94322cd1d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

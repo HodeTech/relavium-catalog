@@ -208,6 +208,28 @@ class PublicInventoryTest(unittest.TestCase):
         remote["tags"] = []
         self.assertEqual(review("deepinfra", row, remote)[1], ["tools", "output"])
 
+    def test_routed_image_and_long_cache_rates_do_not_replace_default_meters(self):
+        rates = [{"quantity_unit": "tokens", "per": 1000000, "meter": meter,
+                  "amount": amount, "condition": condition}
+                 for meter, amount, condition in [
+                     ("input_tokens", "0.05", "Text tokens"), ("input_tokens", "0.1", "Image tokens"),
+                     ("cache_write_tokens", "5", "5-minute retention"),
+                     ("cache_write_tokens", "8", "1-hour retention")]]
+        row = {"capabilities": {}, "limits": {"context_tokens": 4096, "max_output_tokens": 256},
+               "price_observations": [{"unit": "USD", "rates": rates}]}
+        live = {"supported_parameters": [], "architecture": {"input_modalities": ["text"]},
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 256},
+                "pricing": {"prompt": "0.00000005", "image_token": "0.0000001",
+                            "input_cache_write": "0.000005", "input_cache_write_1h": "0.000008"}}
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        rates.reverse()
+        live["pricing"]["image_token"] = "0.00000015"
+        del live["pricing"]["input_cache_write_1h"]
+        self.assertEqual(review("openrouter", row, live)[1], ["cache_write_tokens_1h", "image_tokens"])
+        rates.append(rates[0])
+        with self.assertRaisesRegex(ValueError, "Ambiguous inventory meter"):
+            review("openrouter", row, live)
+
     def test_openrouter_prices_change_after_the_published_cutoff(self):
         cached = {"quantity_unit": "tokens", "meter": "cache_read_tokens", "amount": "0.4", "per": 1000000}
         row = {"capabilities": {}, "limits": {"context_tokens": 1000000, "max_output_tokens": 4096},

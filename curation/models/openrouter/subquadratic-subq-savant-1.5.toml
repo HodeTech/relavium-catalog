@@ -1,0 +1,62 @@
+id = "subquadratic/subq-savant-1.5"
+name = "SubQ Savant 1.5"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-subquadratic-subq-savant-1.5-offer-2026-12-22"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-subquadratic-subq-savant-1.5-offer-2026-12-22"
+tools = true
+parallel_tools = true
+structured_output = true
+vision = true
+audio_input = false
+video_input = false
+reasoning = true
+prompt_cache = true
+streaming = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "xhigh", "high", "medium", "low", "minimal"]
+mandatory = true
+defaultEffort = "high"
+
+[cache]
+mode = "automatic"
+status = "advertised"
+evidence_ref = "openrouter-subquadratic-subq-savant-1.5-endpoints-2026-12-22"
+
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 1
+structuredEndpoints = 1
+implicitEndpoints = 1
+minContext = 4194304
+maxContext = 4194304
+evidence_ref = "openrouter-subquadratic-subq-savant-1.5-endpoints-2026-12-22"
+
+[limits]
+context_tokens = 4194304
+context_evidence_ref = "openrouter-subquadratic-subq-savant-1.5-offer-2026-12-22"
+max_output_tokens = 32768
+output_evidence_ref = "openrouter-subquadratic-subq-savant-1.5-offer-2026-12-22"
+
+[[price_observations]]
+evidence_ref = "openrouter-subquadratic-subq-savant-1.5-offer-2026-12-22"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+notes = ["The 32,768 output tokens include reasoning. Prices are an OpenRouter observation. Check this route separately from the direct SubQ promotion."]
+rates = [
+  { meter = "input_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens", condition = "Text tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.005", per = 1000000, quantity_unit = "tokens" },
+  { meter = "input_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens", condition = "Image tokens" },
+]

@@ -28,18 +28,18 @@ defaultEffort = "medium"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-meta-muse-spark-1.3-implicit-2026-12-17"
+evidence_ref = "openrouter-meta-muse-spark-1.3-endpoints-2026-12-22"
 status = "advertised"
 
 [routing]
-activeEndpoints = 2
-toolEndpoints = 2
+activeEndpoints = 1
+toolEndpoints = 1
 parallelToolEndpoints = 0
-structuredEndpoints = 2
-implicitEndpoints = 2
+structuredEndpoints = 1
+implicitEndpoints = 1
 minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-meta-muse-spark-1.3-endpoints-2026-12-20"
+evidence_ref = "openrouter-meta-muse-spark-1.3-endpoints-2026-12-22"
 
 [limits]
 context_tokens = 1048576

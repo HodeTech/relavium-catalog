@@ -192,16 +192,16 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["browserOnlyRemovals"], update["removals"])
         self.assertEqual(report["removedFromSource"], [])
         self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
-        self.assertEqual(len(report["setupChanges"]), 134)
+        self.assertEqual(len(report["setupChanges"]), 143)
         deepseek = ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"]
         self.assertNotIn(deepseek, [item["deployment"] for item in report["setupChanges"]])
-        self.assertEqual(len(report["changes"]), 195)
+        self.assertEqual(len(report["changes"]), 205)
         self.assertEqual(report["summary"]["missingFacts"]["publishedMaximumOutput"], 10)
         self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 14)
         self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 19)
         self.assertEqual(report["summary"]["exactTextStreams"], 5)
         self.assertEqual(report["summary"]["missingFacts"]["toolCalling"], 9)
-        self.assertEqual(report["summary"]["candidateTools"], 119)
+        self.assertEqual(report["summary"]["candidateTools"], 123)
         all_drafts = report["summary"]["allDrafts"]
         self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 17)
         self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 26)
@@ -217,11 +217,17 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertIn("stream_coverage", report["holds"])
         self.assertIn("tool_coverage", report["holds"])
         self.assertEqual(report["qualification"]["browser_only"],
-                         {"deployments": 20, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
+                         {"deployments": 29, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
         self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 4)
-        self.assertEqual(report["summary"]["draft"], 196)
-        self.assertEqual(report["summary"]["selected"], 154)
-        self.assertEqual(len(report["coverage"]), 196)
+        self.assertEqual(report["summary"]["draft"], 206)
+        self.assertEqual(report["summary"]["selected"], 163)
+        self.assertEqual(len(report["coverage"]), 206)
+        early = ["subq", "default", "subq-savant-1.5"]
+        self.assertEqual(update["draftAdditions"], [early])
+        draft = next(r for r in report["coverage"] if r["deployment"] == early)
+        self.assertEqual(draft["distribution"], "source_only")
+        self.assertIn("access", draft["requestGuidance"])
+        self.assertIn("outputBudget", draft["requestGuidance"])
         archived = [row for row in report["coverage"] if "availability" in row.get("requestGuidance", {})]
         self.assertEqual(len(archived), 6)
         self.assertTrue(all(not row["selected"] for row in archived))
@@ -229,13 +235,21 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 31)
         self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 20)
         self.assertEqual(all_drafts["unreportedCapabilities"]["structured_output"], 14)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 110)
-        self.assertEqual(sum("routing" in row for row in report["coverage"]), 51)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 116)
+        self.assertEqual(sum("routing" in row for row in report["coverage"]), 56)
         for row in report["coverage"]:
             if row["selected"]:
                 self.assertNotEqual(row["hasPriceObservation"], "billingBasis" in row)
-                self.assertEqual(set(row.get("requestGuidance", {})),
-                                 {"toolCalling", "reasoningControls", "cacheMode"}.intersection(row["missingFacts"]))
+                expected = {"toolCalling", "reasoningControls", "cacheMode"}.intersection(row["missingFacts"])
+                provider, route, model_id = row["deployment"]
+                if provider == "subq":
+                    expected.add("outputBudget")
+                if ((provider == "anthropic" and model_id in {
+                        "claude-fable-5", "claude-fable-5-1", "claude-fable-5-2", "claude-opus-5-6"})
+                        or (provider == "amazon-bedrock" and route == "messages" and model_id in {
+                            "us.anthropic.claude-fable-5-2", "us.anthropic.claude-opus-5-6"})):
+                    expected.add("access")
+                self.assertEqual(set(row.get("requestGuidance", {})), expected)
             self.assertEqual("toolClaim" in row, "toolCalling" not in row["missingFacts"])
             if "output_bound" in row["limits"]:
                 self.assertNotIn("publishedMaximumOutput", row["missingFacts"])

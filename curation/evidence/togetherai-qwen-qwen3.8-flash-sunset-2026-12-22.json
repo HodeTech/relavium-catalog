@@ -1,0 +1,13 @@
+{
+  "id": "togetherai-qwen-qwen3.8-flash-sunset-2026-12-22",
+  "provider": "togetherai",
+  "appliesTo": "Qwen/Qwen3.8-Flash",
+  "sourceUrl": "https://docs.together.ai/docs/deprecations.md",
+  "retrievedAt": "2026-12-21T22:38:12Z",
+  "effectiveFrom": "2026-12-21T22:38:12Z",
+  "method": "published_documentation",
+  "sourceSha256": "013d4ed0e43d9279bb239e9b82b86928b32d7211e6f89409f58f775d1b9ae776",
+  "metadataRoutes": [
+    "default"
+  ]
+}

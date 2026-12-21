@@ -3,9 +3,9 @@ name = "Qwen3.8 Flash"
 kind = "chat"
 reasoning_evidence_ref = "togetherai-qwen-qwen3.8-flash-features-2026-12-18"
 status = "deprecated"
-retirement_date = "2026-12-18"
-lifecycle_evidence_ref = "togetherai-qwen-qwen3.8-flash-sunset-2026-12-15"
-# Removal scheduled for 2026-12-18. No exact cutoff time was announced.
+retirement_date = "2027-01-04"
+lifecycle_evidence_ref = "togetherai-qwen-qwen3.8-flash-sunset-2026-12-22"
+# The serverless card still reports unavailable despite the revised retirement date.
 
 [capabilities]
 status = "documented"
@@ -30,7 +30,7 @@ status = "advertised"
 effortValues = ["low", "medium", "xhigh"]
 
 [request_guidance]
-availability = { note = "Together removed this serverless model on December 18, 2026. Its prices and capabilities are historical.", evidence_ref = "togetherai-qwen-qwen3.8-flash-removal-2026-12-20" }
+availability = { note = "The current model card says this ID is unavailable on Together Serverless. The revised retirement date does not confirm access. Prices and capabilities are historical.", evidence_ref = "togetherai-qwen-qwen3.8-flash-serverless-2026-12-22" }
 
 [limits]
 context_tokens = 1000000

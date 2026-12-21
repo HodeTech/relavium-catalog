@@ -31,18 +31,18 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-implicit-2026-12-17"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-22"
 status = "advertised"
 
 [routing]
-activeEndpoints = 62
-toolEndpoints = 61
-parallelToolEndpoints = 16
-structuredEndpoints = 58
-implicitEndpoints = 62
-minContext = 250000
+activeEndpoints = 65
+toolEndpoints = 64
+parallelToolEndpoints = 17
+structuredEndpoints = 61
+implicitEndpoints = 65
+minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-21"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-22"
 
 [limits]
 context_tokens = 1048576

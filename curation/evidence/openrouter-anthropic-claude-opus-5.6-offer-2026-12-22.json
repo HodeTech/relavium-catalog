@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-anthropic-claude-opus-5.6-offer-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "anthropic/claude-opus-5.6",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/anthropic/claude-opus-5.6",
+  "retrievedAt": "2026-12-21T22:37:24Z",
+  "effectiveFrom": "2026-12-21T22:37:24Z",
+  "method": "provider_api",
+  "sourceSha256": "952edd91f0922a45c2d241933208ced90f14dd2543c821d262eb0e3acf7cbf3a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

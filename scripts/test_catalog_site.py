@@ -111,12 +111,17 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
             historical = [price for model in data["models"] for price in model["prices"] if "superseded_by" in price]
-            self.assertEqual(len(historical), 43)
+            self.assertEqual(len(historical), 51)
             routed = {row["id"]: row for row in data["models"] if row["provider"] == "openrouter"}
             for model, limit in [("moonshotai/kimi-k3.1-pro", "943718"),
                                  ("nvidia/nemotron-3.5-lightning", "235929")]:
                 self.assertEqual(routed[model]["limits"]["max_output_tokens"], limit)
-            self.assertEqual(routed["moonshotai/kimi-k3.1-pro"]["routing"]["activeEndpoints"], 42)
+            self.assertEqual(routed["moonshotai/kimi-k3.1-pro"]["routing"]["activeEndpoints"], 45)
+            self.assertEqual(routed["minimax/minimax-m4"]["limits"]["max_output_tokens"], "943718")
+            for model in data["models"]:
+                if model["provider"] == "togetherai" and model["id"] in {"Qwen/Qwen4-Max", "Qwen/Qwen3.8-Flash"}:
+                    self.assertEqual(model["lifecycle"]["retirementDate"], "2027-01-04")
+                    self.assertIn("unavailable", model["requestGuidance"]["availability"]["note"])
             glm = next(row for row in data["models"] if row["id"] == "z-ai/glm-5.3-flash")
             latest, = [price for price in glm["prices"] if "superseded_by" not in price]
             self.assertEqual({rate["meter"]: rate["amount"] for rate in latest["rates"]},
@@ -251,18 +256,20 @@ class CatalogSiteTests(unittest.TestCase):
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 154)
-            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 271)
-            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 148)
+            self.assertEqual(len(data["models"]), 163)
+            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 280)
+            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 157)
             self.assertFalse(any("superseded_by" in price for model in data["models"] for price in model["prices"]))
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
-                             ["deepseek/deepseek-v4.1-flash-1214:tee", "deepseek/deepseek-v4.1-flash-1214",
+                             ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6",
+                              "deepseek/deepseek-v4.1-flash-1214:tee", "deepseek/deepseek-v4.1-flash-1214",
                               "google/gemini-helium", "juice/juice-1", "meta/muse-ember-1.1",
                               "meta/muse-glimmer-1.5", "mistralai/mistral-5-flash", "mistralai/mistral-5-nano",
-                              "moonshotai/kimi-k3:tee", "nex-agi/nex-ic",
+                              "moonshotai/kimi-k3:tee", "moonshotai/kimi-k3.1-pro:tee", "nex-agi/nex-ic",
                               "openai/gpt-6.3-astra", "prime-intellect/intellect-4:free",
                               "prime-intellect/intellect-4", "qwen/qwen4-35b-a3b",
-                              "thinkingmachines/inkling-2-small:tee"])
+                              "subquadratic/subq-savant-1.5", "thinkingmachines/inkling-2-small:tee",
+                              "z-ai/glm-5.3:tee"])
             self.assertNotIn("https://openrouter.ai/api/v1/models",
                              {source["sourceUrl"] for source in data["sources"].values()})
             self.assertNotIn("openrouter-public-inventory-recheck-2026-12-17", data["sources"])
@@ -351,9 +358,10 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(savant["prices"]), 2)
             for price in savant["prices"]:
                 self.assertTrue(price["observation_only"])
+                self.assertEqual(price["effective_until"], "2026-12-28T08:00:00Z")
                 self.assertEqual({r["meter"]: r["amount"] for r in price["rates"]},
-                                 {"input_tokens": "0.2" if "image" in price["scope"] else "0.1",
-                                  "cache_read_tokens": "0.01", "output_tokens": "0.5"})
+                                 {"input_tokens": "0.1" if "image" in price["scope"] else "0.05",
+                                  "cache_read_tokens": "0.005", "output_tokens": "0.25"})
             direct = exact_model["deepinfra", "default", "meta-models/Muse-Glimmer-1.5-30B"]
             routed = exact_model["openrouter", "default", "meta/muse-glimmer-1.5"]
             self.assertEqual(direct["reasoning"]["defaultEffort"], "xhigh")
@@ -399,9 +407,9 @@ class CatalogSiteTests(unittest.TestCase):
                 self.assertTrue(row["capabilities"]["vision"])
                 if model == "qwen/qwen4-35b-a3b":
                     self.assertEqual(row["cache"]["mode"], "endpoint_dependent")
-                    self.assertEqual((row["cache"]["implicitEndpoints"], row["cache"]["activeEndpoints"]), (16, 18))
+                    self.assertEqual((row["cache"]["implicitEndpoints"], row["cache"]["activeEndpoints"]), (15, 17))
                     self.assertEqual(row["routing"]["parallelToolEndpoints"], 1)
-                    self.assertEqual(row["routing"]["toolEndpoints"], 17)
+                    self.assertEqual(row["routing"]["toolEndpoints"], 16)
                     self.assertEqual((row["routing"]["minContext"], row["routing"]["maxContext"]), (262144, 1048576))
                     self.assertNotIn("promptCache", row["capabilities"])
                 elif model == "juice/juice-1":
@@ -454,6 +462,7 @@ class CatalogSiteTests(unittest.TestCase):
                 if provider == "subq":
                     self.assertFalse(row["capabilities"]["audioInput"])
                     self.assertFalse(row["capabilities"]["videoInput"])
+                    self.assertIn("max_tokens above 16,000", row["requestGuidance"]["outputBudget"]["note"])
                 if provider == "zai":
                     self.assertFalse(row["capabilities"]["audioInput"])
                     self.assertEqual(row["capabilities"]["videoInput"], model != "glm-5.3")
@@ -477,6 +486,22 @@ class CatalogSiteTests(unittest.TestCase):
                 self.assertEqual(controls["effortAliases"]["medium"], "high")
             self.assertEqual(len(spot["prices"][0]["rates"]), 2)
             self.assertNotIn(("togetherai", "default", "Qwen/Qwen4-Max"), exact_model)
+            self.assertNotIn(("subq", "default", "subq-savant-1.5"), exact_model)
+            savant = exact_model["openrouter", "default", "subquadratic/subq-savant-1.5"]
+            self.assertNotIn("outputBudget", savant.get("requestGuidance", {}))
+            self.assertEqual(savant["limits"], {"context_tokens": "4194304", "max_output_tokens": "32768"})
+            self.assertEqual(savant["reasoning"]["defaultEffort"], "high")
+            for family in ("opus", "sonnet"):
+                native = exact_model["anthropic", "default", f"claude-{family}-5-6"]
+                bedrock = exact_model["amazon-bedrock", "messages", f"us.anthropic.claude-{family}-5-6"]
+                self.assertEqual(native["cache"]["minPromptTokens"], 512)
+                self.assertEqual(native["reasoning"]["defaultEffort"], "medium")
+                self.assertTrue(bedrock["reasoning"]["mandatory"])
+                self.assertEqual(bedrock["cache"]["mode"], "explicit")
+                self.assertNotIn("max_output_tokens", bedrock["limits"])
+                if family == "opus":
+                    self.assertIn("30-day", native["requestGuidance"]["access"]["note"])
+                    self.assertIn("aws_review", bedrock["requestGuidance"]["access"]["note"])
             self.assertNotIn(("togetherai", "default", "Qwen/Qwen3.8-Flash"), exact_model)
             for row in data["models"]:
                 if row["provider"] == "anthropic":
@@ -537,8 +562,9 @@ class CatalogSiteTests(unittest.TestCase):
                     self.assertTrue(all(price["observation_only"] and price["unit"] == "evren:CR"
                                         for price in model["prices"]))
             lifecycle = [model for model in data["models"] if model.get("lifecycle")]
-            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock"})
-            self.assertEqual(len(lifecycle), 28)
+            self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock", "anthropic"})
+            self.assertEqual(sum(model["provider"] == "anthropic" for model in lifecycle), 10)
+            self.assertEqual(sum(model["provider"] == "amazon-bedrock" for model in lifecycle), 30)
             self.assertEqual({model["id"] for model in lifecycle if model["lifecycle"]["status"] == "deprecated"},
                              {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
             for model in lifecycle:

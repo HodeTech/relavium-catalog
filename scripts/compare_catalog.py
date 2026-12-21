@@ -301,7 +301,8 @@ def is_metadata_addition(change):
         return field.removeprefix("evidence.capabilities.feature_sources.") in FEATURE_SOURCE_FIELDS
     if field.startswith("evidence.requestGuidance."):
         parts = field.split(".")
-        return (len(parts) == 4 and parts[2] in {"toolCalling", "cacheMode", "reasoningControls", "availability"}
+        return (len(parts) == 4 and parts[2] in {
+                    "toolCalling", "cacheMode", "reasoningControls", "availability", "access", "outputBudget"}
                 and parts[3] in {"note", "evidence_ref"})
     if field.startswith("evidence.routing."):
         return field.removeprefix("evidence.routing.") in ROUTING_FIELDS
@@ -466,10 +467,36 @@ def reviewed_existing_rows(before, rows, update):
                     "evidence.limits.output_evidence_ref": (prior_ref, ref),
                 }
                 delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
-            if prior.get("lifecycle", {}).get("status") == "deprecated" and key[0] in {"amazon-bedrock", "togetherai"}:
-                announced = "2027-03-30" if key[0] == "amazon-bedrock" else "2026-12-18"
+            if key[0] == "anthropic" and prior.get("lifecycleEvidenceRef") == "anthropic-model-lifecycle-recheck-2026-12-07":
+                # The active status stays fixed. Replace the provider-wide source with the exact ID.
+                old_ref = prior["lifecycleEvidenceRef"]
+                new_ref = f"anthropic-{key[2]}-lifecycle-2026-12-22"
+                if (old_ref not in prior["evidence"] or latest.get("lifecycleEvidenceRef") != new_ref
+                        or new_ref not in latest["evidence"]
+                        or latest.get("lifecycle") != prior.get("lifecycle")):
+                    return False
+                allowed = {"evidence.lifecycleEvidenceRef": (old_ref, new_ref),
+                           "evidence.evidence." + old_ref: (prior["evidence"][old_ref], None)}
+                delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
+            if prior.get("lifecycle", {}).get("status") == "deprecated" and key[0] == "amazon-bedrock":
                 delta = [c for c in delta if c != {
-                    "field": "evidence.lifecycle.retirement_date", "before": None, "after": announced}]
+                    "field": "evidence.lifecycle.retirement_date", "before": None, "after": "2027-03-30"}]
+            if key[:2] == ("togetherai", "default") and key[2] in {"Qwen/Qwen4-Max", "Qwen/Qwen3.8-Flash"}:
+                # A revised retirement date cannot restore a missing serverless deployment.
+                prefix = "togetherai-" + key[2].lower().replace("/", "-")
+                old_ref = prefix + "-sunset-2026-12-15"
+                new_ref = prefix + "-sunset-2026-12-22"
+                card = prefix + "-serverless-2026-12-22"
+                if (key not in removed or rows[key]["selected"] or old_ref not in prior["evidence"]
+                        or latest.get("lifecycleEvidenceRef") != new_ref or new_ref not in latest["evidence"]
+                        or latest.get("lifecycle", {}).get("retirement_date") != "2027-01-04"
+                        or card not in latest["evidence"]
+                        or latest.get("requestGuidance", {}).get("availability", {}).get("evidence_ref") != card):
+                    return False
+                allowed = {"evidence.lifecycle.retirement_date": (None, "2027-01-04"),
+                           "evidence.lifecycleEvidenceRef": (old_ref, new_ref),
+                           "evidence.evidence." + old_ref: (prior["evidence"][old_ref], None)}
+                delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
             if (key[:2] == ("amazon-bedrock", "responses") and key[2].startswith(("us.openai.gpt-", "global.openai.gpt-"))
                     and latest["capabilities"].get("tools_source_ref") == "amazon-bedrock-openai-responses-2026-12-18"):
                 # Function calling is documented on this endpoint. No proof or profile may change.
@@ -559,11 +586,14 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         setup_connections_drift = bool(connection_changes["setup"])
     else:
         extra = set(map(tuple, update["additions"]))
+        drafts = set(map(tuple, update.get("draftAdditions", [])))
         removed = set(map(tuple, update.get("removals", [])))
         # An addition's field diff only says "added". Pin the full snapshot,
         # including held observations, and the reader's effective profiles.
         source_drift = not (
-            rows.keys() - before.keys() == extra
+            rows.keys() - before.keys() == extra | drafts
+            and drafts.isdisjoint(selected)
+            and all("access" in rows[k]["evidence"].get("requestGuidance", {}) for k in drafts)
             and reviewed_existing_rows(before, rows, update)
             and previous["evidence"].items() <= current["evidence"].items()
             and current["bundle"]["prices"] == previous["bundle"]["prices"]

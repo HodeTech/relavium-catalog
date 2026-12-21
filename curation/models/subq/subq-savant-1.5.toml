@@ -1,0 +1,73 @@
+id = "subq-savant-1.5"
+name = "SubQ Savant 1.5"
+kind = "chat"
+reasoning_evidence_ref = "subq-savant-chat-2026-12-22"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "subq-subq-savant-1.5-pricing-2026-12-22"
+reasoning = true
+tools = true
+streaming = true
+vision = true
+structured_output = true
+prompt_cache = true
+parallel_tools = true
+audio_input = false
+video_input = false
+
+[capabilities.feature_sources]
+parallel_tools = "subq-subq-savant-1.5-functions-2026-12-22"
+audio_input = "subq-subq-savant-1.5-pricing-2026-12-22"
+video_input = "subq-subq-savant-1.5-pricing-2026-12-22"
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "high"
+
+[cache]
+mode = "automatic"
+evidence_ref = "subq-savant-chat-2026-12-22"
+
+[limits]
+context_tokens = 4000000
+context_evidence_ref = "subq-subq-savant-1.5-pricing-2026-12-22"
+# Output shares the context window with the input, including reasoning.
+output_bound = "remaining_context"
+output_evidence_ref = "subq-savant-chat-2026-12-22"
+
+[request_guidance]
+access = { note = "Early access. Confirm that the Models API lists subq-savant-1.5 for your key. The latest alias may still point to 1.4.", evidence_ref = "subq-subq-savant-1.5-pricing-2026-12-22" }
+outputBudget = { note = "Reasoning can exhaust a small budget before any answer appears. SubQ bills these tokens even if the response is empty. For Savant, SubQ recommends max_tokens above 16,000 or omitting it. Keep input and budget within the shared window. Temperature is fixed at 1.", evidence_ref = "subq-savant-chat-2026-12-22" }
+
+[[price_observations]]
+evidence_ref = "subq-subq-savant-1.5-pricing-2026-12-22"
+route = "default"
+unit = "USD"
+scope = "Direct API, text input tokens, 50% promotion"
+observation_only = true
+effective_until = "2026-12-28T08:00:00Z"
+notes = ["The offer runs through December 27 at 11:59 PM PST. Reasoning counts as output. Confirm the next rates with SubQ."]
+rates = [
+  { meter = "input_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.005", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "subq-subq-savant-1.5-pricing-2026-12-22"
+route = "default"
+unit = "USD"
+scope = "Direct API, image input tokens, 50% promotion"
+observation_only = true
+effective_until = "2026-12-28T08:00:00Z"
+notes = ["The offer runs through December 27 at 11:59 PM PST. Reasoning counts as output. Confirm the next rates with SubQ."]
+rates = [
+  { meter = "input_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.005", per = 1000000, quantity_unit = "tokens" },
+]

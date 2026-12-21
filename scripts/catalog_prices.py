@@ -695,19 +695,23 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         guidance = source["request_guidance"]
         require(isinstance(guidance, dict) and guidance
                 and (set(guidance) == {"availability"}
-                     or set(guidance) <= set(missing_controls(capabilities, reasoning, cache))), path,
+                     or set(guidance) <= {"access", "outputBudget", *missing_controls(capabilities, reasoning, cache)}), path,
                 "Review request guidance when a control becomes available")
-        for item in guidance.values():
+        for field, item in guidance.items():
             require(isinstance(item, dict) and set(item) == {"note", "evidence_ref"}
                     and text(item["note"]) and len(item["note"]) <= 320, path,
                     "Request guidance needs a short note and a serving reference")
             ref = item["evidence_ref"]
             require_model_evidence(ref, evidence, provider, model, route, path)
             record = evidence[ref]
-            if "availability" in guidance:
+            if field == "outputBudget":
+                require(limits.get("output_bound") == "remaining_context" and record.get("sourceSha256")
+                        and record["method"] == "published_documentation" and record["metadataRoutes"] == [route],
+                        path, "Shared output advice requires a shared window and hashed route documentation")
+            if field in {"availability", "access"}:
                 require(record.get("sourceSha256") and record["appliesTo"] == model
                         and record["metadataRoutes"] == [route], path,
-                        "Availability requires a hashed reference to this exact deployment")
+                        "Availability and access require a hashed reference to this exact deployment")
             require(record["method"] == "published_documentation"
                     or (record["method"] == "provider_api" and record.get("sourceSha256")
                         and record["appliesTo"] == model and record["metadataRoutes"] == [route]),

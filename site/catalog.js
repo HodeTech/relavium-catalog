@@ -46,6 +46,15 @@ function pricePair(observation) {
   return amounts.every(amount => amount !== undefined) ? amounts : null;
 }
 
+// Only timestamps declare an exact cutoff. Date-only terms retain the
+// provider's printed calendar date, without assuming a time zone.
+export function tariffStatus(price, now = Date.now()) {
+  if (price.superseded_by) return "Historical quote";
+  if (price.effective_until && now >= Date.parse(price.effective_until)) return "Expired quote";
+  if (price.effective_from && now < Date.parse(price.effective_from)) return "Upcoming quote";
+  return price.observation_only ? "Observation only" : "";
+}
+
 export function summarizePrice(prices) {
   if (!prices.length) return { status: "missing", pair: null };
   const usd = prices.filter(price => price.unit === "USD" && !price.observation_only);

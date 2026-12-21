@@ -1,0 +1,64 @@
+id = "claude-opus-5-6"
+name = "Claude Opus 5.6"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "anthropic-claude-opus-5-6-lifecycle-2026-12-22"
+reasoning_evidence_ref = "anthropic-effort-2026-12-22"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "anthropic-claude-opus-5-6-model-2026-12-22"
+reasoning = true
+prompt_cache = true
+evidence_ref = "anthropic-claude-opus-5-6-model-2026-12-22"
+vision = true
+structured_output = true
+streaming = true
+parallel_tools = true
+audio_input = false
+video_input = false
+
+[capabilities.feature_sources]
+streaming = "anthropic-streaming-2026-12-18"
+parallel_tools = "anthropic-parallel-functions-2026-12-18"
+audio_input = "anthropic-message-inputs-2026-12-18"
+video_input = "anthropic-message-inputs-2026-12-18"
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "medium"
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "anthropic-prompt-cache-2026-12-22"
+automaticRequiresOptIn = true
+minPromptTokens = 512
+explicitTtlSeconds = [300, 3600]
+defaultExplicitTtlSeconds = 300
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "anthropic-claude-opus-5-6-limits-2026-12-22"
+max_output_tokens = 128000
+output_evidence_ref = "anthropic-claude-opus-5-6-limits-2026-12-22"
+
+[request_guidance]
+access = { note = "Opus 5.6 requires 30-day data retention unless your organization qualifies for zero data retention on this model. Check eligibility before use. Incompatible settings return HTTP 400.", evidence_ref = "anthropic-claude-opus-5-6-model-2026-12-22" }
+
+[[price_observations]]
+evidence_ref = "anthropic-claude-opus-5-6-model-2026-12-22"
+route = "default"
+unit = "USD"
+scope = "Claude Messages API, standard, global inference"
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "5", per = 1000000, quantity_unit = "tokens", condition = "5-minute retention" },
+  { meter = "cache_write_tokens", amount = "8", per = 1000000, quantity_unit = "tokens", condition = "1-hour retention" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "20", per = 1000000, quantity_unit = "tokens" },
+]

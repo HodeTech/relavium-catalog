@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-google-gemma-4-31b-it-endpoints-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "google/gemma-4-31b-it",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/google/gemma-4-31b-it/endpoints",
+  "retrievedAt": "2026-12-21T22:36:56Z",
+  "effectiveFrom": "2026-12-21T22:36:56Z",
+  "method": "provider_api",
+  "sourceSha256": "be82cec9661144fb1ab3f5741b6fc6b1381ad8ba233d8b41f9712c03996aa148",
+  "metadataRoutes": [
+    "default"
+  ]
+}

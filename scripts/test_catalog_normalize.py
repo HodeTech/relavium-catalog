@@ -31,6 +31,7 @@ class NormalizeCatalogTest(unittest.TestCase):
                         {"billing_basis": {**row["billing_basis"], "usage_evidence_ref": "doc"}},
                         {"price_observations": [{"unit": "USD"}]},
                         {"request_guidance": {"streaming": note}},
+                        {"request_guidance": {"outputBudget": note}},
                         {"request_guidance": {"cacheMode": {**note, "note": ""}}},
                         {"request_guidance": {"cacheMode": {**note, "evidence_ref": "missing"}}},
                         {"cache": {"mode": "unsupported", "evidence_ref": "doc"}}):

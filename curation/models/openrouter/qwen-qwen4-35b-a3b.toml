@@ -31,19 +31,19 @@ defaultEffort = "high"
 [cache]
 mode = "endpoint_dependent"
 status = "advertised"
-implicitEndpoints = 16
-activeEndpoints = 18
-evidence_ref = "openrouter-qwen-qwen4-35b-a3b-partial-cache-2026-12-18"
+implicitEndpoints = 15
+activeEndpoints = 17
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-22"
 
 [routing]
-activeEndpoints = 18
-toolEndpoints = 17
+activeEndpoints = 17
+toolEndpoints = 16
 parallelToolEndpoints = 1
-structuredEndpoints = 18
-implicitEndpoints = 16
+structuredEndpoints = 17
+implicitEndpoints = 15
 minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-20"
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-22"
 
 [limits]
 context_tokens = 1048576
