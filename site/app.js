@@ -1,6 +1,6 @@
 import {
   capabilityFilters, comparisonLeaders, defaultOrder, matchModels, matchProviders, number, pageSizes, prepare,
-  priceNames, readState, resolveState, sorts, stateUrl, verifiedStream,
+  priceNames, readState, resolveState, sorts, stateUrl, tariffStatus, verifiedStream,
 } from "./catalog.js";
 const brandMarks = [];
 const providerBrands = new Map(brandMarks.filter(mark => mark.provider).map(mark => [mark.provider, mark]));
@@ -468,8 +468,9 @@ function modelRow(model) {
   const status = lifecycle && lifecycle !== "active"
     ? el("span", "lifecycle-warning", lifecycleLabels[lifecycle]) : "";
   const stream = verifiedStream(model) ? el("span", "stream-tested", "Stream tested") : "";
+  const access = model.requestGuidance?.access ? el("span", "lifecycle-warning", "Check access") : "";
   const modelCell = td("Model", el("div", "model-cell", modelMark,
-    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, stream, status))), "model-col");
+    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, stream, status, access))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const outputLimitCell = td("Max output", outputValue(model),
@@ -650,10 +651,10 @@ function tariff(observation, index) {
       source.method ? el("span", "", source.method === "synthetic" ? "Synthetic example" : source.method.replaceAll(/[-_]/gu, " ")) : "",
       ...metadata.map(value => el("span", "muted", value))));
   }
+  const status = tariffStatus(observation);
   const label = el("summary", "", el("span", "", observation.scope),
     el("span", "price-status", observation.unit),
-    observation.superseded_by ? el("span", "price-status", "Historical quote") :
-      observation.observation_only ? el("span", "price-status", "Observation only") : "");
+    status ? el("span", "price-status", status) : "");
   detail.append(label, body);
   return detail;
 }
@@ -763,6 +764,8 @@ function showDetail(model) {
   priceHeading.tabIndex = -1;
   return [
     availability ? requestFact(availability, "Archived route") : "",
+    model.requestGuidance?.access ? requestFact(model.requestGuidance.access, "Access requirements") : "",
+    model.requestGuidance?.outputBudget ? requestFact(model.requestGuidance.outputBudget, "Output budget") : "",
     overview,
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
       action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
@@ -838,6 +841,8 @@ function comparison() {
       leader: "Largest exact", descending: true },
     { label: "Maximum output", value: outputValue,
       amount: model => model.limits.max_output_tokens, leader: "Largest exact", descending: true },
+    ...(selected.some(model => model.requestGuidance?.outputBudget) ? [{ label: "Output budget",
+      value: model => requestFact(model.requestGuidance?.outputBudget, model.requestGuidance?.outputBudget ? "Shared context" : "—") }] : []),
   ]], ["Pricing", [
     ...priceFields,
     { label: "Published tariff scope", value: model =>
@@ -852,6 +857,8 @@ function comparison() {
     { label: "Prompt caching", value: cacheFact },
   ]], ["Route details", [
     { label: "API model ID", value: model => el("code", "model-id", model.id) },
+    ...(selected.some(model => model.requestGuidance?.access) ? [{ label: "Access requirements",
+      value: model => model.requestGuidance?.access ? requestFact(model.requestGuidance.access, "Check access") : "—" }] : []),
     ...(selected.some(model => model.routing) ? [{ label: "Endpoint coverage", value: routingFact }] : []),
     ...(selected.some(model => model.developer) ? [{ label: "Model developer", value: model => model.developer ?? "Unknown" }] : []),
     { label: "Provider route", value: model => model.route },

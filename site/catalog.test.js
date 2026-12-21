@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  capabilityFilters, comparisonLeaders, matchModels, matchProviders, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice,
+  capabilityFilters, comparisonLeaders, matchModels, matchProviders, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice, tariffStatus,
 } from "./catalog.js";
+
+test("promotional quotes expire at the exclusive timestamp and keep historical labels", () => {
+  const quote = { observation_only: true, effective_until: "2026-12-28T08:00:00Z" };
+  const cutoff = Date.parse(quote.effective_until);
+  assert.equal(tariffStatus(quote, cutoff - 1), "Observation only");
+  assert.equal(tariffStatus(quote, cutoff), "Expired quote");
+  assert.equal(tariffStatus({ ...quote, superseded_by: "replacement" }, cutoff), "Historical quote");
+  assert.equal(tariffStatus({ effective_from: quote.effective_until }, cutoff - 1), "Upcoming quote");
+  assert.equal(tariffStatus({ effective_from: quote.effective_until }, cutoff), "");
+  assert.equal(tariffStatus({ ends_on: "2026-12-27" }, cutoff), "");
+});
 
 test("reasoning filters distinguish usable controls from capability announcements", () => {
   const [, matches] = capabilityFilters.reasoning;

@@ -56,6 +56,7 @@ route = "default"
 unit = "USD"
 scope = "OpenRouter public routed model-list observation only; no upstream pinned"
 observation_only = true
+superseded_by = "openrouter-anthropic-claude-fable-5.2-offer-2026-12-22"
 notes = [
   "Exact model listing price fields. Actual charges depend on the upstream endpoint selected, account and routing settings, and request details.",
   "Values omit credit purchase fees, taxes, negotiated and BYOK terms, and separately priced request, modality, tool, or cache features. An absent cache field has no observed rate.",
@@ -66,4 +67,19 @@ rates = [
   { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-anthropic-claude-fable-5.2-offer-2026-12-22"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+notes = ["The default cache write rate covers five minutes. Web search is quoted separately at USD 0.01."]
+rates = [
+  { meter = "input_tokens", amount = "8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "40", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "10", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "16", per = 1000000, quantity_unit = "tokens", condition = "1-hour retention" },
 ]

@@ -1,0 +1,13 @@
+{
+  "id": "subq-subq-savant-1.5-pricing-2026-12-22",
+  "provider": "subq",
+  "appliesTo": "subq-savant-1.5",
+  "sourceUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
+  "retrievedAt": "2026-12-21T22:38:25Z",
+  "effectiveFrom": "2026-12-21T22:38:25Z",
+  "method": "published_documentation",
+  "sourceSha256": "81c7ae5563a17541d29c5cb12fd40fb00ac28c47c1c8de01bbadf0179af331a2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,8 +1,8 @@
 # Editorial browser release. See docs/reference/catalog-browser.md.
-reviewed_on = "2026-12-21"
+reviewed_on = "2026-12-22"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "7b46257527ba180e6fa2cf456dcf29ee8880bac6661caa36a49d769c30d150a1"
+projection_sha256 = "b5c18e422e2aea9fc0e36616eca2441fa797e8e818be121a2978a1deee8e0b9d"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -17,6 +17,7 @@ documentation_pages = [
 public_feeds = [
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261204184017/us-west-2/index.json",
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261203074512/us-west-2/index.json",
+  "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261221193148/us-west-2/index.json",
 ]
 
 [providers.amazon-bedrock.models_by_developer]
@@ -26,6 +27,8 @@ public_feeds = [
   "us.anthropic.claude-fable-5-2",
   "us.anthropic.claude-haiku-5-5",
   "us.anthropic.claude-opus-5-5",
+  "us.anthropic.claude-opus-5-6",
+  "us.anthropic.claude-sonnet-5-6",
   "us.anthropic.claude-sonnet-5-5",
 ]
 "DeepSeek" = ["deepseek.v3.2"]
@@ -60,6 +63,8 @@ authenticated_feeds = [
   "https://api.anthropic.com/v1/models/claude-opus-5-5",
   "https://api.anthropic.com/v1/models/claude-sonnet-5",
   "https://api.anthropic.com/v1/models/claude-sonnet-5-5",
+  "https://api.anthropic.com/v1/models/claude-opus-5-6",
+  "https://api.anthropic.com/v1/models/claude-sonnet-5-6",
 ]
 
 [providers.deepinfra]
@@ -152,6 +157,11 @@ documentation = ["developers.openai.com"]
 [providers.openrouter]
 documentation = ["openrouter.ai"]
 included_models = [
+  "anthropic/claude-opus-5.6",
+  "anthropic/claude-sonnet-5.6",
+  "moonshotai/kimi-k3.1-pro:tee",
+  "z-ai/glm-5.3:tee",
+  "subquadratic/subq-savant-1.5",
   "thinkingmachines/inkling-2-small:tee",
   "meta/muse-glimmer-1.5", "moonshotai/kimi-k3:tee", "prime-intellect/intellect-4", "prime-intellect/intellect-4:free",
   "google/gemini-helium",
@@ -234,22 +244,41 @@ public_feeds = [
   "https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small:tee/endpoints",
   "https://openrouter.ai/api/v1/model/thinkingmachines/inkling-2-small:tee",
   "https://openrouter.ai/api/v1/model/z-ai/glm-5.3",
+  "https://openrouter.ai/api/v1/model/minimax/minimax-m4",
+  "https://openrouter.ai/api/v1/model/anthropic/claude-fable-5.2",
+  "https://openrouter.ai/api/v1/model/anthropic/claude-haiku-5.5",
+  "https://openrouter.ai/api/v1/model/anthropic/claude-opus-5.5",
+  "https://openrouter.ai/api/v1/model/anthropic/claude-sonnet-5.5",
+  "https://openrouter.ai/api/v1/model/anthropic/claude-opus-5.6",
+  "https://openrouter.ai/api/v1/models/anthropic/claude-opus-5.6/endpoints",
+  "https://openrouter.ai/api/v1/model/anthropic/claude-sonnet-5.6",
+  "https://openrouter.ai/api/v1/models/anthropic/claude-sonnet-5.6/endpoints",
+  "https://openrouter.ai/api/v1/model/moonshotai/kimi-k3.1-pro:tee",
+  "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.1-pro:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/z-ai/glm-5.3:tee",
+  "https://openrouter.ai/api/v1/models/z-ai/glm-5.3:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/subquadratic/subq-savant-1.5",
+  "https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5/endpoints",
 ]
 
 [providers.openrouter.models_by_developer]
+"Anthropic" = ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6"]
+"SubQ" = ["subquadratic/subq-savant-1.5"]
+"Z.ai" = ["z-ai/glm-5.3:tee"]
 "Thinking Machines" = ["thinkingmachines/inkling-2-small:tee"]
 "OpenAI" = ["openai/gpt-6.3-astra"]
 "DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1214:tee"]
 "Google" = ["google/gemini-helium"]
 "Nex AGI" = ["nex-agi/nex-ic"]
 "Meta" = ["meta/muse-ember-1.1", "meta/muse-glimmer-1.5"]
-"Moonshot AI" = ["moonshotai/kimi-k3:tee"]
+"Moonshot AI" = ["moonshotai/kimi-k3:tee", "moonshotai/kimi-k3.1-pro:tee"]
 "Prime Intellect" = ["prime-intellect/intellect-4", "prime-intellect/intellect-4:free"]
 "Alibaba Cloud" = ["qwen/qwen4-35b-a3b"]
 "MagicPath" = ["juice/juice-1"]
 "Mistral AI" = ["mistralai/mistral-5-flash", "mistralai/mistral-5-nano"]
 
 [providers.subq]
+excluded_models = ["subq-savant-1.5"]
 model_developer = "SubQ"
 documentation = ["docs.subq.ai"]
 

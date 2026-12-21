@@ -1,5 +1,76 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2026-12-22
+
+The [deployment audit](../docs/reference/model-coverage-2026-12-22.md)
+covers 206 model and route combinations across 20 providers. This review
+adds ten, updates 29 existing records and records 61 new source hashes.
+Nine additions enter the 163-route browser candidate. Direct SubQ Savant
+1.5 stays in the draft pending early access. The [price review](pricing-observations.md#december-22-inventory-refresh)
+covers the new offers, cache write durations and time-limited discounts.
+
+### Provider review
+
+The counts include drafts and archives. Each link points to a provider
+source for the check. A listing confirms what the service advertises at
+the time of capture. Access still depends on the account, region and route.
+
+| Source | Routes | Result for this catalog |
+|---|---:|---|
+| [Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) | 3 | Retain the Singapore Token Plan scope, credits and interactive-use limits. |
+| [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html) | 30 | Add Opus and Sonnet 5.6 on US cross-Region Messages from Oregon. Include retention requirements for Opus 5.6 and Fable 5.2. |
+| [Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview) | 10 | Add Opus and Sonnet 5.6. Match all ten active IDs to individual API records and the model table. |
+| [DeepInfra](https://api.deepinfra.com/models/list) | 14 | 423 listed IDs, unchanged. All 14 chat records matched their individual cards. |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | 2 | Both direct IDs remain listed. No change to direct tariffs. |
+| [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) | 5 | 15 IDs, five selected services online. The current peak indicator changed within the same tariff schedule. |
+| [Fireworks AI](https://docs.fireworks.ai/serverless/pricing) | 7 | No additional eligible serverless route found. The archived GPT OSS service remains excluded. |
+| [Gemini](https://aistudio.google.com/docs/models) | 8 | Retain the eight exact API IDs. The [Helium guide](https://aistudio.google.com/docs/whats-new-gemini-helium) clarifies video processing defaults. |
+| [Meta](https://dev.meta.ai/docs/choose-a-model) | 6 | No change identified to the selected Muse models and settings. |
+| [MiniMax](https://platform.minimax.io/docs/guides/text-models-matrix) | 5 | Preserve direct Messages limits. The M4 ceiling change below applies to OpenRouter. |
+| [Moonshot AI](https://platform.kimi.ai/docs/pricing/chat) | 3 | Keep direct rates separate from the new TEE offer on OpenRouter. |
+| [NVIDIA NIM](https://integrate.api.nvidia.com/v1/models) | 4 | 33 IDs, three hosted catalog matches. Archived Super 120B is still absent. |
+| [OpenAI](https://developers.openai.com/api/docs/models/all) | 13 | Retain 13 Responses models. Restricted-program and pricing-only entries have no confirmed general route. |
+| [OpenRouter](https://openrouter.ai/api/v1/models) | 58 | 480 to 488 IDs. Five exact additions, 56 active matches and two absent archived IDs. |
+| [SubQ](https://docs.subq.ai/using-the-api/models/) | 2 | Update Savant 1.4 pricing. Record Savant 1.5 separately with early-access terms. |
+| [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130079) | 5 | No new model-specific cache activation settings found for the three open cases. |
+| [Together AI](https://docs.together.ai/docs/deprecations) | 17 | Retirement of two Qwen models moved to January 4, 2027. Their cards still rule out serverless use. |
+| [xAI](https://docs.grok.com/developers/pricing) | 6 | Keep direct Responses pricing separate from Grok Build. |
+| [Xiaomi MiMo](https://mimo.mi.com/docs/en-US/api/chat/openai-api-post) | 3 | Retain direct API records. No additional model-specific cache controls found. |
+| [Z.ai](https://docs.z.ai/guides/overview/pricing) | 5 | No changes identified to the direct routes. The GLM 5.3 TEE listing belongs to OpenRouter. |
+
+### Routing and account checks
+
+OpenRouter added [Opus 5.6](https://openrouter.ai/api/v1/model/anthropic/claude-opus-5.6),
+[Sonnet 5.6](https://openrouter.ai/api/v1/model/anthropic/claude-sonnet-5.6),
+[Kimi K3.1 Pro TEE](https://openrouter.ai/api/v1/model/moonshotai/kimi-k3.1-pro:tee),
+[GLM 5.3 TEE](https://openrouter.ai/api/v1/model/z-ai/glm-5.3:tee) and
+[Savant 1.5](https://openrouter.ai/api/v1/model/subquadratic/subq-savant-1.5).
+The two moving TEE aliases remain excluded. The [GPT-6.2 Cyber endpoint list](https://openrouter.ai/api/v1/models/openai/gpt-6.2-cyber/endpoints)
+had no active endpoint. A model ID alone cannot qualify it for selection.
+
+Twelve existing inventories changed. The [endpoint table](../docs/reference/model-coverage-2026-12-22.md#openrouter-endpoint-coverage)
+covers 463 active endpoints. Of 17 endpoints serving Qwen4 35B A3B, 15
+reported implicit caching. The maximum output for [MiniMax M4](https://openrouter.ai/api/v1/model/minimax/minimax-m4)
+rose from 524,288 to 943,718 tokens in the draft. The
+[MiMo V2.6 Flash listing](https://openrouter.ai/api/v1/model/xiaomi/mimo-v2.6-flash)
+dropped `logprobs` and `top_logprobs`. Both are outside the current schema.
+
+Use the [inventory check](#reproduce-the-inventory-checks) with the two
+consecutive capture sets. The four feeds above produced no mismatches across
+1,620 field checks, 70 model details and 56 endpoint inventories. Three
+unlisted draft IDs are tracked separately. Serverless cards for
+[Qwen4 Max](https://www.together.ai/models/qwen4-max) and
+[Qwen3.8 Flash](https://www.together.ai/models/qwen3-8-flash) override
+any inference about availability from the revised retirement date.
+
+Six archived deployments remain outside the browser. Six selected routes
+display [account requirements](../docs/reference/model-coverage-2026-12-22.md#access-requirements).
+Signed setup 1/4 still has 138 routes and shares 134 with this selection.
+There are five exact visible text stream records and four completed tool
+round trips. The [remaining questions](../docs/reference/model-coverage-2026-12-22.md#gaps-by-provider)
+include 42 request settings across 30 selected routes. The browser shows
+source-linked guidance on what to omit until the service confirms support.
+
 ## Inventory refresh 2026-12-21
 
 The [deployment audit](../docs/reference/model-coverage-2026-12-21.md) covers

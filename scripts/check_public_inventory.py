@@ -15,7 +15,23 @@ SOURCES = {
     "nvidia": ("https://integrate.api.nvidia.com/v1/models", "data", "id"),
 }
 ROUTED_METERS = (("prompt", "input_tokens"), ("completion", "output_tokens"),
-                 ("input_cache_read", "cache_read_tokens"), ("input_cache_write", "cache_write_tokens"))
+                 ("input_cache_read", "cache_read_tokens"), ("input_cache_write", "cache_write_tokens"),
+                 ("input_cache_write_1h", "cache_write_tokens_1h"), ("image_token", "image_tokens"))
+
+
+def token_rates(observation):
+    """Keep conditional meters separate from the default text and cache write rates."""
+    rates = {}
+    for rate in observation["rates"]:
+        meter = rate["meter"]
+        if meter == "input_tokens" and rate.get("condition") == "Image tokens":
+            meter = "image_tokens"
+        elif meter == "cache_write_tokens" and rate.get("condition") == "1-hour retention":
+            meter = "cache_write_tokens_1h"
+        if meter in rates:
+            raise ValueError(f"Ambiguous inventory meter: {meter}")
+        rates[meter] = Decimal(rate["amount"]) / rate["per"]
+    return rates
 
 
 def read_capture(folder, url):
@@ -111,7 +127,7 @@ def review(provider, row, live):
             check("days", tier.get("utc_days"), weekdays if position else ["saturday", "sunday"])
             peak = position in (2, 4)
             if len(observations) == 2:
-                rates = {r["meter"]: Decimal(r["amount"]) / r["per"] for r in observations[int(peak)]["rates"]}
+                rates = token_rates(observations[int(peak)])
                 check_routed_rates(tier, rates)
         routed_tiers = [prices]
     elif provider == "openrouter" and any("utc_start" in tier for tier in overrides):
@@ -125,8 +141,7 @@ def review(provider, row, live):
         # The headline quote follows the current window. Match the complete
         # tuple so a mixture of peak and off-peak meters cannot pass.
         headline = {target: Decimal(prices[source]) for source, target in ROUTED_METERS if source in prices}
-        windows = [{r["meter"]: Decimal(r["amount"]) / r["per"] for r in obs["rates"]}
-                   for obs in observations]
+        windows = [token_rates(obs) for obs in observations]
         check("daily_headline", headline in windows, True)
         routed_tiers = overrides
     elif provider == "openrouter":
@@ -144,7 +159,7 @@ def review(provider, row, live):
         check("currency", observation.get("unit"), "evren:CR" if provider == "evren" else "USD")
         for rate in observation["rates"]:
             check("quantity", rate.get("quantity_unit"), "tokens")
-        rates = {r["meter"]: Decimal(r["amount"]) / r["per"] for r in observation["rates"]}
+        rates = token_rates(observation)
         if provider == "evren":
             check("unit", (prices["currency"], prices["unit"]), ("CR", "1M_tokens"))
             for source, target in (("input", "input_tokens"), ("cached_input", "cache_read_tokens"),

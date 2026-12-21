@@ -2,7 +2,7 @@ id = "claude-fable-5-1"
 name = "Claude Fable 5.1"
 kind = "chat"
 status = "active"
-lifecycle_evidence_ref = "anthropic-model-lifecycle-recheck-2026-12-07"
+lifecycle_evidence_ref = "anthropic-claude-fable-5-1-lifecycle-2026-12-22"
 reasoning_evidence_ref = "anthropic-reasoning-controls"
 
 [capabilities]
@@ -48,6 +48,9 @@ context_tokens = 1000000
 context_evidence_ref = "anthropic-claude-fable-5-1-limits-2026-12-17"
 max_output_tokens = 128000
 output_evidence_ref = "anthropic-claude-fable-5-1-limits-2026-12-17"
+
+[request_guidance]
+access = { note = "Fable requires 30-day retention unless your organization qualifies for zero data retention on this model. Legacy zero-retention accounts need express authorization from Anthropic.", evidence_ref = "anthropic-claude-fable-5-1-retention-2026-12-22" }
 
 [[price_observations]]
 evidence_ref = "anthropic-pricing-platform-claude-com-db9898c694-2026-12-06"

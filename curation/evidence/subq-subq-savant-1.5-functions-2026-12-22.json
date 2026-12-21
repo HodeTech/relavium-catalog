@@ -1,0 +1,13 @@
+{
+  "id": "subq-subq-savant-1.5-functions-2026-12-22",
+  "provider": "subq",
+  "appliesTo": "subq-savant-1.5",
+  "sourceUrl": "https://docs.subq.ai/markdown/using-the-api/function-calling.md",
+  "retrievedAt": "2026-12-21T22:37:51Z",
+  "effectiveFrom": "2026-12-21T22:37:51Z",
+  "method": "published_documentation",
+  "sourceSha256": "accda7efd90a96477df909f4c4f7df33d8cd4caab4ba4ffb9e74c70e19f115dc",
+  "metadataRoutes": [
+    "default"
+  ]
+}

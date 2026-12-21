@@ -13,29 +13,38 @@
   "profilesSha256": "5f24f55b3e43290784553740152aea5b4f5577cc357b125a84d2a5e713d340cf",
   "heldSetupChangesSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
   "browserUpdate": {
-    "candidateSha256": "95db5bea26a09578c3c96fa5dc7fb217b6e71b3616cceacc593a46ae86fb00ff",
-    "normalizedSha256": "5e4adb2aa3b358a0d6ea7c0144cf410a74674895325a24b33ad796279d2ac7b7",
-    "profilesSha256": "864bc6199d9833a2823730763ef08c1440ba4936778889b830ab7ded3c74deea",
-    "policySha256": "5fb7994e70d4eb376855ffdd799accd1eaf0fcaf07ce7a6432c0e3b857ad99d6",
-    "projectionSha256": "7b46257527ba180e6fa2cf456dcf29ee8880bac6661caa36a49d769c30d150a1",
-    "directoryChangesSha256": "5c0559686d6a697cf6e603b42d067a174869656c51cfe2882b2c9aaa23a041bf",
+    "candidateSha256": "fe6968218978b39fbf5c55e8c4237819df59f6bc5aeea93bbf5ccc27e1eb4274",
+    "normalizedSha256": "523f72ac6abac15ac34997fa73074aa265a6148b578e3acfd536bf6dfb1cf807",
+    "profilesSha256": "9a7fbb799fa058aa6d5fce63e9988830c0d53446b464b905c6409c6cf55b1d86",
+    "policySha256": "376db957837849047caca783d2702e32650662f97bada9a9923cf4fa18e8960d",
+    "projectionSha256": "b5c18e422e2aea9fc0e36616eca2441fa797e8e818be121a2978a1deee8e0b9d",
+    "directoryChangesSha256": "a94a5cbae2f929b33227f6b0d5d28f4fb933d1beae87224a586dd73af4cc7eee",
     "setupConnectionsSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "additions": [
+      ["amazon-bedrock", "messages", "us.anthropic.claude-opus-5-6"],
+      ["amazon-bedrock", "messages", "us.anthropic.claude-sonnet-5-6"],
+      ["anthropic", "default", "claude-opus-5-6"],
+      ["anthropic", "default", "claude-sonnet-5-6"],
       ["deepinfra", "default", "meta-models/Muse-Glimmer-1.5-30B"],
       ["fireworks-ai", "default", "accounts/fireworks/models/minimax-m3p1-flash"],
       ["fireworks-ai", "default", "accounts/fireworks/models/minimax-m4"],
       ["gemini", "default", "gemini-helium"],
+      ["openrouter", "default", "anthropic/claude-opus-5.6"],
+      ["openrouter", "default", "anthropic/claude-sonnet-5.6"],
       ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214:tee"],
       ["openrouter", "default", "google/gemini-helium"],
       ["openrouter", "default", "meta/muse-ember-1.1"],
       ["openrouter", "default", "meta/muse-glimmer-1.5"],
       ["openrouter", "default", "mistralai/mistral-5-flash"],
       ["openrouter", "default", "mistralai/mistral-5-nano"],
+      ["openrouter", "default", "moonshotai/kimi-k3.1-pro:tee"],
       ["openrouter", "default", "moonshotai/kimi-k3:tee"],
       ["openrouter", "default", "nex-agi/nex-ic"],
       ["openrouter", "default", "prime-intellect/intellect-4"],
       ["openrouter", "default", "prime-intellect/intellect-4:free"],
+      ["openrouter", "default", "subquadratic/subq-savant-1.5"],
       ["openrouter", "default", "thinkingmachines/inkling-2-small:tee"],
+      ["openrouter", "default", "z-ai/glm-5.3:tee"],
       ["tencent-tokenhub", "default", "deepseek-v4.1-flash-1214"],
       ["togetherai", "default", "deepseek-ai/DeepSeek-V4.1-Flash-1214"],
       ["togetherai", "default", "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast"],
@@ -50,7 +59,10 @@
     ],
     "quoteUpdates": [
       ["openrouter", "default", "amazon/ergo-1.0"],
+      ["openrouter", "default", "anthropic/claude-fable-5.2"],
       ["openrouter", "default", "anthropic/claude-haiku-5.5"],
+      ["openrouter", "default", "anthropic/claude-opus-5.5"],
+      ["openrouter", "default", "anthropic/claude-sonnet-5.5"],
       ["openrouter", "default", "deepseek/deepseek-v4-pro"],
       ["openrouter", "default", "deepseek/deepseek-v4.1-flash"],
       ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"],
@@ -273,7 +285,7 @@
       ["zai", "default", "glm-5.3-flashx"],
       ["zai", "default", "glm-5.4"]
     ],
-    "metadataDeltaSha256": "93ddb713c119b12a528744e2073c97732d2045a276633cacf9471c44f3228c4b",
+    "metadataDeltaSha256": "2c8fcec2ee4a36074f3d3598c1d6d4bdb81072d292932e05f3becee891ed64fe",
     "heldMetadataSha256": "3cc97a32b409a42b8667a9318c46f7b9112bc682eab687c956bf5e74a66ed5d3",
     "priceNoteUpdates": [
       ["evren", "default", "deepseek-v4.1-flash"],
@@ -282,6 +294,9 @@
       ["evren", "default", "qwen3-vl-30b"],
       ["evren", "default", "qwen3.8-flash-next"],
       ["togetherai", "default", "Qwen/Qwen3.8-Flash"]
+    ],
+    "draftAdditions": [
+      ["subq", "default", "subq-savant-1.5"]
     ]
   }
 }

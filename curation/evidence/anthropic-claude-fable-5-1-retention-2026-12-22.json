@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-claude-fable-5-1-retention-2026-12-22",
+  "provider": "anthropic",
+  "appliesTo": "claude-fable-5-1",
+  "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+  "retrievedAt": "2026-12-21T22:52:37Z",
+  "effectiveFrom": "2026-12-21T22:52:37Z",
+  "method": "published_documentation",
+  "sourceSha256": "9f40bf19fa3b86603e3c8f9590553da57bb7537900b2b18d11456b8bd1a6e2cd",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "anthropic-claude-fable-5-lifecycle-2026-12-22",
+  "provider": "anthropic",
+  "appliesTo": "claude-fable-5",
+  "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "retrievedAt": "2026-12-21T22:37:05Z",
+  "effectiveFrom": "2026-12-21T22:37:05Z",
+  "method": "published_documentation",
+  "sourceSha256": "5401797b8aed69ad4805c8f040b7095c5327b0137f67dbdec6d48a6ab1f03121",
+  "metadataRoutes": [
+    "default"
+  ]
+}

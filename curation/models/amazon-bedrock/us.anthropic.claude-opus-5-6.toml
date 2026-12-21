@@ -1,0 +1,57 @@
+id = "us.anthropic.claude-opus-5-6"
+name = "Claude Opus 5.6"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+route = "messages"
+reasoning_evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+reasoning = true
+vision = true
+streaming = true
+prompt_cache = true
+audio_input = false
+video_input = false
+structured_output = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+defaultEffort = "medium"
+defaultEnabled = true
+mandatory = true
+
+[cache]
+mode = "explicit"
+evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+minPromptTokens = 512
+explicitTtlSeconds = [300, 3600]
+defaultExplicitTtlSeconds = 300
+
+[limits]
+context_label = "1M"
+context_evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+output_label = "128K"
+output_evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22"
+
+[request_guidance]
+access = { note = "Bedrock requires aws_review retention for Opus 5.6. Only accounts approved for zero data retention on this model may also use none or default. Check the account policy before sending data.", evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-model-2026-12-22" }
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.anthropic.claude-opus-5-6-us-pricing-2026-12-22"
+route = "messages"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+rates = [
+  { meter = "input_tokens", amount = "4.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "5.5", per = 1000000, quantity_unit = "tokens", condition = "5-minute retention" },
+  { meter = "cache_write_tokens", amount = "8.8", per = 1000000, quantity_unit = "tokens", condition = "1-hour retention" },
+  { meter = "cache_read_tokens", amount = "0.22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "22", per = 1000000, quantity_unit = "tokens" },
+]

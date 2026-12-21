@@ -187,11 +187,12 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-21 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-21)
-includes 154 deployments across 20 providers and 271 price observations
-on 148 deployments. Compared with signed setup 1/4 it adds 20 rows and
+The [2026-12-22 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-22)
+includes 163 deployments across 20 providers and 280 price observations
+on 157 deployments. Compared with signed setup 1/4 it adds 29 rows and
 leaves out two unlisted OpenRouter variants and two Together AI Qwen
-models removed from serverless on December 18. A link to the free
+models. Their cards still report serverless access as unavailable despite
+the revised January 4 retirement date. A link to the free
 Muse Ember 1.1 route cannot select the paid route.
 Feature-specific links identify the source for each exception to the
 general capability citation. The browser shows conditional output limits
@@ -199,7 +200,15 @@ and shared context constraints without ranking them as fixed maxima.
 Choose **Show tested streams** to restrict the current results to routes
 with a recorded visible text stream. Five rows carry the **Stream tested**
 badge. Provider documentation alone cannot qualify a stream. The
-[route audit](model-coverage-2026-12-21.md) separates stream and tool proofs.
+[route audit](model-coverage-2026-12-22.md) separates stream and tool proofs.
+Six Claude API and Bedrock rows carry a **Check access** warning. Details and
+comparisons show the account requirements and a link to the policy. The
+early-access direct SubQ Savant 1.5 route appears only in the draft.
+The direct Savant cards explain how reasoning can use the entire output
+budget before the model returns visible text. A recommended budget stays
+outside the ranking of exact output limits.
+The tariff details mark offers with explicit start or end times as
+**Upcoming quote** or **Expired quote** outside the effective window.
 The pricing filter includes **Token Plan credits** and **Free developer access**.
 Open **View billing** for terms and a provider link. The three Token Plan
 routes include an interactive-use restriction and a separate policy link.

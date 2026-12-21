@@ -175,6 +175,8 @@ def display_metadata(entry, evidence, policy, sources_used):
     for field, guidance in entry.get("request_guidance", {}).items():
         if source := public_reference(guidance["evidence_ref"]):
             result.setdefault("requestGuidance", {})[field] = {"note": guidance["note"], **source}
+        elif field == "access":
+            raise CatalogError(f"{entry['id']}: Review access requirements before publication")
     if "billing_basis" in entry:
         basis = entry["billing_basis"]
         if source := public_reference(basis["evidence_ref"]):

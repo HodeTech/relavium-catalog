@@ -28,24 +28,24 @@ defaultEffort = "max"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-minimax-minimax-m4-implicit-2026-12-17"
+evidence_ref = "openrouter-minimax-minimax-m4-endpoints-2026-12-22"
 status = "advertised"
 
 [routing]
-activeEndpoints = 3
-toolEndpoints = 3
+activeEndpoints = 2
+toolEndpoints = 2
 parallelToolEndpoints = 0
 structuredEndpoints = 2
-implicitEndpoints = 3
-minContext = 1000000
+implicitEndpoints = 2
+minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-minimax-minimax-m4-endpoints-2026-12-20"
+evidence_ref = "openrouter-minimax-minimax-m4-endpoints-2026-12-22"
 
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-minimax-minimax-m4-settings-2026-12-18"
-max_output_tokens = 524288
-output_evidence_ref = "openrouter-minimax-minimax-m4-settings-2026-12-18"
+max_output_tokens = 943718
+output_evidence_ref = "openrouter-minimax-minimax-m4-offer-2026-12-22"
 
 [[price_observations]]
 evidence_ref = "openrouter-pricing-openrouter-ai-051e0609ab-2026-12-06"

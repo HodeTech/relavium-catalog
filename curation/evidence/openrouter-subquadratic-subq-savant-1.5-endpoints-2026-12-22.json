@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-subquadratic-subq-savant-1.5-endpoints-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "subquadratic/subq-savant-1.5",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5/endpoints",
+  "retrievedAt": "2026-12-21T22:37:24Z",
+  "effectiveFrom": "2026-12-21T22:37:24Z",
+  "method": "provider_api",
+  "sourceSha256": "58f89f738c8a7155401142e544fcfa8e2bd89ae02580043202d57c1e3c067b6f",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -6,6 +6,53 @@ synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 22 inventory refresh
+
+The [browser candidate](model-coverage.md#inventory-refresh-2026-12-22) has
+280 dated observations across 157 of 163 routes. Three Alibaba plans use
+credits and three hosted NVIDIA NIM routes use developer access. The draft
+retains 387 observations across 198 of 206 routes, including 51 historical
+quotes. Eight became historical in this review. The signed runtime price
+set stays unchanged.
+
+Amounts are USD per million tokens. A dash means no separate cache write
+quote in this offer. Each row links to its exact route and source references.
+
+| Route | Input | Output | Cache read | Write 5 min | Write 1 h |
+|---|---:|---:|---:|---:|---:|
+| [Claude Opus 5.6](models/anthropic/claude-opus-5-6.toml) | 4 | 20 | 0.20 | 5 | 8 |
+| [Claude Sonnet 5.6](models/anthropic/claude-sonnet-5-6.toml) | 2 | 10 | 0.10 | 2.50 | 4 |
+| [Bedrock US Opus 5.6](models/amazon-bedrock/us.anthropic.claude-opus-5-6.toml) | 4.40 | 22 | 0.22 | 5.50 | 8.80 |
+| [Bedrock US Sonnet 5.6](models/amazon-bedrock/us.anthropic.claude-sonnet-5-6.toml) | 2.20 | 11 | 0.11 | 2.75 | 4.40 |
+| [OpenRouter Opus 5.6](models/openrouter/anthropic-claude-opus-5.6.toml) | 4 | 20 | 0.20 | 5 | 8 |
+| [OpenRouter Sonnet 5.6](models/openrouter/anthropic-claude-sonnet-5.6.toml) | 2 | 10 | 0.10 | 2.50 | 4 |
+| [OpenRouter Kimi K3.1 Pro TEE](models/openrouter/moonshotai-kimi-k3.1-pro-tee.toml) | 4 | 20 | 0.40 | — | — |
+| [OpenRouter GLM 5.3 TEE](models/openrouter/z-ai-glm-5.3-tee.toml) | 1.80 | 5.75 | 0.45 | — | — |
+| [OpenRouter DeepSeek V4 Pro, draft](models/openrouter/deepseek-deepseek-v4-pro.toml) | 0.72346 | 1.5099 | 0.21 | — | — |
+| [SubQ Savant 1.4](models/subq/subq-savant-1.4.toml), text / image | 0.05 / 0.10 | 0.25 | 0.005 | — | — |
+| [SubQ Savant 1.5, draft](models/subq/subq-savant-1.5.toml), text / image | 0.05 / 0.10 | 0.25 | 0.005 | — | — |
+| [OpenRouter Savant 1.5](models/openrouter/subquadratic-subq-savant-1.5.toml), text / image | 0.05 / 0.10 | 0.25 | 0.005 | — | — |
+
+The [Claude pricing guide](https://platform.claude.com/docs/en/about-claude/pricing)
+covers global inference. The [AWS price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261221193148/us-west-2/index.json)
+covers standard on-demand US cross-Region inference from Oregon. OpenRouter
+reports one-hour writes separately for six Claude routes, including both
+input tiers of [Haiku 5.5](models/openrouter/anthropic-claude-haiku-5.5.toml).
+The inventory check distinguishes durations and image input when comparing rates.
+
+[SubQ](https://docs.subq.ai/using-the-api/models/) discounts both direct models
+by 50% through December 27 at 11:59 PM PST. The exclusive cutoff is
+2026-12-28T08:00:00Z. Reasoning counts as output in a shared 4,000,000-token
+window. [OpenRouter Savant 1.5](https://openrouter.ai/api/v1/model/subquadratic/subq-savant-1.5)
+quotes the same prices independently and gives a 4,194,304-token context
+with a 32,768-token output cap including reasoning. The direct offer's
+end time applies only to the direct routes.
+
+Two detail responses initially disagreed with the list and endpoint feeds.
+On recheck the [DeepSeek V4 Pro](https://openrouter.ai/api/v1/model/deepseek/deepseek-v4-pro)
+input rate matched at 0.72346 and the Savant 1.5 image rate matched at 0.10.
+The MiniMax M3.1 Flash headline switched windows within its existing schedule.
+
 ## December 21 inventory refresh
 
 The [public selection](model-coverage.md#inventory-refresh-2026-12-21)

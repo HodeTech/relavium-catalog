@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-z-ai-glm-5.3-tee-endpoints-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "z-ai/glm-5.3:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/z-ai/glm-5.3:tee/endpoints",
+  "retrievedAt": "2026-12-21T22:37:24Z",
+  "effectiveFrom": "2026-12-21T22:37:24Z",
+  "method": "provider_api",
+  "sourceSha256": "49b2b5873dc82cb32587d940b24af6565948a2cf6f3d32998b27615ffcfc1e23",
+  "metadataRoutes": [
+    "default"
+  ]
+}

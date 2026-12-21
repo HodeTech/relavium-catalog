@@ -27,19 +27,19 @@ defaultEnabled = false
 [cache]
 mode = "endpoint_dependent"
 status = "advertised"
-implicitEndpoints = 17
-activeEndpoints = 23
-evidence_ref = "openrouter-google-gemma-4-31b-it-endpoints-2026-12-20"
+implicitEndpoints = 16
+activeEndpoints = 22
+evidence_ref = "openrouter-google-gemma-4-31b-it-endpoints-2026-12-22"
 
 [routing]
-activeEndpoints = 23
-toolEndpoints = 20
+activeEndpoints = 22
+toolEndpoints = 19
 parallelToolEndpoints = 0
-structuredEndpoints = 21
-implicitEndpoints = 17
+structuredEndpoints = 20
+implicitEndpoints = 16
 minContext = 65536
 maxContext = 262144
-evidence_ref = "openrouter-google-gemma-4-31b-it-endpoints-2026-12-20"
+evidence_ref = "openrouter-google-gemma-4-31b-it-endpoints-2026-12-22"
 
 [limits]
 context_tokens = 262144

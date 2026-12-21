@@ -188,9 +188,9 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-21)
-covers 154 of 196 deployments. The pinned client and browser share 134.
-The [full review](model-coverage-2026-12-21.md)
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-22)
+covers 163 of 206 deployments. The pinned client and browser share 134.
+The [full review](model-coverage-2026-12-22.md)
 lists 14 selected routes with missing reasoning controls, nine with
 open tool support and 19 without a confirmed cache mode. The 42 questions
 affect 30 deployments. The `requestGuidance` field carries source-linked
@@ -200,7 +200,7 @@ offers no applicable tariff. Both fields stay outside the runtime model.
 `missingFacts` includes `reasoningControls` for
 support announcements that supply no usable setting. A confirmed absence
 of a parameter counts as a resolved fact.
-Use `summary.allDrafts` for counts across all 196 records. Each `coverage`
+Use `summary.allDrafts` for counts across all 206 records. Each `coverage`
 row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
 An explicit negative capability is recorded. A missing tool declaration
 omits `toolClaim` and adds `toolCalling` to `missingFacts`. A shared context
@@ -212,7 +212,12 @@ Prefix-hit examples require an exact model and route citation with a
 source hash. An example alone leaves `cacheMode` open.
 The optional `routing` object records active OpenRouter endpoint counts,
 context range and evidence. It stays outside the client payload.
-Twenty additions and four removals hold setup generation until the client
+The comparison pins the early-access SubQ route separately in `draftAdditions`.
+It requires a source under `requestGuidance.access` and excludes that route
+from the public selection. Six selected routes also have account requirements.
+The optional `requestGuidance.outputBudget` note requires a shared context
+window and hashed documentation for the route. It sets no runtime limit.
+Twenty-nine additions and four removals hold setup generation until the client
 is reconciled. Provider connections are unchanged. Four tool round trips
 and five stream records are separate from provider capability declarations.
 Only 29 selected rows have normalized

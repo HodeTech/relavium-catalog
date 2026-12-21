@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us.anthropic.claude-sonnet-5-6-us-pricing-2026-12-22",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.anthropic.claude-sonnet-5-6",
+  "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261221193148/us-west-2/index.json",
+  "retrievedAt": "2026-12-21T22:41:52Z",
+  "effectiveFrom": "2026-12-21T22:41:52Z",
+  "method": "provider_api",
+  "sourceSha256": "b3131c72ac21a04924a12c400f379f31fbabba0c3ab4f4c281492473de633f79",
+  "metadataRoutes": [
+    "messages"
+  ]
+}

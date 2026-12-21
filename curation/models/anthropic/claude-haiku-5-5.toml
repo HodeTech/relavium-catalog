@@ -2,7 +2,7 @@ id = "claude-haiku-5-5"
 name = "Claude Haiku 5.5"
 kind = "chat"
 status = "active"
-lifecycle_evidence_ref = "anthropic-model-lifecycle-recheck-2026-12-07"
+lifecycle_evidence_ref = "anthropic-claude-haiku-5-5-lifecycle-2026-12-22"
 reasoning_evidence_ref = "anthropic-reasoning-controls"
 
 [capabilities]
