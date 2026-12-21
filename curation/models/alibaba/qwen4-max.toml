@@ -47,6 +47,7 @@ defaultExplicitTtlSeconds = 300
 [billing_basis]
 kind = "plan_credits"
 evidence_ref = "alibaba-plan-credits-2026-12-20"
+usage_evidence_ref = "alibaba-token-plan-usage-2026-12-21"
 
 [limits]
 context_tokens = 1000000

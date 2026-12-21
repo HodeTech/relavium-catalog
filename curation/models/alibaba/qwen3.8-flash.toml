@@ -39,7 +39,9 @@ defaultExplicitTtlSeconds = 300
 
 [billing_basis]
 kind = "plan_credits"
-evidence_ref = "alibaba-plan-credits-2026-12-20"
+evidence_ref = "alibaba-qwen3.8-flash-plan-credits-2026-12-21"
+note = "Personal Edition offers a limited-time 60% night discount from 22:00 to 08:00 the next day (UTC+8). Check Team Edition terms separately."
+usage_evidence_ref = "alibaba-token-plan-usage-2026-12-21"
 
 [limits]
 context_tokens = 1000000

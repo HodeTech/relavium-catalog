@@ -6,6 +6,44 @@ synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 21 inventory refresh
+
+The [public selection](model-coverage.md#inventory-refresh-2026-12-21)
+has 271 observations for 148 of 154 routes. Six use non-metered access
+descriptions. The full draft has 368 observations for 188 of 196 routes.
+It retains 43 superseded records, including eight replaced in this review.
+The figures below are dated USD per million tokens. They remain outside
+runtime billing.
+
+| Exact route | Input | Output | Cache read |
+|---|---:|---:|---:|
+| [OpenRouter Inkling 2 Small TEE](models/openrouter/thinkingmachines-inkling-2-small-tee.toml) | 0.30 | 1.00 | 0.03 |
+| [OpenRouter Amazon Ergo 1.0](models/openrouter/amazon-ergo-1.0.toml) | 1.00 | 3.00 | 0.03 |
+| [OpenRouter DeepSeek V4 Pro](models/openrouter/deepseek-deepseek-v4-pro.toml) | 0.888188 | 1.5082 | 0.20 |
+| [OpenRouter DeepSeek V4.1 Flash](models/openrouter/deepseek-deepseek-v4.1-flash.toml) | 0.13 | 0.59 | 0.002 |
+| [OpenRouter Kimi K3.1 Pro](models/openrouter/moonshotai-kimi-k3.1-pro.toml) | 0.2298 | 8.991 | 0.17205 |
+| [OpenRouter Nemotron 3.5 Lightning](models/openrouter/nvidia-nemotron-3.5-lightning.toml) | 0.025 | 0.10 | 0.005 |
+| [OpenRouter GLM-5.3](models/openrouter/z-ai-glm-5.3.toml) | 0.0774 | 1.554 | 0.0765 |
+| [SubQ Savant 1.4 text](models/subq/subq-savant-1.4.toml) | 0.10 | 0.50 | 0.01 |
+| [SubQ Savant 1.4 image](models/subq/subq-savant-1.4.toml) | 0.20 | 0.50 | 0.01 |
+
+[SubQ](https://docs.subq.ai/using-the-api/models/) now quotes paid rates
+for Savant 1.4. Reasoning counts as output. Both input types use the same
+output and cached input prices. The free preview records remain historical.
+
+The [MiniMax M3.1 Flash offer](https://openrouter.ai/api/v1/model/minimax/minimax-m3.1-flash)
+has two unchanged daily windows. Its headline switched to the daytime rate.
+The checker accepts either complete quote, verifies each timed override
+and rejects mixtures of meters from different windows.
+
+The [Alibaba quota guide](https://www.alibabacloud.com/help/en/model-studio/token-plan-usage-quota)
+gives a night window from 22:00 to 08:00 the following day (UTC+8) for Qwen3.8
+Max and Flash. The [Personal Edition](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview)
+specifies a limited-time 60% discount. The [Team Edition](https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview)
+does not confirm that percentage. The browser limits the offer to the two
+Personal Edition models. Credit consumption depends on the model, tokens,
+thinking mode and tools. The plans do not publish fixed per-token rates.
+
 ## December 20 inventory refresh
 
 The [browser selection](model-coverage.md#inventory-refresh-2026-12-20)

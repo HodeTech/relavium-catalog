@@ -12,7 +12,10 @@ SOURCES = {
     "evren": ("https://api.ssyz.org.tr/api/v1/public/llm-stats", "models", "api_name"),
     "deepinfra": ("https://api.deepinfra.com/models/list", None, "model_name"),
     "openrouter": ("https://openrouter.ai/api/v1/models", "data", "id"),
+    "nvidia": ("https://integrate.api.nvidia.com/v1/models", "data", "id"),
 }
+ROUTED_METERS = (("prompt", "input_tokens"), ("completion", "output_tokens"),
+                 ("input_cache_read", "cache_read_tokens"), ("input_cache_write", "cache_write_tokens"))
 
 
 def read_capture(folder, url):
@@ -44,8 +47,7 @@ def review(provider, row, live):
         # OpenRouter overrides inherit omitted meters from the base quote.
         # An omitted base meter is unknown, even if an older quote priced it.
         effective = {**prices, **tier}
-        for source, target in (("prompt", "input_tokens"), ("completion", "output_tokens"),
-                               ("input_cache_read", "cache_read_tokens"), ("input_cache_write", "cache_write_tokens")):
+        for source, target in ROUTED_METERS:
             if target in rates or source in effective:
                 value = effective.get(source)
                 check(target, Decimal(value) if value is not None else None, rates.get(target))
@@ -53,6 +55,7 @@ def review(provider, row, live):
     caps = row["capabilities"]
     limits = row.get("limits", {})
     if provider == "evren":
+        check("online", live.get("is_online"), True)
         check("task", live["task"], "vision_chat" if caps.get("video_input") else "chat")
         for source, target in (("tools", "tools"), ("image_input", "vision"), ("video_input", "video_input"),
                                ("response_format", "structured_output"), ("thinking", "reasoning")):
@@ -119,10 +122,12 @@ def review(provider, row, live):
               ["Daily 15:00–01:00 UTC", "Daily 01:00–15:00 UTC"])
         if any("min_prompt_tokens" in tier for tier in overrides):
             errors.append("cutoff")
-        # The published fallback is also the first window's quote.
-        if observations:
-            check_routed_rates({}, {r["meter"]: Decimal(r["amount"]) / r["per"]
-                                    for r in observations[0]["rates"]})
+        # The headline quote follows the current window. Match the complete
+        # tuple so a mixture of peak and off-peak meters cannot pass.
+        headline = {target: Decimal(prices[source]) for source, target in ROUTED_METERS if source in prices}
+        windows = [{r["meter"]: Decimal(r["amount"]) / r["per"] for r in obs["rates"]}
+                   for obs in observations]
+        check("daily_headline", headline in windows, True)
         routed_tiers = overrides
     elif provider == "openrouter":
         check("tiers", len(observations), 1 + len(overrides))
@@ -198,6 +203,8 @@ def endpoint_issues(row, data):
     active = [e for e in endpoints if type(e.get("status")) is int and e["status"] == 0]
     if not active:
         issues.append("endpoint_status")
+    elif any(e.get("model_id", row["id"]) != row["id"] for e in active):
+        issues.append("endpoint_identity")
     elif row["capabilities"].get("tools") and not any(
             isinstance(e.get("supported_parameters"), list) and "tools" in e["supported_parameters"] for e in active):
         issues.append("endpoint_tools")
@@ -217,13 +224,54 @@ def endpoint_issues(row, data):
     return issues
 
 
+def detail_issues(provider, row, listing, detail):
+    """Cross-check the per-ID response with the list and the exact local route."""
+    if not isinstance(detail, dict):
+        return ["detail_identity"]
+    if provider == "deepinfra":
+        if detail.get("model_name") != row["id"]:
+            return ["detail_identity"]
+        issues = []
+        schemas = detail.get("schemas")
+        if (detail.get("public") is not True or detail.get("replaced_by") or detail.get("deprecated")
+                or detail.get("type") != "text-generation" or not isinstance(schemas, list)
+                or not any(isinstance(s, dict) and s.get("key") == "openai-chat-completions" for s in schemas)):
+            issues.append("detail_availability")
+        # The list publishes the context size only. A null completion limit
+        # on the individual card must never become a standalone maximum.
+        limit = detail.get("max_output_tokens")
+        if ("max_output_tokens" not in detail or (limit is not None and type(limit) is not int)
+                or limit != row["limits"].get("max_output_tokens")):
+            issues.append("detail_output")
+        tags = detail.get("tags")
+        if (not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags)
+                or set(tags) - {"featured"} != set(listing["tags"]) - {"featured"}):
+            issues.append("detail_tags")
+        fields = ("max_tokens", "pricing")
+    elif provider == "openrouter":
+        if detail.get("id") != row["id"]:
+            return ["detail_identity"]
+        issues = []
+        params = detail.get("supported_parameters")
+        if (not isinstance(params, list) or not all(isinstance(p, str) for p in params)
+                or set(listing["supported_parameters"]) != set(params)):
+            issues.append("detail_parameters")
+        fields = ("architecture", "context_length", "top_provider", "pricing", "reasoning",
+                  "expiration_date", "endpoints")
+    else:
+        raise ValueError("Unknown detail source")
+    return issues + ["detail_" + field for field in fields if detail.get(field) != listing.get(field)]
+
+
 def listing_changes(previous, current):
     """Return exact identifiers, including aliases that need a separate review."""
     return {"added": sorted(current.keys() - previous.keys()), "removed": sorted(previous.keys() - current.keys())}
 
 
-def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=None):
-    records = {provider: capture(folder, provider) for provider in SOURCES}
+def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=None, details=None,
+              include_nvidia=False):
+    records = {provider: capture(folder, provider) for provider in SOURCES
+               if provider != "nvidia" or include_nvidia}
     selected = index(snapshot(root)["selection"])
     checks = Counter()
     errors = []
@@ -240,11 +288,25 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
             else:
                 unlisted.append([provider, route, model])
             continue
+        if provider == "nvidia":
+            # The hosted NIM directory lists IDs, not capabilities or token prices.
+            if live.get("object") != "model":
+                errors.append([provider, model, "listing_type"])
+            continue
         counts, issues = review(provider, row, live)
+        if details is not None and provider in {"deepinfra", "openrouter"}:
+            if provider == "deepinfra":
+                detail = read_capture(details, f"https://api.deepinfra.com/models/{model}")
+            else:
+                detail = read_capture(details, f"https://openrouter.ai/api/v1/model/{model}")["data"]
+            checks[provider + ".details"] += 1
+            issues.extend(detail_issues(provider, row, live, detail))
         if provider == "deepinfra" and (live.get("deprecated") or live.get("private") or live.get("replaced_by")):
             issues.append("listing_availability")
         if provider == "openrouter":
-            if live.get("expiration_date") or "/api/v1/chat/completions" not in live.get("endpoints", []):
+            if (live.get("expiration_date") or "/api/v1/chat/completions" not in live.get("endpoints", [])
+                    or "text" not in live["architecture"]["input_modalities"]
+                    or "text" not in live["architecture"].get("output_modalities", [])):
                 issues.append("listing_availability")
             if endpoints is not None:
                 url = f"https://openrouter.ai/api/v1/models/{model}/endpoints"
@@ -256,7 +318,7 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
     if include_drafts:
         result["unlistedDrafts"] = sorted(unlisted)
     if previous is not None:
-        result["listingChanges"] = {p: listing_changes(capture(previous, p), records[p]) for p in SOURCES}
+        result["listingChanges"] = {p: listing_changes(capture(previous, p), current) for p, current in records.items()}
     return result
 
 
@@ -265,9 +327,12 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("captures", type=Path)
     parser.add_argument("--endpoints", type=Path, help="directory of per-model OpenRouter endpoint captures")
+    parser.add_argument("--details", type=Path, help="directory of exact DeepInfra and OpenRouter model captures")
+    parser.add_argument("--include-nvidia", action="store_true", help="check hosted NIM IDs against the NVIDIA directory")
     parser.add_argument("--include-drafts", action="store_true", help="also check held records and report unlisted IDs")
     parser.add_argument("--previous", type=Path, help="earlier inventory captures for detecting new and removed IDs")
     args = parser.parse_args()
-    result = inventory(args.source, args.captures, args.endpoints, include_drafts=args.include_drafts, previous=args.previous)
+    result = inventory(args.source, args.captures, args.endpoints, include_drafts=args.include_drafts,
+                       previous=args.previous, details=args.details, include_nvidia=args.include_nvidia)
     print(json.dumps(result, sort_keys=True))
     raise SystemExit(int(bool(result["mismatches"])))

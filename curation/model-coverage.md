@@ -1,5 +1,83 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2026-12-21
+
+The [deployment audit](../docs/reference/model-coverage-2026-12-21.md) covers
+196 routes across 20 providers. This review adds one route, revises 21 existing
+records and includes 25 new evidence records. The public candidate has 154 routes.
+The [price review](pricing-observations.md#december-21-inventory-refresh)
+includes a change from free access to paid usage on SubQ Savant 1.4.
+
+### Inventory and routing
+
+| Provider | Prior IDs | Current IDs | Result for catalog records |
+|---|---:|---:|---|
+| [OpenRouter](https://openrouter.ai/api/v1/models) | 479 | 480 | One new TEE variant. 51 exact matches, two archived IDs absent. |
+| [DeepInfra](https://api.deepinfra.com/models/list) | 423 | 423 | All 14 records have a public chat schema and a matching individual model card. |
+| [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) | 15 | 15 | All five selected models reported online. The current peak indicator changed on Monday. The tariff schedule stayed the same. |
+| [NVIDIA](https://integrate.api.nvidia.com/v1/models) | 33 | 33 | All three selected NIM IDs remain listed. The archived Super 120B endpoint remains absent. |
+
+The new [Inkling 2 Small TEE](https://openrouter.ai/thinkingmachines/inkling-2-small:tee)
+accepts text and images. Its [model response](https://openrouter.ai/api/v1/model/thinkingmachines/inkling-2-small:tee)
+specifies 524,288 context tokens and 471,859 maximum output tokens.
+Reasoning is mandatory and defaults to high. Other settings are minimal,
+low, medium and max. The [Tinfoil endpoint](https://openrouter.ai/api/v1/models/thinkingmachines/inkling-2-small:tee/endpoints)
+reported tools, structured output and implicit caching. The provider listing
+does not establish a working stream on a particular account.
+
+Ten existing OpenRouter endpoint inventories changed. The
+[endpoint table](../docs/reference/model-coverage-2026-12-21.md#openrouter-endpoint-coverage)
+counts 445 active endpoints across 51 routes. For example, DeepSeek V4.1 Flash
+1214 gained three parallel tool declarations while the smallest reported
+window fell to 250,000 tokens. Muse Glimmer 1.5 now has three endpoints,
+with implicit caching on all three. In the draft, the top-provider maximum
+output rose from 693,000 to 943,718 on [Kimi K3.1 Pro](https://openrouter.ai/api/v1/model/moonshotai/kimi-k3.1-pro)
+and from 65,536 to 235,929 on [Nemotron 3.5 Lightning](https://openrouter.ai/api/v1/model/nvidia/nemotron-3.5-lightning).
+Both remain outside the public selection.
+
+### Model cards and client access
+
+- The three Singapore Token Plan routes now link to the [interactive use
+  rules](https://www.alibabacloud.com/help/en/model-studio/token-plan-permissions-and-usage).
+  Alibaba excludes automated scripts, backend integrations and unattended batches.
+- The [DeepSeek V4.1 Flash](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash)
+  card lists images and text. [Ling 3.2 Flash](https://deepinfra.com/inclusionAI/Ling-3.2-flash)
+  and [Nemotron 3.5 Super VL](https://deepinfra.com/nvidia/NVIDIA-Nemotron-3.5-Super-VL)
+  also accept video. The review uses the model input lists and individual
+  DeepInfra tags. The shared chat schema accepts additional content types
+  for other models.
+- The [Fireworks Qwen4 35B A3B card](https://fireworks.ai/models/fireworks/qwen4-35b-a3b)
+  rules out serverless inference. Its [training listing](https://docs.fireworks.ai/fine-tuning/training-api/serverless)
+  does not qualify it for this catalog's shared chat endpoint.
+- Six archived routes remain outside the selection. The
+  [Together deprecations](https://docs.together.ai/docs/deprecations) and
+  two unlisted OpenRouter variants still account for four differences
+  from the signed selection. The other two were already outside setup.
+- Signed setup 1/4 still contains 138 routes. It shares 134 with this
+  candidate. The browser adds 20 and omits four. There are five exact
+  stream records and four tool round trips. The existing account, rate
+  and client qualification requirements still apply.
+
+### Reproduce the inventory checks
+
+Store each raw HTTPS response under the lowercase SHA-256 of its exact URL.
+The four list URLs are in the table above. For each listed catalog model
+also save the matching `https://api.deepinfra.com/models/{id}` or
+`https://openrouter.ai/api/v1/model/{id}`. Save OpenRouter routing data from
+`https://openrouter.ai/api/v1/models/{id}/endpoints`. Preserve slashes,
+case and variant suffixes. The previous directory only needs list captures.
+
+```sh
+python3.11 -B scripts/check_public_inventory.py curation "$captures" \
+  --details "$captures" --endpoints "$captures" --include-nvidia \
+  --include-drafts --previous "$previous"
+```
+
+The comparison found no mismatches across 1,498 field checks, 65 individual
+model comparisons and 51 endpoint inventories. It also checked NVIDIA IDs.
+Three unlisted draft IDs appear separately. These checks use saved responses
+and cannot verify credentials, quota or inference.
+
 ## Inventory refresh 2026-12-20
 
 The [deployment audit](../docs/reference/model-coverage-2026-12-20.md)

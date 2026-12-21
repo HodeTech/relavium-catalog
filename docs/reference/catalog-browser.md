@@ -152,10 +152,12 @@ model discovery and source inspection. [Runtime compaction and request limits](h
 ## Lifecycle and account access
 
 The public preview shows provider-reported lifecycle when the exact route
-already has a reviewed lifecycle source. Deprecated and retired routes carry
-a label in the model list. Details and comparison show the reported status
-where available, and details link to the source. An unreported lifecycle
-stays unknown. Account access and Relavium support vary by route.
+has a reviewed source. Deprecated models show a label and the announced
+retirement date when available. Public builds reject retired models and
+require a fresh selection review when the review date reaches a scheduled
+retirement. Historical builds use their original review date. Details and
+comparison show the reported status and details link to the source.
+Account access and Relavium support vary by route.
 
 ## Tariff comparison
 
@@ -185,9 +187,9 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-20 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-20)
-includes 153 deployments across 20 providers and 270 price observations
-on 147 deployments. Compared with signed setup 1/4 it adds 19 rows and
+The [2026-12-21 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-21)
+includes 154 deployments across 20 providers and 271 price observations
+on 148 deployments. Compared with signed setup 1/4 it adds 20 rows and
 leaves out two unlisted OpenRouter variants and two Together AI Qwen
 models removed from serverless on December 18. A link to the free
 Muse Ember 1.1 route cannot select the paid route.
@@ -197,10 +199,12 @@ and shared context constraints without ranking them as fixed maxima.
 Choose **Show tested streams** to restrict the current results to routes
 with a recorded visible text stream. Five rows carry the **Stream tested**
 badge. Provider documentation alone cannot qualify a stream. The
-[route audit](model-coverage-2026-12-20.md) separates stream and tool proofs.
+[route audit](model-coverage-2026-12-21.md) separates stream and tool proofs.
 The pricing filter includes **Token Plan credits** and **Free developer access**.
-Open **View billing** for terms and a provider link. Neither category
-enters numeric comparisons. Request notes explain which parameters to omit,
+Open **View billing** for terms and a provider link. The three Token Plan
+routes include an interactive-use restriction and a separate policy link.
+Qwen3.8 Max and Flash show the Personal Edition discount. Neither billing
+category enters numeric comparisons. Request notes explain which parameters to omit,
 how to check reuse and where an API differs from another service tier.
 Each note needs its own public citation and cannot qualify a capability filter.
 An archived route stays outside the browser selection until its availability

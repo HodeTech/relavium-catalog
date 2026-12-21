@@ -20,7 +20,15 @@ class NormalizeCatalogTest(unittest.TestCase):
         evidence = {"doc": doc}
         validate_model_metadata(row, evidence, "nvidia", "abc", "default", "source")
         self.assertEqual(model_for_wire(row, evidence), {})
+        annotated = {**row, "billing_basis": {**row["billing_basis"], "note": "Model-specific terms apply."}}
+        validate_model_metadata(annotated, evidence, "nvidia", "abc", "default", "source")
+        self.assertEqual(model_for_wire(annotated, evidence), {})
+        with self.assertRaisesRegex(CatalogError, "exact model evidence"):
+            validate_model_metadata(annotated, {"doc": {**doc, "appliesTo": "nvidia"}},
+                                    "nvidia", "abc", "default", "source")
         for invalid in ({"billing_basis": {"kind": "plan_credits", "evidence_ref": "doc"}},
+                        {"billing_basis": {**row["billing_basis"], "note": ""}},
+                        {"billing_basis": {**row["billing_basis"], "usage_evidence_ref": "doc"}},
                         {"price_observations": [{"unit": "USD"}]},
                         {"request_guidance": {"streaming": note}},
                         {"request_guidance": {"cacheMode": {**note, "note": ""}}},

@@ -37,12 +37,12 @@ status = "advertised"
 [routing]
 activeEndpoints = 62
 toolEndpoints = 61
-parallelToolEndpoints = 13
+parallelToolEndpoints = 16
 structuredEndpoints = 58
 implicitEndpoints = 62
-minContext = 262144
+minContext = 250000
 maxContext = 1048576
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-20"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-21"
 
 [limits]
 context_tokens = 1048576

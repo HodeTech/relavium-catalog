@@ -29,14 +29,14 @@ evidence_ref = "openrouter-xiaomi-mimo-v2.6-flash-implicit-2026-12-17"
 status = "advertised"
 
 [routing]
-activeEndpoints = 5
-toolEndpoints = 5
+activeEndpoints = 4
+toolEndpoints = 4
 parallelToolEndpoints = 0
-structuredEndpoints = 5
-implicitEndpoints = 5
-minContext = 1000000
+structuredEndpoints = 4
+implicitEndpoints = 4
+minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-xiaomi-mimo-v2.6-flash-endpoints-2026-12-20"
+evidence_ref = "openrouter-xiaomi-mimo-v2.6-flash-endpoints-2026-12-21"
 
 [limits]
 context_tokens = 1048576

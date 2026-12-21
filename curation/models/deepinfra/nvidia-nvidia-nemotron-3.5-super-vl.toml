@@ -15,8 +15,10 @@ structured_output = true
 reasoning = true
 streaming = true
 parallel_tools = true
+audio_input = false
 
 [capabilities.feature_sources]
+audio_input = "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-inputs-2026-12-21"
 streaming = "deepinfra-streaming-2026-12-18"
 parallel_tools = "deepinfra-parallel-functions-2026-12-18"
 

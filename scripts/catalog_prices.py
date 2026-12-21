@@ -669,7 +669,7 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                 "Cache mode must agree with the prompt_cache capability")
     if "billing_basis" in source:
         basis = source["billing_basis"]
-        require(isinstance(basis, dict) and set(basis) == {"kind", "evidence_ref"}
+        require(isinstance(basis, dict) and set(basis) - {"note", "usage_evidence_ref"} == {"kind", "evidence_ref"}
                 and not source.get("price_observations") and route == "default"
                 and (provider, basis.get("kind")) in (("alibaba", "plan_credits"), ("nvidia", "developer_access")),
                 path, "Expected a supported non-metered billing description without token price observations")
@@ -678,6 +678,17 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         require(evidence[ref]["method"] == "published_documentation" and evidence[ref].get("sourceSha256")
                 and evidence[ref]["metadataRoutes"] == [route], path,
                 "Billing terms need hashed provider documentation scoped to the serving route")
+        if "note" in basis:
+            require(text(basis["note"]) and len(basis["note"]) <= 320
+                    and evidence[ref]["appliesTo"] == model, path,
+                    "A model billing note requires a short description and exact model evidence")
+        if "usage_evidence_ref" in basis:
+            usage = basis["usage_evidence_ref"]
+            require_model_evidence(usage, evidence, provider, model, route, path, documented=True)
+            require(basis["kind"] == "plan_credits" and usage != ref and evidence[usage].get("sourceSha256")
+                    and evidence[usage]["method"] == "published_documentation"
+                    and evidence[usage]["metadataRoutes"] == [route], path,
+                    "Token Plan usage restrictions need a separate hashed policy for this route")
     if "routing" in source:
         validate_routing(source, evidence, provider, model, route, path)
     if "request_guidance" in source:

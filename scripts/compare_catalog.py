@@ -396,6 +396,18 @@ def reviewed_existing_rows(before, rows, update):
                              else ("developer_access", "nvidia-developer-access-2026-12-20"))
                 allowed = {"evidence.billingBasis.kind": (None, kind),
                            "evidence.billingBasis.evidence_ref": (None, ref)}
+                if key[0] == "alibaba":
+                    usage = "alibaba-token-plan-usage-2026-12-21"
+                    if usage not in latest["evidence"] or latest["billingBasis"].get("usage_evidence_ref") != usage:
+                        return False
+                    allowed["evidence.billingBasis.usage_evidence_ref"] = (None, usage)
+                if key[0] == "alibaba" and key[2] in {"qwen3.8-max", "qwen3.8-flash"}:
+                    # The model-specific plan window is editorial and pinned by metadataDeltaSha256.
+                    ref = f"alibaba-{key[2]}-plan-credits-2026-12-21"
+                    if ref not in latest["evidence"] or latest["billingBasis"].get("evidence_ref") != ref:
+                        return False
+                    allowed["evidence.billingBasis.evidence_ref"] = (None, ref)
+                    allowed["evidence.billingBasis.note"] = (None, latest["billingBasis"].get("note"))
                 delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
             if key[:2] == ("nvidia", "default") and key[2] in {
                     "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"}:

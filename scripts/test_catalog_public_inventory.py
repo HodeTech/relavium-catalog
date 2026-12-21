@@ -3,12 +3,77 @@ import tempfile
 import unittest
 from hashlib import sha256
 from pathlib import Path
+from unittest.mock import patch
 
-from check_public_inventory import SOURCES, capture, endpoint_issues, listing_changes, review
+from check_public_inventory import SOURCES, capture, detail_issues, endpoint_issues, inventory, listing_changes, review
 from compare_catalog import CatalogError
 
 
 class PublicInventoryTest(unittest.TestCase):
+    def test_hosted_nim_directory_holds_missing_public_ids_and_keeps_archived_ids_separate(self):
+        rows = [("source", "nvidia", name, "default", {}) for name in ("serving", "removed", "archived")]
+        selection = [{"provider": "nvidia", "route": "default", "id": name} for name in ("serving", "removed")]
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("check_public_inventory.snapshot", return_value={"selection": selection}), \
+                patch("check_public_inventory.audit_source", return_value=(rows,)):
+            root = Path(directory)
+            for provider, (url, field, _) in SOURCES.items():
+                items = [{"id": "serving", "object": "model"}] if provider == "nvidia" else []
+                (root / sha256(url.encode()).hexdigest()).write_text(json.dumps({field: items} if field else items))
+            result = inventory(root, root, include_drafts=True, include_nvidia=True)
+            self.assertEqual(result["mismatches"], [["nvidia", "removed", "missing"]])
+            self.assertEqual(result["unlistedDrafts"], [["nvidia", "default", "archived"]])
+            self.assertEqual(result["checks"], {"nvidia": 3})
+
+    def test_exact_deepinfra_card_checks_chat_access_and_independent_output_limit(self):
+        row = {"id": "vendor/name", "limits": {"context_tokens": 4096}}
+        listing = {"max_tokens": 4096, "pricing": {}, "tags": ["tools", "featured"]}
+        card = {**listing, "model_name": row["id"], "tags": ["tools"], "public": True,
+                "type": "text-generation", "max_output_tokens": None,
+                "schemas": [{"key": "openai-chat-completions"}]}
+        def issues(**changes):
+            return detail_issues("deepinfra", row, listing, {**card, **changes})
+        self.assertEqual(issues(), [])
+        self.assertEqual(issues(model_name="vendor/name-v2"), ["detail_identity"])
+        for change in ({"public": 1}, {"deprecated": True}, {"replaced_by": "v2"},
+                       {"schemas": []}, {"schemas": None}, {"schemas": [None]}, {"type": "embedding"}):
+            with self.subTest(change=change):
+                self.assertEqual(issues(**change), ["detail_availability"])
+        self.assertEqual(issues(tags=[]), ["detail_tags"])
+        self.assertEqual(issues(tags=None), ["detail_tags"])
+        self.assertEqual(issues(max_output_tokens=4096), ["detail_output"])
+        row["limits"]["max_output_tokens"] = 1024
+        self.assertEqual(issues(), ["detail_output"])
+        self.assertEqual(issues(max_output_tokens=1024), [])
+
+    def test_routed_card_cannot_substitute_a_sibling_or_change_parameters(self):
+        row = {"id": "lab/model:tee", "capabilities": {}}
+        listing = {"supported_parameters": ["tools", "reasoning"], "pricing": {"prompt": "0.1"}}
+        card = {**listing, "id": row["id"], "supported_parameters": ["reasoning", "tools"]}
+        self.assertEqual(detail_issues("openrouter", row, listing, card), [])
+        self.assertEqual(detail_issues("openrouter", row, listing, {**card, "id": "lab/model"}),
+                         ["detail_identity"])
+        self.assertEqual(detail_issues("openrouter", row, listing,
+                                       {**card, "supported_parameters": ["tools"], "pricing": {}}),
+                         ["detail_parameters", "detail_pricing"])
+        self.assertEqual(endpoint_issues(row, {"id": row["id"], "endpoints": [
+            {"status": 0, "model_id": "lab/model"}]}), ["endpoint_identity"])
+
+    def test_missing_routed_parameters_and_lost_chat_access_require_review(self):
+        row = {"id": "lab/model"}
+        listing = {"supported_parameters": [], "endpoints": ["/api/v1/chat/completions"]}
+        card = {**row, **listing}
+        self.assertEqual(detail_issues("openrouter", row, listing, card), [])
+        for value in (None, [None], {}):
+            with self.subTest(value=value):
+                self.assertEqual(detail_issues("openrouter", row, listing, {**card, "supported_parameters": value}),
+                                 ["detail_parameters"])
+        del card["supported_parameters"]
+        self.assertEqual(detail_issues("openrouter", row, listing, card), ["detail_parameters"])
+        self.assertEqual(detail_issues("openrouter", row, listing, {**row, **listing, "endpoints": [],
+                                                                   "expiration_date": "2027-01-01"}),
+                         ["detail_expiration_date", "detail_endpoints"])
+
     def test_endpoints_must_support_parallel_calls_and_tools_together(self):
         active = {"status": 0, "context_length": 2048, "supports_implicit_caching": False,
                   "supported_parameters": ["tools", "parallel_tool_calls"]}
@@ -55,13 +120,30 @@ class PublicInventoryTest(unittest.TestCase):
                 "context_length": 4096, "top_provider": {"max_completion_tokens": 2048},
                 "pricing": {"prompt": "0.000001", "overrides": windows}}
         self.assertEqual(review("openrouter", row, live)[1], [])
+        live["pricing"]["prompt"] = "0.000002"
+        self.assertEqual(review("openrouter", row, live)[1], [])
         live["pricing"]["prompt"] = "0"
-        self.assertEqual(review("openrouter", row, live)[1], ["input_tokens"])
+        self.assertEqual(review("openrouter", row, live)[1], ["daily_headline"])
         live["pricing"]["prompt"] = "0.000001"
         windows[1].update(utc_start=200, prompt="0.000003", min_prompt_tokens=5)
         self.assertEqual(review("openrouter", row, live)[1], ["windows", "cutoff", "input_tokens"])
         windows.pop()
         self.assertEqual(review("openrouter", row, live)[1], ["windows"])
+
+    def test_daily_headline_cannot_mix_two_valid_windows(self):
+        row = {"capabilities": {}, "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "price_observations": [
+                   {"scope": scope, "unit": "USD", "rates": [
+                       {"meter": meter, "quantity_unit": "tokens", "per": 1000000, "amount": amount}
+                       for meter, amount in (("input_tokens", prompt), ("output_tokens", completion))]}
+                   for scope, prompt, completion in [("Daily 15:00–01:00 UTC", "1", "3"),
+                                                     ("Daily 01:00–15:00 UTC", "2", "6")]]}
+        live = {"architecture": {"input_modalities": ["text"]}, "supported_parameters": [],
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048},
+                "pricing": {"prompt": "0.000001", "completion": "0.000006", "overrides": [
+                    {"utc_start": 1500, "utc_end": 100, "prompt": "0.000001", "completion": "0.000003"},
+                    {"utc_start": 100, "utc_end": 1500, "prompt": "0.000002", "completion": "0.000006"}]}}
+        self.assertEqual(review("openrouter", row, live)[1], ["daily_headline"])
 
     def test_routed_offers_need_an_active_endpoint_and_consistent_cache_claim(self):
         row = {"id": "vendor/model", "capabilities": {"tools": True}, "cache": {"status": "advertised"}}
@@ -166,11 +248,13 @@ class PublicInventoryTest(unittest.TestCase):
                                 "structured_output": True, "reasoning": True},
                "limits": {"context_tokens": 4096, "max_output_tokens": 1024},
                "reasoning": {"effortForwarded": True}, "price_observations": []}
-        live = {"task": "chat", "capabilities": {"tools": True, "image_input": True, "thinking": True,
+        live = {"task": "chat", "is_online": True, "capabilities": {"tools": True, "image_input": True, "thinking": True,
                                                  "reasoning_effort": False, "response_format": True},
                 "context_length": 4096, "max_output_tokens": 1024, "pricing": {}}
         checks, errors = review("evren", row, live)
         self.assertEqual(errors, ["effort", "tiers"])
         self.assertNotIn("video_input", checks)
+        for value in (False, None, 1):
+            self.assertIn("online", review("evren", row, {**live, "is_online": value})[1])
         live["capabilities"]["video_input"] = True
         self.assertIn("video_input", review("evren", row, live)[1])
