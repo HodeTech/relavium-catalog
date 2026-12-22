@@ -26,7 +26,7 @@ mandatory = false
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-implicit-2026-12-17"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-refresh-2026-12-22"
 status = "advertised"
 
 [routing]
@@ -37,7 +37,7 @@ structuredEndpoints = 8
 implicitEndpoints = 9
 minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-2026-12-20"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-refresh-2026-12-22"
 
 [limits]
 context_tokens = 1048576

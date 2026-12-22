@@ -30,18 +30,18 @@ defaultEffort = "max"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-z-ai-glm-5.3-flash-endpoints-2026-12-22"
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-endpoints-refresh-2026-12-22"
 status = "advertised"
 
 [routing]
-activeEndpoints = 46
-toolEndpoints = 46
+activeEndpoints = 47
+toolEndpoints = 47
 parallelToolEndpoints = 7
-structuredEndpoints = 45
-implicitEndpoints = 46
+structuredEndpoints = 46
+implicitEndpoints = 47
 minContext = 524288
 maxContext = 1048576
-evidence_ref = "openrouter-z-ai-glm-5.3-flash-endpoints-2026-12-22"
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-endpoints-refresh-2026-12-22"
 
 [limits]
 context_tokens = 1048576
@@ -102,8 +102,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing at the latest model lookup"
 observation_only = true
+superseded_by = "openrouter-z-ai-glm-5.3-flash-offer-refresh-2026-12-22"
 rates = [
   { meter = "input_tokens", amount = "0.042", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.184", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.041", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-offer-refresh-2026-12-22"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
 ]

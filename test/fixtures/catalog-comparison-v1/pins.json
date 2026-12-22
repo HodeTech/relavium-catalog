@@ -13,16 +13,23 @@
   "profilesSha256": "5f24f55b3e43290784553740152aea5b4f5577cc357b125a84d2a5e713d340cf",
   "heldSetupChangesSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
   "browserUpdate": {
-    "candidateSha256": "fe6968218978b39fbf5c55e8c4237819df59f6bc5aeea93bbf5ccc27e1eb4274",
-    "normalizedSha256": "523f72ac6abac15ac34997fa73074aa265a6148b578e3acfd536bf6dfb1cf807",
-    "profilesSha256": "9a7fbb799fa058aa6d5fce63e9988830c0d53446b464b905c6409c6cf55b1d86",
-    "policySha256": "376db957837849047caca783d2702e32650662f97bada9a9923cf4fa18e8960d",
-    "projectionSha256": "b5c18e422e2aea9fc0e36616eca2441fa797e8e818be121a2978a1deee8e0b9d",
-    "directoryChangesSha256": "a94a5cbae2f929b33227f6b0d5d28f4fb933d1beae87224a586dd73af4cc7eee",
+    "candidateSha256": "efea0ae37c1c987a8adaea2b2cbb87dcd3adc2956b7297d5bf930c121bf6b439",
+    "normalizedSha256": "ed9189c5254344b6eac2b8f7a60f6de5a1f55a483811f326c09d9114fcd8aba0",
+    "profilesSha256": "2a612ad189182030a76bc03e31234fd8afd2b90031d82e90c9c3881259bfec35",
+    "policySha256": "e984c6039efa232e78b3b544083e0f86277fbc000d3a8762040bcee8a29636d4",
+    "projectionSha256": "f015f95d0d35b6404d052f5f185c057c1f50f5b4ec3dc95d5bf9d4be35325c70",
+    "directoryChangesSha256": "035e863c71f5baa1daf54aa41d393f69c4cb25621ea4ddc9b8c98ae7b5b50680",
     "setupConnectionsSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "additions": [
+      ["alibaba", "default", "qwen4-35b-a3b"],
       ["amazon-bedrock", "messages", "us.anthropic.claude-opus-5-6"],
       ["amazon-bedrock", "messages", "us.anthropic.claude-sonnet-5-6"],
+      ["amazon-bedrock", "responses", "global.openai.gpt-6.1-terra"],
+      ["amazon-bedrock", "responses", "global.openai.gpt-6.2-astra"],
+      ["amazon-bedrock", "responses", "global.openai.gpt-6.2-sol"],
+      ["amazon-bedrock", "responses", "us.openai.gpt-6.1-terra"],
+      ["amazon-bedrock", "responses", "us.openai.gpt-6.2-astra"],
+      ["amazon-bedrock", "responses", "us.openai.gpt-6.2-sol"],
       ["anthropic", "default", "claude-opus-5-6"],
       ["anthropic", "default", "claude-sonnet-5-6"],
       ["deepinfra", "default", "meta-models/Muse-Glimmer-1.5-30B"],
@@ -285,15 +292,18 @@
       ["zai", "default", "glm-5.3-flashx"],
       ["zai", "default", "glm-5.4"]
     ],
-    "metadataDeltaSha256": "2c8fcec2ee4a36074f3d3598c1d6d4bdb81072d292932e05f3becee891ed64fe",
-    "heldMetadataSha256": "3cc97a32b409a42b8667a9318c46f7b9112bc682eab687c956bf5e74a66ed5d3",
+    "metadataDeltaSha256": "25f0850d55b7c2873cba6383214f5fe1eb608d3a4e4c2957af34311130b0a1a9",
+    "heldMetadataSha256": "1ed31b024945fb0de1604d348661bc95170345243ed297b0b767116208ec2721",
     "priceNoteUpdates": [
       ["evren", "default", "deepseek-v4.1-flash"],
       ["evren", "default", "gemma-4-31b"],
       ["evren", "default", "glm-5.3"],
       ["evren", "default", "qwen3-vl-30b"],
       ["evren", "default", "qwen3.8-flash-next"],
-      ["togetherai", "default", "Qwen/Qwen3.8-Flash"]
+      ["togetherai", "default", "Qwen/Qwen3.8-Flash"],
+      ["xiaomi", "default", "mimo-v2.6-flash"],
+      ["xiaomi", "default", "mimo-v2.6-pro"],
+      ["xiaomi", "default", "mimo-v2.6-pro-ultraspeed"]
     ],
     "draftAdditions": [
       ["subq", "default", "subq-savant-1.5"]

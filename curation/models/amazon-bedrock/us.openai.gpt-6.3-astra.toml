@@ -32,6 +32,9 @@ minPromptTokens = 1024
 explicitTtlSeconds = [1800]
 defaultExplicitTtlSeconds = 1800
 
+[request_guidance]
+structuredOutput = { note = "For JSON Schema on Bedrock Runtime, use a non-streaming Responses request. The model card documents this combination. Use plain text when streaming.", evidence_ref = "amazon-bedrock-us.openai.gpt-6.3-astra-schema-refresh-2026-12-22" }
+
 [limits]
 context_tokens = 1050000
 context_evidence_ref = "amazon-bedrock-us-openai-gpt-6.3-astra-model-2026-12-12"

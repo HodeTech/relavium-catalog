@@ -1,0 +1,57 @@
+id = "qwen4-35b-a3b"
+name = "Qwen4 35B A3B"
+kind = "chat"
+reasoning_evidence_ref = "alibaba-chat-controls-refresh-2026-12-22"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+tools = true
+tools_source_ref = "alibaba-qwen4-35b-a3b-parallel-refresh-2026-12-22"
+evidence_ref = "alibaba-qwen4-35b-a3b-model-refresh-2026-12-22"
+reasoning = true
+vision = true
+video_input = true
+structured_output = true
+prompt_cache = true
+streaming = true
+parallel_tools = true
+audio_input = false
+
+[capabilities.feature_sources]
+parallel_tools = "alibaba-qwen4-35b-a3b-parallel-refresh-2026-12-22"
+prompt_cache = "alibaba-qwen4-35b-a3b-cache-refresh-2026-12-22"
+vision = "alibaba-qwen4-35b-a3b-team-refresh-2026-12-22"
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "high", "xhigh"]
+effortAliases = { minimal = "low", medium = "high", max = "xhigh" }
+toggle = true
+budgetTokens = { min = 1, max = 262144 }
+defaultEnabled = true
+defaultEffort = "high"
+defaultBudgetTokens = 131072
+effortBudgetExclusive = true
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "alibaba-chat-controls-refresh-2026-12-22"
+minPromptTokens = 1024
+explicitTtlSeconds = [300, 3600]
+defaultExplicitTtlSeconds = 300
+
+[billing_basis]
+kind = "plan_credits"
+evidence_ref = "alibaba-qwen4-35b-a3b-personal-refresh-2026-12-22"
+note = "Personal and Team editions list this exact model in Singapore. Use a Token Plan key. Pay-as-you-go prices belong to a different endpoint."
+usage_evidence_ref = "alibaba-token-plan-usage-2026-12-21"
+
+[request_guidance]
+access = { note = "Select the Singapore Token Plan endpoint with a Personal or Team key. A standard Model Studio key uses a different endpoint.", evidence_ref = "alibaba-qwen4-35b-a3b-endpoint-refresh-2026-12-22" }
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "alibaba-qwen4-35b-a3b-model-refresh-2026-12-22"
+output_labels_by_thinking = { enabled = "256K", disabled = "128K" }
+output_evidence_ref = "alibaba-qwen4-35b-a3b-model-refresh-2026-12-22"

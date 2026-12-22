@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen4-35b-a3b-endpoints-refresh-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen4-35b-a3b",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints",
+  "retrievedAt": "2026-12-22T10:52:31Z",
+  "effectiveFrom": "2026-12-22T10:52:31Z",
+  "method": "provider_api",
+  "sourceSha256": "7e20aad7b5e5b9a98471e4b0bb66e36abd54eaf48dfd366c808e878e4042b73b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

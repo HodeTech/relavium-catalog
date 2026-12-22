@@ -1,5 +1,70 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2026-12-22 PM
+
+The [afternoon audit](../docs/reference/model-coverage-2026-12-22-pm.md)
+covers 213 deployments across 20 providers. It adds seven routes, revises
+30 existing records and links 47 new evidence records to captured source
+hashes. The browser candidate includes 170 routes. Compared with signed
+setup 1/4, 134 are shared, 36 are browser-only and four are setup-only.
+Another 39 are draft-only. Six archived deployments stay out of the browser.
+The [price review](pricing-observations.md#december-22-afternoon-refresh)
+covers all 19 new observations.
+
+### Additions and access
+
+- [Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/qwen-code)
+  added [Qwen4 35B A3B](models/alibaba/qwen4-35b-a3b.toml) to the Singapore
+  Token Plan for Personal and Team customers. The [model card](https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b)
+  gives a 1,000,000-token window and output labels of 256K with thinking or
+  128K without it. The [Chat Completions reference](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
+  gives Qwen4 Max and 35B A3B explicit cache durations of five minutes
+  (default) or one hour. Qwen3.8 Max and Flash default to xhigh with a
+  131,072-token budget. The [plan FAQ](https://www.alibabacloud.com/help/en/model-studio/token-plan-faq)
+  sets a minimum budget of one token. Choose either effort or budget in each request.
+- Bedrock Runtime in Oregon lists US and Global cross-Region profiles for
+  [GPT-6.1 Terra](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-terra.md),
+  [GPT-6.2 Sol](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.md)
+  and [GPT-6.2 Astra](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.md).
+  All six use Responses, a 1,050,000-token window, a 128,000-token output
+  cap and 30-minute caching from 1,024 tokens. AWS forwards reasoning effort.
+  The catalog leaves the provider-specific list of values open. Ten Responses
+  profiles now call out the non-streaming requirement for JSON Schema.
+- Bedrock [Kimi K3](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.md)
+  and [GLM 5.3](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-3.md)
+  entered Legacy on December 16 and retire on January 30, 2027.
+  [AWS lifecycle rules](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)
+  restrict new adoption. Devstral 2 and Qwen3 Coder 480B have the same
+  restriction until retirement on March 30, 2027. GLM 5.4 needs an eligible
+  account. The Kimi and GLM profiles specify a 30-minute retention minimum.
+  An application cannot infer a selectable duration from this guarantee.
+
+### Inventory cross-check
+
+Two passes compared [OpenRouter](https://openrouter.ai/api/v1/models) (488 IDs),
+[DeepInfra](https://api.deepinfra.com/models/list) (423), [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats)
+(15) and [NVIDIA](https://integrate.api.nvidia.com/v1/models) (33) with the
+morning captures. No listing IDs changed. The [endpoint table](../docs/reference/model-coverage-2026-12-22-pm.md#openrouter-endpoint-coverage)
+records 463 active endpoints across 56 OpenRouter routes in the final pass.
+Eleven inventories were refreshed. Three returned to their morning counts.
+All 17 endpoints for Qwen4 35B A3B list tools, one lists parallel tools and
+15 report implicit caching. The final pass matched 1,620 field checks,
+70 model details and 56 endpoint lists. Three previously unlisted draft IDs
+remain absent. Endpoint counts can change between requests.
+
+The [morning source table](#provider-review) identifies the other provider
+portals. The refresh found no further eligible additions on those routes.
+[Kimi K3.2 Flash on Together](https://www.together.ai/models/kimi-k3-2-flash)
+was still marked as coming soon. [Direct Kimi terms](https://platform.kimi.ai/docs/pricing/chat)
+require contacting sales. Neither establishes an available general endpoint.
+Xiaomi now has explicit notes on its temporary cache write offer.
+
+Twelve browser rows describe [account requirements](../docs/reference/model-coverage-2026-12-22-pm.md#access-requirements).
+[Request guidance](../docs/reference/model-coverage-2026-12-22-pm.md#request-guidance)
+covers every open cache, reasoning or tool question in the browser candidate.
+The five exact text stream records and four tool round trips are unchanged.
+The signed setup, provider connections and runtime price table remain unchanged.
+
 ## Inventory refresh 2026-12-22
 
 The [deployment audit](../docs/reference/model-coverage-2026-12-22.md)
@@ -786,7 +851,7 @@ connection definition and a serving-platform link opens its model drafts.
 | NVIDIA Nemotron | [NVIDIA NIM](providers/nvidia.toml) · 3 Ultra, 3 Super, 3.5 Super VL and Lightning | [OpenRouter](models/openrouter/nvidia-nemotron-3.5-super-vl.toml), [Together AI](models/togetherai/nvidia-nvidia-nemotron-3.5-super-vl.toml), [DeepInfra](models/deepinfra/nvidia-nvidia-nemotron-3.5-super-vl.toml), [Amazon Bedrock](models/amazon-bedrock/nvidia.nemotron-super-3-120b.toml) |
 | Tencent Hunyuan | [Tencent Cloud TokenHub Singapore](providers/tencent-tokenhub.toml) · HY4, HY4 Flash | [OpenRouter](models/openrouter/tencent-hy4.toml) |
 | Xiaomi MiMo | [Xiaomi](providers/xiaomi.toml) · V2.6 Pro, Flash and Pro Ultraspeed | [OpenRouter](models/openrouter/xiaomi-mimo-v2.6-pro.toml) |
-| Alibaba Qwen | [Model Studio Singapore Token Plan](providers/alibaba.toml) · Qwen4 Max, Qwen3.8 Max and Flash | [OpenRouter](models/openrouter/qwen-qwen4-max.toml), [Together AI](models/togetherai/qwen-qwen4-max.toml), [DeepInfra](models/deepinfra/qwen-qwen3.8-27b.toml), [Amazon Bedrock](models/amazon-bedrock/qwen.qwen3-coder-next.toml) |
+| Alibaba Qwen | [Model Studio Singapore Token Plan](providers/alibaba.toml) · Qwen4 Max, Qwen4 35B A3B, Qwen3.8 Max and Flash | [OpenRouter](models/openrouter/qwen-qwen4-max.toml), [Together AI](models/togetherai/qwen-qwen4-max.toml), [DeepInfra](models/deepinfra/qwen-qwen3.8-27b.toml), [Amazon Bedrock](models/amazon-bedrock/qwen.qwen3-coder-next.toml) |
 
 The audit also added current Claude, GPT and Gemini models and selected
 Gemma, DeepSeek, Mistral, Qwen and Nemotron models on

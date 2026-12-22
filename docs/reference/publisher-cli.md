@@ -188,9 +188,12 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-22)
-covers 163 of 206 deployments. The pinned client and browser share 134.
-The [full review](model-coverage-2026-12-22.md)
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-22-pm)
+covers 170 of 213 deployments. The pinned client and browser share 134.
+The browser policy pins the stable setup generation and compressed bundle
+digest. The browser uses only exact route membership. Each setup update
+requires a new review of the generation, digest and browser selection.
+The [full review](model-coverage-2026-12-22-pm.md)
 lists 14 selected routes with missing reasoning controls, nine with
 open tool support and 19 without a confirmed cache mode. The 42 questions
 affect 30 deployments. The `requestGuidance` field carries source-linked
@@ -200,7 +203,7 @@ offers no applicable tariff. Both fields stay outside the runtime model.
 `missingFacts` includes `reasoningControls` for
 support announcements that supply no usable setting. A confirmed absence
 of a parameter counts as a resolved fact.
-Use `summary.allDrafts` for counts across all 206 records. Each `coverage`
+Use `summary.allDrafts` for counts across all 213 records. Each `coverage`
 row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
 An explicit negative capability is recorded. A missing tool declaration
 omits `toolClaim` and adds `toolCalling` to `missingFacts`. A shared context
@@ -214,10 +217,15 @@ The optional `routing` object records active OpenRouter endpoint counts,
 context range and evidence. It stays outside the client payload.
 The comparison pins the early-access SubQ route separately in `draftAdditions`.
 It requires a source under `requestGuidance.access` and excludes that route
-from the public selection. Six selected routes also have account requirements.
+from the public selection. Twelve selected routes also have account requirements.
+Ten Responses routes document JSON Schema on non-streaming requests in
+`requestGuidance.structuredOutput`. The citation must cover that exact model
+and route. An explicit cache retention floor (`minExplicitTtlSeconds`)
+cannot be combined with a selector. The `output_labels_by_thinking` pair
+preserves shorthand for each mode. Only exact counts qualify for numeric limits.
 The optional `requestGuidance.outputBudget` note requires a shared context
 window and hashed documentation for the route. It sets no runtime limit.
-Twenty-nine additions and four removals hold setup generation until the client
+Thirty-six additions and four removals hold setup generation until the client
 is reconciled. Provider connections are unchanged. Four tool round trips
 and five stream records are separate from provider capability declarations.
 Only 29 selected rows have normalized

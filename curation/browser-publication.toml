@@ -2,7 +2,13 @@
 reviewed_on = "2026-12-22"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "b5c18e422e2aea9fc0e36616eca2441fa797e8e818be121a2978a1deee8e0b9d"
+projection_sha256 = "f015f95d0d35b6404d052f5f185c057c1f50f5b4ec3dc95d5bf9d4be35325c70"
+
+# Only exact route membership is displayed. Account access is independent.
+[setup]
+epoch = 1
+sequence = 4
+bundle_sha256 = "79cfe55a8daaa1da99efc28175aad56a95dd0722cf208aa4a0b4625fd26da62b"
 
 [providers.alibaba]
 model_developer = "Alibaba Cloud"
@@ -38,6 +44,9 @@ public_feeds = [
 "Moonshot AI" = ["us.moonshotai.kimi-k3.1", "us.moonshotai.kimi-k3"]
 "NVIDIA" = ["nvidia.nemotron-super-3-120b"]
 "OpenAI" = [
+  "global.openai.gpt-6.1-terra",
+  "global.openai.gpt-6.2-astra",
+  "global.openai.gpt-6.2-sol",
   "global.openai.gpt-6.3-astra",
   "openai.gpt-oss-120b-1:0",
   "openai.gpt-oss-20b-1:0",
@@ -46,6 +55,9 @@ public_feeds = [
   "us.openai.gpt-6-luna",
   "us.openai.gpt-6-sol",
   "us.openai.gpt-6.1-sol",
+  "us.openai.gpt-6.1-terra",
+  "us.openai.gpt-6.2-astra",
+  "us.openai.gpt-6.2-sol",
   "us.openai.gpt-6.3-astra",
 ]
 "xAI" = ["us.xai.grok-4.7"]
@@ -259,6 +271,7 @@ public_feeds = [
   "https://openrouter.ai/api/v1/models/z-ai/glm-5.3:tee/endpoints",
   "https://openrouter.ai/api/v1/model/subquadratic/subq-savant-1.5",
   "https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5/endpoints",
+  "https://openrouter.ai/api/v1/model/z-ai/glm-5.3-flash",
 ]
 
 [providers.openrouter.models_by_developer]

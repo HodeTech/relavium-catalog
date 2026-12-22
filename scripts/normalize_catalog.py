@@ -28,7 +28,8 @@ WIRE_DECIMAL_PLACES = 12
 WIRE_DECIMAL_SCALE = 10**WIRE_DECIMAL_PLACES
 WIRE_SAFE_INTEGER = 2**53 - 1
 EDITORIAL_LIMITS = {"context_label", "output_label", "context_evidence_ref", "output_evidence_ref",
-                    "output_by_thinking", "output_bound", "default_output_tokens", "default_visible_output_tokens",
+                    "output_by_thinking", "output_labels_by_thinking", "output_bound",
+                    "default_output_tokens", "default_visible_output_tokens",
                     "setup_max_output_tokens", "setup_output_evidence_ref"}
 
 

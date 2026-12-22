@@ -192,24 +192,24 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["browserOnlyRemovals"], update["removals"])
         self.assertEqual(report["removedFromSource"], [])
         self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
-        self.assertEqual(len(report["setupChanges"]), 143)
+        self.assertEqual(len(report["setupChanges"]), 150)
         deepseek = ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"]
         self.assertNotIn(deepseek, [item["deployment"] for item in report["setupChanges"]])
-        self.assertEqual(len(report["changes"]), 205)
+        self.assertEqual(len(report["changes"]), 212)
         self.assertEqual(report["summary"]["missingFacts"]["publishedMaximumOutput"], 10)
         self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 14)
         self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 19)
         self.assertEqual(report["summary"]["exactTextStreams"], 5)
         self.assertEqual(report["summary"]["missingFacts"]["toolCalling"], 9)
-        self.assertEqual(report["summary"]["candidateTools"], 123)
+        self.assertEqual(report["summary"]["candidateTools"], 130)
         all_drafts = report["summary"]["allDrafts"]
         self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 17)
         self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 26)
         self.assertEqual(all_drafts["unreportedCapabilities"]["streaming"], 4)
         self.assertNotIn("streaming", report["summary"]["unreportedCapabilities"])
-        self.assertEqual(sum(not row["hasPriceObservation"] for row in report["coverage"]), 8)
+        self.assertEqual(sum(not row["hasPriceObservation"] for row in report["coverage"]), 9)
         bedrock = [row for row in report["coverage"] if row["deployment"][:2] == ["amazon-bedrock", "responses"]]
-        self.assertEqual(len(bedrock), 7)
+        self.assertEqual(len(bedrock), 13)
         for row in bedrock:
             self.assertEqual(row["toolClaim"], "documented")
             self.assertFalse(row["toolProof"])
@@ -217,11 +217,11 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertIn("stream_coverage", report["holds"])
         self.assertIn("tool_coverage", report["holds"])
         self.assertEqual(report["qualification"]["browser_only"],
-                         {"deployments": 29, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
+                         {"deployments": 36, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
         self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 4)
-        self.assertEqual(report["summary"]["draft"], 206)
-        self.assertEqual(report["summary"]["selected"], 163)
-        self.assertEqual(len(report["coverage"]), 206)
+        self.assertEqual(report["summary"]["draft"], 213)
+        self.assertEqual(report["summary"]["selected"], 170)
+        self.assertEqual(len(report["coverage"]), 213)
         early = ["subq", "default", "subq-savant-1.5"]
         self.assertEqual(update["draftAdditions"], [early])
         draft = next(r for r in report["coverage"] if r["deployment"] == early)
@@ -235,7 +235,7 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 31)
         self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 20)
         self.assertEqual(all_drafts["unreportedCapabilities"]["structured_output"], 14)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 116)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 122)
         self.assertEqual(sum("routing" in row for row in report["coverage"]), 56)
         for row in report["coverage"]:
             if row["selected"]:
@@ -249,6 +249,14 @@ class CatalogComparisonTest(unittest.TestCase):
                         or (provider == "amazon-bedrock" and route == "messages" and model_id in {
                             "us.anthropic.claude-fable-5-2", "us.anthropic.claude-opus-5-6"})):
                     expected.add("access")
+                if ((provider == "amazon-bedrock" and model_id in {
+                        "us.moonshotai.kimi-k3", "us.zai.glm-5.3", "us.zai.glm-5.4",
+                        "mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
+                        or (provider == "alibaba" and model_id == "qwen4-35b-a3b")):
+                    expected.add("access")
+                if (provider == "amazon-bedrock" and route == "responses"
+                        and not model_id.endswith(("6.1-sol", "6.2-sol"))):
+                    expected.add("structuredOutput")
                 self.assertEqual(set(row.get("requestGuidance", {})), expected)
             self.assertEqual("toolClaim" in row, "toolCalling" not in row["missingFacts"])
             if "output_bound" in row["limits"]:
@@ -293,6 +301,8 @@ class CatalogComparisonTest(unittest.TestCase):
         baseline = index(self.current["inventory"])
         update = json.loads((REVIEW / "pins.json").read_bytes())["browserUpdate"]
         wording = {
+            "xiaomi": (" Xiaomi currently waives the cache write fee for a limited time. "
+                       "Check the pay-as-you-go terms before budgeting for writes.", ""),
             "evren": ("Confirm credit settlement and spending approval with the account owner.",
                       "The inventory leaves account charge settlement and approval unverified."),
             "togetherai": ("The provider does not publish a separate cache-read rate for this ID.",

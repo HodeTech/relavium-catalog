@@ -6,6 +6,58 @@ synthetic fixtures. Runtime rates remain subject to the versioned Relavium
 schema, route and meter qualification, source redistribution review and
 protected promotion. [Signed catalog contract](https://github.com/HodeTech/Relavium/blob/development/docs/reference/shared-core/signed-model-catalog.md#publisher-source-and-validation)
 
+## December 22 afternoon refresh
+
+The [browser selection](model-coverage.md#inventory-refresh-2026-12-22-pm)
+has 296 observations on 163 of 170 deployments. Four Alibaba routes use
+plan credits and three NVIDIA routes use developer access. The draft
+retains 406 observations on 204 of 213 deployments, including 54 historical
+quotes. All prices below are USD per million tokens. The runtime rate
+table remains unchanged.
+
+### Bedrock Runtime in Oregon
+
+The [AWS offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261221193148/us-west-2/index.json)
+and the current regional price list agree on all 64 meter values.
+Each cell lists input, output, cache read and 30-minute cache write in that
+order. The break point uses input tokens. Each route links the exact SKUs.
+
+| Profile | Service | Through 272,000 | From 272,001 |
+|---|---|---|---|
+| [`global.openai.gpt-6.1-terra`](models/amazon-bedrock/global.openai.gpt-6.1-terra.toml) | Standard | 1 / 5 / 0.05 / 1.25 | 2 / 7.5 / 0.1 / 2.5 |
+| [`us.openai.gpt-6.1-terra`](models/amazon-bedrock/us.openai.gpt-6.1-terra.toml) | Standard | 1.1 / 5.5 / 0.055 / 1.375 | 2.2 / 8.25 / 0.11 / 2.75 |
+| [`global.openai.gpt-6.2-sol`](models/amazon-bedrock/global.openai.gpt-6.2-sol.toml) | Standard | 2 / 10 / 0.1 / 2.5 | 4 / 15 / 0.2 / 5 |
+| [`us.openai.gpt-6.2-sol`](models/amazon-bedrock/us.openai.gpt-6.2-sol.toml) | Standard | 2.2 / 11 / 0.11 / 2.75 | 4.4 / 16.5 / 0.22 / 5.5 |
+| [`global.openai.gpt-6.2-astra`](models/amazon-bedrock/global.openai.gpt-6.2-astra.toml) | Standard | 8 / 40 / 0.4 / 10 | 16 / 60 / 0.8 / 20 |
+| [`global.openai.gpt-6.2-astra`](models/amazon-bedrock/global.openai.gpt-6.2-astra.toml) | Ultrafast | 24 / 120 / 1.2 / 30 | 48 / 180 / 2.4 / 60 |
+| [`us.openai.gpt-6.2-astra`](models/amazon-bedrock/us.openai.gpt-6.2-astra.toml) | Standard | 8.8 / 44 / 0.44 / 11 | 17.6 / 66 / 0.88 / 22 |
+| [`us.openai.gpt-6.2-astra`](models/amazon-bedrock/us.openai.gpt-6.2-astra.toml) | Ultrafast | 26.4 / 132 / 1.32 / 33 | 52.8 / 198 / 2.64 / 66 |
+
+[GPT-6.2 Astra](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.md)
+Ultrafast is priced at three times Standard through February 28, 2027.
+AWS announces six times Standard from March 1. Check the effective regional
+offer before adding a replacement tariff.
+
+### Routed prices and cache writes
+
+The [OpenRouter inventory](https://openrouter.ai/api/v1/models) and model
+details agreed with at least one active endpoint per row in both passes.
+The following three rates replace earlier observations, which remain in
+the draft.
+
+| Model | Selection | Input | Output | Cache read |
+|---|---|---:|---:|---:|
+| [`deepseek/deepseek-v4.1-flash-1214`](https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints) | Browser | 0.034 | 0.46 | 0.009 |
+| [`deepseek/deepseek-v4-pro`](https://openrouter.ai/api/v1/models/deepseek/deepseek-v4-pro/endpoints) | Draft only | 0.888188 | 1.5082 | 0.2 |
+| [`z-ai/glm-5.3-flash`](https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints) | Draft only | 0.11 | 0.6 | 0.02 |
+
+[Xiaomi](https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md) lists a
+temporary cache write waiver in its pay-as-you-go terms. The three MiMo
+V2.6 routes now show this note for overseas USD and mainland CNY quotes.
+The terms provide no end date. Input, output and cache read rates on all
+six quotes were checked against the regional tables. The separate question
+of automatic cache activation remains open.
+
 ## December 22 inventory refresh
 
 The [browser candidate](model-coverage.md#inventory-refresh-2026-12-22) has

@@ -275,7 +275,8 @@ CAPABILITY_FIELDS = {
     "streaming", "tools", "parallel_tools", "vision", "audio_input",
     "structured_output", "reasoning", "prompt_cache", "video_input",
 }
-FEATURE_SOURCE_FIELDS = {"streaming", "parallel_tools", "vision", "audio_input", "video_input", "structured_output"}
+FEATURE_SOURCE_FIELDS = {"streaming", "parallel_tools", "vision", "audio_input", "video_input",
+                         "structured_output", "prompt_cache"}
 TOOL_METADATA_FIELDS = {"tools_status", "tools_source_ref", "tools_evidence_ref"}
 REASONING_FIELDS = {"effortValues", "toggle", "budgetTokens"}
 EDITORIAL_REASONING_FIELDS = {
@@ -284,7 +285,8 @@ EDITORIAL_REASONING_FIELDS = {
     "effortBudgetExclusive",
 }
 CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
-CACHE_DETAILS = {"minPromptTokens", "explicitTtlSeconds", "defaultExplicitTtlSeconds", "automaticRequiresOptIn"}
+CACHE_DETAILS = {"minPromptTokens", "explicitTtlSeconds", "defaultExplicitTtlSeconds",
+                 "minExplicitTtlSeconds", "automaticRequiresOptIn"}
 
 
 def tool_calling_status(capabilities):
@@ -602,12 +604,21 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                 path, "A shared output bound needs a context window and no standalone maximum")
         require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
                                documented=True)
-    if "output_by_thinking" in limits:
-        values = limits["output_by_thinking"]
+    for field in ("output_by_thinking", "output_labels_by_thinking"):
+        if field not in limits:
+            continue
+        values = limits[field]
+        other_limits = {"output_by_thinking", "output_labels_by_thinking", "output_bound",
+                        "default_visible_output_tokens", "output_label", "max_output_tokens"} - {field}
         require(isinstance(values, dict) and set(values) == {"enabled", "disabled"}
-                and all(positive(value) and value <= 2**53 - 1 for value in values.values())
-                and not {"output_label", "max_output_tokens"}.intersection(limits)
+                and not other_limits.intersection(limits)
                 and reasoning.get("toggle") is True, path, "Expected separate output limits for both thinking modes")
+        if field == "output_labels_by_thinking":
+            require(all(isinstance(v, str) and CONTEXT_LABEL.fullmatch(v) for v in values.values()),
+                    path, "Expected two shorthand output limits")
+        else:
+            require(all(positive(value) and value <= 2**53 - 1 for value in values.values()),
+                    path, "Expected separate output limits for both thinking modes")
         require_model_evidence(limits.get("output_evidence_ref"), evidence, provider, model, route, path,
                                documented=True)
 
@@ -638,6 +649,10 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                 path, "Cache settings need documented support")
         if "minPromptTokens" in cache:
             require(positive(cache["minPromptTokens"]), path, "Use a positive cache threshold")
+        if "minExplicitTtlSeconds" in cache:
+            require(mode in {"explicit", "automatic_and_explicit"} and positive(cache["minExplicitTtlSeconds"])
+                    and not {"explicitTtlSeconds", "defaultExplicitTtlSeconds"}.intersection(cache),
+                    path, "A minimum retention period cannot set selectable cache durations")
         if "automaticRequiresOptIn" in cache:
             require(mode in {"automatic", "automatic_and_explicit"} and cache["automaticRequiresOptIn"] is True,
                     path, "Automatic cache opt-in requires automatic caching")
@@ -695,7 +710,8 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         guidance = source["request_guidance"]
         require(isinstance(guidance, dict) and guidance
                 and (set(guidance) == {"availability"}
-                     or set(guidance) <= {"access", "outputBudget", *missing_controls(capabilities, reasoning, cache)}), path,
+                     or set(guidance) <= {"access", "outputBudget", "structuredOutput",
+                                          *missing_controls(capabilities, reasoning, cache)}), path,
                 "Review request guidance when a control becomes available")
         for field, item in guidance.items():
             require(isinstance(item, dict) and set(item) == {"note", "evidence_ref"}
@@ -708,10 +724,14 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
                 require(limits.get("output_bound") == "remaining_context" and record.get("sourceSha256")
                         and record["method"] == "published_documentation" and record["metadataRoutes"] == [route],
                         path, "Shared output advice requires a shared window and hashed route documentation")
-            if field in {"availability", "access"}:
+            if field == "structuredOutput":
+                require(capabilities.get("structured_output") is True and capabilities.get("streaming") is True
+                        and record["method"] == "published_documentation", path,
+                        "Streaming restrictions require documented structured output and streaming")
+            if field in {"availability", "access", "structuredOutput"}:
                 require(record.get("sourceSha256") and record["appliesTo"] == model
                         and record["metadataRoutes"] == [route], path,
-                        "Availability and access require a hashed reference to this exact deployment")
+                        "Request restrictions require a hashed reference to this exact deployment")
             require(record["method"] == "published_documentation"
                     or (record["method"] == "provider_api" and record.get("sourceSha256")
                         and record["appliesTo"] == model and record["metadataRoutes"] == [route]),

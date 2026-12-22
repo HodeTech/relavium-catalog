@@ -302,7 +302,8 @@ def is_metadata_addition(change):
     if field.startswith("evidence.requestGuidance."):
         parts = field.split(".")
         return (len(parts) == 4 and parts[2] in {
-                    "toolCalling", "cacheMode", "reasoningControls", "availability", "access", "outputBudget"}
+                    "toolCalling", "cacheMode", "reasoningControls", "availability", "access", "outputBudget",
+                    "structuredOutput"}
                 and parts[3] in {"note", "evidence_ref"})
     if field.startswith("evidence.routing."):
         return field.removeprefix("evidence.routing.") in ROUTING_FIELDS
@@ -322,7 +323,7 @@ def is_metadata_addition(change):
         "evidence.reasoning.defaultBudgetTokens", "evidence.reasoning.budgetTokens.min",
         "evidence.reasoning.budgetTokens.max", "evidence.reasoning.effortRange.min",
         "evidence.reasoning.effortRange.max", "evidence.reasoning.toggleEffortValues",
-        "evidence.cache.minPromptTokens", "evidence.cache.automaticRequiresOptIn",
+        "evidence.cache.minPromptTokens", "evidence.cache.automaticRequiresOptIn", "evidence.cache.minExplicitTtlSeconds",
         "evidence.cache.implicitEndpoints", "evidence.cache.activeEndpoints",
         "evidence.cache.explicitTtlSeconds", "evidence.cache.defaultExplicitTtlSeconds",
     }:
@@ -481,6 +482,27 @@ def reviewed_existing_rows(before, rows, update):
             if prior.get("lifecycle", {}).get("status") == "deprecated" and key[0] == "amazon-bedrock":
                 delta = [c for c in delta if c != {
                     "field": "evidence.lifecycle.retirement_date", "before": None, "after": "2027-03-30"}]
+            if key[:2] == ("amazon-bedrock", "default") and key[2] in {
+                    "us.moonshotai.kimi-k3", "us.moonshotai.kimi-k3.1", "us.zai.glm-5.3", "us.zai.glm-5.4"}:
+                # AWS guarantees a minimum retention time, without offering a TTL selector.
+                card = f"amazon-bedrock-{key[2]}-runtime-refresh-2026-12-22"
+                if (card not in latest["evidence"] or latest["cache"].get("evidence_ref") != card
+                        or latest["cache"].get("minExplicitTtlSeconds") != 1800):
+                    return False
+                allowed = {"evidence.cache.evidence_ref": (prior["cache"]["evidence_ref"], card)}
+                if key[2] in {"us.moonshotai.kimi-k3", "us.zai.glm-5.3"}:
+                    old_ref = prior.get("lifecycleEvidenceRef")
+                    if (old_ref not in prior["evidence"] or latest.get("lifecycleEvidenceRef") != card
+                            or latest.get("lifecycle") != {"status": "deprecated", "retirement_date": "2027-01-30"}
+                            or rows[key]["model"].get("status") != "deprecated"
+                            or "access" not in latest.get("requestGuidance", {})):
+                        return False
+                    allowed.update({"evidence.lifecycle.status": ("active", "deprecated"),
+                                    "model.status": ("active", "deprecated"),
+                                    "evidence.lifecycle.retirement_date": (None, "2027-01-30"),
+                                    "evidence.lifecycleEvidenceRef": (old_ref, card),
+                                    "evidence.evidence." + old_ref: (prior["evidence"][old_ref], None)})
+                delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
             if key[:2] == ("togetherai", "default") and key[2] in {"Qwen/Qwen4-Max", "Qwen/Qwen3.8-Flash"}:
                 # A revised retirement date cannot restore a missing serverless deployment.
                 prefix = "togetherai-" + key[2].lower().replace("/", "-")
@@ -652,10 +674,11 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
             pending.append("exactContext")
         if not item["limits"].get("max_output_tokens") and not item["limits"].get("output_by_thinking"):
             pending.append("exactMaximumOutput")
-            if not item["limits"].get("output_label") and not item["limits"].get("output_bound"):
+            if not {"output_label", "output_labels_by_thinking", "output_bound"}.intersection(item["limits"]):
                 pending.append("publishedMaximumOutput")
         coverage.append({"deployment": list(key), "selected": row["selected"], "distribution": lane,
-                         "unreportedCapabilities": sorted(FEATURE_SOURCE_FIELDS - item["capabilities"].keys()),
+                         # Cache support is measured separately by missing_controls, including routed modes.
+                         "unreportedCapabilities": sorted(FEATURE_SOURCE_FIELDS - {"prompt_cache"} - item["capabilities"].keys()),
                          "hasPriceObservation": bool(item["priceEvidenceRefs"]),
                          **({"billingBasis": item["billingBasis"]} if "billingBasis" in item else {}),
                          **({"requestGuidance": item["requestGuidance"]} if "requestGuidance" in item else {}),

@@ -187,9 +187,9 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-22 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-22)
-includes 163 deployments across 20 providers and 280 price observations
-on 157 deployments. Compared with signed setup 1/4 it adds 29 rows and
+The [2026-12-22 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-22-pm)
+includes 170 deployments across 20 providers and 296 price observations
+on 163 deployments. Compared with signed setup 1/4 it adds 36 rows and
 leaves out two unlisted OpenRouter variants and two Together AI Qwen
 models. Their cards still report serverless access as unavailable despite
 the revised January 4 retirement date. A link to the free
@@ -197,12 +197,22 @@ Muse Ember 1.1 route cannot select the paid route.
 Feature-specific links identify the source for each exception to the
 general capability citation. The browser shows conditional output limits
 and shared context constraints without ranking them as fixed maxima.
+Use **In signed setup 1/4** to see the 134 exact provider, route and model
+combinations present in that release. The build checks the compressed
+[setup bundle](../../releases/stable/1-4/offline.json) against the reviewed
+digest before comparing IDs. The other 36 cards warn **Outside setup 1/4**.
+Details and comparisons show the distinction. A local installation can
+use an earlier generation. Account access and stream checks are independent.
 Choose **Show tested streams** to restrict the current results to routes
 with a recorded visible text stream. Five rows carry the **Stream tested**
 badge. Provider documentation alone cannot qualify a stream. The
-[route audit](model-coverage-2026-12-22.md) separates stream and tool proofs.
-Six Claude API and Bedrock rows carry a **Check access** warning. Details and
-comparisons show the account requirements and a link to the policy. The
+[route audit](model-coverage-2026-12-22-pm.md) separates stream and tool proofs.
+Twelve rows flag account restrictions. Four legacy Bedrock routes show
+**Existing customers only**. The other eight show **Check access**.
+Details and comparisons link to the applicable policy. On ten Bedrock
+Responses routes the structured output field explains when to disable
+streaming for JSON Schema. Cache retention floors appear separately from
+selectable durations. The
 early-access direct SubQ Savant 1.5 route appears only in the draft.
 The direct Savant cards explain how reasoning can use the entire output
 budget before the model returns visible text. A recommended budget stays
@@ -210,14 +220,14 @@ outside the ranking of exact output limits.
 The tariff details mark offers with explicit start or end times as
 **Upcoming quote** or **Expired quote** outside the effective window.
 The pricing filter includes **Token Plan credits** and **Free developer access**.
-Open **View billing** for terms and a provider link. The three Token Plan
+Open **View billing** for terms and a provider link. The four Token Plan
 routes include an interactive-use restriction and a separate policy link.
 Qwen3.8 Max and Flash show the Personal Edition discount. Neither billing
 category enters numeric comparisons. Request notes explain which parameters to omit,
 how to check reuse and where an API differs from another service tier.
 Each note needs its own public citation and cannot qualify a capability filter.
 An archived route stays outside the browser selection until its availability
-warning has been reviewed. The draft still shows historical details.
+warning has been reviewed. The draft shows historical details and hides **Copy ID** for archived routes.
 The publication policy can approve an exact `documentation_pages` URL for
 a model author's card without approving other pages on the same host.
 OpenRouter details and comparisons show the active endpoint count, context

@@ -1,0 +1,66 @@
+id = "us.openai.gpt-6.2-sol"
+name = "GPT-6.2 Sol"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-sol-model-refresh-2026-12-22"
+route = "responses"
+reasoning_evidence_ref = "amazon-bedrock-openai-responses-2026-12-18"
+
+[capabilities]
+status = "documented"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-sol-model-refresh-2026-12-22"
+streaming = true
+vision = true
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
+video_input = false
+tools = true
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-openai-responses-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortForwarded = true
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-openai-caching-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800]
+defaultExplicitTtlSeconds = 1800
+
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-sol-model-refresh-2026-12-22"
+max_output_tokens = 128000
+output_evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-sol-model-refresh-2026-12-22"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-sol-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+max_input_tokens = 272000
+notes = ["AWS Price List SKUs in Oregon, input 99YZ6D6DV42CQP3M, output TJE4PA3KFVM4NZ5R, cache read 3ZJ45E25EG8FKYS7, cache write 4HWPDRT79GUCV35R."]
+rates = [
+  { meter = "input_tokens", amount = "2.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.11", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "2.75", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-sol-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+min_input_tokens = 272001
+notes = ["AWS Price List SKUs in Oregon, input XT4PPPR5XYAZ29W2, output GA8YP9MU529QABP5, cache read ZC3CAJM9KTEQEJZR, cache write KVUXKQV7R6HPJ4R2."]
+rates = [
+  { meter = "input_tokens", amount = "4.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "16.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.22", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "5.5", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

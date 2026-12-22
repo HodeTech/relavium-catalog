@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us.openai.gpt-6-sol-schema-refresh-2026-12-22",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.openai.gpt-6-sol",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-sol.html",
+  "retrievedAt": "2026-12-22T10:35:53Z",
+  "effectiveFrom": "2026-12-22T10:35:53Z",
+  "method": "published_documentation",
+  "sourceSha256": "b654a5a209bf14ba93ec3bbe41805a6bb68d5b6c3b309abed165a8cb3516b4dc",
+  "metadataRoutes": [
+    "responses"
+  ]
+}
