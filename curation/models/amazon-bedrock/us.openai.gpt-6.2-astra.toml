@@ -1,0 +1,100 @@
+id = "us.openai.gpt-6.2-astra"
+name = "GPT-6.2 Astra"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-model-refresh-2026-12-22"
+route = "responses"
+reasoning_evidence_ref = "amazon-bedrock-openai-responses-2026-12-18"
+
+[capabilities]
+status = "documented"
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-model-refresh-2026-12-22"
+streaming = true
+vision = true
+# AWS documents JSON Schema for non-streaming Runtime requests.
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
+video_input = false
+tools = true
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-openai-responses-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortForwarded = true
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-openai-caching-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800]
+defaultExplicitTtlSeconds = 1800
+
+[request_guidance]
+structuredOutput = { note = "For JSON Schema on Bedrock Runtime, use a non-streaming Responses request. The model card documents this combination. Use plain text when streaming.", evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-model-refresh-2026-12-22" }
+
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-model-refresh-2026-12-22"
+max_output_tokens = 128000
+output_evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-model-refresh-2026-12-22"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+max_input_tokens = 272000
+notes = ["AWS Price List SKUs in Oregon, input 2ZFEYFBZGFFVQ7PH, output 49YAG9HQXVE7EEXU, cache read EAZGR9EBWXAPF8UK, cache write A8A45TF9JC5C6RH3."]
+rates = [
+  { meter = "input_tokens", amount = "8.8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "44", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.44", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "11", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Standard on-demand"
+min_input_tokens = 272001
+notes = ["AWS Price List SKUs in Oregon, input ZEY24G6TW4PB386K, output JG2X5FKSD9GNFEK2, cache read HJPKBZYW2952CPSD, cache write Z8U9HRWEJFGPE63Q."]
+rates = [
+  { meter = "input_tokens", amount = "17.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "66", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.88", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "22", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Ultrafast on-demand"
+max_input_tokens = 272000
+ends_on = "2027-02-28"
+notes = ["AWS Price List SKUs in Oregon, input MTA72Q8WPUEDCSAB, output SEJMERKP2BFKWWKN, cache read AF9K6CWN2E87954Z, cache write 7GP68NE7XUNWYKRW.", "Promotional pricing applies through February 28, 2027. AWS announces six times Standard from March 1, 2027. Check the effective offer before use."]
+rates = [
+  { meter = "input_tokens", amount = "26.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "132", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "1.32", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "33", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-us.openai.gpt-6.2-astra-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), US geographic cross-Region inference (US CRIS), Ultrafast on-demand"
+min_input_tokens = 272001
+ends_on = "2027-02-28"
+notes = ["AWS Price List SKUs in Oregon, input 48C3Y6HM6BJ4NREE, output ZXXZVX7K2KC657F4, cache read F48XV4TQMZ2WGDHA, cache write 7FT2ANSR596X6J3S.", "Promotional pricing applies through February 28, 2027. AWS announces six times Standard from March 1, 2027. Check the effective offer before use."]
+rates = [
+  { meter = "input_tokens", amount = "52.8", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "198", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "2.64", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "66", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

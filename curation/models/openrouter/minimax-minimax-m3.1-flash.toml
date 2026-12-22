@@ -29,18 +29,18 @@ defaultEffort = "max"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-minimax-minimax-m3.1-flash-implicit-2026-12-17"
+evidence_ref = "openrouter-minimax-minimax-m3.1-flash-endpoints-refresh-2026-12-22"
 status = "advertised"
 
 [routing]
-activeEndpoints = 10
-toolEndpoints = 10
-parallelToolEndpoints = 1
-structuredEndpoints = 8
-implicitEndpoints = 10
+activeEndpoints = 11
+toolEndpoints = 11
+parallelToolEndpoints = 2
+structuredEndpoints = 9
+implicitEndpoints = 11
 minContext = 1000000
 maxContext = 1048576
-evidence_ref = "openrouter-minimax-minimax-m3.1-flash-endpoints-2026-12-21"
+evidence_ref = "openrouter-minimax-minimax-m3.1-flash-endpoints-refresh-2026-12-22"
 
 [limits]
 context_tokens = 1048576

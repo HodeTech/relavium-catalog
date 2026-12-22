@@ -1,8 +1,9 @@
 id = "us.moonshotai.kimi-k3"
 name = "Kimi K3"
 kind = "chat"
-status = "active"
-lifecycle_evidence_ref = "amazon-bedrock-us-moonshotai-kimi-k3-lifecycle-2026-12-07"
+status = "deprecated"
+retirement_date = "2027-01-30"
+lifecycle_evidence_ref = "amazon-bedrock-us.moonshotai.kimi-k3-runtime-refresh-2026-12-22"
 reasoning_evidence_ref = "bedrock-kimi-k3-controls"
 
 [capabilities]
@@ -28,8 +29,12 @@ mandatory = false
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "bedrock-kimi-k3-controls"
+evidence_ref = "amazon-bedrock-us.moonshotai.kimi-k3-runtime-refresh-2026-12-22"
+minExplicitTtlSeconds = 1800
 minPromptTokens = 256
+
+[request_guidance]
+access = { note = "Existing Bedrock customers only. AWS blocks new adoption of legacy models. Existing customers can lose access after 15 days of inactivity. Confirm access before use and migrate before 2027-01-30.", evidence_ref = "amazon-bedrock-us.moonshotai.kimi-k3-legacy-access-refresh-2026-12-22" }
 
 [limits]
 context_label = "1M"

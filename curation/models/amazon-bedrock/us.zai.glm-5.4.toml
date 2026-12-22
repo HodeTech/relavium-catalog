@@ -28,8 +28,12 @@ mandatory = true
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "bedrock-glm-5-4-controls-2026-12-15"
+evidence_ref = "amazon-bedrock-us.zai.glm-5.4-runtime-refresh-2026-12-22"
+minExplicitTtlSeconds = 1800
 minPromptTokens = 1024
+
+[request_guidance]
+access = { note = "AWS limits GLM 5.4 to eligible customers. Confirm access with your AWS account team before choosing this profile.", evidence_ref = "amazon-bedrock-us.zai.glm-5.4-runtime-refresh-2026-12-22" }
 
 [limits]
 context_label = "1M"

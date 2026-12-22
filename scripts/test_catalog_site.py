@@ -111,7 +111,7 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
             historical = [price for model in data["models"] for price in model["prices"] if "superseded_by" in price]
-            self.assertEqual(len(historical), 51)
+            self.assertEqual(len(historical), 54)
             routed = {row["id"]: row for row in data["models"] if row["provider"] == "openrouter"}
             for model, limit in [("moonshotai/kimi-k3.1-pro", "943718"),
                                  ("nvidia/nemotron-3.5-lightning", "235929")]:
@@ -125,7 +125,7 @@ class CatalogSiteTests(unittest.TestCase):
             glm = next(row for row in data["models"] if row["id"] == "z-ai/glm-5.3-flash")
             latest, = [price for price in glm["prices"] if "superseded_by" not in price]
             self.assertEqual({rate["meter"]: rate["amount"] for rate in latest["rates"]},
-                             {"input_tokens": "0.042", "output_tokens": "0.184", "cache_read_tokens": "0.041"})
+                             {"input_tokens": "0.11", "output_tokens": "0.6", "cache_read_tokens": "0.02"})
             self.assertTrue(all(price["superseded_by"] in data["sources"] for price in historical))
             limit_refs = {ref for model in data["models"] for ref in model.get("limitSources", {}).values()}
             lifecycle_refs = {model["lifecycle"]["evidenceRef"] for model in data["models"] if model.get("lifecycle")}
@@ -158,11 +158,18 @@ class CatalogSiteTests(unittest.TestCase):
         with self.assertRaisesRegex(CatalogError, "Recheck the unavailable deployment"):
             project_source(source, policy)
 
+    def test_setup_labels_require_the_reviewed_bundle(self):
+        source = ROOT / "curation"
+        policy = tomllib.loads((source / "browser-publication.toml").read_text())
+        policy["setup"]["bundle_sha256"] = "0" * 64
+        with self.assertRaisesRegex(CatalogError, "Setup bundle differs"):
+            project_source(source, policy)
+
     def test_announced_retirement_holds_a_new_review_without_breaking_older_builds(self):
         source = ROOT / "curation"
         policy = tomllib.loads((source / "browser-publication.toml").read_text())
-        self.assertTrue(project_source(source, {**policy, "reviewed_on": "2027-03-29"})["models"])
-        for day in ("2027-03-30", "2027-03-31"):
+        self.assertTrue(project_source(source, {**policy, "reviewed_on": "2027-01-29"})["models"])
+        for day in ("2027-01-30", "2027-01-31", "2027-03-30", "2027-03-31"):
             with self.subTest(day=day), self.assertRaisesRegex(CatalogError, "announced retirement"):
                 project_source(source, {**policy, "reviewed_on": day})
 
@@ -256,9 +263,14 @@ class CatalogSiteTests(unittest.TestCase):
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 163)
-            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 280)
-            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 157)
+            self.assertEqual(len(data["models"]), 170)
+            self.assertEqual(data["setupGeneration"], "1/4")
+            pins = json.loads((ROOT / "test/fixtures/catalog-comparison-v1/pins.json").read_bytes())
+            outside = sorted([m["provider"], m["route"], m["id"]] for m in data["models"] if not m["inSetup"])
+            self.assertEqual(outside, sorted(pins["browserUpdate"]["additions"]))
+            self.assertEqual(len(outside), 36)
+            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 296)
+            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 163)
             self.assertFalse(any("superseded_by" in price for model in data["models"] for price in model["prices"]))
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
                              ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6",
@@ -397,7 +409,7 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertNotIn("toolCalling", juice)
             for model, amounts in {
                 "juice/juice-1": ["3.2", "17.6"],
-                "deepseek/deepseek-v4.1-flash-1214": ["0.0165", "0.034", "0.6"],
+                "deepseek/deepseek-v4.1-flash-1214": ["0.009", "0.034", "0.46"],
                 "qwen/qwen4-35b-a3b": ["0.02", "0.15"],
                 "mistralai/mistral-5-flash": ["0.01", "0.084", "0.24"],
                 "mistralai/mistral-5-nano": ["0.005", "0.042", "0.12"],
@@ -409,7 +421,7 @@ class CatalogSiteTests(unittest.TestCase):
                     self.assertEqual(row["cache"]["mode"], "endpoint_dependent")
                     self.assertEqual((row["cache"]["implicitEndpoints"], row["cache"]["activeEndpoints"]), (15, 17))
                     self.assertEqual(row["routing"]["parallelToolEndpoints"], 1)
-                    self.assertEqual(row["routing"]["toolEndpoints"], 16)
+                    self.assertEqual(row["routing"]["toolEndpoints"], 17)
                     self.assertEqual((row["routing"]["minContext"], row["routing"]["maxContext"]), (262144, 1048576))
                     self.assertNotIn("promptCache", row["capabilities"])
                 elif model == "juice/juice-1":
@@ -431,7 +443,11 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(exact_model["openrouter", "default", "meta/muse-ember-1.1"]["limits"]["max_output_tokens"],
                              "943718")
             for model in ("mimo-v2.6-pro", "mimo-v2.6-flash", "mimo-v2.6-pro-ultraspeed"):
-                cache = exact_model["xiaomi", "default", model]["cache"]
+                xiaomi = exact_model["xiaomi", "default", model]
+                for price in xiaomi["prices"]:
+                    self.assertIn("waives the cache write fee for a limited time", " ".join(price["notes"]))
+                    self.assertNotIn("cache_write_tokens", {rate["meter"] for rate in price["rates"]})
+                cache = xiaomi["cache"]
                 self.assertEqual(cache["mode"], "prefix_matching")
                 self.assertEqual("exampleSourceRef" in cache, model == "mimo-v2.6-pro")
                 if "exampleSourceRef" in cache:
@@ -457,8 +473,21 @@ class CatalogSiteTests(unittest.TestCase):
                         self.assertIn("Personal Edition offers a limited-time 60%", basis["note"])
                         self.assertTrue(data["sources"][basis["sourceRef"]]["sourceUrl"].endswith(
                             "/token-plan-personal-overview"))
+                        self.assertEqual(row["reasoning"]["budgetTokens"], {"min": "1", "max": "262144"})
+                        self.assertEqual(row["reasoning"]["defaultEffort"], "xhigh")
+                        self.assertEqual(row["reasoning"]["effortAliases"]["high"], "xhigh")
+                    elif model == "qwen4-35b-a3b":
+                        self.assertIn("Personal and Team", basis["note"])
+                        self.assertEqual(row["limits"]["output_labels_by_thinking"],
+                                         {"enabled": "256K", "disabled": "128K"})
+                        self.assertNotIn("max_output_tokens", row["limits"])
+                        self.assertEqual(row["reasoning"]["defaultEffort"], "high")
+                        self.assertIn("Singapore", row["requestGuidance"]["access"]["note"])
                     else:
                         self.assertNotIn("note", row["billingBasis"])
+                    if model.startswith("qwen4-"):
+                        self.assertEqual(row["cache"]["explicitTtlSeconds"], [300, 3600])
+                        self.assertEqual(row["cache"]["defaultExplicitTtlSeconds"], 300)
                 if provider == "subq":
                     self.assertFalse(row["capabilities"]["audioInput"])
                     self.assertFalse(row["capabilities"]["videoInput"])
@@ -564,12 +593,40 @@ class CatalogSiteTests(unittest.TestCase):
             lifecycle = [model for model in data["models"] if model.get("lifecycle")]
             self.assertEqual({model["provider"] for model in lifecycle}, {"amazon-bedrock", "anthropic"})
             self.assertEqual(sum(model["provider"] == "anthropic" for model in lifecycle), 10)
-            self.assertEqual(sum(model["provider"] == "amazon-bedrock" for model in lifecycle), 30)
+            bedrock = {m["id"]: m for m in data["models"] if m["provider"] == "amazon-bedrock"}
+            for identifier, threshold in (("us.moonshotai.kimi-k3", 256), ("us.moonshotai.kimi-k3.1", 256),
+                                          ("us.zai.glm-5.3", 1024), ("us.zai.glm-5.4", 1024)):
+                cache = bedrock[identifier]["cache"]
+                self.assertEqual(cache["minPromptTokens"], threshold)
+                self.assertEqual(cache["minExplicitTtlSeconds"], 1800)
+                self.assertNotIn("explicitTtlSeconds", cache)
+            for suffix, inputs in (("6.1-terra", ("1", "1.1")), ("6.2-sol", ("2", "2.2")),
+                                   ("6.2-astra", ("8", "8.8"))):
+                for region, cost in zip(("global", "us"), inputs):
+                    item = bedrock[f"{region}.openai.gpt-{suffix}"]
+                    self.assertEqual(item["route"], "responses")
+                    self.assertEqual(item["limits"], {"context_tokens": "1050000", "max_output_tokens": "128000"})
+                    self.assertEqual(item["cache"]["explicitTtlSeconds"], [1800])
+                    self.assertTrue(item["reasoning"]["effortForwarded"])
+                    prices = item["prices"]
+                    self.assertEqual(len(prices), 4 if suffix == "6.2-astra" else 2)
+                    self.assertEqual(next(r["amount"] for r in prices[0]["rates"] if r["meter"] == "input_tokens"),
+                                     cost)
+                    for short, long in zip(prices[::2], prices[1::2]):
+                        self.assertEqual(short["max_input_tokens"], "272000")
+                        self.assertEqual(long["min_input_tokens"], "272001")
+                    for price in prices[2:]:
+                        self.assertEqual(price["ends_on"], "2027-02-28")
+                        self.assertIn("Ultrafast", price["scope"])
+            self.assertEqual(sum(model["provider"] == "amazon-bedrock" for model in lifecycle), 36)
             self.assertEqual({model["id"] for model in lifecycle if model["lifecycle"]["status"] == "deprecated"},
-                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0"})
+                             {"mistral.devstral-2-123b", "qwen.qwen3-coder-480b-a35b-v1:0",
+                              "us.moonshotai.kimi-k3", "us.zai.glm-5.3"})
             for model in lifecycle:
                 if model["lifecycle"]["status"] == "deprecated":
-                    self.assertEqual(model["lifecycle"]["retirementDate"], "2027-03-30")
+                    expected = "2027-01-30" if model["id"].startswith("us.") else "2027-03-30"
+                    self.assertEqual(model["lifecycle"]["retirementDate"], expected)
+                    self.assertIn("access", model["requestGuidance"])
                 else:
                     self.assertNotIn("retirementDate", model["lifecycle"])
                 ref = model["lifecycle"]["evidenceRef"]

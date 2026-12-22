@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-qwen4-35b-a3b-parallel-refresh-2026-12-22",
+  "provider": "alibaba",
+  "appliesTo": "qwen4-35b-a3b",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling",
+  "retrievedAt": "2026-12-22T10:36:34Z",
+  "effectiveFrom": "2026-12-22T10:36:34Z",
+  "method": "published_documentation",
+  "sourceSha256": "d70b99040383ad6f92c00d2279f03974790cb539348d6eb31d248ed4a347f80e",
+  "metadataRoutes": [
+    "default"
+  ]
+}

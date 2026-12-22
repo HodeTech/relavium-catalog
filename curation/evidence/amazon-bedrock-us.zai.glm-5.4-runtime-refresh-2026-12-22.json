@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us.zai.glm-5.4-runtime-refresh-2026-12-22",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.zai.glm-5.4",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-4.md",
+  "retrievedAt": "2026-12-22T10:36:49Z",
+  "effectiveFrom": "2026-12-22T10:36:49Z",
+  "method": "published_documentation",
+  "sourceSha256": "0e1b5b8466c903013f55ae3a67c8c8e9e6322d2271b356e2b6bd0ed4733e6408",
+  "metadataRoutes": [
+    "default"
+  ]
+}

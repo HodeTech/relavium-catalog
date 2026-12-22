@@ -1,0 +1,70 @@
+id = "global.openai.gpt-6.1-terra"
+name = "GPT-6.1 Terra"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-model-refresh-2026-12-22"
+route = "responses"
+reasoning_evidence_ref = "amazon-bedrock-openai-responses-2026-12-18"
+
+[capabilities]
+status = "documented"
+evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-model-refresh-2026-12-22"
+streaming = true
+vision = true
+# AWS documents JSON Schema for non-streaming Runtime requests.
+structured_output = true
+audio_input = false
+reasoning = true
+prompt_cache = true
+video_input = false
+tools = true
+tools_status = "documented"
+tools_source_ref = "amazon-bedrock-openai-responses-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortForwarded = true
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-openai-caching-2026-12-18"
+minPromptTokens = 1024
+explicitTtlSeconds = [1800]
+defaultExplicitTtlSeconds = 1800
+
+[request_guidance]
+structuredOutput = { note = "For JSON Schema on Bedrock Runtime, use a non-streaming Responses request. The model card documents this combination. Use plain text when streaming.", evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-model-refresh-2026-12-22" }
+
+[limits]
+context_tokens = 1050000
+context_evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-model-refresh-2026-12-22"
+max_output_tokens = 128000
+output_evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-model-refresh-2026-12-22"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), global cross-Region inference (Global CRIS), Standard on-demand"
+max_input_tokens = 272000
+notes = ["AWS Price List SKUs in Oregon, input ADN6E4QFXE343ZZY, output GBZX5REUDGVECH47, cache read M6AU27H343PMRFVW, cache write PBPSFG3FQ8ZQ842P."]
+rates = [
+  { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global.openai.gpt-6.1-terra-oregon-refresh-2026-12-22"
+route = "responses"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), global cross-Region inference (Global CRIS), Standard on-demand"
+min_input_tokens = 272001
+notes = ["AWS Price List SKUs in Oregon, input BJAUDFDYHVNXV3ZJ, output PPC2Q2VFPRRV739M, cache read BEWZXP24S2E2KRJ8, cache write 7AWB8PDV9RAC2TCC."]
+rates = [
+  { meter = "input_tokens", amount = "2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "7.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "2.5", per = 1000000, quantity_unit = "tokens", condition = "30-minute retention" },
+]

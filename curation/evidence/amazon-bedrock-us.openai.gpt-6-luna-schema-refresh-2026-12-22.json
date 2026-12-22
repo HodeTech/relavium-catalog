@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us.openai.gpt-6-luna-schema-refresh-2026-12-22",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.openai.gpt-6-luna",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-luna.html",
+  "retrievedAt": "2026-12-22T10:35:52Z",
+  "effectiveFrom": "2026-12-22T10:35:52Z",
+  "method": "published_documentation",
+  "sourceSha256": "e1b4e2f7a317c842322da6f639650724ab28ec70d798f4bff3911a1421fb9e40",
+  "metadataRoutes": [
+    "responses"
+  ]
+}

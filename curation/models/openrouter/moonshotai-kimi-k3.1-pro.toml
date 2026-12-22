@@ -40,7 +40,7 @@ structuredEndpoints = 42
 implicitEndpoints = 43
 minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-endpoints-2026-12-22"
+evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-endpoints-refresh-2026-12-22"
 
 [limits]
 context_tokens = 1048576

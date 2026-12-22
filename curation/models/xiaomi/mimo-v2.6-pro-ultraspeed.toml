@@ -46,7 +46,7 @@ route = "default"
 unit = "USD"
 scope = "Overseas Open Platform realtime pay-as-you-go"
 notes = [
-  "Input is cache miss; cache-read is cache hit. Ordinary pay-as-you-go API key and account billing currency determine applicability. Token Plan credits and Batch tariffs have separate scopes.",
+  "Input is cache miss; cache-read is cache hit. Ordinary pay-as-you-go API key and account billing currency determine applicability. Token Plan credits and Batch tariffs have separate scopes. Xiaomi currently waives the cache write fee for a limited time. Check the pay-as-you-go terms before budgeting for writes.",
 ]
 rates = [
   { meter = "input_tokens", amount = "4.35", per = 1000000, quantity_unit = "tokens" },
@@ -61,7 +61,7 @@ unit = "CNY"
 scope = "Mainland China Open Platform realtime pay-as-you-go"
 observation_only = true
 notes = [
-  "Input is cache miss; cache-read is cache hit. Ordinary pay-as-you-go API key and account billing currency determine applicability. Token Plan credits and Batch tariffs have separate scopes.",
+  "Input is cache miss; cache-read is cache hit. Ordinary pay-as-you-go API key and account billing currency determine applicability. Token Plan credits and Batch tariffs have separate scopes. Xiaomi currently waives the cache write fee for a limited time. Check the pay-as-you-go terms before budgeting for writes.",
 ]
 rates = [
   { meter = "input_tokens", amount = "30", per = 1000000, quantity_unit = "tokens" },

@@ -1,7 +1,7 @@
 id = "qwen3.8-flash"
 name = "Qwen3.8 Flash"
 kind = "chat"
-reasoning_evidence_ref = "alibaba-token-plan-reasoning"
+reasoning_evidence_ref = "alibaba-chat-controls-refresh-2026-12-22"
 
 [capabilities]
 status = "documented"
@@ -29,6 +29,13 @@ parallel_tools = "alibaba-qwen-parallel-2026-12-20"
 [reasoning]
 status = "documented"
 toggle = true
+effortValues = ["none", "low", "medium", "xhigh"]
+effortAliases = { minimal = "low", high = "xhigh", max = "xhigh" }
+budgetTokens = { min = 1, max = 262144 }
+defaultEnabled = true
+defaultEffort = "xhigh"
+defaultBudgetTokens = 131072
+effortBudgetExclusive = true
 
 [cache]
 mode = "automatic_and_explicit"

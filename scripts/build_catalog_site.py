@@ -1,8 +1,10 @@
 """Build the browser projection of a catalog without producing signed artifacts."""
 
 import argparse
+import base64
 from collections import Counter, defaultdict
 from datetime import date
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -175,8 +177,8 @@ def display_metadata(entry, evidence, policy, sources_used):
     for field, guidance in entry.get("request_guidance", {}).items():
         if source := public_reference(guidance["evidence_ref"]):
             result.setdefault("requestGuidance", {})[field] = {"note": guidance["note"], **source}
-        elif field == "access":
-            raise CatalogError(f"{entry['id']}: Review access requirements before publication")
+        elif field in {"access", "structuredOutput"}:
+            raise CatalogError(f"{entry['id']}: Review {field} requirements before publication")
     if "billing_basis" in entry:
         basis = entry["billing_basis"]
         if source := public_reference(basis["evidence_ref"]):
@@ -254,6 +256,30 @@ def display_metadata(entry, evidence, policy, sources_used):
             if cache["mode"] == "endpoint_dependent":
                 result["cache"].update({key: cache[key] for key in ("implicitEndpoints", "activeEndpoints")})
     return result
+
+
+def annotate_setup(result, reference):
+    """Expose exact membership only, using the reviewed immutable stable bundle."""
+    where = "Browser setup reference"
+    require(isinstance(reference, dict) and positive(reference.get("epoch"))
+            and positive(reference.get("sequence")), where, "Expected a stable setup generation")
+    epoch, sequence = reference["epoch"], reference["sequence"]
+    path = ROOT / "releases" / "stable" / f"{epoch}-{sequence}" / "offline.json"
+    package = read_record(ROOT, path, json.loads)
+    try:
+        payload = base64.b64decode(package["bundle"], validate=True)
+    except (KeyError, ValueError, TypeError) as error:
+        raise CatalogError(f"{where}: Invalid offline bundle") from error
+    require(hashlib.sha256(payload).hexdigest() == reference.get("bundle_sha256"),
+            where, "Setup bundle differs from the reviewed digest")
+    bundle = json.loads(gzip.decompress(payload))
+    require((bundle["channel"], bundle["epoch"], bundle["sequence"]) == ("stable", epoch, sequence),
+            where, "Setup generation mismatch")
+    routes = {(provider["id"], row.get("route", "default"), row["id"])
+              for provider in bundle["providers"] for row in provider["models"]}
+    result["setupGeneration"] = f"{epoch}/{sequence}"
+    for row in result["models"]:
+        row["inSetup"] = (row["provider"], row["route"], row["id"]) in routes
 
 
 def project_source(source, review=None):
@@ -354,6 +380,8 @@ def project_source(source, review=None):
                 limits[label] = shorthand
         if "output_by_thinking" in input_limits:
             limits["output_by_thinking"] = {key: str(value) for key, value in input_limits["output_by_thinking"].items()}
+        if "output_labels_by_thinking" in input_limits:
+            limits["output_labels_by_thinking"] = input_limits["output_labels_by_thinking"]
         if "output_bound" in input_limits:
             limits["output_bound"] = input_limits["output_bound"]
             if "default_output_tokens" in input_limits:
@@ -364,7 +392,7 @@ def project_source(source, review=None):
         for field, fields in (("context", ("context_tokens", "context_label")),
                               ("setup_output", ("setup_max_output_tokens",)),
                               ("output", ("max_output_tokens", "output_label", "output_by_thinking", "output_bound",
-                                          "default_visible_output_tokens"))):
+                                          "output_labels_by_thinking", "default_visible_output_tokens"))):
             ref = input_limits.get(f"{field}_evidence_ref")
             if ref is None:
                 continue
@@ -432,6 +460,8 @@ def project_source(source, review=None):
             policy = policies[evidence[key]["provider"]]
             if source.get("sourceUrl") in policy.get("authenticated_feeds", []):
                 source["requiresAuthentication"] = True
+        if "setup" in review:
+            annotate_setup(result, review["setup"])
         result.update(mode="public", reviewedOn=review["reviewed_on"], reviewOwner=review["review_owner"])
     return result
 

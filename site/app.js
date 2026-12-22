@@ -279,6 +279,9 @@ function capabilityFact(model, key) {
   const capabilities = model.capabilities;
   if (key === "streaming" && verifiedStream(model)) return "Verified on this route";
   if (capabilities?.[key] === undefined) return "Not listed";
+  if (key === "structuredOutput" && capabilities[key] && model.requestGuidance?.structuredOutput) {
+    return requestFact(model.requestGuidance.structuredOutput, "Non-streaming JSON Schema");
+  }
   if (key === "structuredOutput" && capabilities[key] && model.provider === "fireworks-ai" && model.route === "default") {
     return el("span", "feature-value", "Documented",
       el("span", "feature-note", "JSON schema mode suppresses reasoning output."));
@@ -371,7 +374,8 @@ function cacheFact(model) {
   const { mode, status, minPromptTokens, explicitTtlSeconds, defaultExplicitTtlSeconds, automaticRequiresOptIn } = model.cache;
   const label = cacheLabels[mode];
   if (status === "advertised") return label + " · provider-reported";
-  if (!minPromptTokens && !explicitTtlSeconds && !automaticRequiresOptIn) return label;
+  const minimumTtl = model.cache.minExplicitTtlSeconds;
+  if (!minPromptTokens && !explicitTtlSeconds && !automaticRequiresOptIn && !minimumTtl) return label;
   const duration = seconds => seconds % 3600 === 0 ? `${seconds / 3600}h`
     : seconds % 60 === 0 ? `${seconds / 60}m` : `${seconds}s`;
   const options = explicitTtlSeconds?.map(seconds =>
@@ -379,6 +383,9 @@ function cacheFact(model) {
   return el("span", "feature-value", label,
     automaticRequiresOptIn ? el("span", "feature-note", "Automatic caching requires opt-in") : "",
     minPromptTokens ? el("span", "feature-note", `Minimum · ${format(minPromptTokens)} prompt tokens`) : "",
+    minimumTtl ? el("span", "feature-note", `Explicit cache retained for at least ${duration(minimumTtl)}`) : "",
+    model.capabilities?.featureSources?.promptCache
+      ? factSource(model.capabilities.featureSources.promptCache, "Cache activation and threshold") : "",
     options ? el("span", "feature-note", `Explicit TTL · ${options.join(", ")}`) : "",
     options?.length > 1 ? el("span", "feature-note", "Write rates can vary by TTL") : "");
 }
@@ -404,6 +411,11 @@ function outputValue(model, includeSetup = true) {
       el("span", "feature-note", budget ? "Input, thinking and output share the window" : "Input and output must fit together"));
   }
   const perMode = model.limits.output_by_thinking;
+  const labels = model.limits.output_labels_by_thinking;
+  if (labels) {
+    return el("span", "feature-value", tokenLimit(null, labels.enabled), " with thinking",
+      el("span", "feature-note", tokenLimit(null, labels.disabled), " without thinking"));
+  }
   if (perMode) {
     return el("span", "feature-value", `${format(perMode.enabled)} with thinking`,
       el("span", "feature-note", `${format(perMode.disabled)} without thinking`));
@@ -468,9 +480,13 @@ function modelRow(model) {
   const status = lifecycle && lifecycle !== "active"
     ? el("span", "lifecycle-warning", lifecycleLabels[lifecycle]) : "";
   const stream = verifiedStream(model) ? el("span", "stream-tested", "Stream tested") : "";
-  const access = model.requestGuidance?.access ? el("span", "lifecycle-warning", "Check access") : "";
+  const outsideSetup = model.inSetup === false
+    ? el("span", "lifecycle-warning", `Outside setup ${data.setupGeneration}`) : "";
+  const accessLabel = model.provider === "amazon-bedrock" && lifecycle === "deprecated"
+    ? "Existing customers only" : "Check access";
+  const access = model.requestGuidance?.access ? el("span", "lifecycle-warning", accessLabel) : "";
   const modelCell = td("Model", el("div", "model-cell", modelMark,
-    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, stream, status, access))), "model-col");
+    el("div", "model-identity", link, el("div", "model-metadata", id, creator, routeLabel, stream, status, access, outsideSetup))), "model-col");
   const providerCell = td("Provider", el("div", "provider-cell", providerMark(provider), providerLink), "provider-col");
   const contextCell = td("Context", contextValue(model), "numeric context-col");
   const outputLimitCell = td("Max output", outputValue(model),
@@ -720,7 +736,8 @@ function showDetail(model) {
     detailTerm("Context window", contextValue(model), limitSources.context),
     ...(model.limits.default_visible_output_tokens
       ? [detailTerm("Visible output budget", outputValue(model, false), limitSources.output)]
-      : model.limits.max_output_tokens || model.limits.output_label || model.limits.output_by_thinking || model.limits.output_bound
+      : model.limits.max_output_tokens || model.limits.output_label || model.limits.output_by_thinking ||
+          model.limits.output_labels_by_thinking || model.limits.output_bound
         ? [detailTerm(model.limits.output_bound ? "Output constraint" : "Maximum output", outputValue(model, false), limitSources.output)] : []),
     ...(model.price.pair ? [
       term("Input / 1M tokens", exactUsd(model.price.pair[0])),
@@ -764,11 +781,13 @@ function showDetail(model) {
   priceHeading.tabIndex = -1;
   return [
     availability ? requestFact(availability, "Archived route") : "",
+    model.inSetup === false ? el("p", "link-notice",
+      `Signed setup ${data.setupGeneration} does not include this route. Check your client's model list before use.`) : "",
     model.requestGuidance?.access ? requestFact(model.requestGuidance.access, "Access requirements") : "",
     model.requestGuidance?.outputBudget ? requestFact(model.requestGuidance.outputBudget, "Output budget") : "",
     overview,
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),
-      action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
+      availability ? "" : action("Copy ID", "button secondary", event => copy(model.id, "Model ID", event.currentTarget))),
     el("div", "detail-actions", comparisonToggle(model),
       action("Copy link", "button secondary", event => copy(stateUrl({ ...state, ...tabState("models"),
         model: model.key, selected: [] }, location.href).href, "Model link", event.currentTarget)),
@@ -857,6 +876,8 @@ function comparison() {
     { label: "Prompt caching", value: cacheFact },
   ]], ["Route details", [
     { label: "API model ID", value: model => el("code", "model-id", model.id) },
+    ...(data.setupGeneration ? [{ label: `Signed setup ${data.setupGeneration}`,
+      value: model => model.inSetup ? "Included" : "Not included" }] : []),
     ...(selected.some(model => model.requestGuidance?.access) ? [{ label: "Access requirements",
       value: model => model.requestGuidance?.access ? requestFact(model.requestGuidance.access, "Check access") : "—" }] : []),
     ...(selected.some(model => model.routing) ? [{ label: "Endpoint coverage", value: routingFact }] : []),
@@ -1110,7 +1131,9 @@ async function load() {
       .map(provider => [provider.id, provider.name]));
     configureOptions($("price"), "All pricing", Object.entries(priceNames));
     configureOptions($("capability"), "All capabilities",
-      Object.entries(capabilityFilters).map(([value, [label]]) => [value, label]));
+      Object.entries(capabilityFilters)
+        .filter(([value]) => value !== "in-setup" || data.setupGeneration)
+        .map(([value, [label]]) => [value, value === "in-setup" ? `${label} ${data.setupGeneration}` : label]));
     $("sort").replaceChildren(...Object.entries(sorts).map(([value, label]) => new Option(label, value)));
     $("page-size").replaceChildren(...pageSizes.map(size => new Option(String(size))));
     installHandlers();

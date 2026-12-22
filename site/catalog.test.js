@@ -302,6 +302,20 @@ test("bounds how many comparison keys are accepted from the URL", () => {
   assert.equal(parsed.selected.at(-1), "63");
 });
 
+test("setup membership is specific to the provider and route, independent of streaming", () => {
+  const providers = [{ id: "lab", name: "Lab", routes: [{ id: "responses" }, { id: "default" }] }];
+  const base = { provider: "lab", id: "same", name: "Model", limits: {}, prices: [] };
+  const models = [
+    { ...base, route: "responses", inSetup: true },
+    { ...base, route: "default", inSetup: false, capabilities: { streaming: true, streamingVerified: true } },
+  ];
+  const data = prepare({ schema: 1, mode: "public", setupGeneration: "1/4", providers, models, sources: {} });
+  const state = readState(new URL("https://example.com/?capability=in-setup"));
+  assert.deepEqual(matchModels(data, resolveState(data, state).state).map(row => row.route), ["responses"]);
+  assert.equal(resolveState({ ...data, setupGeneration: undefined }, state).state.capability, "");
+  assert.deepEqual(matchModels(data, { ...state, capability: "verified-stream" }).map(row => row.route), ["default"]);
+});
+
 test("public filters require a source or an exact streaming observation", () => {
   const providers = [{ id: "lab", name: "Lab", routes: [{ id: "responses" }] }];
   const base = { provider: "lab", route: "responses", name: "Model", limits: {}, prices: [] };

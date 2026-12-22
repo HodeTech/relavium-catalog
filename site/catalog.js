@@ -18,6 +18,7 @@ export function resolveModelKey(data, key) {
 
 export function resolveState(data, state) {
   const notices = [];
+  const capability = state.capability === "in-setup" && !data.setupGeneration ? "" : state.capability;
   const provider = data.providers.has(state.provider) ? state.provider : "";
   if (state.provider && !provider) notices.push("The provider in this link is no longer listed.");
   const model = state.model ? resolveModelKey(data, state.model) ?? "" : "";
@@ -31,7 +32,7 @@ export function resolveState(data, state) {
     notices.push("Some routes in this comparison link are unavailable or ambiguous.");
   }
   if (state.comparing && !comparing) notices.push("Select at least two available routes to compare.");
-  return { state: { ...state, provider, model, selected, comparing }, notices };
+  return { state: { ...state, provider, model, selected, comparing, capability }, notices };
 }
 
 const bounded = ["starts_on", "ends_on", "effective_from", "effective_until", "min_input_tokens", "max_input_tokens"];
@@ -176,6 +177,7 @@ export function verifiedStream(model) {
 }
 
 export const capabilityFilters = {
+  "in-setup": ["In signed setup", model => model.inSetup === true],
   "verified-stream": ["Verified text streaming", verifiedStream],
   "verified-tools": ["Verified tool calling", model => model.toolCalling?.status === "verified"],
   tools: ["Tool calling listed", model => ["verified", "documented", "advertised"].includes(model.toolCalling?.status)],

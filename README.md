@@ -6,9 +6,9 @@ bytes, verify signed exchanges and prepare files for static distribution. Start 
 the [publication architecture](docs/architecture/publication-flow.md) to see how
 the publisher and Relavium client fit together.
 
-The [December 22 inventory review](curation/model-coverage.md#inventory-refresh-2026-12-22)
-selects 163 deployments from 20 providers for the next browser build.
-The [route audit](docs/reference/model-coverage-2026-12-22.md) lists evidence and gaps for all 206 drafts.
+The [December 22 inventory review](curation/model-coverage.md#inventory-refresh-2026-12-22-pm)
+selects 170 deployments from 20 providers for the next browser build.
+The [route audit](docs/reference/model-coverage-2026-12-22-pm.md) lists evidence and gaps for all 213 drafts.
 Signed setup 1/4 still covers 138 deployments.
 
 ## Start locally
@@ -34,7 +34,7 @@ python3 -B scripts/compare_catalog.py curation > "$review/comparison.json"
 
 The [reader comparison](docs/reference/publisher-cli.md#compare-a-candidate-with-the-client)
 lists reviewed setup, tool proofs, excluded deployments and price holds.
-The [browser selection](docs/reference/catalog-browser.md) adds 29 deployments
+The [browser selection](docs/reference/catalog-browser.md) adds 36 deployments
 and omits four compared with the [signed setup release](releases/stable/README.md).
 The next setup requires a matching reviewed client export.
 Rebuild older development clients before updating to 1/4. Full seed migration still requires native coverage,

@@ -38,6 +38,26 @@ class NormalizeCatalogTest(unittest.TestCase):
             with self.subTest(fields=invalid), self.assertRaises(CatalogError):
                 validate_model_metadata({**row, **invalid}, evidence, "nvidia", "abc", "default", "source")
 
+    def test_streaming_constraint_requires_both_capabilities_and_exact_documentation(self):
+        doc = {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
+               "method": "published_documentation", "sourceSha256": "a" * 64}
+        caps = {"status": "documented", "evidence_ref": "doc", "structured_output": True, "streaming": True}
+        row = {"capabilities": caps, "reasoning": {"status": "unverified"}, "cache": {"mode": "unverified"}}
+        note = {"note": "Use JSON Schema with streaming disabled.", "evidence_ref": "card"}
+        annotated = {**row, "request_guidance": {"structuredOutput": note}}
+        evidence = {"doc": doc, "card": doc}
+        validate_model_metadata(annotated, evidence, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire(annotated, evidence), model_for_wire(row, evidence))
+        for flag in ("structured_output", "streaming"):
+            with self.subTest(flag=flag), self.assertRaises(CatalogError):
+                validate_model_metadata({**annotated, "capabilities": {**caps, flag: False}},
+                                        evidence, "lab", "abc", "default", "source")
+        for invalid in ({"appliesTo": "lab"}, {"method": "provider_api"}, {"sourceSha256": ""},
+                        {"metadataRoutes": ["default", "responses"]}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                validate_model_metadata(annotated, {**evidence, "card": {**doc, **invalid}},
+                                        "lab", "abc", "default", "source")
+
     def test_retirement_date_never_assumes_a_cutoff_instant(self):
         doc = {"provider": "lab", "appliesTo": "abc", "metadataRoutes": ["default"],
                "method": "published_documentation"}
@@ -73,6 +93,16 @@ class NormalizeCatalogTest(unittest.TestCase):
         self.assertEqual(wire["limits"], {"context_tokens": 1024})
         self.assertEqual(wire["reasoning"], {"toggle": True, "effortValues": ["high", "low"]})
         self.assertEqual(wire["capabilities"], {"reasoning": True, "vision": False})
+        labels = {"output_labels_by_thinking": {"enabled": "256K", "disabled": "128K"},
+                  "output_evidence_ref": "doc"}
+        check({**row, "limits": labels})
+        self.assertNotIn("limits", model_for_wire({**row, "limits": labels}, evidence))
+        for invalid in ({"output_labels_by_thinking": {"enabled": "256K"}},
+                        {"output_labels_by_thinking": {"enabled": "256", "disabled": "128K"}},
+                        {"output_evidence_ref": "other"}, {"output_by_thinking": {"enabled": 500, "disabled": 200}},
+                        {"max_output_tokens": 128}, {"output_label": "128K"}, {"output_bound": "remaining_context"}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                check({**row, "limits": {**labels, **invalid}})
         shared = {"context_tokens": 1024, "output_bound": "remaining_context", "output_evidence_ref": "doc",
                   "default_output_tokens": 256}
         check({**row, "limits": shared})
@@ -154,6 +184,14 @@ class NormalizeCatalogTest(unittest.TestCase):
         wire = model_for_wire(row, evidence)
         self.assertEqual(wire["reasoning"], {"effortValues": ["low", "high"]})
         self.assertNotIn("cache", wire)
+        minimum = {"mode": "explicit", "evidence_ref": "doc", "minExplicitTtlSeconds": 1800}
+        validate_model_metadata({**row, "cache": minimum}, evidence, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire({**row, "cache": minimum}, evidence), wire)
+        for invalid in ({"minExplicitTtlSeconds": 0}, {"minExplicitTtlSeconds": True}, {"mode": "automatic"},
+                        {"explicitTtlSeconds": [1800], "defaultExplicitTtlSeconds": 1800}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                validate_model_metadata({**row, "cache": {**minimum, **invalid}}, evidence, "lab", "abc",
+                                        "default", "source")
         prefix = {**row, "cache": {"mode": "prefix_matching", "evidence_ref": "doc"}}
         validate_model_metadata(prefix, evidence, "lab", "abc", "default", "source")
         self.assertNotIn("prompt_cache", model_for_wire(prefix, evidence)["capabilities"])

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-muse-spark-1.3-endpoints-refresh-2026-12-22",
+  "provider": "openrouter",
+  "appliesTo": "meta/muse-spark-1.3",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/meta/muse-spark-1.3/endpoints",
+  "retrievedAt": "2026-12-22T10:52:30Z",
+  "effectiveFrom": "2026-12-22T10:52:30Z",
+  "method": "provider_api",
+  "sourceSha256": "83c94b26b07cc3070f1cb36ee8959af79d0ce3cce5ab848418f0d301efa3d722",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -28,7 +28,8 @@ mandatory = false
 
 [cache]
 mode = "automatic_and_explicit"
-evidence_ref = "bedrock-kimi-k3-1-controls"
+evidence_ref = "amazon-bedrock-us.moonshotai.kimi-k3.1-runtime-refresh-2026-12-22"
+minExplicitTtlSeconds = 1800
 minPromptTokens = 256
 
 [limits]

@@ -1,0 +1,13 @@
+{
+  "id": "alibaba-qwen4-35b-a3b-personal-refresh-2026-12-22",
+  "provider": "alibaba",
+  "appliesTo": "qwen4-35b-a3b",
+  "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview",
+  "retrievedAt": "2026-12-22T10:37:13Z",
+  "effectiveFrom": "2026-12-22T10:37:13Z",
+  "method": "published_documentation",
+  "sourceSha256": "b77439570da09c302947b57d2a8ca8fb2d07f0d65de939be635fdda154853b41",
+  "metadataRoutes": [
+    "default"
+  ]
+}

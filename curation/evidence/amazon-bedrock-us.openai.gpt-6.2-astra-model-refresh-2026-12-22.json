@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-us.openai.gpt-6.2-astra-model-refresh-2026-12-22",
+  "provider": "amazon-bedrock",
+  "appliesTo": "us.openai.gpt-6.2-astra",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.md",
+  "retrievedAt": "2026-12-22T10:38:18Z",
+  "effectiveFrom": "2026-12-22T10:38:18Z",
+  "method": "published_documentation",
+  "sourceSha256": "2db2d069c4311781fa0378b1076e98dbbef6a012dfa33d46e203ec9cde1b69fd",
+  "metadataRoutes": [
+    "responses"
+  ]
+}
