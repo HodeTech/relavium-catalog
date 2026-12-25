@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-qwen-qwen3.8-27b-rates-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen3.8-27B",
+  "sourceUrl": "https://api.deepinfra.com/models/Qwen/Qwen3.8-27B",
+  "retrievedAt": "2026-12-24T21:37:52Z",
+  "effectiveFrom": "2026-12-24T21:37:52Z",
+  "method": "provider_api",
+  "sourceSha256": "0109d76232dff3576dc6a1d09984ea2c6a4b6f800e35070273ef57a0f5f5b382",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-juice-juice-1-offer-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "juice/juice-1",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/juice/juice-1",
+  "retrievedAt": "2026-12-24T21:37:46Z",
+  "effectiveFrom": "2026-12-24T21:37:46Z",
+  "method": "provider_api",
+  "sourceSha256": "6d491dad9b51e62bcab4105872e6bce81a6a4cd09f95042b171107c20f5b1114",
+  "metadataRoutes": [
+    "default"
+  ]
+}

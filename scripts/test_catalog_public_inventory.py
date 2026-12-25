@@ -208,6 +208,30 @@ class PublicInventoryTest(unittest.TestCase):
         remote["tags"] = []
         self.assertEqual(review("deepinfra", row, remote)[1], ["tools", "output"])
 
+    def test_deepinfra_rechecks_discounts_and_service_tiers_including_cache(self):
+        def quote(scope, amount):
+            return {"scope": scope, "unit": "USD", "rates": [
+                {"meter": side + "_tokens", "quantity_unit": "tokens", "amount": amount, "per": 1000000}
+                for side in ("input", "output", "cache_read")]}
+
+        quotes = [quote("Standard", "1"), quote("promotional Standard", "0.95"),
+                  quote("promotional Flex", "0.95"), quote("promotional Priority", "1.425")]
+        row = {"capabilities": {}, "limits": {"context_tokens": 4096}, "price_observations": quotes}
+        pricing = {"cents_per_input_token": "0.0001", "cents_per_output_token": "0.0001",
+                   "rate_per_input_token_cached": "1", "discount": "0.05",
+                   "rate_per_service_tier_flex": "1", "rate_per_service_tier_priority": "1.5"}
+        live = {"tags": [], "max_tokens": 4096, "pricing": pricing}
+        self.assertEqual(review("deepinfra", row, live)[1], [])
+        quotes[2]["rates"][-1]["amount"] = "0.76"
+        self.assertEqual(review("deepinfra", row, live)[1], ["flex_rates"])
+        quotes[2]["superseded_by"] = "replacement"
+        self.assertIn("missing_flex", review("deepinfra", row, live)[1])
+        quotes.append(quote("promotional Flex", "0.95"))
+        self.assertEqual(review("deepinfra", row, live)[1], [])
+        pricing["discount"] = None
+        self.assertIn("flex_promotion", review("deepinfra", row, live)[1])
+        self.assertIn("unexpected_tier", review("deepinfra", row, live)[1])
+
     def test_routed_image_and_long_cache_rates_do_not_replace_default_meters(self):
         rates = [{"quantity_unit": "tokens", "per": 1000000, "meter": meter,
                   "amount": amount, "condition": condition}

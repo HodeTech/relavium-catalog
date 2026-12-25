@@ -1,0 +1,56 @@
+id = "accounts/fireworks/models/glm-5p4"
+name = "GLM-5.4"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p4-portal-2026-12-25"
+tools = true
+vision = true
+streaming = true
+parallel_tools = true
+structured_output = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[request_guidance]
+reasoningControls = { note = "Use the serverless chat example without a reasoning override. Fireworks gives no effort mapping for GLM-5.4.", evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p4-portal-2026-12-25" }
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p4-portal-2026-12-25"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p4-portal-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Standard serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.26", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p4-portal-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.75", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "5.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.325", per = 1000000, quantity_unit = "tokens" },
+]

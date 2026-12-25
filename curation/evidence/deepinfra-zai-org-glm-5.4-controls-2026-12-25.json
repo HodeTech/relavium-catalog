@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-zai-org-glm-5.4-controls-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "zai-org/GLM-5.4",
+  "sourceUrl": "https://deepinfra.com/zai-org/GLM-5.4",
+  "retrievedAt": "2026-12-24T21:38:31Z",
+  "effectiveFrom": "2026-12-24T21:38:31Z",
+  "method": "published_documentation",
+  "sourceSha256": "06845389f8aa61d3cbc601534f60d59a7c1ac7a600a947068ee8bbb469603815",
+  "metadataRoutes": [
+    "default"
+  ]
+}

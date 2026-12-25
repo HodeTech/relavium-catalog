@@ -155,6 +155,31 @@ def review(provider, row, live):
             check("start", current.get("min_input_tokens"), limit + 1)
     if provider == "evren":
         check("tiers", len(observations), 2)
+    if provider == "deepinfra":
+        # The feed quotes undiscounted Standard plus independent multipliers.
+        # Validate the whole current offer, including cached input, before display rounding.
+        discount = Decimal(prices.get("discount") or 0)
+        expected = {}
+        if discount:
+            expected["standard"] = 1 - discount
+        for tier in ("priority", "flex"):
+            factor = prices.get("rate_per_service_tier_" + tier)
+            if factor is not None:
+                expected[tier] = Decimal(factor) * (1 - discount)
+        check("tiers", len(observations), 1 + len(expected))
+        if observations:
+            base = token_rates(observations[0])
+            for observation in observations[1:]:
+                scope = observation["scope"].lower().split()
+                tier = scope[-1]
+                factor = expected.pop(tier, None)
+                if factor is None:
+                    errors.append("unexpected_tier")
+                    continue
+                check(tier + "_promotion", "promotional" in scope, bool(discount))
+                check(tier + "_rates", token_rates(observation),
+                      {meter: value * factor for meter, value in base.items()})
+            errors.extend("missing_" + tier for tier in expected)
     for i, observation in enumerate(observations):
         check("currency", observation.get("unit"), "evren:CR" if provider == "evren" else "USD")
         for rate in observation["rates"]:

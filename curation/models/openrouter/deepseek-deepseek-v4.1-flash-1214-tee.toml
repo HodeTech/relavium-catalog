@@ -29,23 +29,23 @@ defaultEffort = "high"
 [cache]
 mode = "automatic"
 status = "advertised"
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-implicit-2026-12-18"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-endpoints-2026-12-25"
 
 [routing]
-activeEndpoints = 2
-toolEndpoints = 2
+activeEndpoints = 3
+toolEndpoints = 3
 parallelToolEndpoints = 0
-structuredEndpoints = 2
-implicitEndpoints = 2
+structuredEndpoints = 3
+implicitEndpoints = 3
 minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-endpoints-2026-12-20"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-endpoints-2026-12-25"
 
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
-max_output_tokens = 393216
-output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
+max_output_tokens = 65536
+output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-25"
 
 [[price_observations]]
 evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-18"
@@ -53,8 +53,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-25"
 rates = [
   { meter = "input_tokens", amount = "0.55", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "1.4", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.077", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-tee-offer-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.21", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0021", per = 1000000, quantity_unit = "tokens" },
 ]

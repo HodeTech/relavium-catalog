@@ -28,17 +28,17 @@ defaultEffort = "medium"
 [cache]
 mode = "automatic"
 status = "advertised"
-evidence_ref = "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-21"
+evidence_ref = "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-25"
 
 [routing]
-activeEndpoints = 3
-toolEndpoints = 3
+activeEndpoints = 4
+toolEndpoints = 4
 parallelToolEndpoints = 0
-structuredEndpoints = 3
-implicitEndpoints = 3
+structuredEndpoints = 4
+implicitEndpoints = 4
 minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-21"
+evidence_ref = "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-25"
 
 [limits]
 context_tokens = 1048576

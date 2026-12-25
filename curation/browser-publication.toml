@@ -1,8 +1,8 @@
 # Editorial browser release. See docs/reference/catalog-browser.md.
-reviewed_on = "2026-12-22"
+reviewed_on = "2026-12-25"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "f015f95d0d35b6404d052f5f185c057c1f50f5b4ec3dc95d5bf9d4be35325c70"
+projection_sha256 = "bfdd880811f57dc2bfa4aaaede78b36956d5432ca1558fef2b726c575f943218"
 
 # Only exact route membership is displayed. Account access is independent.
 [setup]
@@ -90,15 +90,26 @@ public_feeds = [
   "https://api.deepinfra.com/models/openai/gpt-oss-120b",
   "https://api.deepinfra.com/models/zai-org/GLM-5.3-Flash",
   "https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+  "https://api.deepinfra.com/models/Qwen/Qwen3.8-27B",
+  "https://api.deepinfra.com/models/zai-org/GLM-5.4",
+  "https://api.deepinfra.com/models/tencent/Hy4.1-flash",
+  "https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro",
+  "https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
 ]
 
 # Confirm single unchanged base quotes using exact public model records.
 [providers.deepinfra.price_confirmations]
+"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B" = { source = "deepinfra-nvidia-nvidia-nemotron-3-super-120b-a12b-rates-2026-12-25", sha256 = "f16e85221bf17b87c0b61a6e79a552cd9d6db0bf5f29472786ab95e91c20c023" }
+"moonshotai/Kimi-K3.1-Pro" = { source = "deepinfra-moonshotai-kimi-k3.1-pro-rates-2026-12-25", sha256 = "f5da0eb6e1c56c937a88e7fb9dd3b007643e77abed45deffdaee14b9dcbf9dca" }
+"MiniMaxAI/MiniMax-M3" = { source = "deepinfra-minimaxai-minimax-m3-rates-2026-12-25", sha256 = "c65e25324d7d1f96c24327640be41787f1fc1943d885f99a7ed197c2c5673cd6" }
+"google/gemma-4-31B-it" = { source = "deepinfra-google-gemma-4-31b-it-rates-2026-12-25", sha256 = "5f4c3d72c69f7694c0f345b3a4a0b5c32d82e1736fb83755290cc0ff41e871f0" }
+"deepseek-ai/DeepSeek-V4-Pro" = { source = "deepinfra-deepseek-ai-deepseek-v4-pro-rates-2026-12-25", sha256 = "6c499e1743bda6f1ffee206cafc651213c3845e517e9b676b35d3bf2aa566e03" }
 "nvidia/NVIDIA-Nemotron-3.5-Super-VL" = { source = "deepinfra-nvidia-nvidia-nemotron-3.5-super-vl-rates-2026-12-20", sha256 = "ba3ac350e47a5d4f20ecd0269313ef30203ad055986a3ee3b8280dfa6cfb046f" }
 "openai/gpt-oss-120b" = { source = "deepinfra-openai-gpt-oss-120b-rates-2026-12-20", sha256 = "3da33c1b42342a07595e61711f8499ce9cae19fadb7e4c4746cbb5d25d080243" }
 "zai-org/GLM-5.3-Flash" = { source = "deepinfra-zai-org-glm-5.3-flash-rates-2026-12-20", sha256 = "ab3115c8b6cbf1c8664f31c7231e343b6f6c0720b319c8013baec995e3dea40e" }
 
 [providers.deepinfra.models_by_developer]
+"Tencent" = ["tencent/Hy4.1-flash"]
 "Meta" = ["meta-models/Muse-Glimmer-1.5-30B"]
 "Alibaba Cloud" = ["Qwen/Qwen3.8-27B", "Qwen/Qwen4-35B-A3B"]
 "DeepSeek" = ["deepseek-ai/DeepSeek-V4-Pro", "deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4.1-Flash-1214"]
@@ -107,7 +118,7 @@ public_feeds = [
 "Moonshot AI" = ["moonshotai/Kimi-K3.1-Pro"]
 "NVIDIA" = ["nvidia/NVIDIA-Nemotron-3-Super-120B-A12B", "nvidia/NVIDIA-Nemotron-3.5-Super-VL"]
 "OpenAI" = ["openai/gpt-oss-120b"]
-"Z.ai" = ["zai-org/GLM-5.3-Flash"]
+"Z.ai" = ["zai-org/GLM-5.3-Flash", "zai-org/GLM-5.4"]
 "InclusionAI" = ["inclusionAI/Ling-3.2-flash"]
 
 [providers.deepseek]
@@ -128,13 +139,26 @@ inventory = "evren-public-model-inventory"
 
 [providers.fireworks-ai]
 documentation = ["docs.fireworks.ai", "fireworks.ai"]
+documentation_pages = [
+  "https://app.fireworks.ai/models/fireworks/deepseek-v4p1-flash",
+  "https://app.fireworks.ai/models/fireworks/deepseek-v4p1-flash-1017",
+  "https://app.fireworks.ai/models/fireworks/glm-5p3",
+  "https://app.fireworks.ai/models/fireworks/glm-5p3-flash",
+  "https://app.fireworks.ai/models/fireworks/glm-5p4",
+  "https://app.fireworks.ai/models/fireworks/gpt-oss-120b",
+  "https://app.fireworks.ai/models/fireworks/inkling-2-small",
+  "https://app.fireworks.ai/models/fireworks/kimi-k3p1-pro",
+  "https://app.fireworks.ai/models/fireworks/minimax-m3p1-flash",
+  "https://app.fireworks.ai/models/fireworks/minimax-m4",
+]
 excluded_models = ["accounts/fireworks/models/gpt-oss-120b"]
 
 [providers.fireworks-ai.models_by_developer]
-"DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash", "accounts/fireworks/models/deepseek-v4p1-flash-1214"]
+"Thinking Machines" = ["accounts/fireworks/models/inkling-2-small"]
+"DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash", "accounts/fireworks/models/deepseek-v4p1-flash-1214", "accounts/fireworks/models/deepseek-v4p1-flash-1017"]
 "MiniMax" = ["accounts/fireworks/models/minimax-m4", "accounts/fireworks/models/minimax-m3p1-flash"]
 "Moonshot AI" = ["accounts/fireworks/models/kimi-k3p1-pro"]
-"Z.ai" = ["accounts/fireworks/models/glm-5p3"]
+"Z.ai" = ["accounts/fireworks/models/glm-5p3", "accounts/fireworks/models/glm-5p3-flash", "accounts/fireworks/models/glm-5p4"]
 
 [providers.gemini]
 model_developer = "Google"
@@ -169,6 +193,8 @@ documentation = ["developers.openai.com"]
 [providers.openrouter]
 documentation = ["openrouter.ai"]
 included_models = [
+  "tencent/hy4.1-flash",
+  "particle-ai/particle-1:free",
   "anthropic/claude-opus-5.6",
   "anthropic/claude-sonnet-5.6",
   "moonshotai/kimi-k3.1-pro:tee",
@@ -272,9 +298,15 @@ public_feeds = [
   "https://openrouter.ai/api/v1/model/subquadratic/subq-savant-1.5",
   "https://openrouter.ai/api/v1/models/subquadratic/subq-savant-1.5/endpoints",
   "https://openrouter.ai/api/v1/model/z-ai/glm-5.3-flash",
+  "https://openrouter.ai/api/v1/model/particle-ai/particle-1:free",
+  "https://openrouter.ai/api/v1/models/particle-ai/particle-1:free/endpoints",
+  "https://openrouter.ai/api/v1/model/tencent/hy4.1-flash",
+  "https://openrouter.ai/api/v1/models/tencent/hy4.1-flash/endpoints",
 ]
 
 [providers.openrouter.models_by_developer]
+"Tencent" = ["tencent/hy4.1-flash"]
+"Particle AI" = ["particle-ai/particle-1:free"]
 "Anthropic" = ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6"]
 "SubQ" = ["subquadratic/subq-savant-1.5"]
 "Z.ai" = ["z-ai/glm-5.3:tee"]

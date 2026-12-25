@@ -11,9 +11,9 @@ import unittest
 
 from build_catalog_site import project_source
 from compare_catalog import (CONTRACT, FIXTURES, REVIEW, ROOT, CatalogError, add_limit_evidence, affected, checked_fixture,
-                             compare, compare_seed, deployments, digest, evaluate_readiness, index, prepare_contract,
-                             field_changes, native_inventory, recorded_sequence, review_bundles, reviewed_existing_rows,
-                             packaged_features, run, setup_metadata, snapshot)
+                             compare, compare_seed, deployment, deployments, digest, evaluate_readiness, field_changes,
+                             index, native_inventory, packaged_features, prepare_contract, recorded_sequence,
+                             review_bundles, reviewed_existing_rows, reviewed_prices, run, setup_metadata, snapshot)
 from native_floor import compare_native, control_changes, flat_rates
 
 
@@ -192,19 +192,19 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["browserOnlyRemovals"], update["removals"])
         self.assertEqual(report["removedFromSource"], [])
         self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
-        self.assertEqual(len(report["setupChanges"]), 150)
+        self.assertEqual(len(report["setupChanges"]), 158)
         deepseek = ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"]
         self.assertNotIn(deepseek, [item["deployment"] for item in report["setupChanges"]])
-        self.assertEqual(len(report["changes"]), 212)
+        self.assertEqual(len(report["changes"]), 220)
         self.assertEqual(report["summary"]["missingFacts"]["publishedMaximumOutput"], 10)
-        self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 14)
-        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 19)
+        self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 16)
+        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 20)
         self.assertEqual(report["summary"]["exactTextStreams"], 5)
         self.assertEqual(report["summary"]["missingFacts"]["toolCalling"], 9)
-        self.assertEqual(report["summary"]["candidateTools"], 130)
+        self.assertEqual(report["summary"]["candidateTools"], 136)
         all_drafts = report["summary"]["allDrafts"]
-        self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 17)
-        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 26)
+        self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 19)
+        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 27)
         self.assertEqual(all_drafts["unreportedCapabilities"]["streaming"], 4)
         self.assertNotIn("streaming", report["summary"]["unreportedCapabilities"])
         self.assertEqual(sum(not row["hasPriceObservation"] for row in report["coverage"]), 9)
@@ -217,11 +217,11 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertIn("stream_coverage", report["holds"])
         self.assertIn("tool_coverage", report["holds"])
         self.assertEqual(report["qualification"]["browser_only"],
-                         {"deployments": 36, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
+                         {"deployments": 44, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
         self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 4)
-        self.assertEqual(report["summary"]["draft"], 213)
-        self.assertEqual(report["summary"]["selected"], 170)
-        self.assertEqual(len(report["coverage"]), 213)
+        self.assertEqual(report["summary"]["draft"], 221)
+        self.assertEqual(report["summary"]["selected"], 178)
+        self.assertEqual(len(report["coverage"]), 221)
         early = ["subq", "default", "subq-savant-1.5"]
         self.assertEqual(update["draftAdditions"], [early])
         draft = next(r for r in report["coverage"] if r["deployment"] == early)
@@ -231,17 +231,19 @@ class CatalogComparisonTest(unittest.TestCase):
         archived = [row for row in report["coverage"] if "availability" in row.get("requestGuidance", {})]
         self.assertEqual(len(archived), 6)
         self.assertTrue(all(not row["selected"] for row in archived))
-        self.assertEqual(all_drafts["missingFacts"]["publishedMaximumOutput"], 12)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 31)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 20)
+        self.assertEqual(all_drafts["missingFacts"]["publishedMaximumOutput"], 11)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 35)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 23)
         self.assertEqual(all_drafts["unreportedCapabilities"]["structured_output"], 14)
         self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 122)
-        self.assertEqual(sum("routing" in row for row in report["coverage"]), 56)
+        self.assertEqual(sum("routing" in row for row in report["coverage"]), 58)
         for row in report["coverage"]:
             if row["selected"]:
                 self.assertNotEqual(row["hasPriceObservation"], "billingBasis" in row)
                 expected = {"toolCalling", "reasoningControls", "cacheMode"}.intersection(row["missingFacts"])
                 provider, route, model_id = row["deployment"]
+                if provider == "openrouter" and model_id == "particle-ai/particle-1:free":
+                    expected.add("access")
                 if provider == "subq":
                     expected.add("outputBudget")
                 if ((provider == "anthropic" and model_id in {
@@ -266,9 +268,23 @@ class CatalogComparisonTest(unittest.TestCase):
                 self.assertIn("publishedMaximumOutput", row["missingFacts"])
                 self.assertIn("exactMaximumOutput", row["missingFacts"])
         self.assertEqual(report["summary"]["exactToolProofs"], 4)
-        self.assertEqual(report["summary"]["rates"]["normalized_candidate_only"], 29)
+        self.assertEqual(report["summary"]["rates"]["normalized_candidate_only"], 27)
         self.assertIn("setup_mismatch", report["holds"])
-        self.assertEqual(snapshot(ROOT / "curation")["bundle"]["prices"], self.current["bundle"]["prices"])
+        bundle = snapshot(ROOT / "curation")["bundle"]
+        self.assertNotIn("unverified", json.dumps(bundle).lower())
+        current = bundle["prices"]
+        previous = self.current["bundle"]["prices"]
+        withdrawn = {("deepinfra", "default", "deepseek-ai/DeepSeek-V4.1-Flash"),
+                     ("deepinfra", "default", "Qwen/Qwen3.8-27B")}
+        self.assertEqual(current, [p for p in previous if deployment(p) not in withdrawn])
+        self.assertTrue(reviewed_prices(previous, current, update))
+        self.assertFalse(reviewed_prices(previous, current, {}))
+        self.assertFalse(reviewed_prices(previous, previous, update))
+        self.assertFalse(reviewed_prices(previous, current[1:], update))
+        self.assertFalse(reviewed_prices(previous, current + current[:1], update))
+        mutated = copy.deepcopy(current)
+        mutated[0]["rates"] = {}
+        self.assertFalse(reviewed_prices(previous, mutated, update))
         output = self.folder / "held.json"
         with self.assertRaisesRegex(CatalogError, "Resolve all selection"):
             run(ROOT / "curation", pins, metadata=output, sequence=recorded_sequence(ROOT / "releases/stable") + 1)
@@ -277,14 +293,17 @@ class CatalogComparisonTest(unittest.TestCase):
     def test_pinned_editorial_changes_cannot_change_runtime_fields_or_drop_sources(self):
         update = json.loads((REVIEW / "pins.json").read_bytes())["browserUpdate"]
         baseline = index(self.current["inventory"])
-        current = index(snapshot(ROOT / "curation")["inventory"])
+        candidate = snapshot(ROOT / "curation")
+        current = index(candidate["inventory"])
         selected = index(self.current["selection"])
-        groups = ("draftClaims", "quoteUpdates", "priceNoteUpdates", "removals")
+        groups = ("draftClaims", "quoteUpdates", "priceNoteUpdates", "removals", "withdrawnPriceCandidates")
         for key in sorted({tuple(k) for name in groups for k in update[name]}):
             # A routed offer may have both a new quote and new metadata.
             approval = {name: [list(key)] for name in groups if list(key) in update[name]}
             before = {key: {"selected": key in selected, "evidence": baseline[key]}}
             after = {key: {"selected": "removals" not in approval and key in selected, "evidence": current[key]}}
+            for row, source in ((before[key], self.current), (after[key], candidate)):
+                row["tariff"] = [p for p in source["bundle"]["prices"] if deployment(p) == key]
             if list(key) in update["metadataUpdates"]:
                 approval.update(metadataUpdates=[list(key)], metadataDeltaSha256=digest(affected(before, after)))
             self.assertTrue(reviewed_existing_rows(before, after, approval), key)

@@ -36,14 +36,14 @@ explicitTtlSeconds = [1800, 43200]
 defaultExplicitTtlSeconds = 1800
 
 [routing]
-activeEndpoints = 4
-toolEndpoints = 4
+activeEndpoints = 5
+toolEndpoints = 5
 parallelToolEndpoints = 0
-structuredEndpoints = 4
+structuredEndpoints = 5
 implicitEndpoints = 0
 minContext = 1050000
 maxContext = 1050000
-evidence_ref = "openrouter-openai-gpt-6.3-astra-endpoints-refresh-2026-12-22"
+evidence_ref = "openrouter-openai-gpt-6.3-astra-endpoints-2026-12-25"
 
 [limits]
 context_tokens = 1050000

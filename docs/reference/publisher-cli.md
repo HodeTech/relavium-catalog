@@ -83,7 +83,7 @@ writers. Multiple operators require a shared, atomic allocation mechanism before
 this procedure can be used concurrently.
 For the next update in epoch 1, use a previously unused number greater
 than the recorded maximum. Check that the reviewed client matches the current
-[public selection](../../curation/model-coverage.md#provider-review-2026-12-17)
+[public selection](../../curation/model-coverage.md#inventory-refresh-2026-12-25)
 and allocate a new empty workspace.
 Replace the placeholder below with the reconciled sequence: it must be unused
 in the shared release record and local release directories, and greater than
@@ -188,22 +188,22 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-22-pm)
-covers 170 of 213 deployments. The pinned client and browser share 134.
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-25)
+covers 178 of 221 deployments. The pinned client and browser share 134.
 The browser policy pins the stable setup generation and compressed bundle
 digest. The browser uses only exact route membership. Each setup update
 requires a new review of the generation, digest and browser selection.
-The [full review](model-coverage-2026-12-22-pm.md)
-lists 14 selected routes with missing reasoning controls, nine with
-open tool support and 19 without a confirmed cache mode. The 42 questions
-affect 30 deployments. The `requestGuidance` field carries source-linked
+The [full review](model-coverage-2026-12-25.md)
+lists 16 selected routes with missing reasoning controls, nine with
+open tool support and 20 without a confirmed cache mode. The 45 questions
+affect 33 deployments. The `requestGuidance` field carries source-linked
 request notes separately from the remaining gaps. The `billingBasis`
 field distinguishes plan credits and developer access when the provider
 offers no applicable tariff. Both fields stay outside the runtime model.
 `missingFacts` includes `reasoningControls` for
 support announcements that supply no usable setting. A confirmed absence
 of a parameter counts as a resolved fact.
-Use `summary.allDrafts` for counts across all 213 records. Each `coverage`
+Use `summary.allDrafts` for counts across all 221 records. Each `coverage`
 row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
 An explicit negative capability is recorded. A missing tool declaration
 omits `toolClaim` and adds `toolCalling` to `missingFacts`. A shared context
@@ -225,11 +225,13 @@ cannot be combined with a selector. The `output_labels_by_thinking` pair
 preserves shorthand for each mode. Only exact counts qualify for numeric limits.
 The optional `requestGuidance.outputBudget` note requires a shared context
 window and hashed documentation for the route. It sets no runtime limit.
-Thirty-six additions and four removals hold setup generation until the client
+Forty-four additions and four removals hold setup generation until the client
 is reconciled. Provider connections are unchanged. Four tool round trips
 and five stream records are separate from provider capability declarations.
-Only 29 selected rows have normalized
-rate candidates. The native inventory, verified recovery seed and rate
+The comparison retains 27 normalized rate candidates in the selection.
+It permits withdrawal of the two expired DeepInfra candidates in
+`withdrawnPriceCandidates`. All other candidate rates must match the pinned
+baseline. Replacement quotes remain inspection-only. The native inventory, verified recovery seed and rate
 coverage remain separate promotion requirements.
 
 The `--require-ready` check exits 1 while any item appears in `holds`.
@@ -285,7 +287,8 @@ gzip -dc test/fixtures/catalog-comparison-v1/baseline.json.gz | cmp - "$review/b
 ```
 
 The optional `browserUpdate` pins identify exact provider, route and model
-tuples for `additions`, `removals`, `quoteUpdates` and `draftClaims`.
+tuples for `additions`, `removals`, `quoteUpdates`, `withdrawnPriceCandidates`
+and `draftClaims`.
 They cover the full candidate snapshot
 (`revisions.candidate`), the normalized bundle (`build.normalized.sha256`),
 the public projection (`revisions.projection`), the candidate reader profiles,
@@ -294,8 +297,11 @@ Use `compare_catalog.digest` for the last four. Removals change selection
 only. A quote update can extend inspection-only price evidence and change
 the observation digest. For rows outside both selections, `draftClaims`
 may add previously unreported video input, parallel tool calls or structured
-output with advertised evidence. Prior evidence, existing runtime model fields,
-provider connections in the draft and normalized prices must stay unchanged.
+output with advertised evidence. The review preserves prior evidence and
+provider connections. The pinned metadata changes include exact Fireworks
+context windows. Price withdrawals must match the two approved DeepInfra
+IDs, with replacement observations on each route. The comparison rejects
+additions or changes to any remaining normalized tariff.
 The [transition test](../../scripts/test_catalog_compare.py) retains the
 [1/3 comparison](../../test/fixtures/catalog-comparison-v1/1-3/pins.json)
 and checks its proposed client, source and browser digests against the

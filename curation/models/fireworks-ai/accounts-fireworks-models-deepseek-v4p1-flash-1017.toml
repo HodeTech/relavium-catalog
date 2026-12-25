@@ -1,0 +1,80 @@
+id = "accounts/fireworks/models/deepseek-v4p1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017"
+kind = "chat"
+reasoning_evidence_ref = "fireworks-chat-controls"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1017-portal-2026-12-25"
+tools = true
+vision = true
+reasoning = true
+prompt_cache = true
+streaming = true
+parallel_tools = true
+structured_output = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+
+[reasoning]
+status = "documented"
+effortValues = ["none", "low", "high", "max"]
+defaultEffort = "high"
+defaultEnabled = true
+mandatory = false
+effortAliases = { medium = "high", xhigh = "high" }
+effortRange = { min = 1, max = 100 }
+budgetTokens = { min = 1024 }
+effortBudgetExclusive = true
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1017-portal-2026-12-25"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1017-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Standard serverless Chat"
+observation_only = true
+notes = ["Flex and Ultra-fast use separate router IDs. These prices apply only to the base model ID."]
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1017-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.375", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0075", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1017-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Spot serverless Chat"
+observation_only = true
+notes = ["Spot is a separate service tier. Capacity is interruptible."]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]

@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-tencent-hy4.1-flash-controls-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "tencent/Hy4.1-flash",
+  "sourceUrl": "https://deepinfra.com/tencent/Hy4.1-flash",
+  "retrievedAt": "2026-12-24T21:38:30Z",
+  "effectiveFrom": "2026-12-24T21:38:30Z",
+  "method": "published_documentation",
+  "sourceSha256": "c26d5557e68717d6ffbdfdd1eaa14dcf526b4fcd147c6d836199ed17646b2cbf",
+  "metadataRoutes": [
+    "default"
+  ]
+}

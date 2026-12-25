@@ -1,0 +1,58 @@
+id = "particle-ai/particle-1:free"
+name = "Particle-1 (free)"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-particle-ai-particle-1-free-offer-2026-12-25"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-particle-ai-particle-1-free-offer-2026-12-25"
+tools = true
+vision = true
+audio_input = false
+video_input = false
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "advertised"
+effortValues = ["max", "xhigh", "high", "medium", "low", "minimal", "none"]
+mandatory = false
+defaultEnabled = true
+defaultEffort = "high"
+
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 1
+structuredEndpoints = 1
+implicitEndpoints = 0
+minContext = 1048576
+maxContext = 1048576
+evidence_ref = "openrouter-particle-ai-particle-1-free-endpoints-2026-12-25"
+
+[request_guidance]
+cacheMode = { note = "The active endpoint reports no implicit caching. Budget for the full input and check actual usage for cache hits.", evidence_ref = "openrouter-particle-ai-particle-1-free-endpoints-2026-12-25" }
+access = { note = "Free requests share account limits. Check the daily allowance and remaining requests before starting a session. A negative balance can block free requests.", evidence_ref = "openrouter-particle-ai-particle-1-free-free-limits-2026-12-25" }
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "openrouter-particle-ai-particle-1-free-offer-2026-12-25"
+max_output_tokens = 943718
+output_evidence_ref = "openrouter-particle-ai-particle-1-free-offer-2026-12-25"
+
+[[price_observations]]
+evidence_ref = "openrouter-particle-ai-particle-1-free-offer-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Free variant"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0", per = 1000000, quantity_unit = "tokens" },
+]

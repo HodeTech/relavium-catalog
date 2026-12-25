@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-tencent-hy4.1-flash-model-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "tencent/Hy4.1-flash",
+  "sourceUrl": "https://api.deepinfra.com/models/tencent/Hy4.1-flash",
+  "retrievedAt": "2026-12-24T21:38:30Z",
+  "effectiveFrom": "2026-12-24T21:38:30Z",
+  "method": "provider_api",
+  "sourceSha256": "488eba8e1c38971d7d32ad2a7ce3dfda581c6631cd281643fbbf9ad570db96d2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

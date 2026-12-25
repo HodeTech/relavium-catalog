@@ -339,6 +339,27 @@ def is_metadata_addition(change):
     }
 
 
+# These two list prices expired. Their replacements are inspection-only.
+# Neither a new tariff nor a change to another candidate is part of this review.
+WITHDRAWN_CANDIDATES = {
+    ("deepinfra", "default", "deepseek-ai/DeepSeek-V4.1-Flash"),
+    ("deepinfra", "default", "Qwen/Qwen3.8-27B"),
+}
+
+
+def reviewed_prices(previous, current, update):
+    withdrawn = update.get("withdrawnPriceCandidates", [])
+    if not withdrawn:
+        return previous == current
+    if withdrawn != [list(key) for key in sorted(WITHDRAWN_CANDIDATES)]:
+        return False
+    if not WITHDRAWN_CANDIDATES <= set(map(tuple, update["quoteUpdates"])):
+        return False
+    retained = [price for price in previous if deployment(price) not in WITHDRAWN_CANDIDATES]
+    return (WITHDRAWN_CANDIDATES <= {deployment(price) for price in previous}
+            and retained == current)
+
+
 def reviewed_existing_rows(before, rows, update):
     """Reject any existing-row changes outside the pinned reviews."""
     removed = set(map(tuple, update.get("removals", [])))
@@ -346,6 +367,9 @@ def reviewed_existing_rows(before, rows, update):
     claims = set(map(tuple, update.get("draftClaims", [])))
     updates = set(map(tuple, update.get("metadataUpdates", [])))
     notes = set(map(tuple, update.get("priceNoteUpdates", [])))
+    withdrawn = set(map(tuple, update.get("withdrawnPriceCandidates", [])))
+    if not withdrawn <= WITHDRAWN_CANDIDATES & quotes & updates:
+        return False
     if not notes <= updates or notes & quotes:
         return False
     if not (removed | quotes | claims | updates) <= before.keys() or not before.keys() <= rows.keys():
@@ -358,7 +382,20 @@ def reviewed_existing_rows(before, rows, update):
         metadata = dict(prior)
         added = set()
         if key in quotes:
-            if (prior["priceCandidate"] != "observation_only" or latest["observations"] == prior["observations"]
+            if key in withdrawn:
+                if (not old["tariff"] or prior["priceCandidate"] != "normalized_candidate_only"
+                        or latest["priceCandidate"] != "observation_only"):
+                    return False
+                expected = {**expected, "tariff": []}
+                metadata["priceCandidate"] = "observation_only"
+            elif key in {("deepinfra", "default", "moonshotai/Kimi-K3.1-Pro"),
+                         ("fireworks-ai", "default", "accounts/fireworks/models/kimi-k3p1-pro")}:
+                # Flex and Spot observations leave the entire prior tariff pinned.
+                if key not in updates or rows[key]["tariff"] != old["tariff"]:
+                    return False
+            elif prior["priceCandidate"] != "observation_only":
+                return False
+            if (latest["observations"] == prior["observations"]
                     or not set(prior["priceEvidenceRefs"]) < set(latest["priceEvidenceRefs"])):
                 return False
             added.update(set(latest["priceEvidenceRefs"]) - set(prior["priceEvidenceRefs"]))
@@ -392,6 +429,23 @@ def reviewed_existing_rows(before, rows, update):
             # Pin every changed value above. Permit only new, separately
             # reviewed model facts and the scoped corrections below.
             delta = field_changes(expected, rows[key])
+            if key[:2] == ("fireworks-ai", "default") and key[2] in {
+                    "accounts/fireworks/models/deepseek-v4p1-flash", "accounts/fireworks/models/glm-5p3",
+                    "accounts/fireworks/models/kimi-k3p1-pro", "accounts/fireworks/models/gpt-oss-120b"}:
+                # Read the exact public model value, never expand the rounded label.
+                prefix = "fireworks-ai-" + key[2].replace("/", "-")
+                ref = prefix + "-portal-2026-12-25"
+                if latest["limits"].get("context_evidence_ref") == ref:
+                    small = key[2].endswith("/gpt-oss-120b")
+                    if ref not in latest["evidence"] or latest["limits"].get("context_tokens") != (
+                            131072 if small else 1048576):
+                        return False
+                    old_ref = prefix + "-model"
+                    allowed = {"evidence.limits.context_evidence_ref": (None if small else old_ref, ref)}
+                    if not small:
+                        allowed["evidence.limits.context_label"] = ("1040K", None)
+                        allowed["evidence.evidence." + old_ref] = (prior["evidence"].get(old_ref), None)
+                    delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
             # These six listings describe how access is billed. They have no token tariff.
             if key[:2] in {("alibaba", "default"), ("nvidia", "default")} and "billingBasis" in latest:
                 kind, ref = (("plan_credits", "alibaba-plan-credits-2026-12-20") if key[0] == "alibaba"
@@ -618,7 +672,7 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
             and all("access" in rows[k]["evidence"].get("requestGuidance", {}) for k in drafts)
             and reviewed_existing_rows(before, rows, update)
             and previous["evidence"].items() <= current["evidence"].items()
-            and current["bundle"]["prices"] == previous["bundle"]["prices"]
+            and reviewed_prices(previous["bundle"]["prices"], current["bundle"]["prices"], update)
             and candidate_digest == update["candidateSha256"]
             and candidate["normalized"]["sha256"] == update["normalizedSha256"]
             and digest(candidate["profiles"]) == update["profilesSha256"]

@@ -41,6 +41,8 @@ evidence_ref = "deepinfra-pricing-api-deepinfra-com-d761b5b8e6-2026-12-06"
 route = "default"
 unit = "USD"
 scope = "DeepInfra public serverless OpenAI-compatible chat; Standard undiscounted list"
+observation_only = true
+superseded_by = "deepinfra-qwen-qwen3.8-27b-rates-2026-12-25"
 notes = [
   "Default real-time public model list rates, excluding private deployment, optional service tiers, promotions, and any charges outside the listed text-token categories. No cache write price is published here.",
   "The promotion is shown separately because the public inventory lists undiscounted unit rates and specifies no end date.",
@@ -58,6 +60,7 @@ route = "default"
 unit = "USD"
 scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Standard"
 observation_only = true
+superseded_by = "deepinfra-qwen-qwen3.8-27b-rates-2026-12-25"
 notes = [
   "The provider shows a 25% discount on these Standard rates.",
   "The public source does not give the promotion end date.",
@@ -75,6 +78,7 @@ route = "default"
 unit = "USD"
 scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Priority"
 observation_only = true
+superseded_by = "deepinfra-qwen-qwen3.8-27b-rates-2026-12-25"
 notes = [
   "The published Priority rates include the 25% promotion. The source gives no end date.",
 ]
@@ -90,11 +94,51 @@ route = "default"
 unit = "USD"
 scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Flex"
 observation_only = true
+superseded_by = "deepinfra-qwen-qwen3.8-27b-rates-2026-12-25"
 notes = [
   "The published Flex rates include the 25% promotion. The source gives no end date.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.12", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "1.50", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-qwen-qwen3.8-27b-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard"
+observation_only = true
+notes = ["The model API now lists these base prices without a discount. The cache read rate uses the published fraction of the input rate."]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.875", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0375", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-qwen-qwen3.8-27b-tiers-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Serverless Priority"
+observation_only = true
+notes = ["The Priority multiplier is 1.5 times Standard. Rates use the API base prices before display rounding."]
+rates = [
+  { meter = "input_tokens", amount = "0.225", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.8125", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.05625", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-qwen-qwen3.8-27b-tiers-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Serverless Flex"
+observation_only = true
+notes = ["The Flex multiplier is 0.8 times Standard. Rates use the API base prices before display rounding."]
+rates = [
+  { meter = "input_tokens", amount = "0.12", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.5", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
 ]

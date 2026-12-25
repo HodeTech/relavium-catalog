@@ -15,8 +15,10 @@ video_input = true
 prompt_cache = true
 audio_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-z-ai-glm-5.4-endpoints-2026-12-25"
 audio_input = "openrouter-z-ai-glm-5.4-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
 
@@ -32,14 +34,14 @@ mode = "automatic"
 evidence_ref = "openrouter-prompt-caching-2026-12-18"
 
 [routing]
-activeEndpoints = 12
-toolEndpoints = 12
-parallelToolEndpoints = 0
-structuredEndpoints = 11
-implicitEndpoints = 10
-minContext = 1048576
+activeEndpoints = 20
+toolEndpoints = 20
+parallelToolEndpoints = 2
+structuredEndpoints = 19
+implicitEndpoints = 18
+minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-z-ai-glm-5.4-endpoints-2026-12-20"
+evidence_ref = "openrouter-z-ai-glm-5.4-endpoints-2026-12-25"
 
 [limits]
 context_tokens = 1048576
