@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-gpt-oss-120b-portal-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/gpt-oss-120b",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/gpt-oss-120b",
+  "retrievedAt": "2026-12-24T21:38:49Z",
+  "effectiveFrom": "2026-12-24T21:38:49Z",
+  "method": "published_documentation",
+  "sourceSha256": "d6394b69f0e0198cd062e71528d11e6c4d0d73a101b1aa15cfc299a21c754f19",
+  "metadataRoutes": [
+    "default"
+  ]
+}

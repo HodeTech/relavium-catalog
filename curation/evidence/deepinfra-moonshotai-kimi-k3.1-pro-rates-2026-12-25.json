@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-moonshotai-kimi-k3.1-pro-rates-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "moonshotai/Kimi-K3.1-Pro",
+  "sourceUrl": "https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro",
+  "retrievedAt": "2026-12-24T21:37:53Z",
+  "effectiveFrom": "2026-12-24T21:37:53Z",
+  "method": "provider_api",
+  "sourceSha256": "d206be42df825fd31e0662517199e1bb8aa07421fe1f63d502cc7ca7ed05c06b",
+  "metadataRoutes": [
+    "default"
+  ]
+}

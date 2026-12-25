@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-reasoning-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/glm-5p3-flash",
+  "sourceUrl": "https://docs.fireworks.ai/serverless/specialized-model-inference/overview.md",
+  "retrievedAt": "2026-12-24T21:49:51Z",
+  "effectiveFrom": "2026-12-24T21:49:51Z",
+  "method": "published_documentation",
+  "sourceSha256": "8d4e1a176bcdacf950d16578f96108d87bd22eff809628ce008bb3884c5780a5",
+  "metadataRoutes": [
+    "default"
+  ]
+}

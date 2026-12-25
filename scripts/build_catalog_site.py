@@ -410,8 +410,11 @@ def project_source(source, review=None):
             model_prices = [price for price in model_prices if "superseded_by" not in price]
             confirmations = policy.get("price_confirmations", {})
             if model in confirmations:
-                model_prices = [confirmed_price(model_prices, confirmations[model], evidence, policy,
-                                                provider, model, route)]
+                # A list-price confirmation cannot authorize or hide a different service tier.
+                pending = [price for price in model_prices
+                           if not allowed_evidence(evidence[price["evidence_ref"]], policy)]
+                confirmed = confirmed_price(pending, confirmations[model], evidence, policy, provider, model, route)
+                model_prices = [confirmed if price is pending[0] else price for price in model_prices]
         row = {
             "provider": provider,
             "id": model,

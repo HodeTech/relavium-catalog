@@ -53,8 +53,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-moonshotai-kimi-k3-tee-offer-2026-12-25"
 rates = [
   { meter = "input_tokens", amount = "1.85", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "9.5", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.140045", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-moonshotai-kimi-k3-tee-offer-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "2.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "12", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.17411", per = 1000000, quantity_unit = "tokens" },
 ]

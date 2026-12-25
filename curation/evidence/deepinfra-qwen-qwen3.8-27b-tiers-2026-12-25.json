@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-qwen-qwen3.8-27b-tiers-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen3.8-27B",
+  "sourceUrl": "https://deepinfra.com/Qwen/Qwen3.8-27B",
+  "retrievedAt": "2026-12-24T21:38:11Z",
+  "effectiveFrom": "2026-12-24T21:38:11Z",
+  "method": "published_documentation",
+  "sourceSha256": "a2d22fb2ee58d3d4a77758e654064a723c9e21ec51f25b9b9caf6505ea0416e0",
+  "metadataRoutes": [
+    "default"
+  ]
+}

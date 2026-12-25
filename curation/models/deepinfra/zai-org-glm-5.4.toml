@@ -1,0 +1,53 @@
+id = "zai-org/GLM-5.4"
+name = "GLM-5.4"
+kind = "chat"
+reasoning_evidence_ref = "deepinfra-zai-org-glm-5.4-controls-2026-12-25"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "deepinfra-zai-org-glm-5.4-controls-2026-12-25"
+tools = true
+vision = true
+audio_input = false
+video_input = true
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-parallel-functions-2026-12-18"
+audio_input = "deepinfra-zai-org-glm-5.4-controls-2026-12-25"
+video_input = "deepinfra-zai-org-glm-5.4-controls-2026-12-25"
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "high", "max"]
+defaultEnabled = true
+mandatory = true
+defaultEffort = "max"
+
+[cache]
+mode = "automatic"
+evidence_ref = "deepinfra-global-cache-2026-12-15"
+
+[limits]
+context_tokens = 1000000
+context_evidence_ref = "deepinfra-zai-org-glm-5.4-model-2026-12-25"
+max_output_tokens = 131072
+output_evidence_ref = "deepinfra-zai-org-glm-5.4-model-2026-12-25"
+
+[[price_observations]]
+evidence_ref = "deepinfra-zai-org-glm-5.4-model-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.19", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3.74", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.221", per = 1000000, quantity_unit = "tokens" },
+]

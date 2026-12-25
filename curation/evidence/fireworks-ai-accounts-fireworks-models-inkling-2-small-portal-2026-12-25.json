@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-inkling-2-small-portal-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/inkling-2-small",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/inkling-2-small",
+  "retrievedAt": "2026-12-24T21:41:04Z",
+  "effectiveFrom": "2026-12-24T21:41:04Z",
+  "method": "published_documentation",
+  "sourceSha256": "9d48427e2ca74ce75b452f31df0b8a33a50f57d45fe52a71aefadb602a6ab6ef",
+  "metadataRoutes": [
+    "default"
+  ]
+}

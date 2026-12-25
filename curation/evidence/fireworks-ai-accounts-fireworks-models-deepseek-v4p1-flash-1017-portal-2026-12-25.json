@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-deepseek-v4p1-flash-1017-portal-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/deepseek-v4p1-flash-1017",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/deepseek-v4p1-flash-1017",
+  "retrievedAt": "2026-12-24T21:41:04Z",
+  "effectiveFrom": "2026-12-24T21:41:04Z",
+  "method": "published_documentation",
+  "sourceSha256": "55c2bd48e2424ba451643bff59f52d0a025e3c6e0226e59017576e806e4025e3",
+  "metadataRoutes": [
+    "default"
+  ]
+}

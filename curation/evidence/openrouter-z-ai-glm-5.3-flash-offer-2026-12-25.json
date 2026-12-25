@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-z-ai-glm-5.3-flash-offer-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "z-ai/glm-5.3-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/z-ai/glm-5.3-flash",
+  "retrievedAt": "2026-12-24T21:37:51Z",
+  "effectiveFrom": "2026-12-24T21:37:51Z",
+  "method": "provider_api",
+  "sourceSha256": "08b44c701ac08e406c4e732e0d117448df06579095fc14a84cd12f0ef2d86ab5",
+  "metadataRoutes": [
+    "default"
+  ]
+}

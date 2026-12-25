@@ -28,10 +28,10 @@ evidence_ref = "fireworks-cache-controls"
 reasoningControls = { note = "Fireworks describes effort settings for GLM 5.2. The table gives no equivalent mapping for GLM 5.3. Leave reasoning_effort unset.", evidence_ref = "fireworks-ai-chat-window-2026-12-20" }
 
 [limits]
-context_label = "1040K"
-context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-model"
-output_label = "1040K"
-output_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-model"
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-portal-2026-12-25"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
 
 [[price_observations]]
 evidence_ref = "fireworks-ai-pricing-fireworks-ai-3672ec624b-2026-12-06"

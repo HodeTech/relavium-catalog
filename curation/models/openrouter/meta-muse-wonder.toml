@@ -27,18 +27,18 @@ defaultEffort = "medium"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-meta-muse-wonder-implicit-2026-12-17"
+evidence_ref = "openrouter-meta-muse-wonder-endpoints-2026-12-25"
 status = "advertised"
 
 [routing]
-activeEndpoints = 2
-toolEndpoints = 2
+activeEndpoints = 3
+toolEndpoints = 3
 parallelToolEndpoints = 0
-structuredEndpoints = 2
-implicitEndpoints = 2
+structuredEndpoints = 3
+implicitEndpoints = 3
 minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-meta-muse-wonder-endpoints-2026-12-20"
+evidence_ref = "openrouter-meta-muse-wonder-endpoints-2026-12-25"
 
 [limits]
 context_tokens = 1048576

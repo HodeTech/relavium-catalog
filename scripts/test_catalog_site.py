@@ -107,17 +107,20 @@ class CatalogSiteTests(unittest.TestCase):
             build(output, source)
             data = json.loads((browser_assets(output) / "catalog.json").read_text(encoding="utf-8"))
             self.assertEqual(data["mode"], "draft")
+            self.assertNotIn("unverified", json.dumps(data).lower())
+            for path in (source / "models").glob("*/*.toml"):
+                self.assertNotIn("unverified", path.read_text(encoding="utf-8").lower(), path)
             self.assertEqual(len(data["providers"]), summary["providers"])
             self.assertEqual(len(data["models"]), summary["models"])
             self.assertEqual(sum(len(model["prices"]) for model in data["models"]), summary["observations"])
             historical = [price for model in data["models"] for price in model["prices"] if "superseded_by" in price]
-            self.assertEqual(len(historical), 54)
+            self.assertEqual(len(historical), 73)
             routed = {row["id"]: row for row in data["models"] if row["provider"] == "openrouter"}
             for model, limit in [("moonshotai/kimi-k3.1-pro", "943718"),
                                  ("nvidia/nemotron-3.5-lightning", "235929")]:
                 self.assertEqual(routed[model]["limits"]["max_output_tokens"], limit)
             self.assertEqual(routed["moonshotai/kimi-k3.1-pro"]["routing"]["activeEndpoints"], 45)
-            self.assertEqual(routed["minimax/minimax-m4"]["limits"]["max_output_tokens"], "943718")
+            self.assertEqual(routed["minimax/minimax-m4"]["limits"]["max_output_tokens"], "524288")
             for model in data["models"]:
                 if model["provider"] == "togetherai" and model["id"] in {"Qwen/Qwen4-Max", "Qwen/Qwen3.8-Flash"}:
                     self.assertEqual(model["lifecycle"]["retirementDate"], "2027-01-04")
@@ -125,7 +128,7 @@ class CatalogSiteTests(unittest.TestCase):
             glm = next(row for row in data["models"] if row["id"] == "z-ai/glm-5.3-flash")
             latest, = [price for price in glm["prices"] if "superseded_by" not in price]
             self.assertEqual({rate["meter"]: rate["amount"] for rate in latest["rates"]},
-                             {"input_tokens": "0.11", "output_tokens": "0.6", "cache_read_tokens": "0.02"})
+                             {"input_tokens": "0.075", "output_tokens": "0.25", "cache_read_tokens": "0.015"})
             self.assertTrue(all(price["superseded_by"] in data["sources"] for price in historical))
             limit_refs = {ref for model in data["models"] for ref in model.get("limitSources", {}).values()}
             lifecycle_refs = {model["lifecycle"]["evidenceRef"] for model in data["models"] if model.get("lifecycle")}
@@ -218,7 +221,8 @@ class CatalogSiteTests(unittest.TestCase):
         source = ROOT / "curation"
         review = tomllib.loads((source / "browser-publication.toml").read_text())
         approvals = review["providers"]["deepinfra"]["price_confirmations"]
-        first, second, _ = approvals.values()
+        first = approvals["moonshotai/Kimi-K3.1-Pro"]
+        second = approvals["openai/gpt-oss-120b"]
         original = first["source"]
         first["source"] = second["source"]
         with self.assertRaisesRegex(CatalogError, "exact deployment"):
@@ -255,7 +259,7 @@ class CatalogSiteTests(unittest.TestCase):
             developer_marks = {mark["developer"]: mark for mark in marks if "developer" in mark}
             self.assertEqual({key: mark["provider_name"] for key, mark in provider_marks.items()},
                              {provider["id"]: provider["name"] for provider in data["providers"]})
-            self.assertEqual(set(developer_marks) | {"InclusionAI", "MagicPath", "Nex AGI", "Prime Intellect", "Thinking Machines"},
+            self.assertEqual(set(developer_marks) | {"InclusionAI", "MagicPath", "Nex AGI", "Particle AI", "Prime Intellect", "Thinking Machines"},
                              {model["developer"] for model in data["models"]})
             self.assertNotEqual(provider_marks["tencent-tokenhub"]["file"], developer_marks["Tencent"]["file"])
             self.assertNotEqual(provider_marks["gemini"]["file"], developer_marks["Google"]["file"])
@@ -263,14 +267,15 @@ class CatalogSiteTests(unittest.TestCase):
             for name in names:
                 self.assertEqual((assets / name).read_bytes(), (ROOT / "site" / "marks" / name).read_bytes())
             self.assertEqual(len(data["providers"]), 20)
-            self.assertEqual(len(data["models"]), 170)
+            self.assertEqual(len(data["models"]), 178)
             self.assertEqual(data["setupGeneration"], "1/4")
             pins = json.loads((ROOT / "test/fixtures/catalog-comparison-v1/pins.json").read_bytes())
             outside = sorted([m["provider"], m["route"], m["id"]] for m in data["models"] if not m["inSetup"])
             self.assertEqual(outside, sorted(pins["browserUpdate"]["additions"]))
-            self.assertEqual(len(outside), 36)
-            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 296)
-            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 163)
+            self.assertEqual(len(outside), 44)
+            self.assertEqual(sum(len(model["prices"]) for model in data["models"]), 317)
+            self.assertFalse(any("pricingIncomplete" in model for model in data["models"]))
+            self.assertEqual(sum(bool(model["prices"]) for model in data["models"]), 171)
             self.assertFalse(any("superseded_by" in price for model in data["models"] for price in model["prices"]))
             self.assertEqual([model["id"] for model in data["models"] if model["provider"] == "openrouter"],
                              ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6",
@@ -278,9 +283,9 @@ class CatalogSiteTests(unittest.TestCase):
                               "google/gemini-helium", "juice/juice-1", "meta/muse-ember-1.1",
                               "meta/muse-glimmer-1.5", "mistralai/mistral-5-flash", "mistralai/mistral-5-nano",
                               "moonshotai/kimi-k3:tee", "moonshotai/kimi-k3.1-pro:tee", "nex-agi/nex-ic",
-                              "openai/gpt-6.3-astra", "prime-intellect/intellect-4:free",
+                              "openai/gpt-6.3-astra", "particle-ai/particle-1:free", "prime-intellect/intellect-4:free",
                               "prime-intellect/intellect-4", "qwen/qwen4-35b-a3b",
-                              "subquadratic/subq-savant-1.5", "thinkingmachines/inkling-2-small:tee",
+                              "subquadratic/subq-savant-1.5", "tencent/hy4.1-flash", "thinkingmachines/inkling-2-small:tee",
                               "z-ai/glm-5.3:tee"])
             self.assertNotIn("https://openrouter.ai/api/v1/models",
                              {source["sourceUrl"] for source in data["sources"].values()})
@@ -351,6 +356,37 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertEqual(free["routing"]["implicitEndpoints"], 0)
             self.assertEqual(free["reasoning"]["defaultEffort"], "max")
             self.assertTrue(free["reasoning"]["mandatory"])
+            particle = exact_model["openrouter", "default", "particle-ai/particle-1:free"]
+            self.assertFalse(particle["inSetup"])
+            self.assertEqual(particle["routing"]["implicitEndpoints"], 0)
+            self.assertIn("access", particle["requestGuidance"])
+            self.assertNotIn("cache", particle)
+            self.assertEqual(particle["limits"]["max_output_tokens"], "943718")
+            self.assertEqual(particle["reasoning"]["defaultEffort"], "high")
+            for provider, name, enabled, maximum in (
+                    ("deepinfra", "tencent/Hy4.1-flash", False, "131072"),
+                    ("openrouter", "tencent/hy4.1-flash", True, "65536")):
+                hy = exact_model[provider, "default", name]
+                self.assertEqual(hy["reasoning"]["defaultEnabled"], enabled)
+                self.assertEqual(hy["limits"]["max_output_tokens"], maximum)
+                self.assertEqual(hy["cache"]["mode"], "automatic")
+            tee = exact_model["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214:tee"]
+            self.assertEqual(tee["limits"]["max_output_tokens"], "65536")
+            glm = exact_model["deepinfra", "default", "zai-org/GLM-5.4"]
+            self.assertEqual(glm["limits"], {"context_tokens": "1000000", "max_output_tokens": "131072"})
+            self.assertTrue(glm["reasoning"]["mandatory"])
+            self.assertEqual(glm["reasoning"]["defaultEffort"], "max")
+            for row in data["models"]:
+                if row["provider"] == "fireworks-ai":
+                    self.assertEqual(row["limits"], {"context_tokens": "1048576", "output_bound": "remaining_context"})
+            kimi = exact_model["deepinfra", "default", "moonshotai/Kimi-K3.1-Pro"]
+            self.assertEqual(len(kimi["prices"]), 4)
+            base, = [q for q in kimi["prices"] if q["scope"].endswith("undiscounted list")]
+            self.assertEqual(data["sources"][base["evidence_ref"]]["sourceUrl"],
+                             "https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro")
+            flex, = [q for q in kimi["prices"] if q["scope"].endswith("Flex")]
+            self.assertNotEqual(flex["evidence_ref"], base["evidence_ref"])
+            self.assertEqual([v["amount"] for v in flex["rates"]], ["0.19", "1.9", "9.5"])
             inkling = exact_model["openrouter", "default", "thinkingmachines/inkling-2-small:tee"]
             self.assertEqual(inkling["developer"], "Thinking Machines")
             self.assertEqual(inkling["routing"]["implicitEndpoints"], 1)
@@ -408,8 +444,8 @@ class CatalogSiteTests(unittest.TestCase):
             self.assertNotIn("reasoning", juice["capabilities"])
             self.assertNotIn("toolCalling", juice)
             for model, amounts in {
-                "juice/juice-1": ["3.2", "17.6"],
-                "deepseek/deepseek-v4.1-flash-1214": ["0.009", "0.034", "0.46"],
+                "juice/juice-1": ["4", "22"],
+                "deepseek/deepseek-v4.1-flash-1214": ["0.018", "0.02", "0.1"],
                 "qwen/qwen4-35b-a3b": ["0.02", "0.15"],
                 "mistralai/mistral-5-flash": ["0.01", "0.084", "0.24"],
                 "mistralai/mistral-5-nano": ["0.005", "0.042", "0.12"],
@@ -419,9 +455,9 @@ class CatalogSiteTests(unittest.TestCase):
                 self.assertTrue(row["capabilities"]["vision"])
                 if model == "qwen/qwen4-35b-a3b":
                     self.assertEqual(row["cache"]["mode"], "endpoint_dependent")
-                    self.assertEqual((row["cache"]["implicitEndpoints"], row["cache"]["activeEndpoints"]), (15, 17))
+                    self.assertEqual((row["cache"]["implicitEndpoints"], row["cache"]["activeEndpoints"]), (16, 18))
                     self.assertEqual(row["routing"]["parallelToolEndpoints"], 1)
-                    self.assertEqual(row["routing"]["toolEndpoints"], 17)
+                    self.assertEqual(row["routing"]["toolEndpoints"], 18)
                     self.assertEqual((row["routing"]["minContext"], row["routing"]["maxContext"]), (262144, 1048576))
                     self.assertNotIn("promptCache", row["capabilities"])
                 elif model == "juice/juice-1":

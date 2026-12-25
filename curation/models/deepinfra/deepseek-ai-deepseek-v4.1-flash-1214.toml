@@ -46,6 +46,7 @@ route = "default"
 unit = "USD"
 scope = "Serverless Standard public list"
 observation_only = true
+superseded_by = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-rates-2026-12-25"
 rates = [
   { meter = "input_tokens", amount = "0.20", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.60", per = 1000000, quantity_unit = "tokens" },
@@ -58,6 +59,20 @@ route = "default"
 unit = "USD"
 scope = "Promotional Standard with 51% discount, expiry unspecified"
 observation_only = true
+superseded_by = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-rates-2026-12-25"
+rates = [
+  { meter = "input_tokens", amount = "0.098", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.294", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.00294", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-deepseek-ai-deepseek-v4.1-flash-1214-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard"
+observation_only = true
+notes = ["The model API now lists these base prices without a discount. The cache read rate uses the published fraction of the input rate."]
 rates = [
   { meter = "input_tokens", amount = "0.098", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.294", per = 1000000, quantity_unit = "tokens" },

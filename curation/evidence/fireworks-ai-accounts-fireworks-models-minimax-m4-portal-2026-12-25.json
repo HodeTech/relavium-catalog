@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-minimax-m4-portal-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/minimax-m4",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/minimax-m4",
+  "retrievedAt": "2026-12-24T21:38:50Z",
+  "effectiveFrom": "2026-12-24T21:38:50Z",
+  "method": "published_documentation",
+  "sourceSha256": "3a3a59d075e731c771ace749438933faaf4b6c769a64a316b0cebdf83b909680",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4.1-flash-rates-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "sourceUrl": "https://api.deepinfra.com/models/deepseek-ai/DeepSeek-V4.1-Flash",
+  "retrievedAt": "2026-12-24T21:37:52Z",
+  "effectiveFrom": "2026-12-24T21:37:52Z",
+  "method": "provider_api",
+  "sourceSha256": "fbb68bb2edf600a46a89b9f8497e0e0e37c51a27280012b5ec69d1bea93a0f69",
+  "metadataRoutes": [
+    "default"
+  ]
+}

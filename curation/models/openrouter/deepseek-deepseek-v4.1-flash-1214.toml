@@ -31,18 +31,18 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-refresh-2026-12-22"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-25"
 status = "advertised"
 
 [routing]
-activeEndpoints = 65
-toolEndpoints = 65
-parallelToolEndpoints = 19
-structuredEndpoints = 61
-implicitEndpoints = 65
-minContext = 262144
+activeEndpoints = 69
+toolEndpoints = 69
+parallelToolEndpoints = 20
+structuredEndpoints = 65
+implicitEndpoints = 69
+minContext = 524288
 maxContext = 1048576
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-refresh-2026-12-22"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-25"
 
 [limits]
 context_tokens = 1048576
@@ -114,8 +114,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-25"
 rates = [
   { meter = "input_tokens", amount = "0.034", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.46", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.009", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.018", per = 1000000, quantity_unit = "tokens" },
 ]

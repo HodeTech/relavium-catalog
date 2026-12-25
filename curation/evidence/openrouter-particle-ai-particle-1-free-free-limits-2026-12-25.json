@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-particle-ai-particle-1-free-free-limits-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "particle-ai/particle-1:free",
+  "sourceUrl": "https://openrouter.ai/docs/api/reference/limits",
+  "retrievedAt": "2026-12-24T21:38:10Z",
+  "effectiveFrom": "2026-12-24T21:38:10Z",
+  "method": "published_documentation",
+  "sourceSha256": "fd24bac9019885d6c62cd2dffcff82e6d8293e4e8a9a9bb6d5fd9d8aacd3a767",
+  "metadataRoutes": [
+    "default"
+  ]
+}

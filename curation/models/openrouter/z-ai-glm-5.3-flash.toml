@@ -115,8 +115,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-z-ai-glm-5.3-flash-offer-2026-12-25"
 rates = [
   { meter = "input_tokens", amount = "0.11", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-z-ai-glm-5.3-flash-offer-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
 ]

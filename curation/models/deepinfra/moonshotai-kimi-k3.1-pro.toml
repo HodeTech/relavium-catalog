@@ -90,6 +90,7 @@ route = "default"
 unit = "USD"
 scope = "DeepInfra public serverless OpenAI-compatible chat, promotional Flex"
 observation_only = true
+superseded_by = "deepinfra-moonshotai-kimi-k3.1-pro-flex-2026-12-25"
 notes = [
   "The published Flex rates include the 5% promotion. The source gives no end date.",
 ]
@@ -97,4 +98,17 @@ rates = [
   { meter = "input_tokens", amount = "1.52", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "7.60", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.152", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "deepinfra-moonshotai-kimi-k3.1-pro-flex-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Serverless promotional Flex"
+observation_only = true
+notes = ["Flex now matches promotional Standard at 1x. The provider shows a 5% discount without an end date."]
+rates = [
+  { meter = "input_tokens", amount = "1.9", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "9.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.19", per = 1000000, quantity_unit = "tokens" },
 ]

@@ -57,10 +57,22 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-juice-juice-1-offer-2026-12-25"
 notes = [
   "The listed price includes a 20% discount at observation time.",
 ]
 rates = [
   { meter = "input_tokens", amount = "3.2", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "17.6", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-juice-juice-1-offer-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "22", per = 1000000, quantity_unit = "tokens" },
 ]

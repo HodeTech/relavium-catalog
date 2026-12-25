@@ -28,8 +28,8 @@ evidence_ref = "fireworks-cache-controls"
 reasoningControls = { note = "Leave reasoning_effort unset. The Fireworks Chat Completions guide lists no M4 effort mapping. JSON schema mode suppresses reasoning output.", evidence_ref = "fireworks-ai-chat-window-2026-12-20" }
 
 [limits]
-context_label = "1040K"
-context_evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-model-2026-12-17"
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-minimax-m4-portal-2026-12-25"
 output_bound = "remaining_context"
 output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
 

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-particle-ai-particle-1-free-offer-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "particle-ai/particle-1:free",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/particle-ai/particle-1:free",
+  "retrievedAt": "2026-12-24T21:38:31Z",
+  "effectiveFrom": "2026-12-24T21:38:31Z",
+  "method": "provider_api",
+  "sourceSha256": "61ebe1d34c6469e874e3efda0ea4c3c4da3a0f95918c7a22d3ce80bf381fc303",
+  "metadataRoutes": [
+    "default"
+  ]
+}

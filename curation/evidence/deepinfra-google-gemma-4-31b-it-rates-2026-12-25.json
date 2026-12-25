@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-google-gemma-4-31b-it-rates-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "google/gemma-4-31B-it",
+  "sourceUrl": "https://api.deepinfra.com/models/google/gemma-4-31B-it",
+  "retrievedAt": "2026-12-24T21:37:52Z",
+  "effectiveFrom": "2026-12-24T21:37:52Z",
+  "method": "provider_api",
+  "sourceSha256": "48275a1c1346bee35faa38bd4e0e7f99fc32e3e133d1d4d7eeae912bd9758b9d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

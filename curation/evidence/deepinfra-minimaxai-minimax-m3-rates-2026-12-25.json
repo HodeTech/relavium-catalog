@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-minimaxai-minimax-m3-rates-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "MiniMaxAI/MiniMax-M3",
+  "sourceUrl": "https://api.deepinfra.com/models/MiniMaxAI/MiniMax-M3",
+  "retrievedAt": "2026-12-24T21:37:53Z",
+  "effectiveFrom": "2026-12-24T21:37:53Z",
+  "method": "provider_api",
+  "sourceSha256": "fd7b0969701682dce3bbcd5234ebc73d721927dc74f3de37c3d5e6762208d743",
+  "metadataRoutes": [
+    "default"
+  ]
+}

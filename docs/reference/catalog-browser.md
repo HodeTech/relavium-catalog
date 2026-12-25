@@ -187,9 +187,9 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-22 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-22-pm)
-includes 170 deployments across 20 providers and 296 price observations
-on 163 deployments. Compared with signed setup 1/4 it adds 36 rows and
+The [2026-12-25 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-25)
+includes 178 deployments across 20 providers and 317 price observations
+on 171 deployments. Compared with signed setup 1/4 it adds 44 rows and
 leaves out two unlisted OpenRouter variants and two Together AI Qwen
 models. Their cards still report serverless access as unavailable despite
 the revised January 4 retirement date. A link to the free
@@ -200,15 +200,15 @@ and shared context constraints without ranking them as fixed maxima.
 Use **In signed setup 1/4** to see the 134 exact provider, route and model
 combinations present in that release. The build checks the compressed
 [setup bundle](../../releases/stable/1-4/offline.json) against the reviewed
-digest before comparing IDs. The other 36 cards warn **Outside setup 1/4**.
+digest before comparing IDs. The other 44 cards warn **Outside setup 1/4**.
 Details and comparisons show the distinction. A local installation can
 use an earlier generation. Account access and stream checks are independent.
 Choose **Show tested streams** to restrict the current results to routes
 with a recorded visible text stream. Five rows carry the **Stream tested**
 badge. Provider documentation alone cannot qualify a stream. The
-[route audit](model-coverage-2026-12-22-pm.md) separates stream and tool proofs.
-Twelve rows flag account restrictions. Four legacy Bedrock routes show
-**Existing customers only**. The other eight show **Check access**.
+[route audit](model-coverage-2026-12-25.md) separates stream and tool proofs.
+Thirteen rows flag account restrictions. Four legacy Bedrock routes show
+**Existing customers only**. The other nine show **Check access**.
 Details and comparisons link to the applicable policy. On ten Bedrock
 Responses routes the structured output field explains when to disable
 streaming for JSON Schema. Cache retention floors appear separately from
@@ -249,11 +249,13 @@ The browser identifies sources that require authentication,
 including EVREN's model controls. The link identifies the endpoint. The site
 never fetches account data. A partial price flag means one or more rates
 were omitted from the public projection, including when no tier can be shown.
-For a single unchanged quote, `price_confirmations` pins the SHA-256 of
+For a single unchanged quote that needs a public source, `price_confirmations` pins the SHA-256 of
 the normalized browser price with its original citation. A separate public
 API capture must match the provider, model and serving route. Any change
 to the quote requires a fresh review. The original quote and its source
-stay in the draft and billing input.
+stay in the draft and billing input. Other approved tiers retain their own
+citations. If two quotes need new sources, a single confirmation cannot
+authorize either one.
 Only the individually reviewed OpenRouter records in the
 [publication policy](../../curation/browser-publication.toml) are included.
 See the [comparison procedure](publisher-cli.md#reproduce-the-pinned-inputs).

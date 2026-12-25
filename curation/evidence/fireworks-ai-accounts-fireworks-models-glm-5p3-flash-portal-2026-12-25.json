@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-portal-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/glm-5p3-flash",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/glm-5p3-flash",
+  "retrievedAt": "2026-12-24T21:41:03Z",
+  "effectiveFrom": "2026-12-24T21:41:03Z",
+  "method": "published_documentation",
+  "sourceSha256": "42b13c076ad2d008d5d022b9cca04083a9c06a337fcaae379220e0b22ba84cc2",
+  "metadataRoutes": [
+    "default"
+  ]
+}

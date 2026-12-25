@@ -1,5 +1,69 @@
 # Catalog price observations
 
+## December 25 refresh
+
+The [browser candidate](model-coverage.md#inventory-refresh-2026-12-25)
+shows all 317 current observations for its 171 priced routes. Four Alibaba
+deployments use plan credits and three NVIDIA deployments offer developer
+access. The full draft retains 439 observations on 212 routes, including
+73 historical quotes. The 33 new observations are for review only.
+Signed client billing remains unchanged.
+
+### Routed prices
+
+The [OpenRouter model feed](https://openrouter.ai/api/v1/models) and individual
+model records agree on these rates. Prices are USD per million tokens.
+A dash means the offer omitted the meter. A zero is an explicit quote.
+The selected provider may change between requests.
+
+| Exact model ID | Input | Output | Cache read |
+|---|---:|---:|---:|
+| [deepseek/deepseek-v4-pro](models/openrouter/deepseek-deepseek-v4-pro.toml) | 0.87894 | 1.5146 | 0.2 |
+| [deepseek/deepseek-v4.1-flash-1214](models/openrouter/deepseek-deepseek-v4.1-flash-1214.toml) | 0.02 | 0.1 | 0.018 |
+| [deepseek/deepseek-v4.1-flash-1214:tee](models/openrouter/deepseek-deepseek-v4.1-flash-1214-tee.toml) | 0.21 | 1.1 | 0.0021 |
+| [juice/juice-1](models/openrouter/juice-juice-1.toml) | 4 | 22 | — |
+| [moonshotai/kimi-k3.1-pro](models/openrouter/moonshotai-kimi-k3.1-pro.toml) | 0.3 | 8 | 0.15 |
+| [moonshotai/kimi-k3:tee](models/openrouter/moonshotai-kimi-k3-tee.toml) | 2.3 | 12 | 0.17411 |
+| [particle-ai/particle-1:free](models/openrouter/particle-ai-particle-1-free.toml) | 0 | 0 | — |
+| [tencent/hy4.1-flash](models/openrouter/tencent-hy4.1-flash.toml) | 0.035 | 0.1405 | 0.0015 |
+| [z-ai/glm-5.3](models/openrouter/z-ai-glm-5.3.toml) | 0.45 | 2 | 0 |
+| [z-ai/glm-5.3-flash](models/openrouter/z-ai-glm-5.3-flash.toml) | 0.075 | 0.25 | 0.015 |
+
+### DeepInfra
+
+The following base prices are now listed without a discount. The figures
+below apply the published multipliers before display rounding. Each cell
+gives input, output and cache read in USD per million tokens.
+
+| Model | Standard | Priority | Flex |
+|---|---|---|---|
+| [DeepSeek V4.1 Flash](models/deepinfra/deepseek-ai-deepseek-v4.1-flash.toml) | 0.14 / 0.42 / 0.0042 | 0.21 / 0.63 / 0.0063 | 0.112 / 0.336 / 0.00336 |
+| [DeepSeek V4.1 Flash 1214](models/deepinfra/deepseek-ai-deepseek-v4.1-flash-1214.toml) | 0.098 / 0.294 / 0.00294 | — | — |
+| [Qwen3.8 27B](models/deepinfra/qwen-qwen3.8-27b.toml) | 0.15 / 1.875 / 0.0375 | 0.225 / 2.8125 / 0.05625 | 0.12 / 1.50 / 0.03 |
+
+[HY4.1 Flash](models/deepinfra/tencent-hy4.1-flash.toml) has a 20% discount
+with no published end date. [Kimi K3.1 Pro](models/deepinfra/moonshotai-kimi-k3.1-pro.toml)
+now has a 1x Flex multiplier during its 5% promotion.
+[GLM-5.4](models/deepinfra/zai-org-glm-5.4.toml) lists 1.19 / 3.74 / 0.221.
+The public inventory check validates tier counts and multipliers against
+the current Standard price, including cache reads.
+
+Five previously hidden list prices now have model-specific confirmations
+for DeepSeek V4 Pro, Gemma 4 31B IT, MiniMax M3, Kimi K3.1 Pro and Nemotron
+3 Super 120B. Each confirmation pins a single unchanged base quote. Each
+other tier keeps its own citation. The comparison withdraws only the stale
+DeepSeek V4.1 Flash and Qwen3.8 27B price candidates. The 29 remaining draft
+candidates match the prior rates, including 27 in the browser selection.
+
+### Fireworks AI
+
+[Serverless pricing](https://docs.fireworks.ai/serverless/pricing.md)
+covers Standard, Priority and eligible Spot offers. The [GLM-5.4 portal](https://app.fireworks.ai/models/fireworks/glm-5p4)
+quotes its own Standard and Priority rates. The refresh adds Spot rates
+for DeepSeek V4.1 Flash 1214 and Kimi K3.1 Pro. The new GLM-5.3 Flash
+Ultra-fast preview uses a [separate router ID](https://docs.fireworks.ai/serverless/serverless-modes.md).
+Its price and dedicated or adapter charges do not enter the base chat comparison.
+
 The model TOML files retain dated public tariff observations for their exact
 provider, model ID and route. The publisher verifies signed setup releases and
 synthetic fixtures. Runtime rates remain subject to the versioned Relavium

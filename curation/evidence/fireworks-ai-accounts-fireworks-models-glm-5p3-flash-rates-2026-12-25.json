@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-rates-2026-12-25",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/glm-5p3-flash",
+  "sourceUrl": "https://docs.fireworks.ai/serverless/pricing.md",
+  "retrievedAt": "2026-12-24T21:38:36Z",
+  "effectiveFrom": "2026-12-24T21:38:36Z",
+  "method": "published_documentation",
+  "sourceSha256": "20487e1a2e03c79b46a7ff8a78602e5c04ec3bc8343e261d936e9a8df5d61f41",
+  "metadataRoutes": [
+    "default"
+  ]
+}

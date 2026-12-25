@@ -1,0 +1,77 @@
+id = "accounts/fireworks/models/glm-5p3-flash"
+name = "GLM-5.3 Flash"
+kind = "chat"
+reasoning_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-reasoning-2026-12-25"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-portal-2026-12-25"
+tools = true
+vision = true
+streaming = true
+parallel_tools = true
+structured_output = true
+prompt_cache = true
+video_input = true
+reasoning = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+video_input = "fireworks-ai-serverless-video-2026-12-20"
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "max"]
+defaultEnabled = true
+defaultEffort = "max"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-portal-2026-12-25"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Standard serverless Chat"
+observation_only = true
+notes = ["Flex and Ultra-fast use separate router IDs. These prices apply only to the base model ID."]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.03", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.1875", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.625", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0375", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-glm-5p3-flash-rates-2026-12-25"
+route = "default"
+unit = "USD"
+scope = "Global Spot serverless Chat"
+observation_only = true
+notes = ["Spot is a separate service tier. Capacity is interruptible."]
+rates = [
+  { meter = "input_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
+]

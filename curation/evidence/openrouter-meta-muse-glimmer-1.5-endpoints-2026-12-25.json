@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-muse-glimmer-1.5-endpoints-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "meta/muse-glimmer-1.5",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/meta/muse-glimmer-1.5/endpoints",
+  "retrievedAt": "2026-12-24T21:37:53Z",
+  "effectiveFrom": "2026-12-24T21:37:53Z",
+  "method": "provider_api",
+  "sourceSha256": "f5d1dd47ebf8f020d7981ad66768ecdc806e8157e61afea181de3e10d0c01875",
+  "metadataRoutes": [
+    "default"
+  ]
+}

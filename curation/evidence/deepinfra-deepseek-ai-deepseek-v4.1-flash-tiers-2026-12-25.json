@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-deepseek-ai-deepseek-v4.1-flash-tiers-2026-12-25",
+  "provider": "deepinfra",
+  "appliesTo": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "sourceUrl": "https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash",
+  "retrievedAt": "2026-12-24T21:38:11Z",
+  "effectiveFrom": "2026-12-24T21:38:11Z",
+  "method": "published_documentation",
+  "sourceSha256": "11bbdcd715f175f67f4921ab4864c8950b094c41124c0b83cda8b5fa5cc994f1",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-tencent-hy4.1-flash-offer-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "tencent/hy4.1-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/tencent/hy4.1-flash",
+  "retrievedAt": "2026-12-24T21:38:30Z",
+  "effectiveFrom": "2026-12-24T21:38:30Z",
+  "method": "provider_api",
+  "sourceSha256": "af536f4596b91f49899a5b3be017efb0f77eae44c63fe617866f1ddbfaa2b8a9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

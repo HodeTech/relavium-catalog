@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-minimax-minimax-m4-offer-2026-12-25",
+  "provider": "openrouter",
+  "appliesTo": "minimax/minimax-m4",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/minimax/minimax-m4",
+  "retrievedAt": "2026-12-24T21:37:51Z",
+  "effectiveFrom": "2026-12-24T21:37:51Z",
+  "method": "provider_api",
+  "sourceSha256": "c9be39ee3951838d1840be341f420b6e419003f9a7c742c76cf8272030aa6c45",
+  "metadataRoutes": [
+    "default"
+  ]
+}
