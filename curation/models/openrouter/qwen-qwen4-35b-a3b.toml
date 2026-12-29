@@ -33,17 +33,17 @@ mode = "endpoint_dependent"
 status = "advertised"
 implicitEndpoints = 16
 activeEndpoints = 18
-evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-25"
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-29"
 
 [routing]
 activeEndpoints = 18
 toolEndpoints = 18
-parallelToolEndpoints = 1
+parallelToolEndpoints = 17
 structuredEndpoints = 18
 implicitEndpoints = 16
 minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-25"
+evidence_ref = "openrouter-qwen-qwen4-35b-a3b-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576

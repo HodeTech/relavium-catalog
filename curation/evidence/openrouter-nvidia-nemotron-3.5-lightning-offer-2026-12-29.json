@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "nvidia/nemotron-3.5-lightning",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/nvidia/nemotron-3.5-lightning",
+  "retrievedAt": "2026-12-29T14:54:23Z",
+  "effectiveFrom": "2026-12-29T14:54:23Z",
+  "method": "provider_api",
+  "sourceSha256": "67434e4e114572a223f0c72960f93407cc68a853d783635cc29c37405527423f",
+  "metadataRoutes": [
+    "default"
+  ]
+}

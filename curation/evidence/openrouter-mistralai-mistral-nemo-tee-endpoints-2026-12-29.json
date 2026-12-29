@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-mistralai-mistral-nemo-tee-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "mistralai/mistral-nemo:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/mistralai/mistral-nemo:tee/endpoints",
+  "retrievedAt": "2026-12-29T15:02:05Z",
+  "effectiveFrom": "2026-12-29T15:02:05Z",
+  "method": "provider_api",
+  "sourceSha256": "2fd33102c62076fce61a3acbcfbef732654c97871ff4fd46efc335ced9724054",
+  "metadataRoutes": [
+    "default"
+  ]
+}

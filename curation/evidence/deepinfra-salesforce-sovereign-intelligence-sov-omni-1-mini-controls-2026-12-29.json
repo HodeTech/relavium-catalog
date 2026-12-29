@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-controls-2026-12-29",
+  "provider": "deepinfra",
+  "appliesTo": "salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+  "sourceUrl": "https://deepinfra.com/salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+  "retrievedAt": "2026-12-29T14:55:01Z",
+  "effectiveFrom": "2026-12-29T14:55:01Z",
+  "method": "published_documentation",
+  "sourceSha256": "dfaa55e1b54d444fb1473b8d416804dc3b1cd71f4db3c7ea73e8bd7c108ebc74",
+  "metadataRoutes": [
+    "default"
+  ]
+}

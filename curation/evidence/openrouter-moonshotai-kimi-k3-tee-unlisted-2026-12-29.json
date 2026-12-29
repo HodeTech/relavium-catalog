@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-moonshotai-kimi-k3-tee-unlisted-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "moonshotai/kimi-k3:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models",
+  "retrievedAt": "2026-12-29T14:54:20Z",
+  "effectiveFrom": "2026-12-29T14:54:20Z",
+  "method": "provider_api",
+  "sourceSha256": "56ef9320c29b52b17c998f3930c750a2f41ff960067ea164e3296fd160aca6b0",
+  "metadataRoutes": [
+    "default"
+  ]
+}

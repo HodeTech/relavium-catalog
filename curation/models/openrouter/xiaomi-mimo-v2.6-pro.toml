@@ -15,8 +15,10 @@ reasoning = true
 video_input = true
 prompt_cache = true
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-xiaomi-mimo-v2.6-pro-endpoints-2026-12-29"
 streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
@@ -25,18 +27,18 @@ mandatory = false
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-xiaomi-mimo-v2.6-pro-endpoints-2026-12-25"
+evidence_ref = "openrouter-xiaomi-mimo-v2.6-pro-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
 activeEndpoints = 4
 toolEndpoints = 4
-parallelToolEndpoints = 0
+parallelToolEndpoints = 4
 structuredEndpoints = 4
 implicitEndpoints = 4
 minContext = 524288
 maxContext = 1048576
-evidence_ref = "openrouter-xiaomi-mimo-v2.6-pro-endpoints-2026-12-25"
+evidence_ref = "openrouter-xiaomi-mimo-v2.6-pro-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576

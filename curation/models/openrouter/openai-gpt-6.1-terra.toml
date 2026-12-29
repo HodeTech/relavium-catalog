@@ -15,8 +15,10 @@ prompt_cache = true
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-openai-gpt-6.1-terra-endpoints-2026-12-29"
 audio_input = "openrouter-openai-gpt-6.1-terra-settings-2026-12-18"
 video_input = "openrouter-openai-gpt-6.1-terra-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
@@ -38,12 +40,12 @@ defaultExplicitTtlSeconds = 1800
 [routing]
 activeEndpoints = 5
 toolEndpoints = 5
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 5
 implicitEndpoints = 0
 minContext = 1050000
 maxContext = 1050000
-evidence_ref = "openrouter-openai-gpt-6.1-terra-endpoints-2026-12-20"
+evidence_ref = "openrouter-openai-gpt-6.1-terra-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1050000

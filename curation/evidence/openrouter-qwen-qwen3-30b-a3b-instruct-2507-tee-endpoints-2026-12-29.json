@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen3-30b-a3b-instruct-2507:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/qwen/qwen3-30b-a3b-instruct-2507:tee/endpoints",
+  "retrievedAt": "2026-12-29T15:02:06Z",
+  "effectiveFrom": "2026-12-29T15:02:06Z",
+  "method": "provider_api",
+  "sourceSha256": "591d1262fa978a18eabe28ba8eb137472fcf9b915071f7a25fec0c1504aacb4d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

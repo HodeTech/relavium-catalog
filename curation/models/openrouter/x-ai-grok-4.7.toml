@@ -15,8 +15,10 @@ prompt_cache = true
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-x-ai-grok-4.7-endpoints-2026-12-29"
 audio_input = "openrouter-x-ai-grok-4.7-settings-2026-12-18"
 video_input = "openrouter-x-ai-grok-4.7-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
@@ -35,12 +37,12 @@ evidence_ref = "openrouter-prompt-caching-2026-12-18"
 [routing]
 activeEndpoints = 6
 toolEndpoints = 6
-parallelToolEndpoints = 0
+parallelToolEndpoints = 2
 structuredEndpoints = 6
 implicitEndpoints = 4
 minContext = 500000
 maxContext = 500000
-evidence_ref = "openrouter-x-ai-grok-4.7-endpoints-2026-12-20"
+evidence_ref = "openrouter-x-ai-grok-4.7-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 500000

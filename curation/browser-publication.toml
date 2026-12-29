@@ -1,8 +1,8 @@
 # Editorial browser release. See docs/reference/catalog-browser.md.
-reviewed_on = "2026-12-25"
+reviewed_on = "2026-12-29"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "bfdd880811f57dc2bfa4aaaede78b36956d5432ca1558fef2b726c575f943218"
+projection_sha256 = "ab3871ba907baad773a733517d0f70e606ff0290f7d80fa54f450aa42c1e1e13"
 
 # Only exact route membership is displayed. Account access is independent.
 [setup]
@@ -80,6 +80,7 @@ authenticated_feeds = [
 ]
 
 [providers.deepinfra]
+excluded_models = ["inclusionAI/Ling-3.2-flash"]
 documentation = ["deepinfra.com", "docs.deepinfra.com"]
 public_feeds = [
   "https://api.deepinfra.com/models/MiniMaxAI/MiniMax-M3",
@@ -95,6 +96,9 @@ public_feeds = [
   "https://api.deepinfra.com/models/tencent/Hy4.1-flash",
   "https://api.deepinfra.com/models/moonshotai/Kimi-K3.1-Pro",
   "https://api.deepinfra.com/models/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
+  "https://api.deepinfra.com/models/inclusionAI/Ling-3.3-flash",
+  "https://api.deepinfra.com/models/salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+  "https://api.deepinfra.com/models/Qwen/Qwen4-35B-A3B",
 ]
 
 # Confirm single unchanged base quotes using exact public model records.
@@ -109,6 +113,7 @@ public_feeds = [
 "zai-org/GLM-5.3-Flash" = { source = "deepinfra-zai-org-glm-5.3-flash-rates-2026-12-20", sha256 = "ab3115c8b6cbf1c8664f31c7231e343b6f6c0720b319c8013baec995e3dea40e" }
 
 [providers.deepinfra.models_by_developer]
+"Salesforce" = ["salesforce-sovereign-intelligence/SOV-Omni-1-Mini"]
 "Tencent" = ["tencent/Hy4.1-flash"]
 "Meta" = ["meta-models/Muse-Glimmer-1.5-30B"]
 "Alibaba Cloud" = ["Qwen/Qwen3.8-27B", "Qwen/Qwen4-35B-A3B"]
@@ -119,13 +124,14 @@ public_feeds = [
 "NVIDIA" = ["nvidia/NVIDIA-Nemotron-3-Super-120B-A12B", "nvidia/NVIDIA-Nemotron-3.5-Super-VL"]
 "OpenAI" = ["openai/gpt-oss-120b"]
 "Z.ai" = ["zai-org/GLM-5.3-Flash", "zai-org/GLM-5.4"]
-"InclusionAI" = ["inclusionAI/Ling-3.2-flash"]
+"InclusionAI" = ["inclusionAI/Ling-3.3-flash"]
 
 [providers.deepseek]
 model_developer = "DeepSeek"
 documentation = ["api-docs.deepseek.com"]
 
 [providers.evren]
+excluded_models = ["gemma-4-31b", "glm-5.3"]
 documentation = ["evren.ssyz.org.tr"]
 public_feeds = ["https://api.ssyz.org.tr/api/v1/public/llm-stats"]
 authenticated_feeds = ["https://evren-llmapi.ssyz.org.tr/v1/models"]
@@ -134,8 +140,7 @@ inventory = "evren-public-model-inventory"
 [providers.evren.models_by_developer]
 "Alibaba Cloud" = ["qwen3-vl-30b", "qwen3.8-flash-next"]
 "DeepSeek" = ["deepseek-v4.1-flash"]
-"Google" = ["gemma-4-31b"]
-"Z.ai" = ["glm-5.3"]
+"Google" = ["gemma-4-26b-moe"]
 
 [providers.fireworks-ai]
 documentation = ["docs.fireworks.ai", "fireworks.ai"]
@@ -193,6 +198,14 @@ documentation = ["developers.openai.com"]
 [providers.openrouter]
 documentation = ["openrouter.ai"]
 included_models = [
+  "qwen/qwen3-vl-30b-a3b-instruct:tee",
+  "qwen/qwen3-coder-next:tee",
+  "qwen/qwen3-30b-a3b-instruct-2507:tee",
+  "openai/gpt-oss-120b:tee",
+  "moonshotai/kimi-k3.2-flash",
+  "mistralai/mistral-nemo:tee",
+  "meta/muse-glimmer-1.5:tee",
+  "deepseek/deepseek-v3.2:tee",
   "tencent/hy4.1-flash",
   "particle-ai/particle-1:free",
   "anthropic/claude-opus-5.6",
@@ -201,7 +214,7 @@ included_models = [
   "z-ai/glm-5.3:tee",
   "subquadratic/subq-savant-1.5",
   "thinkingmachines/inkling-2-small:tee",
-  "meta/muse-glimmer-1.5", "moonshotai/kimi-k3:tee", "prime-intellect/intellect-4", "prime-intellect/intellect-4:free",
+  "meta/muse-glimmer-1.5", "prime-intellect/intellect-4", "prime-intellect/intellect-4:free",
   "google/gemini-helium",
   "deepseek/deepseek-v4.1-flash-1214:tee",
   "nex-agi/nex-ic",
@@ -268,8 +281,6 @@ public_feeds = [
   "https://openrouter.ai/api/v1/models/z-ai/glm-5.4/endpoints",
   "https://openrouter.ai/api/v1/models/meta/muse-glimmer-1.5/endpoints",
   "https://openrouter.ai/api/v1/model/meta/muse-glimmer-1.5",
-  "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3:tee/endpoints",
-  "https://openrouter.ai/api/v1/model/moonshotai/kimi-k3:tee",
   "https://openrouter.ai/api/v1/models/prime-intellect/intellect-4/endpoints",
   "https://openrouter.ai/api/v1/model/prime-intellect/intellect-4",
   "https://openrouter.ai/api/v1/models/prime-intellect/intellect-4:free/endpoints",
@@ -302,6 +313,23 @@ public_feeds = [
   "https://openrouter.ai/api/v1/models/particle-ai/particle-1:free/endpoints",
   "https://openrouter.ai/api/v1/model/tencent/hy4.1-flash",
   "https://openrouter.ai/api/v1/models/tencent/hy4.1-flash/endpoints",
+  "https://openrouter.ai/api/v1/model/google/gemma-4-31b-it",
+  "https://openrouter.ai/api/v1/model/deepseek/deepseek-v3.2:tee",
+  "https://openrouter.ai/api/v1/models/deepseek/deepseek-v3.2:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/meta/muse-glimmer-1.5:tee",
+  "https://openrouter.ai/api/v1/models/meta/muse-glimmer-1.5:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/mistralai/mistral-nemo:tee",
+  "https://openrouter.ai/api/v1/models/mistralai/mistral-nemo:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/moonshotai/kimi-k3.2-flash",
+  "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.2-flash/endpoints",
+  "https://openrouter.ai/api/v1/model/openai/gpt-oss-120b:tee",
+  "https://openrouter.ai/api/v1/models/openai/gpt-oss-120b:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/qwen/qwen3-30b-a3b-instruct-2507:tee",
+  "https://openrouter.ai/api/v1/models/qwen/qwen3-30b-a3b-instruct-2507:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/qwen/qwen3-coder-next:tee",
+  "https://openrouter.ai/api/v1/models/qwen/qwen3-coder-next:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/qwen/qwen3-vl-30b-a3b-instruct:tee",
+  "https://openrouter.ai/api/v1/models/qwen/qwen3-vl-30b-a3b-instruct:tee/endpoints",
 ]
 
 [providers.openrouter.models_by_developer]
@@ -311,21 +339,22 @@ public_feeds = [
 "SubQ" = ["subquadratic/subq-savant-1.5"]
 "Z.ai" = ["z-ai/glm-5.3:tee"]
 "Thinking Machines" = ["thinkingmachines/inkling-2-small:tee"]
-"OpenAI" = ["openai/gpt-6.3-astra"]
-"DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1214:tee"]
+"OpenAI" = ["openai/gpt-6.3-astra", "openai/gpt-oss-120b:tee"]
+"DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1214:tee", "deepseek/deepseek-v3.2:tee"]
 "Google" = ["google/gemini-helium"]
 "Nex AGI" = ["nex-agi/nex-ic"]
-"Meta" = ["meta/muse-ember-1.1", "meta/muse-glimmer-1.5"]
-"Moonshot AI" = ["moonshotai/kimi-k3:tee", "moonshotai/kimi-k3.1-pro:tee"]
+"Meta" = ["meta/muse-ember-1.1", "meta/muse-glimmer-1.5", "meta/muse-glimmer-1.5:tee"]
+"Moonshot AI" = ["moonshotai/kimi-k3.1-pro:tee", "moonshotai/kimi-k3.2-flash"]
 "Prime Intellect" = ["prime-intellect/intellect-4", "prime-intellect/intellect-4:free"]
-"Alibaba Cloud" = ["qwen/qwen4-35b-a3b"]
+"Alibaba Cloud" = ["qwen/qwen4-35b-a3b", "qwen/qwen3-30b-a3b-instruct-2507:tee", "qwen/qwen3-coder-next:tee", "qwen/qwen3-vl-30b-a3b-instruct:tee"]
 "MagicPath" = ["juice/juice-1"]
-"Mistral AI" = ["mistralai/mistral-5-flash", "mistralai/mistral-5-nano"]
+"Mistral AI" = ["mistralai/mistral-5-flash", "mistralai/mistral-5-nano", "mistralai/mistral-nemo:tee"]
 
 [providers.subq]
 excluded_models = ["subq-savant-1.5"]
 model_developer = "SubQ"
 documentation = ["docs.subq.ai"]
+documentation_pages = ["https://subq.ai/pricing"]
 
 [providers.tencent-tokenhub]
 model_developer = "Tencent"

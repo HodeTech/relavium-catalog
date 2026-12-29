@@ -15,8 +15,10 @@ streaming = true
 structured_output = true
 reasoning = true
 prompt_cache = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-tencent-hy4.1-flash-endpoints-2026-12-29"
 streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
@@ -29,17 +31,17 @@ defaultEffort = "high"
 [cache]
 mode = "automatic"
 status = "advertised"
-evidence_ref = "openrouter-tencent-hy4.1-flash-endpoints-2026-12-25"
+evidence_ref = "openrouter-tencent-hy4.1-flash-endpoints-2026-12-29"
 
 [routing]
-activeEndpoints = 2
-toolEndpoints = 2
-parallelToolEndpoints = 0
-structuredEndpoints = 2
-implicitEndpoints = 2
-minContext = 1048576
+activeEndpoints = 5
+toolEndpoints = 5
+parallelToolEndpoints = 3
+structuredEndpoints = 5
+implicitEndpoints = 5
+minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-tencent-hy4.1-flash-endpoints-2026-12-25"
+evidence_ref = "openrouter-tencent-hy4.1-flash-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576

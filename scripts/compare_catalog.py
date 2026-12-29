@@ -508,20 +508,38 @@ def reviewed_existing_rows(before, rows, update):
                 delta = [c for c in delta if not (c["field"] == "evidence.evidence." + old_ref
                                                    and c["after"] is None)]
             if key == ("openrouter", "default", "deepseek/deepseek-v4.1-flash-1214") and key in quotes:
-                # The exact routed offer changed its reported output ceiling.
-                ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-18"
-                if latest["limits"].get("output_evidence_ref") != ref or ref not in added:
+                # The new offer again matches the signed limit. No setup override remains.
+                ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-29"
+                if (ref not in added or latest["limits"] != {**prior["limits"], "output_evidence_ref": ref}
+                        or latest["limits"]["max_output_tokens"] != 393216):
                     return False
-                prior_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
-                if latest["limits"].get("setup_max_output_tokens") != prior["limits"]["max_output_tokens"]:
+                delta = [c for c in delta if c["field"] != "evidence.limits.output_evidence_ref"]
+            if key[:2] == ("moonshotai", "default") and key[2] in {
+                    "kimi-k3", "kimi-k3.1-pro", "kimi-k3.1-pro-highspeed"}:
+                # K3 exposes a TTL selector for implicit writes and rejects explicit breakpoints.
+                ref = f"moonshotai-{key[2]}-chat-2026-12-29"
+                if (ref not in latest["evidence"] or latest["cache"] != {
+                        "mode": "automatic", "evidence_ref": ref, "automaticTtlSeconds": [300, 3600],
+                        "defaultAutomaticTtlSeconds": 300}):
                     return False
-                allowed = {
-                    "evidence.limits.max_output_tokens": (393216, 943718),
-                    "evidence.limits.setup_max_output_tokens": (None, 393216),
-                    "evidence.limits.setup_output_evidence_ref": (None, prior_ref),
-                    "evidence.limits.output_evidence_ref": (prior_ref, ref),
-                }
-                delta = [c for c in delta if allowed.get(c["field"]) != (c["before"], c["after"])]
+                delta = [c for c in delta if not c["field"].startswith("evidence.cache.")]
+            if key == ("deepinfra", "default", "inclusionAI/Ling-3.2-flash"):
+                sunset = "deepinfra-inclusionai-ling-3.2-flash-sunset-2026-12-29"
+                card = "deepinfra-inclusionai-ling-3.2-flash-replacement-2026-12-29"
+                if (key not in removed or rows[key]["selected"] or not {sunset, card} <= latest["evidence"].keys()
+                        or latest.get("requestGuidance", {}).get("availability", {}).get("evidence_ref") != card):
+                    return False
+                replacement = {"provider": "deepinfra", "model": "inclusionAI/Ling-3.3-flash"}
+                lifecycle = {"status": "deprecated", "retirement_date": "2027-01-04", "replacement": replacement}
+                if latest.get("lifecycle") != lifecycle or latest.get("lifecycleEvidenceRef") != sunset:
+                    return False
+                allowed = {"evidence.lifecycle.retirement_date": "2027-01-04",
+                           "evidence.lifecycleEvidenceRef": sunset}
+                for prefix in ("evidence.lifecycle", "model"):
+                    allowed[prefix + ".status"] = "deprecated"
+                    allowed.update({prefix + ".replacement." + k: v for k, v in replacement.items()})
+                delta = [c for c in delta if c["before"] is not None or c["field"] not in allowed
+                         or c["after"] != allowed[c["field"]]]
             if key[0] == "anthropic" and prior.get("lifecycleEvidenceRef") == "anthropic-model-lifecycle-recheck-2026-12-07":
                 # The active status stays fixed. Replace the provider-wide source with the exact ID.
                 old_ref = prior["lifecycleEvidenceRef"]
@@ -669,7 +687,8 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         source_drift = not (
             rows.keys() - before.keys() == extra | drafts
             and drafts.isdisjoint(selected)
-            and all("access" in rows[k]["evidence"].get("requestGuidance", {}) for k in drafts)
+            and all(("availability" if k == ("openrouter", "default", "moonshotai/kimi-k3:tee") else "access")
+                    in rows[k]["evidence"].get("requestGuidance", {}) for k in drafts)
             and reviewed_existing_rows(before, rows, update)
             and previous["evidence"].items() <= current["evidence"].items()
             and reviewed_prices(previous["bundle"]["prices"], current["bundle"]["prices"], update)
@@ -697,7 +716,14 @@ def compare(previous, current, client, pages, public_directory, reviews, pins):
         blockers.append("Review browser selection policy and public projection.")
     if directory_drift:
         blockers.append("Reconcile the Pages selection, public directory and packaged directory.")
-    if verified != proofs.keys() or len(verified) != 4:
+    # A withdrawn route keeps its original receipt in the archive. It cannot
+    # qualify a replacement, even if both use the same provider and profile.
+    receipts = {k: row["profile"]["toolProof"] for k, row in rows.items() if row["profile"]["toolProof"]}
+    archived = {tuple(key) for key in (update or {}).get("removals", [])}
+    archived_proofs = {key for key in archived & proofs.keys() & rows.keys()
+                       if "availability" in rows[key]["evidence"].get("requestGuidance", {})}
+    if (len(proofs) != 4 or receipts != {k: packaged[k]["profile"]["toolProof"] for k in proofs}
+            or verified != proofs.keys() - archived_proofs):
         blockers.append("Requalify changed exact tool proofs.")
     existing = [item for item in drift if tuple(item["deployment"]) in packaged
                 and tuple(item["deployment"]) in selected]

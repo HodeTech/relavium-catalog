@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-qwen-qwen4-35b-a3b-promotion-2026-12-29",
+  "provider": "deepinfra",
+  "appliesTo": "Qwen/Qwen4-35B-A3B",
+  "sourceUrl": "https://api.deepinfra.com/models/Qwen/Qwen4-35B-A3B",
+  "retrievedAt": "2026-12-29T14:54:25Z",
+  "effectiveFrom": "2026-12-29T14:54:25Z",
+  "method": "provider_api",
+  "sourceSha256": "99d16af074b64f6b1b0960e291839c894e0e9ac8fc032f839751a0628b187f37",
+  "metadataRoutes": [
+    "default"
+  ]
+}

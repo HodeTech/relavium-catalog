@@ -286,7 +286,7 @@ EDITORIAL_REASONING_FIELDS = {
 }
 CONTEXT_LABEL = re.compile(r"[1-9][0-9]*(?:\.[0-9]+)?[KM]")
 CACHE_DETAILS = {"minPromptTokens", "explicitTtlSeconds", "defaultExplicitTtlSeconds",
-                 "minExplicitTtlSeconds", "automaticRequiresOptIn"}
+                 "minExplicitTtlSeconds", "automaticRequiresOptIn", "automaticTtlSeconds", "defaultAutomaticTtlSeconds"}
 
 
 def tool_calling_status(capabilities):
@@ -656,13 +656,17 @@ def validate_model_metadata(source, evidence, provider, model, route, path, prov
         if "automaticRequiresOptIn" in cache:
             require(mode in {"automatic", "automatic_and_explicit"} and cache["automaticRequiresOptIn"] is True,
                     path, "Automatic cache opt-in requires automatic caching")
-        if "explicitTtlSeconds" in cache or "defaultExplicitTtlSeconds" in cache:
-            options = cache.get("explicitTtlSeconds")
-            default = cache.get("defaultExplicitTtlSeconds")
-            require(mode in {"explicit", "automatic_and_explicit"} and isinstance(options, list)
+        for key, default_key, modes in (
+                ("explicitTtlSeconds", "defaultExplicitTtlSeconds", {"explicit", "automatic_and_explicit"}),
+                ("automaticTtlSeconds", "defaultAutomaticTtlSeconds", {"automatic"})):
+            if key not in cache and default_key not in cache:
+                continue
+            options = cache.get(key)
+            default = cache.get(default_key)
+            require(mode in modes and isinstance(options, list)
                     and 1 <= len(options) <= 16 and all(positive(value) for value in options)
                     and len(options) == len(set(options)) and positive(default) and default in options,
-                    path, "Use distinct explicit cache durations including the default")
+                    path, "Use distinct cache durations for the selected mode including the default")
     if "status" in cache:
         # An inventory flag describes the serving endpoints at capture time.
         # It can never assert a negative, an explicit control or a wire capability.

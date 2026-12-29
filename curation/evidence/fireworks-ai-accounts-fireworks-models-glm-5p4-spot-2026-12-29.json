@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-glm-5p4-spot-2026-12-29",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/glm-5p4",
+  "sourceUrl": "https://docs.fireworks.ai/updates/changelog.md",
+  "retrievedAt": "2026-12-29T14:55:04Z",
+  "effectiveFrom": "2026-12-29T14:55:04Z",
+  "method": "published_documentation",
+  "sourceSha256": "788ba091b672d0a82d6166826343a5e48985ea775adf5cd3125db797bff2060a",
+  "metadataRoutes": [
+    "default"
+  ]
+}

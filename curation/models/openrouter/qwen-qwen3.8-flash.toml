@@ -14,8 +14,10 @@ reasoning = true
 video_input = true
 audio_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-qwen-qwen3.8-flash-endpoints-2026-12-29"
 audio_input = "openrouter-qwen-qwen3.8-flash-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
 
@@ -28,12 +30,12 @@ supportsTokenBudget = true
 [routing]
 activeEndpoints = 2
 toolEndpoints = 2
-parallelToolEndpoints = 0
+parallelToolEndpoints = 2
 structuredEndpoints = 2
 implicitEndpoints = 0
 minContext = 1000000
 maxContext = 1000000
-evidence_ref = "openrouter-qwen-qwen3.8-flash-endpoints-2026-12-20"
+evidence_ref = "openrouter-qwen-qwen3.8-flash-endpoints-2026-12-29"
 
 [request_guidance]
 cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-qwen-qwen3.8-flash-endpoints-2026-12-20" }

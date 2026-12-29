@@ -15,8 +15,10 @@ video_input = true
 reasoning = true
 prompt_cache = true
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-moonshotai-kimi-k3.1-pro-tee-endpoints-2026-12-29"
 streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
@@ -29,23 +31,23 @@ defaultEffort = "max"
 [cache]
 mode = "automatic"
 status = "advertised"
-evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-endpoints-2026-12-22"
+evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-endpoints-2026-12-29"
 
 [routing]
-activeEndpoints = 1
-toolEndpoints = 1
-parallelToolEndpoints = 0
-structuredEndpoints = 1
-implicitEndpoints = 1
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 2
+structuredEndpoints = 2
+implicitEndpoints = 2
 minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-endpoints-2026-12-22"
+evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-22"
-max_output_tokens = 943718
-output_evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-22"
+max_output_tokens = 65535
+output_evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-29"
 
 [[price_observations]]
 evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-22"
@@ -53,8 +55,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-29"
 rates = [
   { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "20", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.4", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "2.7", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "13.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.27", per = 1000000, quantity_unit = "tokens" },
 ]

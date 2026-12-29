@@ -14,8 +14,10 @@ vision = false
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-qwen-qwen3-coder-next-endpoints-2026-12-29"
 vision = "openrouter-qwen-qwen3-coder-next-settings-2026-12-18"
 audio_input = "openrouter-qwen-qwen3-coder-next-settings-2026-12-18"
 video_input = "openrouter-qwen-qwen3-coder-next-settings-2026-12-18"
@@ -26,18 +28,18 @@ status = "no_reasoning_parameter"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-qwen-qwen3-coder-next-implicit-2026-12-17"
+evidence_ref = "openrouter-qwen-qwen3-coder-next-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
-activeEndpoints = 1
-toolEndpoints = 1
-parallelToolEndpoints = 0
-structuredEndpoints = 1
-implicitEndpoints = 1
+activeEndpoints = 2
+toolEndpoints = 2
+parallelToolEndpoints = 2
+structuredEndpoints = 2
+implicitEndpoints = 2
 minContext = 262144
 maxContext = 262144
-evidence_ref = "openrouter-qwen-qwen3-coder-next-endpoints-2026-12-20"
+evidence_ref = "openrouter-qwen-qwen3-coder-next-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 262144

@@ -31,27 +31,24 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-25"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
-activeEndpoints = 69
-toolEndpoints = 69
-parallelToolEndpoints = 20
-structuredEndpoints = 65
-implicitEndpoints = 69
-minContext = 524288
+activeEndpoints = 71
+toolEndpoints = 71
+parallelToolEndpoints = 64
+structuredEndpoints = 68
+implicitEndpoints = 71
+minContext = 1000000
 maxContext = 1048576
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-25"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576
 context_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
-max_output_tokens = 943718
-output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-18"
-# Stable 1/3 and 1/4 refuse a saved definition above their signed maximum.
-setup_max_output_tokens = 393216
-setup_output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
+max_output_tokens = 393216
+output_evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-29"
 
 [[price_observations]]
 evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-model-2026-12-15"
@@ -127,8 +124,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-29"
 rates = [
   { meter = "input_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.018", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0003", per = 1000000, quantity_unit = "tokens" },
 ]

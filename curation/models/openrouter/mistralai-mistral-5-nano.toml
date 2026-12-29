@@ -15,8 +15,10 @@ prompt_cache = true
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-mistralai-mistral-5-nano-endpoints-2026-12-29"
 audio_input = "openrouter-mistralai-mistral-5-nano-settings-2026-12-18"
 video_input = "openrouter-mistralai-mistral-5-nano-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
@@ -30,18 +32,18 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-mistralai-mistral-5-nano-implicit-2026-12-17"
+evidence_ref = "openrouter-mistralai-mistral-5-nano-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
 activeEndpoints = 2
 toolEndpoints = 2
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 2
 implicitEndpoints = 2
 minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-mistralai-mistral-5-nano-endpoints-2026-12-20"
+evidence_ref = "openrouter-mistralai-mistral-5-nano-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576

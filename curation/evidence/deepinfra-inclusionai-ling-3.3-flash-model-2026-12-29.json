@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-inclusionai-ling-3.3-flash-model-2026-12-29",
+  "provider": "deepinfra",
+  "appliesTo": "inclusionAI/Ling-3.3-flash",
+  "sourceUrl": "https://api.deepinfra.com/models/inclusionAI/Ling-3.3-flash",
+  "retrievedAt": "2026-12-29T14:55:02Z",
+  "effectiveFrom": "2026-12-29T14:55:02Z",
+  "method": "provider_api",
+  "sourceSha256": "9f34cf2c79a23b67c480882d23a48e98228a394d5ca2489457cc39bb4219790e",
+  "metadataRoutes": [
+    "default"
+  ]
+}

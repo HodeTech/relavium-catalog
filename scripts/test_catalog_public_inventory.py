@@ -46,6 +46,21 @@ class PublicInventoryTest(unittest.TestCase):
         self.assertEqual(issues(), ["detail_output"])
         self.assertEqual(issues(max_output_tokens=1024), [])
 
+    def test_archived_sunset_requires_matching_card_date_and_successor(self):
+        row = {"id": "lab/v1", "status": "deprecated", "retirement_date": "2027-01-04", "limits": {},
+               "request_guidance": {"availability": {"note": "See v2"}},
+               "replacement": {"provider": "deepinfra", "model": "lab/v2"}}
+        listing = {"model_name": row["id"], "tags": [], "deprecated": 1799055152, "replaced_by": "lab/v2"}
+        card = {**listing, "public": True, "type": "text-generation", "max_output_tokens": None,
+                "schemas": [{"key": "openai-chat-completions"}]}
+        self.assertEqual(detail_issues("deepinfra", row, listing, card), [])
+        for change in ({"deprecated": None}, {"deprecated": 1799141552}, {"deprecated": 10**50}, {"private": True},
+                       {"replaced_by": "lab/v3"}, {"schemas": []}):
+            with self.subTest(change=change):
+                self.assertIn("detail_availability", detail_issues("deepinfra", row, listing, {**card, **change}))
+        row["retirement_date"] = "2027-01-05"
+        self.assertIn("detail_availability", detail_issues("deepinfra", row, listing, card))
+
     def test_routed_card_cannot_substitute_a_sibling_or_change_parameters(self):
         row = {"id": "lab/model:tee", "capabilities": {}}
         listing = {"supported_parameters": ["tools", "reasoning"], "pricing": {"prompt": "0.1"}}
@@ -302,5 +317,10 @@ class PublicInventoryTest(unittest.TestCase):
         self.assertNotIn("video_input", checks)
         for value in (False, None, 1):
             self.assertIn("online", review("evren", row, {**live, "is_online": value})[1])
+        del row["capabilities"]["video_input"]
+        self.assertNotIn("video_input", review("evren", row, live)[0])
+        row["capabilities"]["video_input"] = True
+        self.assertIn("video_input", review("evren", row, live)[1])
+        row["capabilities"]["video_input"] = False
         live["capabilities"]["video_input"] = True
         self.assertIn("video_input", review("evren", row, live)[1])

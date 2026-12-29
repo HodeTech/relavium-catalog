@@ -371,22 +371,25 @@ function cacheFact(model) {
     return el("span", "feature-value", "Depends on routing",
       el("span", "feature-note", `${implicitEndpoints} of ${activeEndpoints} active endpoints reported automatic caching`));
   }
-  const { mode, status, minPromptTokens, explicitTtlSeconds, defaultExplicitTtlSeconds, automaticRequiresOptIn } = model.cache;
+  const { mode, status, minPromptTokens, automaticRequiresOptIn } = model.cache;
+  const automatic = mode === "automatic";
+  const durations = automatic ? model.cache.automaticTtlSeconds : model.cache.explicitTtlSeconds;
+  const defaultDuration = automatic ? model.cache.defaultAutomaticTtlSeconds : model.cache.defaultExplicitTtlSeconds;
   const label = cacheLabels[mode];
   if (status === "advertised") return label + " · provider-reported";
   const minimumTtl = model.cache.minExplicitTtlSeconds;
-  if (!minPromptTokens && !explicitTtlSeconds && !automaticRequiresOptIn && !minimumTtl) return label;
+  if (!minPromptTokens && !durations && !automaticRequiresOptIn && !minimumTtl) return label;
   const duration = seconds => seconds % 3600 === 0 ? `${seconds / 3600}h`
     : seconds % 60 === 0 ? `${seconds / 60}m` : `${seconds}s`;
-  const options = explicitTtlSeconds?.map(seconds =>
-    duration(seconds) + (seconds === defaultExplicitTtlSeconds ? " (default)" : ""));
+  const options = durations?.map(seconds =>
+    duration(seconds) + (seconds === defaultDuration ? " (default)" : ""));
   return el("span", "feature-value", label,
     automaticRequiresOptIn ? el("span", "feature-note", "Automatic caching requires opt-in") : "",
     minPromptTokens ? el("span", "feature-note", `Minimum · ${format(minPromptTokens)} prompt tokens`) : "",
     minimumTtl ? el("span", "feature-note", `Explicit cache retained for at least ${duration(minimumTtl)}`) : "",
     model.capabilities?.featureSources?.promptCache
       ? factSource(model.capabilities.featureSources.promptCache, "Cache activation and threshold") : "",
-    options ? el("span", "feature-note", `Explicit TTL · ${options.join(", ")}`) : "",
+    options ? el("span", "feature-note", `${automatic ? "Automatic" : "Explicit"} TTL · ${options.join(", ")}`) : "",
     options?.length > 1 ? el("span", "feature-note", "Write rates can vary by TTL") : "");
 }
 

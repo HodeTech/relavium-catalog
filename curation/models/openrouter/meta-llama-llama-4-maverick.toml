@@ -14,8 +14,10 @@ prompt_cache = true
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-meta-llama-llama-4-maverick-endpoints-2026-12-29"
 audio_input = "openrouter-meta-llama-llama-4-maverick-settings-2026-12-18"
 video_input = "openrouter-meta-llama-llama-4-maverick-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
@@ -25,18 +27,18 @@ status = "no_reasoning_parameter"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-meta-llama-llama-4-maverick-implicit-2026-12-17"
+evidence_ref = "openrouter-meta-llama-llama-4-maverick-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
 activeEndpoints = 1
 toolEndpoints = 1
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 1
 implicitEndpoints = 1
 minContext = 524288
 maxContext = 524288
-evidence_ref = "openrouter-meta-llama-llama-4-maverick-endpoints-2026-12-20"
+evidence_ref = "openrouter-meta-llama-llama-4-maverick-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 524288

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-mistralai-mistral-5-flash-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "mistralai/mistral-5-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/mistralai/mistral-5-flash/endpoints",
+  "retrievedAt": "2026-12-29T15:02:05Z",
+  "effectiveFrom": "2026-12-29T15:02:05Z",
+  "method": "provider_api",
+  "sourceSha256": "43daf8b6931fb496319894159563e12279962b1aef14abb6490bc08b1e35d7b6",
+  "metadataRoutes": [
+    "default"
+  ]
+}

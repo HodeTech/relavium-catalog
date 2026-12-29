@@ -191,20 +191,26 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(report["browserOnlyAdditions"], update["additions"])
         self.assertEqual(report["browserOnlyRemovals"], update["removals"])
         self.assertEqual(report["removedFromSource"], [])
-        self.assertEqual(report["connectionChanges"], {"draft": [], "setup": []})
-        self.assertEqual(len(report["setupChanges"]), 158)
+        self.assertFalse(report["connectionChanges"]["draft"])
+        self.assertEqual(report["connectionChanges"]["setup"], [
+            {"field": f"evren.overrides.{model}.{field}", "before": value, "after": None}
+            for model in ("gemma-4-31b", "glm-5.3")
+            for field, value in (("compat.error_profile", "evren"), ("compat.stream_usage", "include_usage"),
+                                 ("compat.usage_layout", "evren"), ("model", model))])
+        self.assertIn("setup_connection_mismatch", report["holds"])
+        self.assertEqual(len(report["setupChanges"]), 171)
         deepseek = ["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214"]
         self.assertNotIn(deepseek, [item["deployment"] for item in report["setupChanges"]])
-        self.assertEqual(len(report["changes"]), 220)
+        self.assertEqual(len(report["changes"]), 232)
         self.assertEqual(report["summary"]["missingFacts"]["publishedMaximumOutput"], 10)
         self.assertEqual(report["summary"]["missingFacts"]["reasoningControls"], 16)
-        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 20)
-        self.assertEqual(report["summary"]["exactTextStreams"], 5)
+        self.assertEqual(report["summary"]["missingFacts"]["cacheMode"], 21)
+        self.assertEqual(report["summary"]["exactTextStreams"], 3)
         self.assertEqual(report["summary"]["missingFacts"]["toolCalling"], 9)
-        self.assertEqual(report["summary"]["candidateTools"], 136)
+        self.assertEqual(report["summary"]["candidateTools"], 137)
         all_drafts = report["summary"]["allDrafts"]
         self.assertEqual(all_drafts["missingFacts"]["reasoningControls"], 19)
-        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 27)
+        self.assertEqual(all_drafts["missingFacts"]["cacheMode"], 29)
         self.assertEqual(all_drafts["unreportedCapabilities"]["streaming"], 4)
         self.assertNotIn("streaming", report["summary"]["unreportedCapabilities"])
         self.assertEqual(sum(not row["hasPriceObservation"] for row in report["coverage"]), 9)
@@ -217,26 +223,34 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertIn("stream_coverage", report["holds"])
         self.assertIn("tool_coverage", report["holds"])
         self.assertEqual(report["qualification"]["browser_only"],
-                         {"deployments": 44, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
-        self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 4)
-        self.assertEqual(report["summary"]["draft"], 221)
-        self.assertEqual(report["summary"]["selected"], 178)
-        self.assertEqual(len(report["coverage"]), 221)
+                         {"deployments": 55, "rateCandidates": 0, "streamRecords": 0, "toolProofs": 0})
+        self.assertEqual(report["qualification"]["removed_from_selection"]["deployments"], 7)
+        self.assertEqual(report["summary"]["draft"], 233)
+        self.assertEqual(report["summary"]["selected"], 186)
+        self.assertEqual(len(report["coverage"]), 233)
         early = ["subq", "default", "subq-savant-1.5"]
-        self.assertEqual(update["draftAdditions"], [early])
+        self.assertEqual(update["draftAdditions"], [["openrouter", "default", "moonshotai/kimi-k3:tee"], early])
         draft = next(r for r in report["coverage"] if r["deployment"] == early)
         self.assertEqual(draft["distribution"], "source_only")
         self.assertIn("access", draft["requestGuidance"])
         self.assertIn("outputBudget", draft["requestGuidance"])
         archived = [row for row in report["coverage"] if "availability" in row.get("requestGuidance", {})]
-        self.assertEqual(len(archived), 6)
+        self.assertEqual(len(archived), 10)
         self.assertTrue(all(not row["selected"] for row in archived))
+        self.assertEqual(report["summary"]["exactToolProofs"], 3)
+        legacy, = [r for r in archived if r["deployment"] == ["evren", "default", "gemma-4-31b"]]
+        self.assertTrue(legacy["toolProof"])
+        self.assertEqual(legacy["toolProof"], legacy["packagedToolProof"])
+        gemma, = [r for r in report["coverage"] if r["deployment"] == ["evren", "default", "gemma-4-26b-moe"]]
+        self.assertTrue(gemma["selected"])
+        self.assertFalse(gemma["toolProof"])
+        self.assertEqual(gemma["stream"], "missing")
         self.assertEqual(all_drafts["missingFacts"]["publishedMaximumOutput"], 11)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 35)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 23)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["audio_input"], 36)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["video_input"], 24)
         self.assertEqual(all_drafts["unreportedCapabilities"]["structured_output"], 14)
-        self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 122)
-        self.assertEqual(sum("routing" in row for row in report["coverage"]), 58)
+        self.assertEqual(all_drafts["unreportedCapabilities"]["parallel_tools"], 96)
+        self.assertEqual(sum("routing" in row for row in report["coverage"]), 65)
         for row in report["coverage"]:
             if row["selected"]:
                 self.assertNotEqual(row["hasPriceObservation"], "billingBasis" in row)
@@ -267,7 +281,6 @@ class CatalogComparisonTest(unittest.TestCase):
             if "default_visible_output_tokens" in row["limits"]:
                 self.assertIn("publishedMaximumOutput", row["missingFacts"])
                 self.assertIn("exactMaximumOutput", row["missingFacts"])
-        self.assertEqual(report["summary"]["exactToolProofs"], 4)
         self.assertEqual(report["summary"]["rates"]["normalized_candidate_only"], 27)
         self.assertIn("setup_mismatch", report["holds"])
         bundle = snapshot(ROOT / "curation")["bundle"]
@@ -605,6 +618,7 @@ class CatalogComparisonTest(unittest.TestCase):
         removed, = [row for row in report["coverage"] if row["distribution"] == "removed_from_selection"]
         self.assertEqual(removed["deployment"], list(key))
         self.assertTrue(removed["packagedToolProof"])
+        self.assertIn("Requalify changed exact tool proofs.", report["unreviewed"])
         self.assertEqual(report["qualification"]["removed_from_selection"]["toolProofs"], 1)
         self.assertEqual(report["qualification"]["packaged"]["deployments"], 135)
 
@@ -625,6 +639,7 @@ class CatalogComparisonTest(unittest.TestCase):
         self.assertEqual(removed["deployment"], list(key))
         self.assertTrue(removed["packagedToolClaim"])
         self.assertTrue(removed["packagedToolProof"])
+        self.assertIn("Requalify changed exact tool proofs.", report["unreviewed"])
 
     def test_tampering_duplicate_tuples_and_compression_drift_fail(self):
         with self.assertRaisesRegex(CatalogError, "digest"):

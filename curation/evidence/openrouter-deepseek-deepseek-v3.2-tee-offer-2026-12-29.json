@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-deepseek-deepseek-v3.2-tee-offer-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "deepseek/deepseek-v3.2:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/deepseek/deepseek-v3.2:tee",
+  "retrievedAt": "2026-12-29T14:55:00Z",
+  "effectiveFrom": "2026-12-29T14:55:00Z",
+  "method": "provider_api",
+  "sourceSha256": "2b9f752e4b0ee3021ded44d7eb8d919d8fef5a3152e0dbbadc679bcba891dcdf",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "moonshotai-kimi-k3.1-pro-highspeed-chat-2026-12-29",
+  "provider": "moonshotai",
+  "appliesTo": "kimi-k3.1-pro-highspeed",
+  "sourceUrl": "https://platform.kimi.ai/docs/api/chat.md",
+  "retrievedAt": "2026-12-29T14:54:37Z",
+  "effectiveFrom": "2026-12-29T14:54:37Z",
+  "method": "published_documentation",
+  "sourceSha256": "ed3dfe437c9867a018dd451e414e979ec73b695f4d6bafe85b36292dfc6b0bab",
+  "metadataRoutes": [
+    "default"
+  ]
+}

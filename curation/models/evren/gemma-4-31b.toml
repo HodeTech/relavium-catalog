@@ -68,3 +68,6 @@ rates = [
   { meter = "cache_read_tokens", amount = "0.09", per = 1000000, quantity_unit = "tokens" },
   { meter = "reasoning_tokens", amount = "2.57", per = 1000000, quantity_unit = "tokens" },
 ]
+
+[request_guidance]
+availability = { note = "EVREN no longer lists this ID in its public chat inventory. Historical usage records do not establish current availability. Check the account model list before reuse.", evidence_ref = "evren-gemma-4-31b-unlisted-2026-12-29" }

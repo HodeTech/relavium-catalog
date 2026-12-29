@@ -50,6 +50,7 @@ route = "default"
 unit = "USD"
 scope = "Direct API, text input tokens, 50% promotion"
 observation_only = true
+superseded_by = "subq-subq-savant-1.5-extension-2026-12-29"
 effective_until = "2026-12-28T08:00:00Z"
 notes = ["The offer runs through December 27 at 11:59 PM PST. Reasoning counts as output. Confirm the next rates with SubQ."]
 rates = [
@@ -64,8 +65,37 @@ route = "default"
 unit = "USD"
 scope = "Direct API, image input tokens, 50% promotion"
 observation_only = true
+superseded_by = "subq-subq-savant-1.5-extension-2026-12-29"
 effective_until = "2026-12-28T08:00:00Z"
 notes = ["The offer runs through December 27 at 11:59 PM PST. Reasoning counts as output. Confirm the next rates with SubQ."]
+rates = [
+  { meter = "input_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.005", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "subq-subq-savant-1.5-extension-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Direct API, text input tokens, extended 50% promotion"
+observation_only = true
+effective_until = "2027-01-04T01:00:00Z"
+notes = ["The Savant price page extends the discount through January 3 at 5 PM PST. The model guide still shows the earlier deadline. Reasoning counts as output."]
+rates = [
+  { meter = "input_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.005", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "subq-subq-savant-1.5-extension-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Direct API, image input tokens, extended 50% promotion"
+observation_only = true
+effective_until = "2027-01-04T01:00:00Z"
+notes = ["The Savant price page extends the discount through January 3 at 5 PM PST. The model guide still shows the earlier deadline. The image price follows the model guide at the same discount. Confirm it before use."]
 rates = [
   { meter = "input_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.25", per = 1000000, quantity_unit = "tokens" },

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-qwen-qwen3-vl-30b-a3b-instruct-tee-offer-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "qwen/qwen3-vl-30b-a3b-instruct:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/qwen/qwen3-vl-30b-a3b-instruct:tee",
+  "retrievedAt": "2026-12-29T14:55:01Z",
+  "effectiveFrom": "2026-12-29T14:55:01Z",
+  "method": "provider_api",
+  "sourceSha256": "1cc79dc300a5d23e2c8973b0d5a633f0b429331933d79174594b5a0131b215b7",
+  "metadataRoutes": [
+    "default"
+  ]
+}
