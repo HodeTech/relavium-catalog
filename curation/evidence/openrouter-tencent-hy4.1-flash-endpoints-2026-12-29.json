@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-tencent-hy4.1-flash-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "tencent/hy4.1-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/tencent/hy4.1-flash/endpoints",
+  "retrievedAt": "2026-12-29T15:02:07Z",
+  "effectiveFrom": "2026-12-29T15:02:07Z",
+  "method": "provider_api",
+  "sourceSha256": "712a6020de8819d8adf187abef9185e5418ae73ff04d448c374e2402a79b0dd9",
+  "metadataRoutes": [
+    "default"
+  ]
+}

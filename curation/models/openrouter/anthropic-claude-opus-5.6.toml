@@ -15,8 +15,10 @@ video_input = false
 reasoning = true
 prompt_cache = true
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-anthropic-claude-opus-5.6-endpoints-2026-12-29"
 streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
@@ -35,12 +37,12 @@ defaultExplicitTtlSeconds = 300
 [routing]
 activeEndpoints = 4
 toolEndpoints = 4
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 4
 implicitEndpoints = 0
 minContext = 1000000
 maxContext = 1000000
-evidence_ref = "openrouter-anthropic-claude-opus-5.6-endpoints-2026-12-22"
+evidence_ref = "openrouter-anthropic-claude-opus-5.6-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1000000

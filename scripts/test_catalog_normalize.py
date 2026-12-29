@@ -184,6 +184,16 @@ class NormalizeCatalogTest(unittest.TestCase):
         wire = model_for_wire(row, evidence)
         self.assertEqual(wire["reasoning"], {"effortValues": ["low", "high"]})
         self.assertNotIn("cache", wire)
+        automatic = {"mode": "automatic", "evidence_ref": "doc", "automaticTtlSeconds": [300, 3600],
+                     "defaultAutomaticTtlSeconds": 300}
+        validate_model_metadata({**row, "cache": automatic}, evidence, "lab", "abc", "default", "source")
+        self.assertEqual(model_for_wire({**row, "cache": automatic}, evidence), wire)
+        for invalid in ({"automaticTtlSeconds": [300, 300]}, {"defaultAutomaticTtlSeconds": 900},
+                        {"mode": "automatic_and_explicit"}, {"explicitTtlSeconds": [300]},
+                        {"defaultExplicitTtlSeconds": 300}, {"automaticTtlSeconds": [True, 300]}):
+            with self.subTest(fields=invalid), self.assertRaises(CatalogError):
+                validate_model_metadata({**row, "cache": {**automatic, **invalid}}, evidence, "lab", "abc",
+                                        "default", "source")
         minimum = {"mode": "explicit", "evidence_ref": "doc", "minExplicitTtlSeconds": 1800}
         validate_model_metadata({**row, "cache": minimum}, evidence, "lab", "abc", "default", "source")
         self.assertEqual(model_for_wire({**row, "cache": minimum}, evidence), wire)
@@ -326,7 +336,7 @@ class NormalizeCatalogTest(unittest.TestCase):
         for row in inventory:
             self.assertEqual(row["capabilities"]["tools_status"], row["toolCallingStatus"])
         self.assertEqual(sum(sum(group.values()) for group in report["toolCallingCoverage"].values()), len(declared))
-        self.assertEqual(report["toolCallingCoverage"]["evren"], {"advertised": 1, "verified": 4})
+        self.assertEqual(report["toolCallingCoverage"]["evren"], {"advertised": 2, "verified": 4})
         self.assertEqual({"/".join((row["provider"], row["route"], row["model"])) for row in inventory}, declared)
         self.assertEqual({(row["provider"], row["route"], row["model"]) for row in inventory
                           if row["textStreamQualification"] == "conformance_recorded"}, qualified)

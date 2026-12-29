@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-moonshotai-kimi-k3.1-pro-tee-offer-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "moonshotai/kimi-k3.1-pro:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/model/moonshotai/kimi-k3.1-pro:tee",
+  "retrievedAt": "2026-12-29T14:55:58Z",
+  "effectiveFrom": "2026-12-29T14:55:58Z",
+  "method": "provider_api",
+  "sourceSha256": "a17413f325289834b78aca5a4d4505b94fd0f66a7b64a434cc78da754fa2c774",
+  "metadataRoutes": [
+    "default"
+  ]
+}

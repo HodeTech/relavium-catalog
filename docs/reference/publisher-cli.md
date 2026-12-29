@@ -83,7 +83,7 @@ writers. Multiple operators require a shared, atomic allocation mechanism before
 this procedure can be used concurrently.
 For the next update in epoch 1, use a previously unused number greater
 than the recorded maximum. Check that the reviewed client matches the current
-[public selection](../../curation/model-coverage.md#inventory-refresh-2026-12-25)
+[public selection](../../curation/model-coverage.md#inventory-refresh-2026-12-29)
 and allocate a new empty workspace.
 Replace the placeholder below with the reconciled sequence: it must be unused
 in the shared release record and local release directories, and greater than
@@ -188,22 +188,22 @@ and continues to test its pinned transfer golden separately.
 
 Exit 0 reproduces the reviewed comparison, including any pinned holds.
 Exit 1 means review is required. Exit 2 means a fixture, source, exchange
-or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-25)
-covers 178 of 221 deployments. The pinned client and browser share 134.
+or build check failed. The current [reviewed selection](../../curation/model-coverage.md#inventory-refresh-2026-12-29)
+covers 186 of 233 deployments. The pinned client and browser share 131.
 The browser policy pins the stable setup generation and compressed bundle
 digest. The browser uses only exact route membership. Each setup update
 requires a new review of the generation, digest and browser selection.
-The [full review](model-coverage-2026-12-25.md)
+The [full review](model-coverage-2026-12-29.md)
 lists 16 selected routes with missing reasoning controls, nine with
-open tool support and 20 without a confirmed cache mode. The 45 questions
-affect 33 deployments. The `requestGuidance` field carries source-linked
+open tool support and 21 without a confirmed cache mode. The 46 questions
+affect 34 deployments. The `requestGuidance` field carries source-linked
 request notes separately from the remaining gaps. The `billingBasis`
 field distinguishes plan credits and developer access when the provider
 offers no applicable tariff. Both fields stay outside the runtime model.
 `missingFacts` includes `reasoningControls` for
 support announcements that supply no usable setting. A confirmed absence
 of a parameter counts as a resolved fact.
-Use `summary.allDrafts` for counts across all 221 records. Each `coverage`
+Use `summary.allDrafts` for counts across all 233 records. Each `coverage`
 row includes `missingFacts`, `unreportedCapabilities` and `hasPriceObservation`.
 An explicit negative capability is recorded. A missing tool declaration
 omits `toolClaim` and adds `toolCalling` to `missingFacts`. A shared context
@@ -215,9 +215,10 @@ Prefix-hit examples require an exact model and route citation with a
 source hash. An example alone leaves `cacheMode` open.
 The optional `routing` object records active OpenRouter endpoint counts,
 context range and evidence. It stays outside the client payload.
-The comparison pins the early-access SubQ route separately in `draftAdditions`.
-It requires a source under `requestGuidance.access` and excludes that route
-from the public selection. Twelve selected routes also have account requirements.
+The comparison pins two excluded routes in `draftAdditions`. The early-access
+SubQ route requires a source under `requestGuidance.access`. The archived
+OpenRouter Kimi K3 TEE route requires `requestGuidance.availability`.
+Thirteen selected routes also have account requirements.
 Ten Responses routes document JSON Schema on non-streaming requests in
 `requestGuidance.structuredOutput`. The citation must cover that exact model
 and route. An explicit cache retention floor (`minExplicitTtlSeconds`)
@@ -225,9 +226,11 @@ cannot be combined with a selector. The `output_labels_by_thinking` pair
 preserves shorthand for each mode. Only exact counts qualify for numeric limits.
 The optional `requestGuidance.outputBudget` note requires a shared context
 window and hashed documentation for the route. It sets no runtime limit.
-Forty-four additions and four removals hold setup generation until the client
-is reconciled. Provider connections are unchanged. Four tool round trips
-and five stream records are separate from provider capability declarations.
+Fifty-five additions and seven removals hold setup generation until the client
+is reconciled. Filtering out two archived EVREN overrides triggers the
+setup connection hold. Source provider settings remain unchanged.
+The comparison checks all four original tool receipts, including the archived
+Gemma 4 31B receipt. Three selected routes retain both tool and stream proofs.
 The comparison retains 27 normalized rate candidates in the selection.
 It permits withdrawal of the two expired DeepInfra candidates in
 `withdrawnPriceCandidates`. All other candidate rates must match the pinned

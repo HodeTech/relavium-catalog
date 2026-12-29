@@ -1,0 +1,13 @@
+{
+  "id": "evren-gemma-4-31b-unlisted-2026-12-29",
+  "provider": "evren",
+  "appliesTo": "gemma-4-31b",
+  "sourceUrl": "https://api.ssyz.org.tr/api/v1/public/llm-stats",
+  "retrievedAt": "2026-12-29T14:54:20Z",
+  "effectiveFrom": "2026-12-29T14:54:20Z",
+  "method": "provider_api",
+  "sourceSha256": "ebdcf3e73a2438b973a911a53deb2907f08dfe57e18d024487297dd732cd05a3",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,6 +1,7 @@
 """Compare saved public model lists with curation. Never contact a provider or use credentials."""
 import argparse
 from collections import Counter
+from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 import json
@@ -77,8 +78,9 @@ def review(provider, row, live):
                                ("response_format", "structured_output"), ("thinking", "reasoning")):
             # This public endpoint omits some negative media flags. The account
             # inventory supplies them separately. Do not count them as checks.
-            if source in live["capabilities"] or caps.get(target) is not False:
-                check(source, live["capabilities"].get(source), caps.get(target, False))
+            if source in ("image_input", "video_input") and source not in live["capabilities"] and not caps.get(target):
+                continue
+            check(source, live["capabilities"].get(source), caps.get(target, False))
         check("effort", live["capabilities"].get("reasoning_effort"), row["reasoning"].get("effortForwarded", False))
         check("context", live["context_length"], limits["context_tokens"])
         check("output", live["max_output_tokens"], limits["max_output_tokens"])
@@ -264,6 +266,22 @@ def endpoint_issues(row, data):
     return issues
 
 
+def reviewed_sunset(row, live):
+    """Match the exact archived DeepInfra date and successor, without accepting private models."""
+    stamp = live.get("deprecated")
+    successor = live.get("replaced_by")
+    if type(stamp) is not int or stamp <= 0:
+        return False
+    try:
+        retirement = datetime.fromtimestamp(stamp, timezone.utc).date().isoformat()
+    except (ValueError, OSError, OverflowError):
+        return False
+    return (row.get("status") == "deprecated" and "availability" in row.get("request_guidance", {})
+            and not live.get("private") and retirement == row.get("retirement_date")
+            and isinstance(successor, str) and bool(successor)
+            and row.get("replacement") == {"provider": "deepinfra", "model": successor})
+
+
 def detail_issues(provider, row, listing, detail):
     """Cross-check the per-ID response with the list and the exact local route."""
     if not isinstance(detail, dict):
@@ -273,7 +291,10 @@ def detail_issues(provider, row, listing, detail):
             return ["detail_identity"]
         issues = []
         schemas = detail.get("schemas")
-        if (detail.get("public") is not True or detail.get("replaced_by") or detail.get("deprecated")
+        sunset = reviewed_sunset(row, listing) and reviewed_sunset(row, detail)
+        if (detail.get("public") is not True or detail.get("private")
+                or ((detail.get("replaced_by") or detail.get("deprecated")) and not sunset)
+                or any(detail.get(field) != listing.get(field) for field in ("deprecated", "replaced_by"))
                 or detail.get("type") != "text-generation" or not isinstance(schemas, list)
                 or not any(isinstance(s, dict) and s.get("key") == "openai-chat-completions" for s in schemas)):
             issues.append("detail_availability")
@@ -316,6 +337,7 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
     checks = Counter()
     errors = []
     unlisted = []
+    sunsetting = []
     for _, provider, model, route, row in audit_source(root, include_all_evidence=True)[-1]:
         public = (provider, route, model) in selected
         if provider not in records or (not public and not include_drafts):
@@ -341,8 +363,12 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
                 detail = read_capture(details, f"https://openrouter.ai/api/v1/model/{model}")["data"]
             checks[provider + ".details"] += 1
             issues.extend(detail_issues(provider, row, live, detail))
-        if provider == "deepinfra" and (live.get("deprecated") or live.get("private") or live.get("replaced_by")):
-            issues.append("listing_availability")
+        if provider == "deepinfra":
+            if not public and reviewed_sunset(row, live):
+                sunsetting.append([provider, route, model])
+            elif (live.get("deprecated") or live.get("private") or live.get("replaced_by")
+                  or row.get("status") == "deprecated"):
+                issues.append("listing_availability")
         if provider == "openrouter":
             if (live.get("expiration_date") or "/api/v1/chat/completions" not in live.get("endpoints", [])
                     or "text" not in live["architecture"]["input_modalities"]
@@ -357,6 +383,7 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
     result = {"checks": checks, "mismatches": errors}
     if include_drafts:
         result["unlistedDrafts"] = sorted(unlisted)
+        result["sunsettingDrafts"] = sorted(sunsetting)
     if previous is not None:
         result["listingChanges"] = {p: listing_changes(capture(previous, p), current) for p, current in records.items()}
     return result

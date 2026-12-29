@@ -1,5 +1,68 @@
 # Catalog price observations
 
+## December 29 refresh
+
+The [browser candidate](model-coverage.md#inventory-refresh-2026-12-29)
+shows 327 price observations on 179 of 186 routes. Four Alibaba plans use
+credits and three NVIDIA routes have developer terms. The full draft
+includes 465 observations across 224 deployments. This review adds 26
+observations. The archive retains 83 superseded observations. These changes
+leave signed client billing unchanged.
+
+### OpenRouter offers
+
+The [model list](https://openrouter.ai/api/v1/models) and individual offers
+agree on six revised quotes and eight new ones. Values are USD per million
+tokens. Routing can change the actual invoice. Cache availability depends
+on the endpoint that processes the request.
+
+| Exact model ID | Input | Output | Cache read |
+|---|---:|---:|---:|
+| [deepseek/deepseek-v3.2:tee](models/openrouter/deepseek-deepseek-v3.2-tee.toml) | 1.42 | 4.7 | 0.2982 |
+| [deepseek/deepseek-v4-pro](models/openrouter/deepseek-deepseek-v4-pro.toml) | 0.89 | 1.5069 | 0.2 |
+| [deepseek/deepseek-v4.1-flash-1214](models/openrouter/deepseek-deepseek-v4.1-flash-1214.toml) | 0.015 | 0.06 | 0.0003 |
+| [deepseek/deepseek-v4.1-flash](models/openrouter/deepseek-deepseek-v4.1-flash.toml) | 0.05 | 0.24 | 0.018 |
+| [google/gemma-4-31b-it](models/openrouter/google-gemma-4-31b-it.toml) | 0.083 | 0.139 | 0.042 |
+| [meta/muse-glimmer-1.5:tee](models/openrouter/meta-muse-glimmer-1.5-tee.toml) | 0.3 | 1.2 | 0.039 |
+| [mistralai/mistral-nemo:tee](models/openrouter/mistralai-mistral-nemo-tee.toml) | 0.03 | 0.03 | 0.015 |
+| [moonshotai/kimi-k3.1-pro:tee](models/openrouter/moonshotai-kimi-k3.1-pro-tee.toml) | 2.7 | 13.5 | 0.27 |
+| [moonshotai/kimi-k3.2-flash](models/openrouter/moonshotai-kimi-k3.2-flash.toml) | 0.3 | 1.2 | 0.006 |
+| [nvidia/nemotron-3.5-lightning](models/openrouter/nvidia-nemotron-3.5-lightning.toml) | 0.05 | 0.16 | 0.01 |
+| [openai/gpt-oss-120b:tee](models/openrouter/openai-gpt-oss-120b-tee.toml) | 0.12 | 0.5 | 0.042 |
+| [qwen/qwen3-30b-a3b-instruct-2507:tee](models/openrouter/qwen-qwen3-30b-a3b-instruct-2507-tee.toml) | 0.1 | 0.32 | 0.05 |
+| [qwen/qwen3-coder-next:tee](models/openrouter/qwen-qwen3-coder-next-tee.toml) | 0.11 | 0.8 | 0.0495 |
+| [qwen/qwen3-vl-30b-a3b-instruct:tee](models/openrouter/qwen-qwen3-vl-30b-a3b-instruct-tee.toml) | 0.17 | 0.65 | 0.085 |
+
+The [MiniMax M3.1 Flash](models/openrouter/minimax-minimax-m3.1-flash.toml)
+list and detail captures around 15:00 UTC returned different current prices.
+Both responses have the same two UTC windows with identical rates. The
+lower prices apply from 15:00 to 01:00 UTC. Both windows are retained.
+
+### Provider tariffs
+
+- [Direct Kimi K3.2 Flash](https://platform.kimi.ai/docs/pricing/chat) lists 0.30 input,
+  1.20 output and 0.006 cached input per million tokens in USD. The write costs
+  0.30 for the default five minutes or 0.60 for one hour. The [chat API](https://platform.kimi.ai/docs/api/chat.md)
+  uses automatic writes. Explicit breakpoints fail with HTTP 400.
+- [Fireworks GLM 5.4 Spot](https://docs.fireworks.ai/updates/changelog.md) lists
+  0.70 input, 2.20 output and 0.13 cached input. Select the Spot service tier.
+- DeepInfra [Qwen4 35B A3B](https://deepinfra.com/Qwen/Qwen4-35B-A3B)
+  lists a 20% discount without an end date. The [API](https://api.deepinfra.com/models/Qwen/Qwen4-35B-A3B)
+  gives the multiplier for cached input. The unrounded promotional rates are
+  0.048 input, 0.288 output and 0.0024 cached input.
+  [Ling 3.3](https://deepinfra.com/inclusionAI/Ling-3.3-flash) lists 0.30, 0.90
+  and 0.06 respectively. [SOV Omni](https://deepinfra.com/salesforce-sovereign-intelligence/SOV-Omni-1-Mini)
+  lists 0.20 input and 0.40 output. Audio counts as input. No cached rate is quoted.
+- [EVREN Gemma 4 26B MoE](models/evren/gemma-4-26b-moe.toml) quotes 0.378 CR input,
+  1.285 CR output, 0.045 CR cached input and 1.285 CR reasoning per million
+  tokens. The peak multiplier is two on weekdays from 09:00 to 18:00 Istanbul time,
+  excluding January 1. Confirm the usage breakdown before adding reasoning charges.
+- The [SubQ pricing page](https://subq.ai/pricing) extends the 50% Savant offer
+  through January 3 at 17:00 PST (January 4 at 01:00 UTC). The [model guide](https://docs.subq.ai/using-the-api/models/)
+  still shows December 27. The pricing page confirms 0.05 input, 0.25 output
+  and 0.005 cached input. Only the guide itemizes the discounted image rate
+  of 0.10. Confirm that rate before sending images. Direct Savant 1.5 requires early access.
+
 ## December 25 refresh
 
 The [browser candidate](model-coverage.md#inventory-refresh-2026-12-25)

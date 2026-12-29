@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-amazon-ergo-1.0-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "amazon/ergo-1.0",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints",
+  "retrievedAt": "2026-12-29T15:02:03Z",
+  "effectiveFrom": "2026-12-29T15:02:03Z",
+  "method": "provider_api",
+  "sourceSha256": "399aa6a6d0f88f9e2185865b09db46ddb537897db093d586a76b7cf1d002e17d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,6 +1,21 @@
 # EVREN qualification
 
-> Model controls and public price fields checked again on 2026-12-15.
+## Public inventory on 2026-12-29
+
+The [public feed](https://api.ssyz.org.tr/api/v1/public/llm-stats) lists 14 IDs.
+Four named chat deployments are online. The `auto` alias selects a model
+at request time. [Gemma 4 26B MoE](models/evren/gemma-4-26b-moe.toml)
+has a 262,144-token context and a 16,384-token completion limit. Its card
+lists image input, a thinking switch, tools and structured output. The
+public response omits the video flag. The [portal](https://evren.ssyz.org.tr/llm/models)
+describes SSE streaming and automatic prefix reuse.
+
+Gemma 4 31B and GLM-5.3 disappeared from the feed. Both are archived.
+The text and tool receipts below apply only to their original IDs.
+The three remaining previously tested routes retain their exact receipts.
+Gemma 4 26B MoE still needs account discovery, a stream and a tool round trip.
+
+## Model controls on 2026-12-15
 
 The [authenticated model list](evidence/evren-model-controls-2026-12-15.json)
 and [API schema](https://evren-llmapi.ssyz.org.tr/openapi.json) distinguish

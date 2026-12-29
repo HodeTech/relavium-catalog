@@ -45,3 +45,16 @@ rates = [
   { meter = "output_tokens", amount = "0.36", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
 ]
+
+[[price_observations]]
+evidence_ref = "deepinfra-qwen-qwen4-35b-a3b-promotion-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Serverless promotional Standard"
+observation_only = true
+notes = ["The provider offers 20% off Standard without an end date. The cached rate uses 5% of the discounted input price before rounding."]
+rates = [
+  { meter = "input_tokens", amount = "0.048", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.288", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0024", per = 1000000, quantity_unit = "tokens" },
+]

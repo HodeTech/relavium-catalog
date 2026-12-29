@@ -14,8 +14,10 @@ vision = true
 prompt_cache = true
 audio_input = false
 video_input = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "minimax-minimax-m4-parallel-2026-12-29"
 audio_input = "minimax-messages-parameters-2026-12-18"
 video_input = "minimax-messages-parameters-2026-12-18"
 

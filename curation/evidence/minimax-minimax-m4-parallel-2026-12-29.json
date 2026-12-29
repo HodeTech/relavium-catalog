@@ -1,0 +1,13 @@
+{
+  "id": "minimax-minimax-m4-parallel-2026-12-29",
+  "provider": "minimax",
+  "appliesTo": "MiniMax-M4",
+  "sourceUrl": "https://platform.minimax.io/docs/api-reference/text-anthropic-api",
+  "retrievedAt": "2026-12-29T14:54:46Z",
+  "effectiveFrom": "2026-12-29T14:54:46Z",
+  "method": "published_documentation",
+  "sourceSha256": "5301206cc9a7f4af82deadb49c5d7c22a8a0a27d312fa662c388f3f51b53a52c",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-deepseek-deepseek-v4.1-flash-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "deepseek/deepseek-v4.1-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash/endpoints",
+  "retrievedAt": "2026-12-29T15:02:04Z",
+  "effectiveFrom": "2026-12-29T15:02:04Z",
+  "method": "provider_api",
+  "sourceSha256": "8d41e16c47813ebec8ad328ef32cfc1859c1d945818dffec30d24a589d2b980c",
+  "metadataRoutes": [
+    "default"
+  ]
+}

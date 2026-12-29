@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-deepseek-deepseek-v3.2-tee-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "deepseek/deepseek-v3.2:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v3.2:tee/endpoints",
+  "retrievedAt": "2026-12-29T15:02:03Z",
+  "effectiveFrom": "2026-12-29T15:02:03Z",
+  "method": "provider_api",
+  "sourceSha256": "270444d269082128aa2093dd2bf0fc4231ccb46dcef541beaee9c9dff15c4c19",
+  "metadataRoutes": [
+    "default"
+  ]
+}

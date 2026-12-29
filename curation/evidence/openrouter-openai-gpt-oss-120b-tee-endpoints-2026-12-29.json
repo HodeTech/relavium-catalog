@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-openai-gpt-oss-120b-tee-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-oss-120b:tee",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/openai/gpt-oss-120b:tee/endpoints",
+  "retrievedAt": "2026-12-29T15:02:06Z",
+  "effectiveFrom": "2026-12-29T15:02:06Z",
+  "method": "provider_api",
+  "sourceSha256": "354ae71af39357c3df13742413c5210d75d01ce16730c5e0e07d20b1ebda4ec8",
+  "metadataRoutes": [
+    "default"
+  ]
+}

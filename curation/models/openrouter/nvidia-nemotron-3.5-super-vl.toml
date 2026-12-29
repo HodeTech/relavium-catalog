@@ -15,8 +15,10 @@ video_input = true
 prompt_cache = true
 audio_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-2026-12-29"
 audio_input = "openrouter-nvidia-nemotron-3.5-super-vl-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
 
@@ -26,18 +28,18 @@ mandatory = false
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-2026-12-25"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
-activeEndpoints = 10
-toolEndpoints = 10
-parallelToolEndpoints = 0
-structuredEndpoints = 9
-implicitEndpoints = 10
+activeEndpoints = 9
+toolEndpoints = 9
+parallelToolEndpoints = 9
+structuredEndpoints = 8
+implicitEndpoints = 9
 minContext = 262144
 maxContext = 1048576
-evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-2026-12-25"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-super-vl-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1048576

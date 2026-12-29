@@ -1,0 +1,13 @@
+{
+  "id": "deepinfra-inclusionai-ling-3.3-flash-controls-2026-12-29",
+  "provider": "deepinfra",
+  "appliesTo": "inclusionAI/Ling-3.3-flash",
+  "sourceUrl": "https://deepinfra.com/inclusionAI/Ling-3.3-flash",
+  "retrievedAt": "2026-12-29T14:55:01Z",
+  "effectiveFrom": "2026-12-29T14:55:01Z",
+  "method": "published_documentation",
+  "sourceSha256": "8e13cca431615aaedd741b46d86dae96f093da042749d6a52b2f3f1b940da417",
+  "metadataRoutes": [
+    "default"
+  ]
+}

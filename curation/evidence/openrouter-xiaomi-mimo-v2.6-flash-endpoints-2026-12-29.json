@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-xiaomi-mimo-v2.6-flash-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "xiaomi/mimo-v2.6-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/xiaomi/mimo-v2.6-flash/endpoints",
+  "retrievedAt": "2026-12-29T15:02:07Z",
+  "effectiveFrom": "2026-12-29T15:02:07Z",
+  "method": "provider_api",
+  "sourceSha256": "48c90a2339fb22f97b5893b189b30757574a1f69c43f67618cf7dbdd0fc90bd4",
+  "metadataRoutes": [
+    "default"
+  ]
+}

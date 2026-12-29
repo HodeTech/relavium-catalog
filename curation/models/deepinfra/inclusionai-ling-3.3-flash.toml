@@ -1,0 +1,51 @@
+id = "inclusionAI/Ling-3.3-flash"
+name = "Ling 3.3 Flash"
+kind = "chat"
+reasoning_evidence_ref = "deepinfra-inclusionai-ling-3.3-flash-controls-2026-12-29"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "deepinfra-inclusionai-ling-3.3-flash-controls-2026-12-29"
+tools = true
+vision = true
+audio_input = false
+video_input = true
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+parallel_tools = "deepinfra-inclusionai-ling-3.3-flash-controls-2026-12-29"
+audio_input = "deepinfra-inclusionai-ling-3.3-flash-controls-2026-12-29"
+video_input = "deepinfra-inclusionai-ling-3.3-flash-controls-2026-12-29"
+
+[reasoning]
+status = "documented"
+effortValues = ["none"]
+defaultEnabled = true
+
+[cache]
+mode = "automatic"
+evidence_ref = "deepinfra-global-cache-2026-12-15"
+
+[limits]
+context_tokens = 262144
+context_evidence_ref = "deepinfra-inclusionai-ling-3.3-flash-model-2026-12-29"
+output_bound = "remaining_context"
+output_evidence_ref = "deepinfra-chat-context-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "deepinfra-inclusionai-ling-3.3-flash-model-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.9", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+]

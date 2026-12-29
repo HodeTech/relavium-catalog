@@ -79,9 +79,12 @@ Leave the underlying reasoning capability unset in that case. A model with
 reasoning announcement separate from the controls the API accepts.
 
 Under `[cache]`, record `minPromptTokens`, `explicitTtlSeconds` and
-`defaultExplicitTtlSeconds` where documented. Set `automaticRequiresOptIn`
-when the service needs an activation field before it places automatic
-breakpoints. A false upstream flag cannot override a documented gateway
+`defaultExplicitTtlSeconds` where documented. For automatic prefix writes
+with selectable retention, use `automaticTtlSeconds` and
+`defaultAutomaticTtlSeconds` with `mode = "automatic"`. Selecting a duration
+does not imply support for explicit cache breakpoints.
+Set `automaticRequiresOptIn` when the service needs an activation field
+before it places automatic breakpoints. A false upstream flag cannot override a documented gateway
 mode. A cache rate alone cannot establish any mode.
 
 Normalization includes documented capabilities and controls in the staged

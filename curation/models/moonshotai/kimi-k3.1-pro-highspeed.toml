@@ -28,10 +28,10 @@ defaultEnabled = true
 defaultEffort = "max"
 
 [cache]
-mode = "automatic_and_explicit"
-evidence_ref = "moonshotai-kimi-k3.1-pro-highspeed-model-2026-12-15"
-explicitTtlSeconds = [300, 3600]
-defaultExplicitTtlSeconds = 300
+mode = "automatic"
+evidence_ref = "moonshotai-kimi-k3.1-pro-highspeed-chat-2026-12-29"
+automaticTtlSeconds = [300, 3600]
+defaultAutomaticTtlSeconds = 300
 
 [limits]
 context_tokens = 1048576

@@ -1,0 +1,56 @@
+id = "qwen/qwen3-30b-a3b-instruct-2507:tee"
+name = "Qwen3 30B A3B Instruct 2507 (TEE)"
+kind = "chat"
+reasoning_evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-offer-2026-12-29"
+
+[capabilities]
+status = "advertised"
+tools_status = "advertised"
+evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-offer-2026-12-29"
+tools = true
+vision = false
+audio_input = false
+video_input = false
+streaming = true
+structured_output = true
+parallel_tools = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "openrouter-streaming-2026-12-18"
+
+[reasoning]
+status = "no_reasoning_parameter"
+
+[cache]
+mode = "automatic"
+status = "advertised"
+evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-endpoints-2026-12-29"
+
+[routing]
+activeEndpoints = 1
+toolEndpoints = 1
+parallelToolEndpoints = 1
+structuredEndpoints = 1
+implicitEndpoints = 1
+minContext = 262144
+maxContext = 262144
+evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-endpoints-2026-12-29"
+
+[limits]
+context_tokens = 262144
+context_evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-offer-2026-12-29"
+max_output_tokens = 65536
+output_evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-offer-2026-12-29"
+
+[[price_observations]]
+evidence_ref = "openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee-offer-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.32", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+]

@@ -1,0 +1,70 @@
+id = "kimi-k3.2-flash"
+name = "Kimi K3.2 Flash"
+kind = "chat"
+reasoning_evidence_ref = "moonshotai-kimi-k3.2-flash-controls-2026-12-29"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "moonshotai-kimi-k3.2-flash-controls-2026-12-29"
+tools = true
+vision = true
+audio_input = false
+video_input = true
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+parallel_tools = "moonshotai-parallel-functions-2026-12-18"
+audio_input = "moonshotai-kimi-k3.2-flash-chat-2026-12-29"
+video_input = "moonshotai-kimi-k3.2-flash-controls-2026-12-29"
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+mandatory = true
+defaultEnabled = true
+defaultEffort = "max"
+
+[cache]
+mode = "automatic"
+evidence_ref = "moonshotai-kimi-k3.2-flash-chat-2026-12-29"
+automaticTtlSeconds = [300, 3600]
+defaultAutomaticTtlSeconds = 300
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "moonshotai-kimi-k3.2-flash-pricing-2026-12-29"
+max_output_tokens = 1048576
+output_evidence_ref = "moonshotai-kimi-k3.2-flash-controls-2026-12-29"
+
+[[price_observations]]
+evidence_ref = "moonshotai-kimi-k3.2-flash-pricing-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Kimi API Platform realtime pay-as-you-go, 5m cache TTL"
+observation_only = true
+notes = ["Writes are billed once per prefix. Read, write and uncached tokens partition total input. The default completion budget is 131,072 tokens and the input shares the context window."]
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "moonshotai-kimi-k3.2-flash-pricing-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Kimi API Platform realtime pay-as-you-go, 1h cache TTL"
+observation_only = true
+notes = ["Writes are billed once per prefix. Read, write and uncached tokens partition total input. The default completion budget is 131,072 tokens and the input shares the context window."]
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+]

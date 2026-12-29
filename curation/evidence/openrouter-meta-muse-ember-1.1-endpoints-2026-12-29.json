@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-meta-muse-ember-1.1-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "meta/muse-ember-1.1",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/meta/muse-ember-1.1/endpoints",
+  "retrievedAt": "2026-12-29T15:02:04Z",
+  "effectiveFrom": "2026-12-29T15:02:04Z",
+  "method": "provider_api",
+  "sourceSha256": "75f0e06e442a94d4b38992082e500a970e92fd670c062e6646c903b86d706076",
+  "metadataRoutes": [
+    "default"
+  ]
+}

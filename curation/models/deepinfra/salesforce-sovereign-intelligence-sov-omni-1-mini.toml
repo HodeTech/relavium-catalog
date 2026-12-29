@@ -1,0 +1,49 @@
+id = "salesforce-sovereign-intelligence/SOV-Omni-1-Mini"
+name = "SOV Omni 1 Mini"
+kind = "chat"
+reasoning_evidence_ref = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-controls-2026-12-29"
+
+[capabilities]
+status = "advertised"
+tools_status = "documented"
+tools_source_ref = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-controls-2026-12-29"
+evidence_ref = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-model-2026-12-29"
+tools = true
+vision = false
+audio_input = true
+video_input = false
+streaming = true
+structured_output = true
+reasoning = true
+
+[capabilities.feature_sources]
+streaming = "deepinfra-streaming-2026-12-18"
+vision = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-controls-2026-12-29"
+audio_input = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-controls-2026-12-29"
+video_input = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-controls-2026-12-29"
+
+[reasoning]
+status = "advertised"
+effortValues = ["none", "medium"]
+defaultEnabled = false
+
+[limits]
+context_tokens = 32768
+context_evidence_ref = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-model-2026-12-29"
+output_bound = "remaining_context"
+output_evidence_ref = "deepinfra-chat-context-2026-12-20"
+
+[request_guidance]
+cacheMode = { note = "DeepInfra gives no cached input rate for this model. Budget all input at the standard rate and check usage before counting on reuse.", evidence_ref = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-model-2026-12-29" }
+
+[[price_observations]]
+evidence_ref = "deepinfra-salesforce-sovereign-intelligence-sov-omni-1-mini-model-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Serverless Standard"
+observation_only = true
+notes = ["Audio counts as input. This route returns text or tool calls."]
+rates = [
+  { meter = "input_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.4", per = 1000000, quantity_unit = "tokens" },
+]

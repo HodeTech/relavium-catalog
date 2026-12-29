@@ -15,8 +15,10 @@ vision = false
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-nvidia-nemotron-3.5-lightning-endpoints-2026-12-29"
 vision = "openrouter-nvidia-nemotron-3.5-lightning-settings-2026-12-18"
 audio_input = "openrouter-nvidia-nemotron-3.5-lightning-settings-2026-12-18"
 video_input = "openrouter-nvidia-nemotron-3.5-lightning-settings-2026-12-18"
@@ -28,18 +30,18 @@ mandatory = false
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-implicit-2026-12-17"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-endpoints-2026-12-29"
 status = "advertised"
 
 [routing]
 activeEndpoints = 5
 toolEndpoints = 5
-parallelToolEndpoints = 0
+parallelToolEndpoints = 4
 structuredEndpoints = 5
 implicitEndpoints = 5
 minContext = 262144
 maxContext = 262144
-evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-endpoints-2026-12-20"
+evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 262144
@@ -96,8 +98,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing on December 21"
 observation_only = true
+superseded_by = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-29"
 rates = [
   { meter = "input_tokens", amount = "0.025", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.005", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-nvidia-nemotron-3.5-lightning-offer-2026-12-29"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.16", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
 ]

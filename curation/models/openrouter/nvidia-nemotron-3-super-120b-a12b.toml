@@ -14,8 +14,10 @@ vision = false
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-29"
 vision = "openrouter-nvidia-nemotron-3-super-120b-a12b-settings-2026-12-18"
 audio_input = "openrouter-nvidia-nemotron-3-super-120b-a12b-settings-2026-12-18"
 video_input = "openrouter-nvidia-nemotron-3-super-120b-a12b-settings-2026-12-18"
@@ -32,12 +34,12 @@ supportsTokenBudget = true
 [routing]
 activeEndpoints = 3
 toolEndpoints = 3
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 3
 implicitEndpoints = 0
 minContext = 262144
 maxContext = 262144
-evidence_ref = "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-20"
+evidence_ref = "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-29"
 
 [request_guidance]
 cacheMode = { note = "No active endpoint reported automatic caching. Check actual usage before budgeting for reuse. The endpoint flag covers implicit caching only.", evidence_ref = "openrouter-nvidia-nemotron-3-super-120b-a12b-endpoints-2026-12-20" }

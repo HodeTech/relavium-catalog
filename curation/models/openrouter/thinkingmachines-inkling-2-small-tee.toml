@@ -15,8 +15,10 @@ streaming = true
 structured_output = true
 reasoning = true
 prompt_cache = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-29"
 streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]
@@ -29,17 +31,17 @@ defaultEffort = "high"
 [cache]
 mode = "automatic"
 status = "advertised"
-evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-21"
+evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-29"
 
 [routing]
 activeEndpoints = 1
 toolEndpoints = 1
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 1
 implicitEndpoints = 1
 minContext = 524288
 maxContext = 524288
-evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-21"
+evidence_ref = "openrouter-thinkingmachines-inkling-2-small-tee-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 524288

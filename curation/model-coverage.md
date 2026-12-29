@@ -1,5 +1,74 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2026-12-29
+
+The [route audit](../docs/reference/model-coverage-2026-12-29.md) covers 233 deployments across 20 providers.
+The candidate adds 12 chat routes, updates 54 existing records and cites 85 new hashed captures.
+Four older routes leave the selection. Of 186 browser entries, 131 match signed setup 1/4.
+Another 55 appear only in the browser, seven only in setup and 40 only in the draft.
+Ten archived routes stay outside the selection.
+
+### Availability and controls
+
+- [DeepInfra](https://deepinfra.com/inclusionAI/Ling-3.2-flash) still accepts Ling 3.2 requests
+  and announces withdrawal on January 4, 2027. New selections use a separate
+  [Ling 3.3](models/deepinfra/inclusionai-ling-3.3-flash.toml) entry. Thinking is on
+  by default. Send `reasoning_effort="none"` for a direct answer.
+  [SOV Omni 1 Mini](models/deepinfra/salesforce-sovereign-intelligence-sov-omni-1-mini.toml)
+  accepts text and audio. It defaults to no reasoning and has no published cached rate.
+- [EVREN](evren-qualification.md) lists Gemma 4 26B MoE. Gemma 4 31B and GLM-5.3
+  dropped out. Stream and tool receipts stay on the exact archived profiles.
+- Both OpenRouter lookups for `moonshotai/kimi-k3:tee` returned HTTP 404.
+  [Tencent HY4.1 Flash TEE](https://openrouter.ai/api/v1/models/tencent/hy4.1-flash:tee/endpoints)
+  reported one endpoint with status -5 on both checks. It stays out of selection.
+  The standard HY4.1 Flash route remains separate.
+- [Direct Kimi K3.2 Flash](models/moonshotai/kimi-k3.2-flash.toml) accepts five effort
+  levels and defaults to max. Its 1,048,576-token output ceiling differs from
+  [OpenRouter's 943,718](models/openrouter/moonshotai-kimi-k3.2-flash.toml).
+  The [direct chat contract](https://platform.kimi.ai/docs/api/chat.md) rejects explicit
+  cache breakpoints on K3. Choose 5 minutes or 1 hour for automatic writes.
+- Seven new OpenRouter TEE routes cover DeepSeek V3.2, Muse Glimmer 1.5, Mistral Nemo,
+  GPT OSS 120B, Qwen3 30B A3B Instruct 2507, Qwen3 Coder Next and Qwen3 VL 30B A3B Instruct.
+  The [endpoint audit](../docs/reference/model-coverage-2026-12-29.md#openrouter-endpoint-coverage)
+  records 504 active endpoints across 65 exact IDs. Thirty existing routes gained
+  a parallel tool declaration. Coverage varies by endpoint.
+- OpenRouter reduced the listed output ceilings for DeepSeek V4.1 Flash 1214 to
+  393,216 and Kimi K3.1 Pro TEE to 65,535. The DeepSeek ceiling again matches setup 1/4.
+  The [price review](pricing-observations.md#december-29-refresh) covers changes to rates.
+
+The second inventory comparison checked 1,854 fields, 83 detail records and 65 endpoint lists.
+The checker reports six missing draft IDs in `unlistedDrafts`. In `sunsettingDrafts`
+it reports Ling 3.2 Flash after matching the archived date and successor against
+the list and model detail. A selected deployment with the same warning fails review.
+A follow-up found the same four inventories by ID. Endpoint counts can change during the day.
+On 34 selected routes, [request guidance](../docs/reference/model-coverage-2026-12-29.md#request-guidance)
+covers 46 unresolved questions about cache activation, reasoning or tools. Three selected
+routes have a recorded text stream and tool round trip. Listing a route cannot establish
+that the caller has access to it.
+
+| Provider source | Browser | All | Review |
+|---|---:|---:|---|
+| [Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) | 4 | 4 | The four Singapore Token Plan IDs retain plan billing. The new speech and third-party entries have separate scopes. |
+| [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html) | 36 | 36 | No changed price among the curated Oregon SKUs. Preview programs require separate eligibility. |
+| [Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview) | 10 | 10 | All ten exact IDs remain listed. The retention policies on Opus 5.6 and the Fable family still apply. |
+| [DeepInfra](https://api.deepinfra.com/models/list) | 17 | 18 | 426 IDs. Added Ling 3.3 Flash and SOV Omni 1 Mini. Held Ling 3.2 Flash. SOV Transcribe 1 is speech recognition. |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | 2 | 2 | Both direct IDs remain listed. OpenRouter rates are separate. |
+| [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) | 4 | 6 | Four named chat IDs online among 14 entries. Excluded the auto alias and the two missing IDs. |
+| [Fireworks AI](https://docs.fireworks.ai/serverless/pricing) | 10 | 11 | GLM 5.4 gained Spot pricing. Serverless GPT OSS remains archived. |
+| [Gemini](https://aistudio.google.com/docs/models) | 8 | 8 | All eight direct IDs retained. Flash 3.6 and 3.8 already include their January price schedules. |
+| [Meta](https://dev.meta.ai/docs/choose-a-model) | 6 | 6 | No new direct Muse route identified. |
+| [MiniMax](https://platform.minimax.io/docs/guides/text-models-matrix) | 5 | 5 | The international M4 Messages API now documents parallel tool control. The US endpoint differs. |
+| [Moonshot AI](https://platform.kimi.ai/docs/pricing/chat) | 4 | 4 | Kimi K3.2 Flash launched. The chat API describes automatic prefix caching on all four K3 IDs. |
+| [NVIDIA NIM](https://integrate.api.nvidia.com/v1/models) | 3 | 4 | Three current NIM IDs in the 33-entry directory. The older Super 120B remains absent. |
+| [OpenAI](https://developers.openai.com/api/docs/models/all) | 13 | 13 | All thirteen Responses IDs retained. Separate restricted program access remains outside general selection. |
+| [OpenRouter](https://openrouter.ai/api/v1/models) | 29 | 68 | 491 IDs. Eight new active chat routes, one new variant without an active endpoint and three archived IDs. |
+| [SubQ](https://docs.subq.ai/using-the-api/models/) | 1 | 2 | Savant 1.4 keeps a shared output window. Direct 1.5 remains early access. The pricing page extends the discount. |
+| [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130079) | 5 | 5 | No new direct Singapore chat ID confirmed. HY4 has a timed discount separate from list pricing. |
+| [Together AI](https://docs.together.ai/docs/deprecations) | 15 | 17 | The two archived Qwen offerings are still unavailable. The [Kimi K3.2 Flash card](https://www.together.ai/models/kimi-k3-2-flash) still says coming soon. |
+| [xAI](https://docs.grok.com/developers/pricing) | 6 | 6 | Six Responses routes. The default visible answer budget does not establish an output ceiling. |
+| [Xiaomi MiMo](https://mimo.mi.com/docs/en-US/api/chat/openai-api-post) | 3 | 3 | Prefix reuse remains documented. The public API provides no general activation rule for these three IDs. |
+| [Z.ai](https://docs.z.ai/guides/overview/pricing) | 5 | 5 | No change found in the direct token prices. Plan allowances have separate terms. |
+
 ## Inventory refresh 2026-12-25
 
 The [route audit](../docs/reference/model-coverage-2026-12-25.md) covers 221 deployments from 20 providers.

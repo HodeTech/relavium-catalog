@@ -15,8 +15,10 @@ prompt_cache = true
 audio_input = false
 video_input = false
 streaming = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-anthropic-claude-sonnet-5.5-endpoints-2026-12-29"
 audio_input = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
 video_input = "openrouter-anthropic-claude-sonnet-5.5-settings-2026-12-18"
 streaming = "openrouter-streaming-2026-12-18"
@@ -38,12 +40,12 @@ automaticRequiresOptIn = true
 [routing]
 activeEndpoints = 5
 toolEndpoints = 5
-parallelToolEndpoints = 0
+parallelToolEndpoints = 1
 structuredEndpoints = 3
 implicitEndpoints = 0
 minContext = 1000000
 maxContext = 1000000
-evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-endpoints-2026-12-20"
+evidence_ref = "openrouter-anthropic-claude-sonnet-5.5-endpoints-2026-12-29"
 
 [limits]
 context_tokens = 1000000

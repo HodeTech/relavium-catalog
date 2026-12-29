@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-nex-agi-nex-ic-endpoints-2026-12-29",
+  "provider": "openrouter",
+  "appliesTo": "nex-agi/nex-ic",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/nex-agi/nex-ic/endpoints",
+  "retrievedAt": "2026-12-29T15:02:05Z",
+  "effectiveFrom": "2026-12-29T15:02:05Z",
+  "method": "provider_api",
+  "sourceSha256": "b589edf044b739e11f4c84719f6f06f24cd408b009b3bbf7fabfbb23d9344109",
+  "metadataRoutes": [
+    "default"
+  ]
+}

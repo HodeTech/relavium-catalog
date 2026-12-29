@@ -1,0 +1,13 @@
+{
+  "id": "moonshotai-kimi-k3.2-flash-pricing-2026-12-29",
+  "provider": "moonshotai",
+  "appliesTo": "kimi-k3.2-flash",
+  "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat",
+  "retrievedAt": "2026-12-29T14:54:30Z",
+  "effectiveFrom": "2026-12-29T14:54:30Z",
+  "method": "published_documentation",
+  "sourceSha256": "d13fc1a47823da22426c3eae0f1cbfed23f760f699dec089bb40f92fcd2eeee5",
+  "metadataRoutes": [
+    "default"
+  ]
+}

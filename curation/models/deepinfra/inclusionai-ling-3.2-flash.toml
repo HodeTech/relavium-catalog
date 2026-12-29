@@ -1,6 +1,10 @@
 id = "inclusionAI/Ling-3.2-flash"
 name = "Ling 3.2 flash"
 kind = "chat"
+status = "deprecated"
+replacement = { provider = "deepinfra", model = "inclusionAI/Ling-3.3-flash" }
+retirement_date = "2027-01-04"
+lifecycle_evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-sunset-2026-12-29"
 reasoning_evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-model-2026-12-15"
 
 [capabilities]
@@ -47,3 +51,6 @@ rates = [
   { meter = "output_tokens", amount = "0.90", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
 ]
+
+[request_guidance]
+availability = { note = "DeepInfra schedules this model for removal on January 4, 2027. It still accepts requests at review time. Select inclusionAI/Ling-3.3-flash explicitly for new sessions.", evidence_ref = "deepinfra-inclusionai-ling-3.2-flash-replacement-2026-12-29" }
