@@ -49,6 +49,200 @@ def capture(folder, provider):
     return index(data if key is None else data[key], lambda row: row[field])
 
 
+def _evren_fields(row, live, check):
+    caps = row["capabilities"]
+    limits = row.get("limits", {})
+    check("online", live.get("is_online"), True)
+    check("task", live["task"], "vision_chat" if caps.get("video_input") else "chat")
+    for source, target in (("tools", "tools"), ("image_input", "vision"), ("video_input", "video_input"),
+                           ("response_format", "structured_output"), ("thinking", "reasoning")):
+        # This public endpoint omits some negative media flags. The account
+        # inventory supplies them separately. Do not count them as checks.
+        if source in ("image_input", "video_input") and source not in live["capabilities"] and not caps.get(target):
+            continue
+        check(source, live["capabilities"].get(source), caps.get(target, False))
+    check("effort", live["capabilities"].get("reasoning_effort"), row["reasoning"].get("effortForwarded", False))
+    check("context", live["context_length"], limits["context_tokens"])
+    check("output", live["max_output_tokens"], limits["max_output_tokens"])
+
+
+def _deepinfra_fields(row, live, check):
+    caps = row["capabilities"]
+    limits = row.get("limits", {})
+    check("context", live["max_tokens"], limits["context_tokens"])
+    if row.get("reasoning", {}).get("toggle"):
+        check("toggle", "can-disable-reasoning" in live["tags"], True)
+    for tag, key in (("tools", "tools"), ("structured-output", "structured_output"), ("reasoning", "reasoning")):
+        if key in caps:
+            check(key, tag in live["tags"], caps[key])
+
+
+def _parallel_tools(row, params, endpoint_data, check, errors):
+    # The gateway can retain the parameter after the last supporting
+    # endpoint goes offline. Require both a count and a matching capture.
+    parallel = False
+    if "parallel_tool_calls" in params:
+        count = row.get("routing", {}).get("parallelToolEndpoints")
+        parallel = count > 0 if type(count) is int and count >= 0 else None
+    check("parallel_tools", parallel, row["capabilities"].get("parallel_tools", False))
+    if endpoint_data is not None:
+        errors.extend(endpoint_issues(row, endpoint_data))
+    elif "parallel_tool_calls" in params or row["capabilities"].get("parallel_tools"):
+        errors.append("missing_endpoints")
+
+
+def _openrouter_fields(row, live, endpoint_data, check, errors):
+    caps = row["capabilities"]
+    limits = row.get("limits", {})
+    params = live["supported_parameters"]
+    for feature in ("tools", "reasoning"):
+        check(feature, feature in params, caps.get(feature, False))
+    _parallel_tools(row, params, endpoint_data, check, errors)
+    reported, local = live.get("reasoning") or {}, row.get("reasoning", {})
+    # An omitted list means no selector. JSON null means all gateway levels.
+    if local.get("status") == "no_reasoning_parameter" and (
+            reported or {"include_reasoning", "reasoning_effort"} & set(params)):
+        errors.append("reasoning_parameter")
+    levels = reported.get("supported_efforts", [])
+    check("efforts", sorted(levels) if levels is not None else None, sorted(local.get("effortValues", [])))
+    for source, target in (("mandatory", "mandatory"), ("default_enabled", "defaultEnabled"),
+                           ("default_effort", "defaultEffort"), ("supports_max_tokens", "supportsTokenBudget"),
+                           ("persistent", "persistent")):
+        if source in reported or target in local:
+            check(source, reported.get(source), local.get(target))
+    check("structured_output", "structured_outputs" in params, caps.get("structured_output", False))
+    for feature, modality in (("vision", "image"), ("audio_input", "audio"), ("video_input", "video")):
+        check(feature, modality in live["architecture"]["input_modalities"], caps.get(feature, False))
+    check("context", live["context_length"], limits["context_tokens"])
+    check("output", live["top_provider"]["max_completion_tokens"], limits["max_output_tokens"])
+
+
+def _routed_rates(prices, tier, rates, check):
+    # OpenRouter overrides inherit omitted meters from the base quote.
+    # An omitted base meter is unknown, even if an older quote priced it.
+    effective = {**prices, **tier}
+    for source, target in ROUTED_METERS:
+        if target in rates or source in effective:
+            value = effective.get(source)
+            check(target, Decimal(value) if value is not None else None, rates.get(target))
+
+
+def _weekday_windows(prices, observations, overrides, check):
+    # Compare every weekday window with its scoped local observation.
+    check("tiers", len(observations), 2)
+    check("scopes", [obs.get("scope") for obs in observations],
+          ["Off peak including weekends", "Weekdays 01–04 and 06–10 UTC"])
+    check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
+          [(None, None), (0, 100), (100, 400), (400, 600), (600, 1000), (1000, 0)])
+    weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"]
+    for position, tier in enumerate(overrides):
+        check("days", tier.get("utc_days"), weekdays if position else ["saturday", "sunday"])
+        peak = position in (2, 4)
+        if len(observations) == 2:
+            rates = token_rates(observations[int(peak)])
+            _routed_rates(prices, tier, rates, check)
+
+
+def _routed_tiers(prices, observations, check, errors):
+    overrides = prices.get("overrides", [])
+    weekly = any("utc_days" in tier for tier in overrides)
+    if weekly or any("utc_start" in tier for tier in overrides):
+        if weekly:
+            _weekday_windows(prices, observations, overrides, check)
+        else:
+            check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
+                  [(1500, 100), (100, 1500)])
+            check("scopes", [obs.get("scope") for obs in observations],
+                  ["Daily 15:00–01:00 UTC", "Daily 01:00–15:00 UTC"])
+        # Check the headline as one quote, never as a mixture of time bands.
+        headline = {target: Decimal(prices[source]) for source, target in ROUTED_METERS if source in prices}
+        check("weekly_headline" if weekly else "daily_headline",
+              headline in [token_rates(obs) for obs in observations], True)
+        if any("min_prompt_tokens" in tier for tier in overrides):
+            errors.append("cutoff")
+        # Weekly windows have already been checked against two repeating bands.
+        return [] if weekly else overrides
+    check("tiers", len(observations), 1 + len(overrides))
+    for previous, current, tier in zip(observations, observations[1:], overrides):
+        limit = tier.get("min_prompt_tokens")
+        if type(limit) is not int:
+            errors.append("cutoff")
+            continue
+        check("cutoff", previous.get("max_input_tokens"), limit)
+        check("start", current.get("min_input_tokens"), limit + 1)
+    return [prices, *overrides]
+
+
+def _deepinfra_tiers(prices, observations, check, errors):
+    # The feed quotes undiscounted Standard plus independent multipliers.
+    # Validate the whole current offer, including cached input, before display rounding.
+    discount = Decimal(prices.get("discount") or 0)
+    expected = {}
+    if discount:
+        expected["standard"] = 1 - discount
+    for tier in ("priority", "flex"):
+        factor = prices.get("rate_per_service_tier_" + tier)
+        if factor is not None:
+            expected[tier] = Decimal(factor) * (1 - discount)
+    check("tiers", len(observations), 1 + len(expected))
+    if observations:
+        base = token_rates(observations[0])
+        for observation in observations[1:]:
+            scope = observation["scope"].lower().split()
+            tier = scope[-1]
+            factor = expected.pop(tier, None)
+            if factor is None:
+                errors.append("unexpected_tier")
+                continue
+            check(tier + "_promotion", "promotional" in scope, bool(discount))
+            check(tier + "_rates", token_rates(observation),
+                  {meter: value * factor for meter, value in base.items()})
+        errors.extend("missing_" + tier for tier in expected)
+
+
+def _deepinfra_rates(prices, rates, check):
+    for side in ("input", "output"):
+        check(side, Decimal(prices["cents_per_" + side + "_token"]) / 100, rates[side + "_tokens"])
+    # The feed rounds the cached fraction to eight decimal places.
+    # Compare fractions without rounding the USD quote or treating absence as free.
+    cached = rates.get("cache_read_tokens")
+    multiplier = prices.get("rate_per_input_token_cached")
+    if rates["input_tokens"]:
+        fraction = None if cached is None else (cached / rates["input_tokens"]).quantize(Decimal("1e-8"))
+        check("cache_read_tokens", None if multiplier is None else Decimal(multiplier), fraction)
+    elif multiplier is not None or cached is not None:
+        check("cache_read_tokens", Decimal(0) if multiplier is not None else None, cached)
+
+
+def _evren_rates(prices, rates, peak, check):
+    check("unit", (prices["currency"], prices["unit"]), ("CR", "1M_tokens"))
+    for source, target in (("input", "input_tokens"), ("cached_input", "cache_read_tokens"),
+                           ("output", "output_tokens"), ("reasoning", "reasoning_tokens")):
+        multiplier = prices["peak"]["multiplier"] if peak else 1
+        check(target, Decimal(prices[source]) * multiplier / 1000000, rates[target])
+
+
+def _review_prices(provider, prices, observations, check, errors):
+    routed_tiers = []
+    if provider == "openrouter":
+        routed_tiers = _routed_tiers(prices, observations, check, errors)
+    elif provider == "evren":
+        check("tiers", len(observations), 2)
+    elif provider == "deepinfra":
+        _deepinfra_tiers(prices, observations, check, errors)
+    for i, observation in enumerate(observations):
+        check("currency", observation.get("unit"), "evren:CR" if provider == "evren" else "USD")
+        for rate in observation["rates"]:
+            check("quantity", rate.get("quantity_unit"), "tokens")
+        rates = token_rates(observation)
+        if provider == "evren":
+            _evren_rates(prices, rates, i > 0, check)
+        elif i < len(routed_tiers):
+            _routed_rates(prices, routed_tiers[i], rates, check)
+        elif provider == "deepinfra" and i == 0:
+            _deepinfra_rates(prices, rates, check)
+
+
 def review(provider, row, live, *, endpoint_data=None):
     """Return field names only. Missing facts cannot confirm an explicit negative."""
     errors = []
@@ -60,171 +254,16 @@ def review(provider, row, live, *, endpoint_data=None):
         if actual != expected or isinstance(actual, bool) != isinstance(expected, bool):
             errors.append(field)
 
-    def check_routed_rates(tier, rates):
-        # OpenRouter overrides inherit omitted meters from the base quote.
-        # An omitted base meter is unknown, even if an older quote priced it.
-        effective = {**prices, **tier}
-        for source, target in ROUTED_METERS:
-            if target in rates or source in effective:
-                value = effective.get(source)
-                check(target, Decimal(value) if value is not None else None, rates.get(target))
-
-    caps = row["capabilities"]
-    limits = row.get("limits", {})
     if provider == "evren":
-        check("online", live.get("is_online"), True)
-        check("task", live["task"], "vision_chat" if caps.get("video_input") else "chat")
-        for source, target in (("tools", "tools"), ("image_input", "vision"), ("video_input", "video_input"),
-                               ("response_format", "structured_output"), ("thinking", "reasoning")):
-            # This public endpoint omits some negative media flags. The account
-            # inventory supplies them separately. Do not count them as checks.
-            if source in ("image_input", "video_input") and source not in live["capabilities"] and not caps.get(target):
-                continue
-            check(source, live["capabilities"].get(source), caps.get(target, False))
-        check("effort", live["capabilities"].get("reasoning_effort"), row["reasoning"].get("effortForwarded", False))
-        check("context", live["context_length"], limits["context_tokens"])
-        check("output", live["max_output_tokens"], limits["max_output_tokens"])
+        _evren_fields(row, live, check)
     elif provider == "openrouter":
-        params = live["supported_parameters"]
-        for feature in ("tools", "reasoning"):
-            check(feature, feature in params, caps.get(feature, False))
-        # The gateway can retain the parameter after the last supporting
-        # endpoint goes offline. Require both a count and a matching capture.
-        parallel = False
-        if "parallel_tool_calls" in params:
-            count = row.get("routing", {}).get("parallelToolEndpoints")
-            parallel = count > 0 if type(count) is int and count >= 0 else None
-        check("parallel_tools", parallel, caps.get("parallel_tools", False))
-        if endpoint_data is not None:
-            errors.extend(endpoint_issues(row, endpoint_data))
-        elif "parallel_tool_calls" in params or caps.get("parallel_tools"):
-            errors.append("missing_endpoints")
-        reported, local = live.get("reasoning") or {}, row.get("reasoning", {})
-        # An omitted list means no selector. JSON null means all gateway levels.
-        if local.get("status") == "no_reasoning_parameter" and (
-                reported or {"include_reasoning", "reasoning_effort"} & set(params)):
-            errors.append("reasoning_parameter")
-        levels = reported.get("supported_efforts", [])
-        check("efforts", sorted(levels) if levels is not None else None, sorted(local.get("effortValues", [])))
-        for source, target in (("mandatory", "mandatory"), ("default_enabled", "defaultEnabled"),
-                               ("default_effort", "defaultEffort"), ("supports_max_tokens", "supportsTokenBudget"),
-                               ("persistent", "persistent")):
-            if source in reported or target in local:
-                check(source, reported.get(source), local.get(target))
-        check("structured_output", "structured_outputs" in params, caps.get("structured_output", False))
-        for feature, modality in (("vision", "image"), ("audio_input", "audio"), ("video_input", "video")):
-            check(feature, modality in live["architecture"]["input_modalities"], caps.get(feature, False))
-        check("context", live["context_length"], limits["context_tokens"])
-        check("output", live["top_provider"]["max_completion_tokens"], limits["max_output_tokens"])
+        _openrouter_fields(row, live, endpoint_data, check, errors)
     elif provider == "deepinfra":
-        check("context", live["max_tokens"], limits["context_tokens"])
-        if row.get("reasoning", {}).get("toggle"):
-            check("toggle", "can-disable-reasoning" in live["tags"], True)
-        for tag, key in (("tools", "tools"), ("structured-output", "structured_output"), ("reasoning", "reasoning")):
-            if key in caps:
-                check(key, tag in live["tags"], caps[key])
+        _deepinfra_fields(row, live, check)
     else:
         raise ValueError("Unknown provider")
-
     observations = [item for item in row["price_observations"] if "superseded_by" not in item]
-    overrides = prices.get("overrides", [])
-    routed_tiers = [prices, *overrides]
-    if provider == "openrouter" and any("utc_days" in tier for tier in overrides):
-        # Compare every weekday window with its scoped local observation.
-        check("tiers", len(observations), 2)
-        check("scopes", [obs.get("scope") for obs in observations],
-              ["Off peak including weekends", "Weekdays 01–04 and 06–10 UTC"])
-        check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
-              [(None, None), (0, 100), (100, 400), (400, 600), (600, 1000), (1000, 0)])
-        weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"]
-        for position, tier in enumerate(overrides):
-            check("days", tier.get("utc_days"), weekdays if position else ["saturday", "sunday"])
-            peak = position in (2, 4)
-            if len(observations) == 2:
-                rates = token_rates(observations[int(peak)])
-                check_routed_rates(tier, rates)
-        # A capture taken in either window can show that window's whole rate
-        # tuple. Never compare an in-hours headline to the weekend quote alone.
-        headline = {target: Decimal(prices[source]) for source, target in ROUTED_METERS if source in prices}
-        check("weekly_headline", headline in [token_rates(obs) for obs in observations], True)
-        if any("min_prompt_tokens" in tier for tier in overrides):
-            errors.append("cutoff")
-        routed_tiers = []
-    elif provider == "openrouter" and any("utc_start" in tier for tier in overrides):
-        # The repeating daily windows replace the base rate for the whole day.
-        check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
-              [(1500, 100), (100, 1500)])
-        check("scopes", [obs.get("scope") for obs in observations],
-              ["Daily 15:00–01:00 UTC", "Daily 01:00–15:00 UTC"])
-        if any("min_prompt_tokens" in tier for tier in overrides):
-            errors.append("cutoff")
-        # The headline quote follows the current window. Match the complete
-        # tuple so a mixture of peak and off-peak meters cannot pass.
-        headline = {target: Decimal(prices[source]) for source, target in ROUTED_METERS if source in prices}
-        windows = [token_rates(obs) for obs in observations]
-        check("daily_headline", headline in windows, True)
-        routed_tiers = overrides
-    elif provider == "openrouter":
-        check("tiers", len(observations), 1 + len(overrides))
-        for previous, current, tier in zip(observations, observations[1:], overrides):
-            limit = tier.get("min_prompt_tokens")
-            if type(limit) is not int:
-                errors.append("cutoff")
-                continue
-            check("cutoff", previous.get("max_input_tokens"), limit)
-            check("start", current.get("min_input_tokens"), limit + 1)
-    if provider == "evren":
-        check("tiers", len(observations), 2)
-    if provider == "deepinfra":
-        # The feed quotes undiscounted Standard plus independent multipliers.
-        # Validate the whole current offer, including cached input, before display rounding.
-        discount = Decimal(prices.get("discount") or 0)
-        expected = {}
-        if discount:
-            expected["standard"] = 1 - discount
-        for tier in ("priority", "flex"):
-            factor = prices.get("rate_per_service_tier_" + tier)
-            if factor is not None:
-                expected[tier] = Decimal(factor) * (1 - discount)
-        check("tiers", len(observations), 1 + len(expected))
-        if observations:
-            base = token_rates(observations[0])
-            for observation in observations[1:]:
-                scope = observation["scope"].lower().split()
-                tier = scope[-1]
-                factor = expected.pop(tier, None)
-                if factor is None:
-                    errors.append("unexpected_tier")
-                    continue
-                check(tier + "_promotion", "promotional" in scope, bool(discount))
-                check(tier + "_rates", token_rates(observation),
-                      {meter: value * factor for meter, value in base.items()})
-            errors.extend("missing_" + tier for tier in expected)
-    for i, observation in enumerate(observations):
-        check("currency", observation.get("unit"), "evren:CR" if provider == "evren" else "USD")
-        for rate in observation["rates"]:
-            check("quantity", rate.get("quantity_unit"), "tokens")
-        rates = token_rates(observation)
-        if provider == "evren":
-            check("unit", (prices["currency"], prices["unit"]), ("CR", "1M_tokens"))
-            for source, target in (("input", "input_tokens"), ("cached_input", "cache_read_tokens"),
-                                   ("output", "output_tokens"), ("reasoning", "reasoning_tokens")):
-                multiplier = prices["peak"]["multiplier"] if i else 1
-                check(target, Decimal(prices[source]) * multiplier / 1000000, rates[target])
-        elif provider == "openrouter" and i < len(routed_tiers):
-            check_routed_rates(routed_tiers[i], rates)
-        elif provider == "deepinfra" and i == 0:
-            for side in ("input", "output"):
-                check(side, Decimal(prices["cents_per_" + side + "_token"]) / 100, rates[side + "_tokens"])
-            # The feed rounds the cached fraction to eight decimal places.
-            # Compare fractions without rounding the USD quote or treating absence as free.
-            cached = rates.get("cache_read_tokens")
-            multiplier = prices.get("rate_per_input_token_cached")
-            if rates["input_tokens"]:
-                fraction = None if cached is None else (cached / rates["input_tokens"]).quantize(Decimal("1e-8"))
-                check("cache_read_tokens", None if multiplier is None else Decimal(multiplier), fraction)
-            elif multiplier is not None or cached is not None:
-                check("cache_read_tokens", Decimal(0) if multiplier is not None else None, cached)
+    _review_prices(provider, prices, observations, check, errors)
     return checks, errors
 
 
@@ -379,12 +418,12 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
         endpoint_data = None
         if provider == "openrouter" and endpoints is not None:
             url = f"https://openrouter.ai/api/v1/models/{model}/endpoints"
-            checks["openrouter.endpoints"] += 1
             try:
                 endpoint_data = read_capture(endpoints, url)["data"]
             except FileNotFoundError:
-                errors.append([provider, model, "missing_endpoints"])
-                continue
+                endpoint_data = None
+            if endpoint_data is not None:
+                checks["openrouter.endpoints"] += 1
         counts, issues = review(provider, row, live, endpoint_data=endpoint_data)
         if details is not None and provider in {"deepinfra", "openrouter"}:
             if provider == "deepinfra":
@@ -400,6 +439,8 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
                   or row.get("status") == "deprecated"):
                 issues.append("listing_availability")
         if provider == "openrouter":
+            if endpoints is not None and endpoint_data is None and "missing_endpoints" not in issues:
+                issues.append("missing_endpoints")
             if (live.get("expiration_date") or "/api/v1/chat/completions" not in live.get("endpoints", [])
                     or "text" not in live["architecture"]["input_modalities"]
                     or "text" not in live["architecture"].get("output_modalities", [])):
