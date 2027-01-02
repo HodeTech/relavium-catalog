@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-moonshotai-kimi-k3.2-flash-endpoints-2027-01-01",
+  "provider": "openrouter",
+  "appliesTo": "moonshotai/kimi-k3.2-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.2-flash/endpoints",
+  "retrievedAt": "2027-01-01T20:10:26Z",
+  "effectiveFrom": "2027-01-01T20:10:26Z",
+  "method": "provider_api",
+  "sourceSha256": "15312730ed9e36c7f1957842c698ee5d2a08ea08196fc98824348c2197ff3245",
+  "metadataRoutes": [
+    "default"
+  ]
+}

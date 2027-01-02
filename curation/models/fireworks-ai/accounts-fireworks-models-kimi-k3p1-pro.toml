@@ -81,3 +81,16 @@ rates = [
   { meter = "output_tokens", amount = "5", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
 ]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-tiers-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Flex serverless Chat"
+observation_only = true
+notes = ["Use the separate router ID accounts/fireworks/routers/kimi-k3p1-pro-flex. Standard requests do not receive Flex rates."]
+rates = [
+  { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+]

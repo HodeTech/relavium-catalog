@@ -1,5 +1,12 @@
 # EVREN qualification
 
+## Public inventory on 2027-01-01
+
+The [public feed](https://api.ssyz.org.tr/api/v1/public/llm-stats) still lists
+14 IDs. The same four named chat deployments report online. Both archived
+IDs remain absent. All 121 checked fields matched the expected values.
+The feed gives no additional stream or tool receipts.
+
 ## Public inventory on 2026-12-29
 
 The [public feed](https://api.ssyz.org.tr/api/v1/public/llm-stats) lists 14 IDs.

@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-muse-spark-open-location-2027-01-01",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/muse-spark-open",
+  "sourceUrl": "https://docs.fireworks.ai/serverless/pricing.md",
+  "retrievedAt": "2027-01-01T19:53:05Z",
+  "effectiveFrom": "2027-01-01T19:53:05Z",
+  "method": "published_documentation",
+  "sourceSha256": "13026ef8b8f29422a3ea6abb946566120b3123457efd5254b267a2557291c683",
+  "metadataRoutes": [
+    "default"
+  ]
+}

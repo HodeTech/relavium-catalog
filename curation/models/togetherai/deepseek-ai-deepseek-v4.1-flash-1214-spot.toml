@@ -31,10 +31,24 @@ route = "default"
 unit = "USD"
 scope = "Together AI global serverless Spot Chat"
 observation_only = true
+superseded_by = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-spot-rates-2027-01-01"
 notes = [
   "The Spot listing does not specify cache pricing, tool calling or structured output.",
 ]
 rates = [
   { meter = "input_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.24", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "togetherai-deepseek-ai-deepseek-v4.1-flash-1214-spot-rates-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Together AI global serverless Spot Chat"
+observation_only = true
+notes = ["The current serverless table lists cached input. It leaves tool calling and structured output unspecified for this Spot ID."]
+rates = [
+  { meter = "input_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0015", per = 1000000, quantity_unit = "tokens" },
 ]

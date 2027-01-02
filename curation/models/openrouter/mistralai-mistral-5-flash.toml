@@ -32,18 +32,18 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-mistralai-mistral-5-flash-endpoints-2026-12-29"
+evidence_ref = "openrouter-mistralai-mistral-5-flash-endpoints-2027-01-01"
 status = "advertised"
 
 [routing]
 activeEndpoints = 2
 toolEndpoints = 2
-parallelToolEndpoints = 1
+parallelToolEndpoints = 2
 structuredEndpoints = 2
 implicitEndpoints = 2
 minContext = 1048576
 maxContext = 1048576
-evidence_ref = "openrouter-mistralai-mistral-5-flash-endpoints-2026-12-29"
+evidence_ref = "openrouter-mistralai-mistral-5-flash-endpoints-2027-01-01"
 
 [limits]
 context_tokens = 1048576
@@ -73,8 +73,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing on December 18"
 observation_only = true
+superseded_by = "openrouter-mistralai-mistral-5-flash-offer-2027-01-01"
 rates = [
   { meter = "input_tokens", amount = "0.084", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.24", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.01", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-mistralai-mistral-5-flash-offer-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.168", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.48", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.02", per = 1000000, quantity_unit = "tokens" },
 ]

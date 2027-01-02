@@ -1,0 +1,13 @@
+{
+  "id": "xai-grok-5-beta-guide-2027-01-01",
+  "provider": "xai",
+  "appliesTo": "grok-5-beta",
+  "sourceUrl": "https://docs.grok.com/developers/grok-5-beta.md",
+  "retrievedAt": "2027-01-01T19:54:13Z",
+  "effectiveFrom": "2027-01-01T19:54:13Z",
+  "method": "published_documentation",
+  "sourceSha256": "a04658bcc09205fab8ae58afcf705ab37c983cab0a5f705c53268b6661b5a96d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

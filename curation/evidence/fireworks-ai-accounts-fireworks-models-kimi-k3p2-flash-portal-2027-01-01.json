@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-kimi-k3p2-flash-portal-2027-01-01",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/kimi-k3p2-flash",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/kimi-k3p2-flash",
+  "retrievedAt": "2027-01-01T19:54:03Z",
+  "effectiveFrom": "2027-01-01T19:54:03Z",
+  "method": "published_documentation",
+  "sourceSha256": "a1d5e25a7dceab661426a7fed5e32fa82e77b2ed36702ae3691ebc6b78d69a7f",
+  "metadataRoutes": [
+    "default"
+  ]
+}

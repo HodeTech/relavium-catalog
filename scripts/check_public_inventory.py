@@ -88,7 +88,10 @@ def review(provider, row, live):
         params = live["supported_parameters"]
         for feature in ("tools", "reasoning"):
             check(feature, feature in params, caps.get(feature, False))
-        check("parallel_tools", "parallel_tool_calls" in params, caps.get("parallel_tools", False))
+        # The gateway can retain this parameter when only disabled upstreams
+        # accept it. The endpoint pass checks the count independently.
+        parallel = "parallel_tool_calls" in params and row.get("routing", {}).get("parallelToolEndpoints") != 0
+        check("parallel_tools", parallel, caps.get("parallel_tools", False))
         reported, local = live.get("reasoning") or {}, row.get("reasoning", {})
         # An omitted list means no selector. JSON null means all gateway levels.
         if local.get("status") == "no_reasoning_parameter" and (
@@ -122,6 +125,8 @@ def review(provider, row, live):
     if provider == "openrouter" and any("utc_days" in tier for tier in overrides):
         # Compare every weekday window with its scoped local observation.
         check("tiers", len(observations), 2)
+        check("scopes", [obs.get("scope") for obs in observations],
+              ["Off peak including weekends", "Weekdays 01–04 and 06–10 UTC"])
         check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],
               [(None, None), (0, 100), (100, 400), (400, 600), (600, 1000), (1000, 0)])
         weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"]
@@ -131,7 +136,13 @@ def review(provider, row, live):
             if len(observations) == 2:
                 rates = token_rates(observations[int(peak)])
                 check_routed_rates(tier, rates)
-        routed_tiers = [prices]
+        # A capture taken in either window can show that window's whole rate
+        # tuple. Never compare an in-hours headline to the weekend quote alone.
+        headline = {target: Decimal(prices[source]) for source, target in ROUTED_METERS if source in prices}
+        check("weekly_headline", headline in [token_rates(obs) for obs in observations], True)
+        if any("min_prompt_tokens" in tier for tier in overrides):
+            errors.append("cutoff")
+        routed_tiers = []
     elif provider == "openrouter" and any("utc_start" in tier for tier in overrides):
         # The repeating daily windows replace the base rate for the whole day.
         check("windows", [(tier.get("utc_start"), tier.get("utc_end")) for tier in overrides],

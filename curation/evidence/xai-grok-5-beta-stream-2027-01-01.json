@@ -1,0 +1,13 @@
+{
+  "id": "xai-grok-5-beta-stream-2027-01-01",
+  "provider": "xai",
+  "appliesTo": "grok-5-beta",
+  "sourceUrl": "https://docs.grok.com/developers/model-capabilities/text/streaming.md",
+  "retrievedAt": "2027-01-01T19:53:10Z",
+  "effectiveFrom": "2027-01-01T19:53:10Z",
+  "method": "published_documentation",
+  "sourceSha256": "eeb244504bf49c5578a364aa2219efc96f932931e9bb6d83618f438431d72254",
+  "metadataRoutes": [
+    "default"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01",
+  "provider": "amazon-bedrock",
+  "appliesTo": "global.moonshotai.kimi-k3.2-flash",
+  "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-2-flash.md",
+  "retrievedAt": "2027-01-01T19:54:13Z",
+  "effectiveFrom": "2027-01-01T19:54:13Z",
+  "method": "published_documentation",
+  "sourceSha256": "f02e390dc1f64c9905afbdc60021e3ca019d82903a5bdaea5f337e1803aac7ef",
+  "metadataRoutes": [
+    "default"
+  ]
+}

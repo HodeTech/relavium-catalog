@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-openai-gpt-6.2-sol-endpoints-2027-01-01",
+  "provider": "openrouter",
+  "appliesTo": "openai/gpt-6.2-sol",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/openai/gpt-6.2-sol/endpoints",
+  "retrievedAt": "2027-01-01T20:10:27Z",
+  "effectiveFrom": "2027-01-01T20:10:27Z",
+  "method": "provider_api",
+  "sourceSha256": "68197adf23d3eb2fff6e0f66c5dc1efd572634fe755be1b952525ffc54c71386",
+  "metadataRoutes": [
+    "default"
+  ]
+}

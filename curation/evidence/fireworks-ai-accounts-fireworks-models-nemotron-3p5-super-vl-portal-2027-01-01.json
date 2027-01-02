@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-nemotron-3p5-super-vl-portal-2027-01-01",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/nemotron-3p5-super-vl",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/nemotron-3p5-super-vl",
+  "retrievedAt": "2027-01-01T19:54:15Z",
+  "effectiveFrom": "2027-01-01T19:54:15Z",
+  "method": "published_documentation",
+  "sourceSha256": "de29bc5d88177743b8a01a587d88ec816540f3c0461dbaa946f4ecbf50349b72",
+  "metadataRoutes": [
+    "default"
+  ]
+}

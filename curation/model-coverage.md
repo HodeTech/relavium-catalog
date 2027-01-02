@@ -1,5 +1,78 @@
 # Direct and hosted model coverage
 
+## Inventory refresh 2027-01-01
+
+The [route audit](../docs/reference/model-coverage-2027-01-01.md) covers 242 deployments
+from 20 providers. This review adds nine records, revises 22 existing ones and links
+43 new evidence records to source hashes. Eight new routes enter the browser candidate.
+Of 194 selections, 131 match signed setup 1/4. Another 63 are browser only, seven are
+setup only and 41 are in neither selection. All ten archived routes remain excluded.
+
+### Request settings and availability
+
+- [Bedrock Kimi K3.2 Flash](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-2-flash.html)
+  always reasons. The default effort is `max`. Both inference profiles report automatic
+  and explicit caching from 256 tokens. Explicit checkpoints require at least 30 minutes.
+  The card gives a 1M context label without a separate numeric output ceiling.
+- [Fireworks](https://docs.fireworks.ai/serverless/pricing) lists Kimi K3.2 Flash,
+  HY4.1 Flash, Muse Spark Open and Nemotron 3.5 Super VL. Standard Muse Spark Open
+  uses US capacity. The Ultra-fast preview has a separate router. The
+  [media support table](https://docs.fireworks.ai/guides/video-audio-inputs.md)
+  lists no audio input for MiniMax M3.1 Flash, M4 or GLM 5.3 Flash. Omit
+  `audio_url` on these routes. The guide leaves audio support unconfirmed.
+- OpenRouter [GLM 5.4 TEE](models/openrouter/z-ai-glm-5.4-tee.toml)
+  requires reasoning and defaults to `max`. [HY4.1 Flash TEE](models/openrouter/tencent-hy4.1-flash-tee.toml)
+  had one active endpoint on repeated checks after the previous outage.
+  The draft DeepSeek V4 Pro output cap rose from 393,216 to 943,718.
+  The [pricing review](pricing-observations.md#january-1-refresh) details the
+  unresolved Gemma 4 31B quote. This route stays outside the browser.
+- [Grok 5 Beta](https://docs.grok.com/developers/grok-5-beta) requires an invitation.
+  Its 576,000-token shared window and 128,000-token default including reasoning and
+  tool use apply to the beta only. Check the account and host before use.
+- [Xiaomi](https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/deep-thinking.md)
+  demonstrates multiple tool calls in a MiMo V2.6 Pro response. On OpenRouter,
+  the checker requires an active endpoint listing both tools and parallel calls.
+  For MiMo V2.6 Flash, one of three endpoints did so on the final pass.
+
+### Inventory checks
+
+The four public feeds cover 98 curated records. The comparison checked 1,924 fields,
+85 detail records and 67 OpenRouter endpoint lists with 504 active endpoints.
+Six archived IDs remain absent and Ling 3.2 Flash still carries a retirement notice.
+The selected subset passed all 1,086 field checks across 55 routes. Check the
+[endpoint table](../docs/reference/model-coverage-2027-01-01.md#openrouter-endpoint-coverage)
+before relying on a feature across routers.
+
+The browser shows [request guidance](../docs/reference/model-coverage-2027-01-01.md#request-guidance)
+for all 49 open questions about cache activation, reasoning and tools on 37 selected
+routes. The **Exact context and output limits** filter matches 105 routes with both
+numbers needed for a custom CLI text probe. Three selected routes have receipts for
+a text stream and a completed tool call. Provider listings alone cannot establish
+account access or successful generation.
+
+| Provider source | Browser | All | Review |
+|---|---:|---:|---|
+| [Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) | 4 | 4 | All four Singapore Token Plan routes retain credit-based usage. |
+| [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html) | 38 | 38 | Added Global and US profiles for Kimi K3.2 Flash from Oregon. Four legacy routes still require existing customer access. |
+| [Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview) | 10 | 10 | Retained ten direct IDs. Access policies still apply to Opus 5.6 and the Fable family. |
+| [DeepInfra](https://api.deepinfra.com/models/list) | 17 | 18 | No change to the 426 IDs. Ling 3.2 Flash is scheduled for withdrawal on January 4 and stays archived. |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | 2 | 2 | Both direct models remain listed. Hosted variants have separate prices. |
+| [EVREN](https://api.ssyz.org.tr/api/v1/public/llm-stats) | 4 | 6 | Four named chat models online across 14 entries. Two older IDs remain absent. |
+| [Fireworks AI](https://docs.fireworks.ai/serverless/pricing) | 14 | 15 | Added four serverless Chat models. Reviewed the input matrix for three existing multimodal routes. |
+| [Gemini](https://aistudio.google.com/docs/models) | 8 | 8 | Eight direct models. The January pricing for Flash 3.6 and 3.8 was already recorded. |
+| [Meta](https://dev.meta.ai/docs/choose-a-model) | 6 | 6 | No additional direct Muse chat deployment found. Fireworks serves a separate Muse Spark Open route. |
+| [MiniMax](https://platform.minimax.io/docs/guides/text-models-matrix) | 5 | 5 | Retained five direct routes. The Fireworks media matrix applies only to the hosted versions. |
+| [Moonshot AI](https://platform.kimi.ai/docs/pricing/chat) | 4 | 4 | Four direct chat models. Cache controls for hosted Kimi K3.2 Flash differ by provider. |
+| [NVIDIA NIM](https://integrate.api.nvidia.com/v1/models) | 3 | 4 | Three active curated IDs in the 33-entry directory. Retired Super 120B remains archived. |
+| [OpenAI](https://developers.openai.com/api/docs/models/all) | 13 | 13 | Thirteen Responses IDs retained. No additional general chat model qualified. |
+| [OpenRouter](https://openrouter.ai/api/v1/models) | 31 | 70 | 490 IDs in the list. Two additional TEE chat routes qualified. River 1 Base is a base model. |
+| [SubQ](https://docs.subq.ai/using-the-api/models/) | 1 | 2 | Savant 1.4 shares one token budget. Savant 1.5 is in early access on the direct API. |
+| [Tencent TokenHub](https://cloud.tencent.com/document/product/1823/130079) | 5 | 5 | Five Singapore IDs retained. The previous HY4 discount has ended. |
+| [Together AI](https://docs.together.ai/docs/deprecations) | 15 | 17 | Revised the DeepSeek V4.1 Flash 1214 Spot rate. Two Qwen routes remain archived. |
+| [xAI](https://docs.grok.com/developers/pricing) | 6 | 7 | Added Grok 5 Beta to the draft only. Six Responses models remain selected. |
+| [Xiaomi MiMo](https://mimo.mi.com/docs/en-US/api/chat/openai-api-post) | 3 | 3 | The MiMo V2.6 Pro example shows parallel tool calls. General prefix activation conditions remain open. |
+| [Z.ai](https://docs.z.ai/guides/overview/pricing) | 5 | 5 | No further direct chat ID or change to the reviewed unit rates found. |
+
 ## Inventory refresh 2026-12-29
 
 The [route audit](../docs/reference/model-coverage-2026-12-29.md) covers 233 deployments across 20 providers.

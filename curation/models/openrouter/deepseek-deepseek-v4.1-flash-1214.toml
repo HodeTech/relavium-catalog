@@ -137,8 +137,35 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2027-01-01"
 rates = [
   { meter = "input_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.0003", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Off peak including weekends"
+observation_only = true
+notes = ["UTC peak periods run from 01:00 to 04:00 and 06:00 to 10:00 on weekdays. All other hours use off-peak rates."]
+rates = [
+  { meter = "input_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-1214-offer-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Weekdays 01–04 and 06–10 UTC"
+observation_only = true
+notes = ["UTC peak periods run from 01:00 to 04:00 and 06:00 to 10:00 on weekdays. All other hours use off-peak rates."]
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.006", per = 1000000, quantity_unit = "tokens" },
 ]

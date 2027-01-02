@@ -1,8 +1,33 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  capabilityFilters, comparisonLeaders, matchModels, matchProviders, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice, tariffStatus,
+  capabilityFilters, comparisonLeaders, matchModels, matchProviders, missingProbeLimits, prepare, readState, resolveModelKey, resolveState, stateUrl, summarizePrice, tariffStatus,
 } from "./catalog.js";
+
+test("fixed probe limits exclude shared windows, shorthand, defaults and conditional caps", () => {
+  const [, matches] = capabilityFilters["exact-limits"];
+  const fixed = { context_tokens: "262144", max_output_tokens: "4096" };
+  assert.equal(matches({ limits: fixed }), true);
+  assert.equal(matches({ limits: { context_tokens: 8192, max_output_tokens: 1024 } }), true);
+  for (const cap of [0, "0", -5, "1M", 1.5, true, "9007199254740992", null]) {
+    assert.equal(matches({ limits: { ...fixed, max_output_tokens: cap } }), false);
+    assert.equal(matches({ limits: { ...fixed, context_tokens: cap } }), false);
+  }
+  assert.deepEqual(missingProbeLimits({ limits: { context_label: "1M", output_label: "8K" } }),
+    ["context window", "maximum output"]);
+  for (const option of [
+    { output_bound: "remaining_context", default_output_tokens: "128000" },
+    { default_visible_output_tokens: "128000" },
+    { output_by_thinking: { enabled: "8192", disabled: "4096" } },
+    { output_label: "128K" },
+  ]) {
+    const model = { limits: { context_tokens: "576000", ...option } };
+    assert.deepEqual(missingProbeLimits(model), ["maximum output"]);
+    assert.equal(matches(model), false);
+  }
+  assert.equal(matches({ limits: { max_output_tokens: "4096", context_label: "1M" } }), false);
+  assert.equal(readState(new URL("https://example.com/?capability=exact-limits")).capability, "exact-limits");
+});
 
 test("promotional quotes expire at the exclusive timestamp and keep historical labels", () => {
   const quote = { observation_only: true, effective_until: "2026-12-28T08:00:00Z" };

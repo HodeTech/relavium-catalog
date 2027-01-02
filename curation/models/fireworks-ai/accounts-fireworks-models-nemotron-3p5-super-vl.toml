@@ -1,0 +1,58 @@
+id = "accounts/fireworks/models/nemotron-3p5-super-vl"
+name = "Nemotron 3.5 Super VL"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-nemotron-3p5-super-vl-portal-2027-01-01"
+tools = true
+vision = true
+streaming = true
+parallel_tools = true
+structured_output = true
+prompt_cache = true
+reasoning = true
+video_input = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[request_guidance]
+reasoningControls = { note = "Use the Fireworks serverless example without an effort override. The Nemotron 3.5 Super VL card does not list selectable effort values.", evidence_ref = "fireworks-ai-accounts-fireworks-models-nemotron-3p5-super-vl-portal-2027-01-01" }
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-nemotron-3p5-super-vl-portal-2027-01-01"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-nemotron-3p5-super-vl-portal-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.5", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.04", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-nemotron-3p5-super-vl-portal-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.75", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.06", per = 1000000, quantity_unit = "tokens" },
+]

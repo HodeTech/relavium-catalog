@@ -71,8 +71,35 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-google-gemma-4-31b-it-offer-2027-01-01"
 rates = [
   { meter = "input_tokens", amount = "0.083", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.139", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.042", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-google-gemma-4-31b-it-offer-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+superseded_by = "openrouter-google-gemma-4-31b-it-endpoints-2027-01-01"
+rates = [
+  { meter = "input_tokens", amount = "0.041", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.069", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.021", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-google-gemma-4-31b-it-endpoints-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "PrimeIntellect via OpenRouter"
+observation_only = true
+notes = ["The public list and active PrimeIntellect endpoint agree. The individual model offer still shows the earlier rate. Confirm the selected upstream before budgeting."]
+rates = [
+  { meter = "input_tokens", amount = "0.029", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.049", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.015", per = 1000000, quantity_unit = "tokens" },
 ]

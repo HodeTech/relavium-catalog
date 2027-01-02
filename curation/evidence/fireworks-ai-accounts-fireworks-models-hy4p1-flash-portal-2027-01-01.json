@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-hy4p1-flash-portal-2027-01-01",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/hy4p1-flash",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/hy4p1-flash",
+  "retrievedAt": "2027-01-01T19:54:08Z",
+  "effectiveFrom": "2027-01-01T19:54:08Z",
+  "method": "published_documentation",
+  "sourceSha256": "3f41defb2e93037cd71a7d66dc0537517253d6be8f79445dfb7e9d9324262ebf",
+  "metadataRoutes": [
+    "default"
+  ]
+}

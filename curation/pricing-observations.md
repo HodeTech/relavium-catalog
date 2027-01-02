@@ -1,5 +1,61 @@
 # Catalog price observations
 
+## January 1 refresh
+
+The [browser candidate](model-coverage.md#inventory-refresh-2027-01-01)
+includes 350 dated quotes for 187 of 194 routes. The other seven use four
+Alibaba credit plans and three NVIDIA developer access offers. The full draft
+has 501 observations on 233 routes, including 36 additions in this review.
+It retains 92 superseded quotes for comparison. Signed billing is unchanged.
+All amounts below are USD per million tokens.
+
+### OpenRouter quotes
+
+The [model list](https://openrouter.ai/api/v1/models) can show the current
+time band. For DeepSeek V4.1 Flash 1214, the checker compares all three rates
+together against each published band. Peak hours are weekdays from 01:00 to
+04:00 and 06:00 to 10:00 UTC. Weekends use off-peak pricing.
+
+| Model | Scope | Input | Output | Cache read |
+|---|---|---:|---:|---:|
+| [`deepseek/deepseek-v4-pro`](models/openrouter/deepseek-deepseek-v4-pro.toml) | Standard routing | 1.3 | 2.6 | 0.1 |
+| [`deepseek/deepseek-v4.1-flash-1214`](models/openrouter/deepseek-deepseek-v4.1-flash-1214.toml) | Off peak including weekends | 0.15 | 0.6 | 0.003 |
+| [`deepseek/deepseek-v4.1-flash-1214`](models/openrouter/deepseek-deepseek-v4.1-flash-1214.toml) | Weekdays 01–04 and 06–10 UTC | 0.3 | 1.2 | 0.006 |
+| [`deepseek/deepseek-v4.1-flash`](models/openrouter/deepseek-deepseek-v4.1-flash.toml) | Standard routing | 0.13 | 0.59 | 0.002 |
+| [`google/gemma-4-31b-it`](models/openrouter/google-gemma-4-31b-it.toml) | PrimeIntellect via OpenRouter | 0.029 | 0.049 | 0.015 |
+| [`mistralai/mistral-5-flash`](models/openrouter/mistralai-mistral-5-flash.toml) | Standard routing | 0.168 | 0.48 | 0.02 |
+| [`mistralai/mistral-5-nano`](models/openrouter/mistralai-mistral-5-nano.toml) | Standard routing | 0.084 | 0.24 | 0.01 |
+| [`tencent/hy4.1-flash:tee`](models/openrouter/tencent-hy4.1-flash-tee.toml) | Standard routing | 0.6 | 2.4 | 0.06 |
+| [`z-ai/glm-5.3`](models/openrouter/z-ai-glm-5.3.toml) | Standard routing | 0.0774 | 1.554 | 0.0765 |
+| [`z-ai/glm-5.4:tee`](models/openrouter/z-ai-glm-5.4-tee.toml) | Standard routing | 1.4 | 4.4 | 0.25998 |
+
+For Gemma 4 31B, the [individual offer](https://openrouter.ai/api/v1/model/google/gemma-4-31b-it)
+still returns 0.041, 0.069 and 0.021. The list matches the
+[active PrimeIntellect endpoint](https://openrouter.ai/api/v1/models/google/gemma-4-31b-it/endpoints)
+at the lower amounts above. The new observation names that endpoint.
+The draft check continues to flag this discrepancy. The browser excludes the model.
+
+### Other providers
+
+- [Bedrock Kimi K3.2 Flash](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-2-flash.html)
+  Standard input, output, cache read and 30-minute write cost 0.36, 1.44, 0.0072 and
+  0.54 on Global and 0.396, 1.584, 0.00792 and 0.594 on US routing. Priority uses
+  1.75 times Standard. Flex uses half the Standard rates.
+- [Fireworks](https://docs.fireworks.ai/serverless/pricing) added a Kimi K3.1 Pro Flex
+  rate and published tiers for the four added chat routes. For Kimi K3.2 Flash the
+  Flex router charges 0.15 for input and 0.6 for output. Cached input is free through
+  January 31, 2027 and costs 0.003 starting February 1. Spot and Standard keep
+  separate quotes.
+- [Together AI](https://docs.together.ai/docs/serverless/models.md) lists 0.075 for
+  input, 0.30 for output and 0.0015 for cached input on DeepSeek V4.1 Flash 1214 Spot.
+  The prior table listed 0.06 and 0.24 without a cache quote.
+- [Grok 5 Beta](https://docs.grok.com/developers/grok-5-beta) publishes promotional
+  and list rates. The 50% beta discount requires eligible access. At 256,000 prompt
+  tokens the higher band applies to the full request. All four quotes are draft only.
+- The Tencent HY4 discount expired at 16:00 UTC on December 31. The scheduled
+  Gemini 3.6 and 3.8 rates were already recorded. The [SubQ price page](https://subq.ai/pricing)
+  gives January 4, 2027 at 01:00 UTC as the end of its promotion.
+
 ## December 29 refresh
 
 The [browser candidate](model-coverage.md#inventory-refresh-2026-12-29)
