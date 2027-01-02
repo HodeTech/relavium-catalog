@@ -136,15 +136,35 @@ class PublicInventoryTest(unittest.TestCase):
                   "supports_implicit_caching": False}
         endpoints = {"id": row["id"], "endpoints": [
             active, {**active, "status": -2, "supported_parameters": live["supported_parameters"]}]}
-        self.assertEqual(review("openrouter", row, live)[1], [])
+        self.assertEqual(review("openrouter", row, live, endpoint_data=endpoints)[1], [])
         self.assertEqual(endpoint_issues(row, endpoints), [])
         row["capabilities"]["parallel_tools"] = True
-        self.assertEqual(review("openrouter", row, live)[1], ["parallel_tools"])
+        self.assertIn("parallel_tools", review("openrouter", row, live, endpoint_data=endpoints)[1])
         active["supported_parameters"].append("parallel_tool_calls")
         self.assertEqual(endpoint_issues(row, endpoints), ["endpoint_coverage"])
         row["routing"]["parallelToolEndpoints"] = 1
         self.assertEqual(endpoint_issues(row, endpoints), [])
-        self.assertEqual(review("openrouter", row, live)[1], [])
+        self.assertEqual(review("openrouter", row, live, endpoint_data=endpoints)[1], [])
+
+        self.assertEqual(review("openrouter", row, live)[1], ["missing_endpoints"])
+        active["supported_parameters"].remove("parallel_tool_calls")
+        self.assertIn("endpoint_coverage", review("openrouter", row, live, endpoint_data=endpoints)[1])
+
+    def test_gateway_parameter_cannot_replace_a_missing_endpoint_count(self):
+        row = {"id": "vendor/chat", "capabilities": {"tools": True, "parallel_tools": True},
+               "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "price_observations": [{"unit": "USD", "rates": []}]}
+        live = {"architecture": {"input_modalities": ["text"]}, "pricing": {},
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048},
+                "supported_parameters": ["tools", "parallel_tool_calls"]}
+        endpoints = {"id": row["id"], "endpoints": [{"status": 0, "context_length": 4096,
+                     "supports_implicit_caching": False, "supported_parameters": live["supported_parameters"]}]}
+        for data in [{}, {"routing": {}}, *({"routing": {"parallelToolEndpoints": n}}
+                                            for n in (None, True, -1, "1"))]:
+            with self.subTest(data=data):
+                issues = review("openrouter", {**row, **data}, live, endpoint_data=endpoints)[1]
+                self.assertIn("parallel_tools", issues)
+                self.assertIn("endpoint_coverage", issues)
 
     def test_weekday_headline_can_match_either_complete_window(self):
         weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"]
@@ -348,7 +368,8 @@ class PublicInventoryTest(unittest.TestCase):
         live["pricing"]["input_cache_read"] = "0"
         live["reasoning"] = {"supported_efforts": ["low", "high"]}
         live["supported_parameters"].append("parallel_tool_calls")
-        self.assertEqual(review("openrouter", row, live)[1], ["parallel_tools", "efforts", "cache_read_tokens"])
+        self.assertEqual(review("openrouter", row, live)[1],
+                         ["parallel_tools", "missing_endpoints", "efforts", "cache_read_tokens"])
 
     def test_public_false_and_unreported_media_are_distinct(self):
         row = {"capabilities": {"tools": True, "vision": True, "video_input": False,

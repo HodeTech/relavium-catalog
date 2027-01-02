@@ -754,7 +754,8 @@ function showDetail(model) {
     ...(model.routing ? [detailTerm("Endpoint coverage", routingFact(model), model.routing.sourceRef)] : []),
     ...Object.entries(capabilityNames).filter(([key]) => model.capabilities?.[key] !== undefined)
       .map(([key, label]) => {
-        const source = model.capabilities.featureSources?.[key];
+        const source = key === "parallelTools" && model.routing
+          ? model.routing.sourceRef : model.capabilities.featureSources?.[key];
         return source ? detailTerm(label, capabilityFact(model, key), source) : term(label, capabilityFact(model, key));
       }),
     ...(model.reasoning ? [detailTerm("Reasoning controls", reasoningFact(model), reasoningSource)]
