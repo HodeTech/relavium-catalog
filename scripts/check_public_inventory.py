@@ -49,7 +49,7 @@ def capture(folder, provider):
     return index(data if key is None else data[key], lambda row: row[field])
 
 
-def review(provider, row, live):
+def review(provider, row, live, *, endpoint_data=None):
     """Return field names only. Missing facts cannot confirm an explicit negative."""
     errors = []
     checks = Counter()
@@ -88,10 +88,17 @@ def review(provider, row, live):
         params = live["supported_parameters"]
         for feature in ("tools", "reasoning"):
             check(feature, feature in params, caps.get(feature, False))
-        # The gateway can retain this parameter when only disabled upstreams
-        # accept it. The endpoint pass checks the count independently.
-        parallel = "parallel_tool_calls" in params and row.get("routing", {}).get("parallelToolEndpoints") != 0
+        # The gateway can retain the parameter after the last supporting
+        # endpoint goes offline. Require both a count and a matching capture.
+        parallel = False
+        if "parallel_tool_calls" in params:
+            count = row.get("routing", {}).get("parallelToolEndpoints")
+            parallel = count > 0 if type(count) is int and count >= 0 else None
         check("parallel_tools", parallel, caps.get("parallel_tools", False))
+        if endpoint_data is not None:
+            errors.extend(endpoint_issues(row, endpoint_data))
+        elif "parallel_tool_calls" in params or caps.get("parallel_tools"):
+            errors.append("missing_endpoints")
         reported, local = live.get("reasoning") or {}, row.get("reasoning", {})
         # An omitted list means no selector. JSON null means all gateway levels.
         if local.get("status") == "no_reasoning_parameter" and (
@@ -261,9 +268,12 @@ def endpoint_issues(row, data):
     elif row["capabilities"].get("tools") and not any(
             isinstance(e.get("supported_parameters"), list) and "tools" in e["supported_parameters"] for e in active):
         issues.append("endpoint_tools")
-    if "routing" in row:
+    if "routing" in row or row["capabilities"].get("parallel_tools"):
         observed = routing_summary(active)
-        if observed is None or observed != {k: v for k, v in row["routing"].items() if k != "evidence_ref"}:
+        recorded = {k: v for k, v in row.get("routing", {}).items() if k != "evidence_ref"}
+        if (observed is None or observed != recorded
+                or type(recorded.get("parallelToolEndpoints")) is not int
+                or bool(observed["parallelToolEndpoints"]) != bool(row["capabilities"].get("parallel_tools"))):
             issues.append("endpoint_coverage")
     cache = row.get("cache", {})
     if cache.get("status") == "advertised":
@@ -366,7 +376,16 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
             if live.get("object") != "model":
                 errors.append([provider, model, "listing_type"])
             continue
-        counts, issues = review(provider, row, live)
+        endpoint_data = None
+        if provider == "openrouter" and endpoints is not None:
+            url = f"https://openrouter.ai/api/v1/models/{model}/endpoints"
+            checks["openrouter.endpoints"] += 1
+            try:
+                endpoint_data = read_capture(endpoints, url)["data"]
+            except FileNotFoundError:
+                errors.append([provider, model, "missing_endpoints"])
+                continue
+        counts, issues = review(provider, row, live, endpoint_data=endpoint_data)
         if details is not None and provider in {"deepinfra", "openrouter"}:
             if provider == "deepinfra":
                 detail = read_capture(details, f"https://api.deepinfra.com/models/{model}")
@@ -385,10 +404,6 @@ def inventory(root, folder, endpoints=None, *, include_drafts=False, previous=No
                     or "text" not in live["architecture"]["input_modalities"]
                     or "text" not in live["architecture"].get("output_modalities", [])):
                 issues.append("listing_availability")
-            if endpoints is not None:
-                url = f"https://openrouter.ai/api/v1/models/{model}/endpoints"
-                checks["openrouter.endpoints"] += 1
-                issues.extend(endpoint_issues(row, read_capture(endpoints, url)["data"]))
         checks[provider + ".fields"] += sum(counts.values())
         errors.extend([provider, model, issue] for issue in issues)
     result = {"checks": checks, "mismatches": errors}
@@ -404,7 +419,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("captures", type=Path)
-    parser.add_argument("--endpoints", type=Path, help="directory of per-model OpenRouter endpoint captures")
+    parser.add_argument("--endpoints", type=Path, help="OpenRouter endpoint captures, required for parallel tool checks")
     parser.add_argument("--details", type=Path, help="directory of exact DeepInfra and OpenRouter model captures")
     parser.add_argument("--include-nvidia", action="store_true", help="check hosted NIM IDs against the NVIDIA directory")
     parser.add_argument("--include-drafts", action="store_true", help="also check held records and report unlisted IDs")

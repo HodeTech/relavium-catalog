@@ -18,6 +18,7 @@ parallel_tools = true
 prompt_cache = true
 
 [capabilities.feature_sources]
+parallel_tools = "openrouter-z-ai-glm-5.4-tee-endpoints-2027-01-01"
 streaming = "openrouter-streaming-2026-12-18"
 
 [reasoning]

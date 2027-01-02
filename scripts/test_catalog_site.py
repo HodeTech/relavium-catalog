@@ -380,6 +380,10 @@ class CatalogSiteTests(unittest.TestCase):
                 self.assertEqual(hy["cache"]["mode"], "automatic")
             tee = exact_model["openrouter", "default", "deepseek/deepseek-v4.1-flash-1214:tee"]
             self.assertEqual(tee["limits"]["max_output_tokens"], "65536")
+            glm_tee = exact_model["openrouter", "default", "z-ai/glm-5.4:tee"]
+            self.assertEqual(glm_tee["capabilities"]["featureSources"]["parallelTools"],
+                             glm_tee["routing"]["sourceRef"])
+            self.assertGreater(glm_tee["routing"]["parallelToolEndpoints"], 0)
             glm = exact_model["deepinfra", "default", "zai-org/GLM-5.4"]
             self.assertEqual(glm["limits"], {"context_tokens": "1000000", "max_output_tokens": "131072"})
             self.assertTrue(glm["reasoning"]["mandatory"])

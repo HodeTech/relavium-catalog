@@ -2,7 +2,7 @@
 reviewed_on = "2027-01-01"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "6024196cab9c31b7e02a0da016c448f2c488d45aa96517c1f15a73b59cdb6053"
+projection_sha256 = "697d3725942f4f69d1e8b859731349555cfa088190054e054759ba5a271f2590"
 
 # Only exact route membership is displayed. Account access is independent.
 [setup]
