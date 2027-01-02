@@ -1,0 +1,13 @@
+{
+  "id": "xiaomi-mimo-v2.6-pro-parallel-2027-01-01",
+  "provider": "xiaomi",
+  "appliesTo": "mimo-v2.6-pro",
+  "sourceUrl": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/deep-thinking.md",
+  "retrievedAt": "2027-01-01T20:07:34Z",
+  "effectiveFrom": "2027-01-01T20:07:34Z",
+  "method": "published_documentation",
+  "sourceSha256": "38b69adb2e50b76d5159429b9b8e29bd86ee5816794dc051923bbf41e967cbbf",
+  "metadataRoutes": [
+    "default"
+  ]
+}

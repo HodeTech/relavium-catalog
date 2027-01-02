@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-accounts-fireworks-models-muse-spark-open-portal-2027-01-01",
+  "provider": "fireworks-ai",
+  "appliesTo": "accounts/fireworks/models/muse-spark-open",
+  "sourceUrl": "https://app.fireworks.ai/models/fireworks/muse-spark-open",
+  "retrievedAt": "2027-01-01T19:54:14Z",
+  "effectiveFrom": "2027-01-01T19:54:14Z",
+  "method": "published_documentation",
+  "sourceSha256": "eeb49ca33a53fdbfff4ead9b69160376fc86db1092ec8159dda7663dc1460964",
+  "metadataRoutes": [
+    "default"
+  ]
+}

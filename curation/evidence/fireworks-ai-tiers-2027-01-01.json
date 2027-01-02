@@ -1,0 +1,13 @@
+{
+  "id": "fireworks-ai-tiers-2027-01-01",
+  "provider": "fireworks-ai",
+  "appliesTo": "fireworks-ai",
+  "sourceUrl": "https://docs.fireworks.ai/updates/changelog.md",
+  "retrievedAt": "2027-01-01T19:54:01Z",
+  "effectiveFrom": "2027-01-01T19:54:01Z",
+  "method": "published_documentation",
+  "sourceSha256": "3146ced894b63b170b11f36ff357c28729729ef78fc4477ee31a32244f7e1441",
+  "metadataRoutes": [
+    "default"
+  ]
+}

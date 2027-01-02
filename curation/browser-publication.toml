@@ -1,8 +1,8 @@
 # Editorial browser release. See docs/reference/catalog-browser.md.
-reviewed_on = "2026-12-29"
+reviewed_on = "2027-01-01"
 review_owner = "Relavium Catalog maintainers"
 # Includes public route capabilities, reasoning controls and prompt caching.
-projection_sha256 = "ab3871ba907baad773a733517d0f70e606ff0290f7d80fa54f450aa42c1e1e13"
+projection_sha256 = "6024196cab9c31b7e02a0da016c448f2c488d45aa96517c1f15a73b59cdb6053"
 
 # Only exact route membership is displayed. Account access is independent.
 [setup]
@@ -41,7 +41,7 @@ public_feeds = [
 "Google" = ["google.gemma-4-26b-a4b", "google.gemma-4-31b"]
 "MiniMax" = ["minimax.minimax-m2.5"]
 "Mistral AI" = ["mistral.devstral-2-123b", "mistral.mistral-large-3-675b-instruct"]
-"Moonshot AI" = ["us.moonshotai.kimi-k3.1", "us.moonshotai.kimi-k3"]
+"Moonshot AI" = ["us.moonshotai.kimi-k3.1", "us.moonshotai.kimi-k3", "us.moonshotai.kimi-k3.2-flash", "global.moonshotai.kimi-k3.2-flash"]
 "NVIDIA" = ["nvidia.nemotron-super-3-120b"]
 "OpenAI" = [
   "global.openai.gpt-6.1-terra",
@@ -145,6 +145,10 @@ inventory = "evren-public-model-inventory"
 [providers.fireworks-ai]
 documentation = ["docs.fireworks.ai", "fireworks.ai"]
 documentation_pages = [
+  "https://app.fireworks.ai/models/fireworks/hy4p1-flash",
+  "https://app.fireworks.ai/models/fireworks/muse-spark-open",
+  "https://app.fireworks.ai/models/fireworks/nemotron-3p5-super-vl",
+  "https://app.fireworks.ai/models/fireworks/kimi-k3p2-flash",
   "https://app.fireworks.ai/models/fireworks/deepseek-v4p1-flash",
   "https://app.fireworks.ai/models/fireworks/deepseek-v4p1-flash-1017",
   "https://app.fireworks.ai/models/fireworks/glm-5p3",
@@ -159,10 +163,13 @@ documentation_pages = [
 excluded_models = ["accounts/fireworks/models/gpt-oss-120b"]
 
 [providers.fireworks-ai.models_by_developer]
+"Tencent" = ["accounts/fireworks/models/hy4p1-flash"]
+"Meta" = ["accounts/fireworks/models/muse-spark-open"]
+"NVIDIA" = ["accounts/fireworks/models/nemotron-3p5-super-vl"]
 "Thinking Machines" = ["accounts/fireworks/models/inkling-2-small"]
 "DeepSeek" = ["accounts/fireworks/models/deepseek-v4p1-flash", "accounts/fireworks/models/deepseek-v4p1-flash-1214", "accounts/fireworks/models/deepseek-v4p1-flash-1017"]
 "MiniMax" = ["accounts/fireworks/models/minimax-m4", "accounts/fireworks/models/minimax-m3p1-flash"]
-"Moonshot AI" = ["accounts/fireworks/models/kimi-k3p1-pro"]
+"Moonshot AI" = ["accounts/fireworks/models/kimi-k3p1-pro", "accounts/fireworks/models/kimi-k3p2-flash"]
 "Z.ai" = ["accounts/fireworks/models/glm-5p3", "accounts/fireworks/models/glm-5p3-flash", "accounts/fireworks/models/glm-5p4"]
 
 [providers.gemini]
@@ -198,6 +205,8 @@ documentation = ["developers.openai.com"]
 [providers.openrouter]
 documentation = ["openrouter.ai"]
 included_models = [
+  "z-ai/glm-5.4:tee",
+  "tencent/hy4.1-flash:tee",
   "qwen/qwen3-vl-30b-a3b-instruct:tee",
   "qwen/qwen3-coder-next:tee",
   "qwen/qwen3-30b-a3b-instruct-2507:tee",
@@ -330,14 +339,18 @@ public_feeds = [
   "https://openrouter.ai/api/v1/models/qwen/qwen3-coder-next:tee/endpoints",
   "https://openrouter.ai/api/v1/model/qwen/qwen3-vl-30b-a3b-instruct:tee",
   "https://openrouter.ai/api/v1/models/qwen/qwen3-vl-30b-a3b-instruct:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/tencent/hy4.1-flash:tee",
+  "https://openrouter.ai/api/v1/models/tencent/hy4.1-flash:tee/endpoints",
+  "https://openrouter.ai/api/v1/model/z-ai/glm-5.4:tee",
+  "https://openrouter.ai/api/v1/models/z-ai/glm-5.4:tee/endpoints",
 ]
 
 [providers.openrouter.models_by_developer]
-"Tencent" = ["tencent/hy4.1-flash"]
+"Tencent" = ["tencent/hy4.1-flash", "tencent/hy4.1-flash:tee"]
 "Particle AI" = ["particle-ai/particle-1:free"]
 "Anthropic" = ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6"]
 "SubQ" = ["subquadratic/subq-savant-1.5"]
-"Z.ai" = ["z-ai/glm-5.3:tee"]
+"Z.ai" = ["z-ai/glm-5.3:tee", "z-ai/glm-5.4:tee"]
 "Thinking Machines" = ["thinkingmachines/inkling-2-small:tee"]
 "OpenAI" = ["openai/gpt-6.3-astra", "openai/gpt-oss-120b:tee"]
 "DeepSeek" = ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1214:tee", "deepseek/deepseek-v3.2:tee"]
@@ -384,6 +397,7 @@ excluded_models = ["Qwen/Qwen3.8-Flash", "Qwen/Qwen4-Max"]
 "Thinking Machines" = ["thinkingmachines/Inkling-2-Small"]
 
 [providers.xai]
+excluded_models = ["grok-5-beta"]
 model_developer = "xAI"
 documentation = ["docs.grok.com"]
 

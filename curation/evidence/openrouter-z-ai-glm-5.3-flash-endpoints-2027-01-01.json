@@ -1,0 +1,13 @@
+{
+  "id": "openrouter-z-ai-glm-5.3-flash-endpoints-2027-01-01",
+  "provider": "openrouter",
+  "appliesTo": "z-ai/glm-5.3-flash",
+  "sourceUrl": "https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints",
+  "retrievedAt": "2027-01-01T20:10:28Z",
+  "effectiveFrom": "2027-01-01T20:10:28Z",
+  "method": "provider_api",
+  "sourceSha256": "e2d2538f42653f72114a35540652d809367f118fb07cb0f8509d2c453c2a007d",
+  "metadataRoutes": [
+    "default"
+  ]
+}

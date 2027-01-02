@@ -176,8 +176,20 @@ export function verifiedStream(model) {
   return model.capabilities?.streaming === true && model.capabilities.streamingVerified === true;
 }
 
+// A shared window or a per-mode allowance cannot supply the single numeric
+// maximum used by the CLI's custom-route text probe.
+export function missingProbeLimits({ limits }) {
+  const missing = [];
+  const exact = value => (typeof value === "number" || typeof value === "string") &&
+    /^[1-9][0-9]*$/.test(value) && Number.isSafeInteger(Number(value));
+  if (!exact(limits?.context_tokens)) missing.push("context window");
+  if (!exact(limits?.max_output_tokens)) missing.push("maximum output");
+  return missing;
+}
+
 export const capabilityFilters = {
   "in-setup": ["In signed setup", model => model.inSetup === true],
+  "exact-limits": ["Exact context and output limits", model => missingProbeLimits(model).length === 0],
   "verified-stream": ["Verified text streaming", verifiedStream],
   "verified-tools": ["Verified tool calling", model => model.toolCalling?.status === "verified"],
   tools: ["Tool calling listed", model => ["verified", "documented", "advertised"].includes(model.toolCalling?.status)],

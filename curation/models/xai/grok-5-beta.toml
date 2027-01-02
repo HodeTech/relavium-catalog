@@ -1,0 +1,99 @@
+id = "grok-5-beta"
+name = "Grok 5 Beta"
+kind = "chat"
+reasoning_evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+tools = true
+vision = true
+audio_input = false
+video_input = false
+streaming = true
+structured_output = true
+reasoning = true
+parallel_tools = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "xai-grok-5-beta-stream-2027-01-01"
+parallel_tools = "xai-parallel-functions-2026-12-18"
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "max"]
+defaultEnabled = true
+defaultEffort = "medium"
+
+[cache]
+mode = "automatic"
+evidence_ref = "xai-prompt-cache-controls"
+
+[limits]
+context_tokens = 576000
+context_evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+output_bound = "remaining_context"
+default_output_tokens = 128000
+output_evidence_ref = "xai-grok-5-beta-guide-2027-01-01"
+
+[request_guidance]
+outputBudget = { note = "The default 128,000 output tokens include reasoning and function calls. Reserve room for the visible answer within the shared 576,000-token window.", evidence_ref = "xai-grok-5-beta-guide-2027-01-01" }
+access = { note = "The Grok 5 beta requires an invitation for the enterprise team. Check access to grok-5-beta on the documented global Grok endpoint before use.", evidence_ref = "xai-grok-5-beta-guide-2027-01-01" }
+
+[[price_observations]]
+evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Beta promotion, below 256K prompt tokens"
+observation_only = true
+max_input_tokens = 255999
+notes = ["The prompt length determines the rate for every token. Selected enterprise teams get 50% off the list rates during beta."]
+rates = [
+  { meter = "input_tokens", amount = "1", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "3", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.1", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Beta promotion, from 256K prompt tokens"
+observation_only = true
+min_input_tokens = 256000
+notes = ["The prompt length determines the rate for every token. Selected enterprise teams get 50% off the list rates during beta."]
+rates = [
+  { meter = "input_tokens", amount = "2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard list, below 256K prompt tokens"
+observation_only = true
+max_input_tokens = 255999
+notes = ["The prompt length determines the rate for every token. Selected enterprise teams get 50% off the list rates during beta."]
+rates = [
+  { meter = "input_tokens", amount = "2", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "6", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.2", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "xai-grok-5-beta-card-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard list, from 256K prompt tokens"
+observation_only = true
+min_input_tokens = 256000
+notes = ["The prompt length determines the rate for every token. Selected enterprise teams get 50% off the list rates during beta."]
+rates = [
+  { meter = "input_tokens", amount = "4", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "12", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.4", per = 1000000, quantity_unit = "tokens" },
+]

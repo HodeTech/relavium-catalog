@@ -15,8 +15,10 @@ audio_input = true
 video_input = true
 structured_output = true
 prompt_cache = true
+parallel_tools = true
 
 [capabilities.feature_sources]
+parallel_tools = "xiaomi-mimo-v2.6-pro-parallel-2027-01-01"
 vision = "xiaomi-image-understanding-2026-12-18"
 audio_input = "xiaomi-audio-understanding-2026-12-18"
 video_input = "xiaomi-video-understanding-2026-12-18"

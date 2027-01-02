@@ -123,6 +123,52 @@ class PublicInventoryTest(unittest.TestCase):
             data["endpoints"][-1] = replacement
             self.assertEqual(endpoint_issues(row, data), ["implicit_caching"])
 
+    def test_parallel_call_claim_needs_a_live_endpoint_with_both_parameters(self):
+        row = {"id": "vendor/chat", "capabilities": {"tools": True},
+               "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "price_observations": [{"unit": "USD", "rates": []}],
+               "routing": {"activeEndpoints": 1, "parallelToolEndpoints": 0, "toolEndpoints": 1,
+                           "implicitEndpoints": 0, "structuredEndpoints": 0, "minContext": 4096, "maxContext": 4096}}
+        live = {"architecture": {"input_modalities": ["text"]}, "pricing": {},
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048},
+                "supported_parameters": ["tools", "parallel_tool_calls"]}
+        active = {"status": 0, "supported_parameters": ["tools"], "context_length": 4096,
+                  "supports_implicit_caching": False}
+        endpoints = {"id": row["id"], "endpoints": [
+            active, {**active, "status": -2, "supported_parameters": live["supported_parameters"]}]}
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        self.assertEqual(endpoint_issues(row, endpoints), [])
+        row["capabilities"]["parallel_tools"] = True
+        self.assertEqual(review("openrouter", row, live)[1], ["parallel_tools"])
+        active["supported_parameters"].append("parallel_tool_calls")
+        self.assertEqual(endpoint_issues(row, endpoints), ["endpoint_coverage"])
+        row["routing"]["parallelToolEndpoints"] = 1
+        self.assertEqual(endpoint_issues(row, endpoints), [])
+        self.assertEqual(review("openrouter", row, live)[1], [])
+
+    def test_weekday_headline_can_match_either_complete_window(self):
+        weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"]
+        windows = [{"utc_days": ["saturday", "sunday"], "prompt": "0.000001", "completion": "0.000004"}]
+        for start, end, factor in [(0, 100, 1), (100, 400, 2), (400, 600, 1), (600, 1000, 2), (1000, 0, 1)]:
+            windows.append({"utc_days": weekdays, "utc_start": start, "utc_end": end,
+                            "prompt": f"0.00000{factor}", "completion": f"0.00000{4 * factor}"})
+        prices = {"prompt": "0.000002", "completion": "0.000008", "overrides": windows}
+        live = {"architecture": {"input_modalities": ["text"]}, "supported_parameters": [],
+                "context_length": 4096, "top_provider": {"max_completion_tokens": 2048}, "pricing": prices}
+        row = {"capabilities": {}, "limits": {"context_tokens": 4096, "max_output_tokens": 2048},
+               "price_observations": [
+                   {"scope": scope, "unit": "USD", "rates": [
+                       {"meter": meter, "quantity_unit": "tokens", "amount": str(rate), "per": 1000000}
+                       for meter, rate in [("input_tokens", factor), ("output_tokens", 4 * factor)]]}
+                   for scope, factor in [("Off peak including weekends", 1), ("Weekdays 01–04 and 06–10 UTC", 2)]]}
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        prices["prompt"] = "0.000001"
+        self.assertEqual(review("openrouter", row, live)[1], ["weekly_headline"])
+        prices["completion"] = "0.000004"
+        self.assertEqual(review("openrouter", row, live)[1], [])
+        windows[4]["prompt"] = "0.000001"
+        self.assertEqual(review("openrouter", row, live)[1], ["input_tokens"])
+
     def test_routed_daily_prices_check_fallback_bounds_and_each_rate(self):
         def quote(scope, value):
             return {"scope": scope, "unit": "USD", "rates": [{"meter": "input_tokens", "quantity_unit": "tokens",

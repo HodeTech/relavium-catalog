@@ -30,18 +30,18 @@ defaultEnabled = true
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-amazon-ergo-1.0-endpoints-2026-12-29"
+evidence_ref = "openrouter-amazon-ergo-1.0-endpoints-2027-01-01"
 status = "advertised"
 
 [routing]
-activeEndpoints = 12
-toolEndpoints = 12
-parallelToolEndpoints = 9
-structuredEndpoints = 12
-implicitEndpoints = 12
+activeEndpoints = 9
+toolEndpoints = 9
+parallelToolEndpoints = 7
+structuredEndpoints = 9
+implicitEndpoints = 9
 minContext = 1048568
 maxContext = 1048576
-evidence_ref = "openrouter-amazon-ergo-1.0-endpoints-2026-12-29"
+evidence_ref = "openrouter-amazon-ergo-1.0-endpoints-2027-01-01"
 
 [limits]
 context_tokens = 1048576

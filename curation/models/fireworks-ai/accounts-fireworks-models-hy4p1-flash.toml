@@ -1,0 +1,56 @@
+id = "accounts/fireworks/models/hy4p1-flash"
+name = "HY4.1 Flash"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-hy4p1-flash-portal-2027-01-01"
+tools = true
+vision = true
+streaming = true
+parallel_tools = true
+structured_output = true
+prompt_cache = true
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[request_guidance]
+reasoningControls = { note = "Use the Fireworks serverless example without an effort override. The HY4.1 Flash card does not list selectable effort values.", evidence_ref = "fireworks-ai-accounts-fireworks-models-hy4p1-flash-portal-2027-01-01" }
+
+[limits]
+context_tokens = 524288
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-hy4p1-flash-portal-2027-01-01"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-hy4p1-flash-portal-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.07", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.281", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.003", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-hy4p1-flash-portal-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.0875", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.35125", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.00375", per = 1000000, quantity_unit = "tokens" },
+]

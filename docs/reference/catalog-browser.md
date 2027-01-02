@@ -187,9 +187,9 @@ for how source evidence and tariff conditions are recorded.
 
 ## Public source review
 
-The [2026-12-29 candidate](../../curation/model-coverage.md#inventory-refresh-2026-12-29)
-includes 186 deployments across 20 providers and 327 price observations
-on 179 deployments. Compared with signed setup 1/4 it adds 55 rows and
+The [2027-01-01 candidate](../../curation/model-coverage.md#inventory-refresh-2027-01-01)
+includes 194 deployments across 20 providers and 350 price observations
+on 187 deployments. Compared with signed setup 1/4 it adds 63 rows and
 omits seven. These include two EVREN models, two OpenRouter variants,
 two Together AI Qwen models and DeepInfra Ling 3.2 Flash. The archive
 also contains the browser-only Kimi K3 TEE variant that lost its route. A link to the free
@@ -197,25 +197,30 @@ Muse Ember 1.1 route cannot select the paid route.
 Feature-specific links identify the source for each exception to the
 general capability citation. The browser shows conditional output limits
 and shared context constraints without ranking them as fixed maxima.
+The **Exact context and output limits** filter matches 105 cards. It requires
+both numeric limits used by the custom-route CLI probe. A shared budget,
+rounded label or per-mode output cap does not supply a fixed maximum.
+Details identify the missing values before the API model ID. Account
+permission and price admission still need separate checks.
 Use **In signed setup 1/4** to see the 131 exact provider, route and model
 combinations present in that release. The build checks the compressed
 [setup bundle](../../releases/stable/1-4/offline.json) against the reviewed
-digest before comparing IDs. The other 55 cards warn **Outside setup 1/4**.
+digest before comparing IDs. The other 63 cards warn **Outside setup 1/4**.
 Details and comparisons show the distinction. A local installation can
 use an earlier generation. Account access and stream checks are independent.
 Choose **Show tested streams** to restrict the current results to routes
 with a recorded visible text stream. Three rows carry the **Stream tested**
 badge. Provider documentation alone cannot qualify a stream. The
-[route audit](model-coverage-2026-12-29.md) separates stream and tool proofs.
-Thirteen rows flag account restrictions. Four legacy Bedrock routes show
-**Existing customers only**. The other nine show **Check access**.
+[route audit](model-coverage-2027-01-01.md) separates stream and tool proofs.
+Fourteen rows flag account restrictions. Four legacy Bedrock routes show
+**Existing customers only**. The other ten show **Check access**.
 Details and comparisons link to the applicable policy. On ten Bedrock
 Responses routes the structured output field explains when to disable
 streaming for JSON Schema. Cache retention floors appear separately from
 selectable durations. The four direct Kimi K3 cards show **Automatic TTL**.
 Their API lets callers choose a retention period for automatic writes and
-rejects explicit cache breakpoints. The early-access direct SubQ
-Savant 1.5 route appears only in the draft.
+rejects explicit cache breakpoints. Direct SubQ Savant 1.5
+and xAI Grok 5 Beta require early access and appear only in the draft.
 The direct Savant cards explain how reasoning can use the entire output
 budget before the model returns visible text. A recommended budget stays
 outside the ranking of exact output limits.

@@ -1,0 +1,78 @@
+id = "global.moonshotai.kimi-k3.2-flash"
+name = "Kimi K3.2 Flash (Global CRIS)"
+kind = "chat"
+status = "active"
+lifecycle_evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+reasoning_evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+tools = true
+evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+streaming = true
+reasoning = true
+prompt_cache = true
+vision = true
+audio_input = false
+video_input = false
+structured_output = true
+
+[reasoning]
+status = "documented"
+effortValues = ["low", "medium", "high", "xhigh", "max"]
+defaultEffort = "max"
+defaultEnabled = true
+mandatory = true
+
+[cache]
+mode = "automatic_and_explicit"
+evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+minPromptTokens = 256
+minExplicitTtlSeconds = 1800
+
+[limits]
+context_label = "1M"
+context_evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), Global CRIS, Standard"
+observation_only = true
+notes = ["The 30-minute cache write rate applies to explicit checkpoints. The Standard tier uses 1 times the Standard token rates for this inference profile."]
+rates = [
+  { meter = "input_tokens", amount = "0.36", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "1.44", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0072", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.54", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), Global CRIS, Priority"
+observation_only = true
+notes = ["The 30-minute cache write rate applies to explicit checkpoints. The Priority tier uses 1.75 times the Standard token rates for this inference profile."]
+rates = [
+  { meter = "input_tokens", amount = "0.63", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.52", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0126", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.945", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "amazon-bedrock-global.moonshotai.kimi-k3.2-flash-model-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Bedrock Runtime from us-west-2 (Oregon), Global CRIS, Flex"
+observation_only = true
+notes = ["The 30-minute cache write rate applies to explicit checkpoints. The Flex tier uses 0.5 times the Standard token rates for this inference profile."]
+rates = [
+  { meter = "input_tokens", amount = "0.18", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.72", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.0036", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_write_tokens", amount = "0.27", per = 1000000, quantity_unit = "tokens" },
+]

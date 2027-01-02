@@ -1,5 +1,5 @@
 import {
-  capabilityFilters, comparisonLeaders, defaultOrder, matchModels, matchProviders, number, pageSizes, prepare,
+  capabilityFilters, comparisonLeaders, defaultOrder, matchModels, matchProviders, missingProbeLimits, number, pageSizes, prepare,
   priceNames, readState, resolveState, sorts, stateUrl, tariffStatus, verifiedStream,
 } from "./catalog.js";
 const brandMarks = [];
@@ -765,6 +765,7 @@ function showDetail(model) {
   const capabilitySources = capSource ? el("p", "section-source", factSource(capSource, "Source for capability claims")) : "";
   const basis = model.billingBasis;
   const availability = model.requestGuidance?.availability;
+  const missing = missingProbeLimits(model);
   const prices = basis ? [el("div", "feature-value", priceNames[basis.kind],
     el("p", "muted", basis.kind === "plan_credits"
       ? "Input, cached and output tokens consume plan credits at model-specific rates. Requests stop when the plan and usage packs run out. There is no automatic switch to pay-as-you-go billing."
@@ -787,6 +788,9 @@ function showDetail(model) {
     model.inSetup === false ? el("p", "link-notice",
       `Signed setup ${data.setupGeneration} does not include this route. Check your client's model list before use.`) : "",
     model.requestGuidance?.access ? requestFact(model.requestGuidance.access, "Access requirements") : "",
+    !availability && missing.length ? el("p", "link-notice",
+      "Before running a CLI text probe on a custom route, check the " + missing.join(" and ") +
+      ". This card lacks a fixed token count for " + (missing.length === 2 ? "both limits." : "that limit.")) : "",
     model.requestGuidance?.outputBudget ? requestFact(model.requestGuidance.outputBudget, "Output budget") : "",
     overview,
     el("div", "api-id", el("div", "", el("p", "term-label", "API model ID"), el("code", "", model.id)),

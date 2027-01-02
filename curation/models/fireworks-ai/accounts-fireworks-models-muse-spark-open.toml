@@ -1,0 +1,86 @@
+id = "accounts/fireworks/models/muse-spark-open"
+name = "Muse Spark Open"
+kind = "chat"
+
+[capabilities]
+status = "documented"
+tools_status = "documented"
+evidence_ref = "fireworks-ai-accounts-fireworks-models-muse-spark-open-portal-2027-01-01"
+tools = true
+vision = true
+streaming = true
+parallel_tools = true
+structured_output = true
+prompt_cache = true
+reasoning = true
+video_input = false
+audio_input = false
+
+[capabilities.feature_sources]
+streaming = "fireworks-ai-chat-streaming-2026-12-18"
+parallel_tools = "fireworks-ai-parallel-functions-2026-12-18"
+structured_output = "fireworks-ai-structured-output-2026-12-20"
+
+[cache]
+mode = "automatic"
+evidence_ref = "fireworks-cache-controls"
+
+[request_guidance]
+access = { note = "Standard Muse Spark Open uses US-only capacity. The regional premium is waived. Ultra-fast preview uses a separate router and does not have this location guarantee.", evidence_ref = "fireworks-ai-accounts-fireworks-models-muse-spark-open-location-2027-01-01" }
+reasoningControls = { note = "Use the Fireworks serverless example without an effort override. The Muse Spark Open card does not list selectable effort values.", evidence_ref = "fireworks-ai-accounts-fireworks-models-muse-spark-open-portal-2027-01-01" }
+
+[limits]
+context_tokens = 1048576
+context_evidence_ref = "fireworks-ai-accounts-fireworks-models-muse-spark-open-portal-2027-01-01"
+output_bound = "remaining_context"
+output_evidence_ref = "fireworks-ai-chat-window-2026-12-20"
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-muse-spark-open-portal-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "4.25", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.15", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-accounts-fireworks-models-muse-spark-open-portal-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Priority serverless Chat"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "1.875", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "6.375", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.225", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Spot serverless Chat"
+observation_only = true
+notes = ["Select the Spot service tier. Capacity is interruptible."]
+rates = [
+  { meter = "input_tokens", amount = "0.625", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "2.125", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.075", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "fireworks-ai-pricing-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Ultra-fast preview serverless Chat"
+observation_only = true
+notes = ["Use accounts/fireworks/routers/muse-spark-open-ultrafast. This preview does not guarantee US-only processing."]
+rates = [
+  { meter = "input_tokens", amount = "3.125", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "10.625", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.375", per = 1000000, quantity_unit = "tokens" },
+]

@@ -31,18 +31,18 @@ defaultEffort = "high"
 
 [cache]
 mode = "automatic"
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-endpoints-2026-12-29"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-endpoints-2027-01-01"
 status = "advertised"
 
 [routing]
-activeEndpoints = 29
-toolEndpoints = 29
-parallelToolEndpoints = 26
-structuredEndpoints = 27
-implicitEndpoints = 29
+activeEndpoints = 30
+toolEndpoints = 30
+parallelToolEndpoints = 27
+structuredEndpoints = 28
+implicitEndpoints = 30
 minContext = 1000000
 maxContext = 1048576
-evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-endpoints-2026-12-29"
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-endpoints-2027-01-01"
 
 [limits]
 context_tokens = 1048576
@@ -99,8 +99,21 @@ route = "default"
 unit = "USD"
 scope = "Standard routing"
 observation_only = true
+superseded_by = "openrouter-deepseek-deepseek-v4.1-flash-offer-2027-01-01"
 rates = [
   { meter = "input_tokens", amount = "0.05", per = 1000000, quantity_unit = "tokens" },
   { meter = "output_tokens", amount = "0.24", per = 1000000, quantity_unit = "tokens" },
   { meter = "cache_read_tokens", amount = "0.018", per = 1000000, quantity_unit = "tokens" },
+]
+
+[[price_observations]]
+evidence_ref = "openrouter-deepseek-deepseek-v4.1-flash-offer-2027-01-01"
+route = "default"
+unit = "USD"
+scope = "Standard routing"
+observation_only = true
+rates = [
+  { meter = "input_tokens", amount = "0.13", per = 1000000, quantity_unit = "tokens" },
+  { meter = "output_tokens", amount = "0.59", per = 1000000, quantity_unit = "tokens" },
+  { meter = "cache_read_tokens", amount = "0.002", per = 1000000, quantity_unit = "tokens" },
 ]
